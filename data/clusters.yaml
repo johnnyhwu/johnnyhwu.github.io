@@ -1,0 +1,92 @@
+# Curated topic clusters for automatic bidirectional internal linking.
+# Consumed by layouts/_partials/related.html and audited by .agents/skills/seo/scripts/link_graph.py.
+# Each entry in `posts` is `<section>/<slug>` matching `content/posts/<section>/<slug>/`.
+
+- id: agent-memory
+  title_zh: "AI Agent 記憶與上下文工程"
+  title_en: "AI Agent Memory & Context Engineering"
+  posts:
+    - ai-concept/context-engineering
+    - paper-intro/mem0
+    - paper-intro/memgpt
+    - paper-intro/mirix
+    - paper-intro/mem-rl
+    - other/langmem-intro
+    - paper-intro/jev-mem
+    - paper-intro/skill-state
+    - paper-intro/context-language-models
+    - paper-intro/agentic-context-engineering
+
+- id: self-evolving-skills
+  title_zh: "自演化 Agent 技能與知識結構"
+  title_en: "Self-Evolving Agent Skills & Knowledge"
+  posts:
+    - paper-intro/skillopt
+    - paper-intro/skillzip
+    - paper-intro/wikiskill
+    - paper-intro/ctx2skill
+    - paper-intro/resource2skill
+    - paper-intro/procedural-graphs
+    - paper-intro/evoontology
+    - paper-intro/rrsi
+
+- id: agent-execution-and-eval
+  title_zh: "Agent 執行架構、工具使用與評估"
+  title_en: "Agent Execution, Tool Use & Evaluation"
+  posts:
+    - ai-concept/claude-code
+    - ai-concept/subagent-fold
+    - ai-concept/harness-engineering
+    - ai-concept/jev-overview
+    - ai-concept/openai-data-agent
+    - paper-intro/is-bash-all-you-need
+    - paper-intro/plan-and-act
+    - paper-intro/pre-act
+    - paper-intro/jevact
+    - paper-intro/tasteful-agent
+    - paper-intro/jev-as-a-judge
+    - paper-intro/llm-as-a-verifier
+    - paper-intro/chateval
+
+- id: video-and-multimodal
+  title_zh: "多模態與影片理解模型（VLM）"
+  title_en: "Video & Multimodal LLMs (VLMs)"
+  posts:
+    - paper-intro/videojev
+    - paper-intro/video-deep-research
+    - paper-intro/sketchvlm
+    - paper-intro/layernorm-tuning-multi-modal
+    - paper-intro/cambrian-1-a-fully-open-vision-centric-exploration-of-multimodal-llms
+
+- id: rag-and-retrieval
+  title_zh: "檢索增強生成（RAG）與長文件搜尋"
+  title_en: "Retrieval-Augmented Generation (RAG)"
+  posts:
+    - paper-intro/decision-rag
+    - paper-intro/cerebras-rag
+    - paper-intro/raft-adapting-language-model-to-domain-specific-rag
+    - paper-intro/sag
+    - paper-intro/table-rag
+    - paper-intro/adaptive-chunking
+    - paper-intro/corpusmap
+    - paper-intro/parsebench
+    - paper-intro/self-index
+
+- id: inference-and-moe
+  title_zh: "推論加速、Test-Time Scaling 與 MoE"
+  title_en: "Inference Optimization, Test-Time Scaling & MoE"
+  posts:
+    - ai-concept/vllm-agentic-serving
+    - paper-intro/sparse-upcycling
+    - paper-intro/branch-train-mix
+    - paper-intro/deepconf
+    - paper-intro/cer
+    - paper-intro/agentopt
+
+- id: llm-alignment
+  title_zh: "LLM 對齊與微調（RLHF / DPO）"
+  title_en: "LLM Alignment & Fine-Tuning (RLHF / DPO)"
+  posts:
+    - paper-intro/dpo
+    - ai-concept/llm-fine-tuning-rlhf
+    - paper-intro/npo

@@ -392,6 +392,35 @@ def check_glossary(r, plan, order, skip):
             r.err(f"glossary {term!r}: used in {order[first]['id']} before it is defined in {dfn}")
 
 
+def check_cognitive_load(r, plan, order, lang):
+    """Warn on jargon bursts (too many new glossary terms in one block or in the opening section)
+    and oversized main lines that lack folds or appendix layering."""
+    by_block = Counter(g.get("defined_in") for g in plan.get("glossary", []) if g.get("defined_in"))
+    for bid, count in by_block.items():
+        if count > 3:
+            r.warn(f"cognitive-load: {bid} introduces {count} glossary terms (aim for <= 3 per block)")
+    outline = plan.get("outline", [])
+    if outline:
+        first_sec = outline[0].get("id")
+        first_ids = {b["id"] for b in order if b.get("section") == first_sec}
+        first_terms = sum(cnt for bid, cnt in by_block.items() if bid in first_ids)
+        if first_terms > 3:
+            r.warn(f"cognitive-load: opening section '{first_sec}' introduces {first_terms} glossary terms "
+                   "(aim for <= 3 on the first screen)")
+    main_text = "\n".join(
+        "\n".join(L.block_text(b, with_code=False))
+        for b in order
+        if b.get("layer") in ("main", "support")
+    )
+    has_secondary = any(b.get("layer") in ("fold", "appendix") for b in order)
+    if lang == "zh-tw" and len(main_text) > 4500 and not has_secondary:
+        r.warn(f"cognitive-load: main+support is {len(main_text)} chars with no fold/appendix; "
+               "consider folding secondary details or marking an appendix spinoff_candidate")
+    elif lang == "en" and len(main_text.split()) > 2500 and not has_secondary:
+        r.warn(f"cognitive-load: main+support is {len(main_text.split())} words with no fold/appendix; "
+               "consider folding secondary details or marking an appendix spinoff_candidate")
+
+
 def check_numbers(r, plan, article, by_id):
     post_nums = set(L.num_tokens(L.plan_text(plan, with_code=False)))
     waived = set()
@@ -489,6 +518,7 @@ def main():
                      by_id, nodes, article, manifest_ids, "draft")
         check_figures(r, plan, article, entries)
         check_hygiene(r, plan, "en")
+        check_cognitive_load(r, plan, L.ordered_blocks(plan), "en")
         style_scan.check(r, plan, "en")
         check_parity(r, zh, plan)
     else:
@@ -498,6 +528,7 @@ def main():
             check_figures(r, plan, article, entries)
             check_numbers(r, plan, article, by_id)
             check_hygiene(r, plan, lang)
+            check_cognitive_load(r, plan, L.ordered_blocks(plan), lang)
             style_scan.check(r, plan, lang)
     for w in r.warnings:
         print("WARN:  " + w)

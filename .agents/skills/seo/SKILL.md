@@ -17,11 +17,13 @@ Procedure lives here; state lives in `seo/` (committed). Keep it that way so `AG
 
 ## Preflight (every time, before any GSC call)
 
-1. `test -f "$HOME/.config/gsc/client_secrets.json"`; if missing, you are not on the owner's Mac (for
-   example an Anthropic cloud VM). **GSC is unavailable.**
+1. Check credentials: `test -f "$HOME/.config/gsc/service-account.json" || test -f "$HOME/.config/gsc/client_secrets.json"`;
+   if neither exists, you are not on the owner's Mac (for example a cloud VM). **GSC is unavailable.**
+   (Prefer a Google Cloud Service Account JSON over OAuth Testing mode to avoid 7-day token expirations; see `.agents/plugins/gsc/README.md`.)
 2. Check whether the `gsc` MCP tools (e.g. `get_site_details`) are present in your available toolset; if not, GSC is unavailable.
 3. No browser is needed. Outside-site demand comes from `scripts/suggest.py` (Google autocomplete, no
-   key); a Chrome look at the results page is optional and never blocks or counts as a skipped step.
+   key), and internal link/orphan audits come from `scripts/link_graph.py` (offline, stdlib only); a Chrome look at
+   the results page is optional and never blocks or counts as a skipped step.
 
 If GSC is unavailable: skip every GSC step, still do the tool-free work below (`suggest.py` included), and **end the task by
 telling the user which SEO steps you did not do and why**. Ignore `.agents/plugins/gsc/mcp_config.json` there (the server
@@ -34,9 +36,17 @@ These checks run **before** the skeleton is written, because their results feed 
 paragraph and the description in the Planner's plan. Record the outcome in `meta.seo` of the plan
 (`queries`, `notes`) and in `plans/<slug>/work/seo.md`; the PR description (Step 4) repeats it.
 
-Tool-free, always: title and description per `hugo-publisher/references/hugo-conventions.md`
-("SEO checklist for front matter"; English title 52 characters or fewer, the searchable name inside
-those 52), contextual internal links and alt text. (The follow-up rows are added after, below.)
+Tool-free, always:
+- Title and description per `hugo-publisher/references/hugo-conventions.md` ("SEO checklist for front matter";
+  English title 52 characters or fewer, the searchable name inside those 52; keep caveats on the first screen rather
+  than deflating the title).
+- **Asymmetric bilingual strategy**: `zh-tw` plays to rank #1–#3 on Taiwan concept/comparison/paper-explainer
+  queries; `en` differentiates from arXiv abstracts by leading with practical breakdown or critical audit angles.
+- **GEO / AI Overview readiness**: under key definitional or comparison H2s (`X 是什麼`, `X vs Y`), open with a
+  self-contained 40–60 word direct answer before diving into details.
+- Contextual internal links (`plans/<slug>/links.json`), **Topic Cluster registration** (`data/clusters.yaml` for
+  automatic bidirectional links), `scripts/link_graph.py` orphan audit, and descriptive alt text.
+- If the post's `appendix` has `spinoff_candidate: true` for a standalone evergreen concept, add it to `seo/plan.md` G1.
 
 Always, with no tool but the network (recipe in `references/gsc-recipes.md`):
 

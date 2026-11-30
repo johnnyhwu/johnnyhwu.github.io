@@ -176,12 +176,10 @@ on 300 pages, alt text, CLS 0, 404/301 behaviour, sitemap in both languages.
 - 25 of 75 had none; 19 linked. Left: clam, erl, intent-sim, mrag, table-rag (no source) and
   cerebras-rag (a blog post, maybe misfiled in paper-intro). `validate_plan.py` now errors on it.
 
-### F3. About page and author identity. `decide`
-- `/about/` is a 404 (menu entry commented out); JSON-LD `publisher` is an Organization named after a
-  person; Person has no `sameAs`; the empty `/en/authors/` is in the sitemap.
-- The site publishes several LLM-assisted, machine-translated posts a week, which is what Google's
-  scaled-content policy looks at. An About page that says who writes it and how posts are produced,
-  plus `sameAs` links, is the strongest trust signal still missing. Needs the author's own words.
+### F3. About page and author identity. `done` (2026-11-30)
+- Added bilingual `/about/` pages (`content/about/index.zh-tw.md`, `index.en.md`), enabled the About menu entry in
+  both languages, and added a `Person` JSON-LD block with `sameAs` links in `layouts/partials/head/link.html`
+  (driven by `[author] sameAs` in `config/_default/params.toml`).
 
 ### F4. Large image previews. `done` (this PR) / covers `todo`
 - Added `max-image-preview:large` site-wide (`layouts/partials/head/link.html`).
@@ -231,11 +229,12 @@ monthly `site` row asks about the top one.
 | 2026-11-23 | long-horizon agents | autocomplete (en): "long horizon agents", "… meaning", "… benchmark", "long horizon agentic tasks"; site demand only for `plan-and-act`'s title | `paper-intro/skill-state` | `decide` |
 | 2026-11-27 | temporal grounding | autocomplete (tw + en): "temporal grounding meaning", "what is temporal grounding", "temporal grounding video llm", "video temporal grounding benchmark/survey"; site has no explainer page (GSC check skipped) | `paper-intro/videojev` | `decide` |
 
-### G2. Link-back queue. `todo`
+### G2. Link-back queue. `doing` (2026-11-30: bidirectional cluster links automated via `data/clusters.yaml` + `layouts/_partials/related.html`)
 
-Links from live posts to newer ones, listed in publish PRs ("could link back here") and never added.
-Shipped monthly in one batch PR (`seo` skill, site-wide analysis). None of the sources below has a
-plan, so each is a one-sentence hand edit in both languages.
+All 7 major topic clusters (covering every post below) now automatically cross-link bidirectionally via
+`data/clusters.yaml` and `layouts/_partials/related.html`, eliminating orphan pages without hand-editing old
+posts. Audit coverage anytime with `python3 .agents/skills/seo/scripts/link_graph.py`. Inline contextual
+link-backs below remain optional for high-priority pages during monthly batches.
 
 | From (source post) | To | Listed in |
 |---|---|---|

@@ -175,10 +175,15 @@ get wrong:
     are its top earners; whether the name causes that is not proven.
   - **The hook is a tension, in the reader's terms.** Find the one claim the
     article spends most of its length on (a common assumption it overturns,
-    a claim vs. what was verified, a concrete before/after) and state it so
-    it makes sense *without* the article. A question works when the article
-    answers it honestly; don't promise more than the article's own verdict
-    (a post that ends "low research value" must not read like a breakthrough).
+    a concrete before/after, a practical engineering trade-off) and state it so
+    it makes sense *without* the article. Keep caveats on the first screen
+    rather than deflating the title into a defensive peer-review footnote;
+    a question works when the article answers it honestly, and never promise
+    more than the article's own verdict.
+  - **Asymmetric bilingual positioning:** `zh-tw` titles compete to win #1–#3 on
+    Taiwan concept and paper-explainer queries; `en` titles should differentiate
+    against arXiv abstracts by emphasizing practical breakdown or critical audit
+    rather than repeating the paper's subtitle.
   - **No insider vocabulary, no bare numbers.** Terms the article itself
     defines ("evolve points", "OOD", "ablation") and deltas with no object
     ("2.3 fewer, 3.3 more") mean nothing in a feed. A number earns a place
@@ -250,6 +255,13 @@ at publish time so it doesn't pile up:
    too, with the anchor text translated naturally.
 6. It's fine — and expected — for a post about a genuinely novel topic to
    end up with few or zero such links; don't invent connections.
+7. **Topic Cluster automatic bidirectional links (`data/clusters.yaml`).** In
+   addition to contextual inline links via `plans/<slug>/links.json`, add the
+   new `<section>/<slug>` to its matching cluster in `data/clusters.yaml` (if
+   one applies). `layouts/_partials/related.html` automatically renders
+   bidirectional "In This Topic Cluster" / 「同主題延伸閱讀」 links across all
+   sibling posts in that cluster—eliminating orphan pages without hand-editing
+   old markdown files.
 
 **Mind the path.** A link to a post in the *same* section is `../<slug>/`;
 a link to a post in another section is `../../<section>/<slug>/` (from a

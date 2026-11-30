@@ -163,13 +163,17 @@ Each skill's "hard rules" section has the detail; these are the ones that hold e
 ## SEO is part of publishing, without being asked
 
 Any session that publishes, retitles or fixes a post runs the **`seo`** skill (`.agents/skills/seo/`):
-checks before writing (Step 3, phase P1), follow-up rows after publishing (Step 4). Its state lives in `seo/` (committed; start at
+checks before writing (Step 3, phase P1), cluster registration (`data/clusters.yaml`) and follow-up rows after publishing (Step 4). Its state lives in `seo/` (committed; start at
 `seo/followups.md`). A `SessionStart` hook (`.agents/hooks.json`) injects follow-ups that are due; mention them to the user,
-and let the skill say when to run them.
+and let the skill say when to run them. Use `.agents/skills/seo/scripts/link_graph.py` to audit orphan pages and cluster coverage.
 
-The GSC checks need the owner's local `gsc` MCP server (`.agents/plugins/gsc/mcp_config.json`, OAuth client in
-`~/.config/gsc/`). The skill's preflight says how to tell whether it is there. In a cloud VM it is not:
+The GSC checks need the owner's local `gsc` MCP server (`.agents/plugins/gsc/mcp_config.json`, using either a durable
+Service Account JSON at `~/.config/gsc/service-account.json` or OAuth client in `~/.config/gsc/client_secrets.json`).
+The skill's preflight says how to tell whether it is there. In a cloud VM it is not:
 skip those steps, still do the tool-free ones, and tell the user at the end what you skipped.
+
+When a paper post's `appendix` covers a standalone evergreen concept with search demand (`spinoff_candidate: true`),
+record it in `seo/plan.md` G1 as a future `ai-concept` post instead of letting valuable concept explainers stay buried.
 
 ## Working with PRs
 

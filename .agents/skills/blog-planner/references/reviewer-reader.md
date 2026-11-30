@@ -37,6 +37,8 @@ order:
 3. Headings only: write the route you expect, one line per heading. Then say where the body surprised you.
 4. Read it all. Note every place you got lost, stalled, or would stop reading.
 5. Write the 3 things you would tell a friend you learned, in your own words, and the 1 thing you will remember.
+6. Bounce-point check: name the exact 1 or 2 block ids where your attention dropped most or where you felt tempted
+   to close the tab or skim past, and say why in one sentence each.
 
 Check for these problems and report each one you find with a quote:
 - a term, symbol or acronym used before it is explained (outside the list above), or reintroduced late with no reminder
@@ -67,6 +69,7 @@ Write your result as JSON to <RESULT_PATH> with exactly this shape:
   "verdict": "approve" | "revise",
   "title_guess": "...", "click": "yes|maybe|no", "first_screen": "...",
   "route_guess": ["..."], "learned": ["...","...","..."], "remember": "...",
+  "bounce_points": [{"block_id": "s3.b2", "reason": "..."}],
   "findings": [
     {"id": "R<round>-1", "severity": "blocker|major|minor", "category": "term|example|formula|structure|flow|opening|ending|visual|language|style",
      "block_ids": ["s3.b2"], "quote": "<the exact words>", "problem": "...", "suggestion": "..."}
