@@ -23,29 +23,30 @@ sizes. Write a new script and never reuse any of the three's palette, type pairi
 
 | | |
 |---|---|
-| Canvas | Design on a **1200x630 logical** canvas, draw at **3x** and downsample (LANCZOS) to a **1800x945** PNG. Link previews want about 1.9:1, and 1.5x keeps lines crisp on high-DPI screens. |
-| Output | `featured-image.png` in the post's page bundle. Never put the philosophy `.md` in the bundle: Hugo would treat it as a content file. |
+| Canvas | Design on a **1200x630 logical** canvas, draw at **3x** and downsample (LANCZOS) to **1800x945** (PNG or WebP). Link previews want about 1.9:1, and 1.5x keeps lines crisp on high-DPI screens. Keep file weight under **250 KB** (use `check_cover.py --webp` when a PNG is heavy) to protect mobile LCP. |
+| Output | `featured-image.png` (or `featured-image.webp` if both language files set `featuredImage: "featured-image.webp"`) in the post's page bundle. Never put the philosophy `.md` in the bundle: Hugo would treat it as a content file. |
 | Text language | **English only.** One image serves both `index.en.md` and `index.zh-tw.md`, and the bundled fonts have no CJK glyphs. |
-| Legibility | 60px margin on all four sides (the bottom edge too: text baselines stay above y=570 on the 630px canvas); nothing touches, overlaps or leaves the canvas. The leftmost 40% stays calm near the top because list pages crop covers. |
-| Minimum sizes (logical px, 1200x630) | Title **100px or larger** (wide display faces); every label a reader is meant to read **13px or larger**; at most one line of fine print at 12px. Hairlines 1.5px or thicker, shapes big enough that a node or bar is still recognisable at 300px wide. Small type was the most common complaint about the first Ctx2Skill cover (10.5px labels looked fine on the 1000px preview and were too small in the feed). |
+| Legibility & minimalism | 60px margin on all four sides (bottom edge too: text baselines stay above y=570 on the 630px canvas); nothing touches, overlaps or leaves the canvas. **Poster, not Figure 2:** at most 1 central metaphor and 3–5 large visual elements—avoid dense multi-panel diagrams, micro-labels, and `SCHEMATIC` fine print. The leftmost 40% stays calm near the top because list pages crop covers. |
+| Minimum sizes (logical px, 1200x630) | Title **100px or larger** (wide display faces); every label a reader is meant to read **15px or larger** (so it survives a 300px feed thumbnail). Hairlines 2px or thicker, shapes big enough that a node or bar is still recognisable at 300px wide. |
 | Fonts | Only the files in `canvas-design/canvas-fonts/`. |
-| Honesty | Labels use only terms and numbers the article contains. Anything drawn that is not paper data (a schematic scatter, say) says so on the image ("ILLUSTRATIVE"). |
+| Honesty | Labels use only terms and numbers the article contains. Never invent a statistic, logo, or venue. |
 
-## What must differ from existing covers (the part you design)
+## Cohesive Visual System by Topic Cluster (instead of random palette roulette)
 
-Before drawing, read `generated-covers.md` as it is on `origin/main` (a branch's copy is stale once other posts
-land), the register of palettes, type pairings and compositions already used. If the table is not enough, have a subagent look at one or two of the covers it lists (they are
-`content/posts/*/*/featured-image.png`) and describe them; it can also tell you how a new draft compares.
-Then choose, on purpose, a combination none of them uses, and add a row for yours to the register when done:
+Every hue and font in `canvas-fonts/` has already been used at least once (`generated-covers.md`). Rather than forcing
+awkward random colour pairings just to avoid repeating, pick a **cohesive editorial palette family matched to the post's
+topic cluster**, and vary the **visual metaphor and composition** per post so covers feel like one recognizable publication:
 
-- **Palette family.** Dark and luminous, light paper with flat spot colour, blueprint, two-colour risograph,
-  warm earth tones, monochrome with one accent... Pick a different background tone *and* a different accent hue
-  than the previous generated covers.
-- **Type pairing.** A different display face and annotation face (e.g. a condensed grotesque with a mono, a
-  serif with a sans, a geometric sans alone). Don't default to the last cover's pair.
-- **Composition.** Centred, grid/poster, diagonal, tall column, split panels, a single large object... and a
-  different drawing technique (line work, flat shapes, dot fields, halftone, stacked bars).
-- **Metaphor.** Drawn from this article's one central mechanism, as below.
+| Topic Cluster | Recommended Palette Family | Display + Mono Pairing Ideas |
+|---|---|---|
+| Agent Memory & Context | Warm dark slate / charcoal + amber or electric cyan accent | `Instrument Sans` / `IBM Plex Serif` + `JetBrains Mono` |
+| Agent Execution & Skills | Warm ivory / limestone + deep ink + vermilion or forest teal accent | `Lora Bold` / `Bricolage Grotesque` + `Red Hat Mono` |
+| Video & Multimodal (VLM) | Sunlit warm paper or deep midnight indigo + saturated teal / coral accent | `Young Serif` / `Lora Bold` + `DM Mono` |
+| RAG & Retrieval | Deep olive or warm kraft + chalk ink + tangerine accent | `Crimson Pro Bold` / `Outfit Bold` + `IBM Plex Mono` |
+| Training, Alignment & Systems | Cool off-white / pale slate + navy ink + signal orange or emerald accent | `Work Sans Bold` / `Geist Mono Bold` + `DM Mono` |
+
+Still check `generated-covers.md` on `origin/main` so two adjacent posts don't share the exact same layout and add your
+row when done.
 
 ## How to find the idea
 
@@ -85,7 +86,10 @@ uv run python render.py <scratch dir>    # writes featured-image.png and a 1000p
    enlarge it or remove it, because fewer, bigger elements beat many small ones.
 3. Refine instead of adding. If it feels unfinished, make what is already there crisper (spacing, opacity,
    alignment) rather than adding shapes. `canvas-design`'s own final step says the same.
-4. Run `uv run python .agents/skills/hugo-publisher/scripts/check_cover.py <png>` for size and margins.
+4. Run `uv run python .agents/skills/hugo-publisher/scripts/check_cover.py <png> --thumb <scratch>/thumb-300.jpg` for
+   size, margins, file weight (< 250 KB), and a real **300px feed thumbnail**. Glance at `thumb-300.jpg` for 2 seconds
+   (squint test): if the single focal metaphor or title isn't immediately legible, simplify before shipping. Pass
+   `--webp` if the PNG exceeds 250 KB.
 5. Copy the PNG into the bundle as `featured-image.png`, set `featuredImage: "featured-image.png"` in both
    language files, and re-run `verify_post.py`.
 

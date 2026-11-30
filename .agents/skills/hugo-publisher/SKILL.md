@@ -71,13 +71,15 @@ For a topic `<Topic>` with slug `<slug>`:
    subagent that reports text. The width rule (never below 75%) is applied by the renderer; note each applied width
    for the PR.
 
-3. **Make the cover** with `canvas-design` per `references/featured-image.md`, from `meta.cover_brief`. Re-read
-   `references/generated-covers.md` **as it is on `origin/main`** first (palettes and fonts already taken), add a
-   row for the new cover when done, and run `scripts/check_cover.py`. Put `featured-image.png` in the bundle.
-   (Unless the topic ships a real cover: `AI-Research/.../assets/images/feature-image.*`, then use that.)
+3. **Make the cover** with `canvas-design` per `references/featured-image.md`, from `meta.cover_brief` using the
+   topic-cluster palette system and minimal poster rules (1 metaphor, <= 3–5 large elements). Check
+   `references/generated-covers.md` **as it is on `origin/main`**, add a row for the new cover when done, and run
+   `scripts/check_cover.py <png> --thumb <scratch>/thumb-300.jpg` (pass `--webp` if > 250 KB). Put
+   `featured-image.png` (or `.webp`) in the bundle. (Unless the topic ships a real cover:
+   `AI-Research/.../assets/images/feature-image.*`, then use that.)
 
-4. **Internal links.** Find related posts by tag and by concept (`references/hugo-conventions.md`, "Internal
-   linking to related posts"; mind the `../slug/` versus `../../section/slug/` path rule), then write
+4. **Internal links & Topic Cluster.** Find related posts by tag and by concept (`references/hugo-conventions.md`,
+   "Internal linking to related posts"; mind the `../slug/` versus `../../section/slug/` path rule), then write
    `plans/<slug>/links.json`, an overlay applied while rendering (the plan itself stays untouched):
 
    ```json
@@ -85,8 +87,10 @@ For a topic `<Topic>` with slug `<slug>`:
    ```
 
    `zh` / `en` are the exact words in that block to link (first occurrence). An entry that cannot apply fails
-   the render loudly. Links to posts that do not exist yet follow the forward-link rule in the conventions. List
-   up to three posts that could link *back* in the PR; do not edit them.
+   the render loudly. Links to posts that do not exist yet follow the forward-link rule in the conventions.
+   **Also add `<section>/<slug>` to its matching cluster in `data/clusters.yaml`** (if one applies) so
+   `layouts/_partials/related.html` automatically creates bidirectional cluster links across all sibling posts.
+   List up to three posts that could add inline links *back* in the PR; do not edit them.
 
 5. **Render.**
 

@@ -25,11 +25,19 @@ Every later decision is checked against that promise.
   characters of the English title (`hugo-publisher/references/hugo-conventions.md`, "SEO checklist for front
   matter", has the title self-test: cover the post, read only the title; can you say what it is about and why you'd
   care?). Each language gets its own native title and description.
-- **The hook is a tension in the reader's terms**: the one claim the post spends most of its length on, a common
-  assumption it overturns, a concrete before/after. Do not promise more than the article's own verdict. A question
-  works only if the article answers it honestly.
-- Write 3 candidates into `title_alts`; the skeleton brief shows them to the author.
-- Use the vocabulary readers actually type (from the GSC check) where it reads naturally.
+- **Keep tension in the title; put caveats on the first screen.** Do not deflate a title into a defensive peer-review
+  footnote ("Method X: Claims Y, Though Actually Z"). Honesty belongs in the opening screen and caveat callout; the
+  title's job is to create a truthful curiosity gap that matches the reader's intent without overclaiming.
+- **Three-axis `title_alts` + simulated SERP pick.** Write 3 genuinely different candidates into `title_alts`:
+  1. **Search-direct**: matches exact lookup intent ("X 是什麼", "X 論文解析", "X vs Y").
+  2. **Counter-intuitive tension**: highlights a surprising before/after or overturned assumption.
+  3. **Practitioner value**: states what problem it solves or what trade-off an engineer actually cares about.
+  In P2 (skeleton), you may run a quick simulated SERP pick (placing the 3 candidates next to the paper's arXiv title
+  and 2 generic blog titles) to verify which one actually wins the click.
+- **Description = second headline, not a compressed abstract.** State the concrete value of clicking *this* page over
+  reading the arXiv abstract (e.g., worked example, honest benchmark breakdown, or code/intuition). Avoid repeating
+  the title's exact nouns verbatim.
+- Use the vocabulary readers actually type (from the GSC / `suggest.py` check) where it reads naturally.
 - **Every number in the title, description and first screen must make sense to a stranger who has read nothing
   else.** A bare "chance is 25%" next to "a two-way choice" reads as a contradiction; say what the number counts.
 
@@ -43,16 +51,23 @@ Every later decision is checked against that promise.
 
 ### Follow (the mindmap)
 
-- **Pick one through-line** and let every section serve it. Common spines: problem -> idea -> mechanism ->
-  evidence -> where it breaks -> what to take away; or claim -> why you might doubt it -> what the evidence says.
-- **Thread one running example** (a concrete task, one worked case) through the mechanism sections instead of
-  introducing a new toy each time. If the paper has one, use it; otherwise make one and mark it `editorial`.
+- **Pick one through-line matched to the story** (don't default to the same textbook template every time):
+  - *Detective audit*: headline claim -> why you might doubt it -> peeling back the layers -> what actually holds up.
+  - *Problem-vs-solution showdown*: where existing systems break -> the core mechanism -> side-by-side proof -> trade-offs.
+  - *Decision guide*: when to use this vs. alternatives -> how it works under the hood -> failure modes -> what to adopt.
+  - *Classic walkthrough*: problem -> idea -> mechanism -> evidence -> where it breaks -> what to take away.
+- **Concrete-first walkthrough before any formula or general architecture.** Before introducing symbols or equations in
+  a mechanism section, trace ONE concrete input end-to-end in 3–5 plain sentences (zero Greek letters) so the reader
+  has a mental movie first. Then zoom into the math and thread that same running example through the rest of the post.
+- **Cognitive-load budget (`validate_plan.py` checks this).** Aim for **at most 3 new glossary terms in any single
+  block** and **at most 3 new terms on the first screen (`s1`)**. Keep `main + support` crisp (~2,000–3,000 zh chars)
+  and push derivations, config tables, and tangents into `fold` or `appendix`.
 - **Signposts**: open each major section with its point, tied to the question it answers. A closing recap
   (`purpose: recap`) only where the section is long or turns on a subtle point, and only if it adds the
   consequence or the link onward; never a 「小結：」 label, never a restatement (`style.md` §1).
-- A `mindmap` or `flow` diagram near the top is worth it only when the post has a real structure to show (three
-  parts, a loop); do not draw a diagram of a list. A `flow` of more than about four nodes uses `direction: TD`:
-  left-to-right shrinks the labels below readable on a phone.
+- **One clean schematic when the paper's diagram is dense.** A `mindmap` or `flow` diagram (4–6 nodes, `direction: TD`
+  for phone legibility) near the top is high-value whenever the paper's architecture figure is cluttered or missing;
+  do not draw a diagram of a flat list.
 - **Informative headings** that state the point ("整張圖會傷害，局部子圖才有效") rather than label it ("實驗二").
   No numbers (the theme numbers headings). Keep hierarchy contiguous; a section past about five paragraphs or two
   sub-ideas gets H3s.

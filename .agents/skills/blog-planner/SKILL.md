@@ -35,9 +35,12 @@ ledger**: detail is moved, folded and re-ordered, never deleted, and a script ca
    | Expression | rewording, transitions, analogies, a running example, intuition before a formula, splitting or merging paragraphs, prose -> table or diagram | change, but mark what you add as `origin: editorial` |
    | Substance | claims, numbers, limitations, the Writer's "我的推測" / "論文沒有說" labels, their strength | **never change or delete**; only move or demote |
 
-3. **Never delete a detail; demote it.** Every knowledge line of `article.md` lands in a block somewhere
-   (`main`, `support`, `fold` or `appendix`). A limitation that changes how a result should be read stays in the
-   main line, or, if folded, is flagged to the author in `decisions[]`.
+3. **Never delete a detail; demote it (or spin off evergreen concept appendices).** Every knowledge line of `article.md`
+   lands in a block somewhere (`main`, `support`, `fold` or `appendix`). A limitation that changes how a result should
+   be read stays in the main line, or, if folded, is flagged to the author in `decisions[]`. To keep the main line
+   scannable (target ~2,000–3,000 zh chars / 6–8 min read), push proofs, configs and deep tangents into `fold` or
+   `appendix`. When an `appendix` covers a standalone evergreen concept with search demand (e.g. from P1 `suggest.py`),
+   mark that outline node `spinoff_candidate: true` so Step 4 logs it in `seo/plan.md` G1 as a future `ai-concept` post.
 
 4. **Doubt is the only reason to leave something out or reword it.** If something in `article.md` looks wrong or
    unclear, do not fix it from outside knowledge and do not go back to Step 2: leave it out or say it more

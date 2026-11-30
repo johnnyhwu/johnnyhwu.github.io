@@ -34,6 +34,14 @@ bundle = false
   link = "https://www.linkedin.com/in/johnnyhwu/"
   avatar = "/images/avatar.png"
   gravatarEmail = ""
+  sameAs = [
+    "https://www.linkedin.com/in/johnnyhwu/",
+    "https://github.com/johnnyhwu",
+    "https://www.instagram.com/datasciocean/",
+    "https://www.youtube.com/channel/UCKzu0kgUsffUddIORpQFGtQ",
+    "https://open.spotify.com/show/2Y6mMugTfa8svrDaU4XmoA",
+    "https://podcasts.apple.com/us/podcast/datasci-ocean/id6816790612"
+  ]
 
 [image]
   # cache remote images for better optimisations
@@ -490,6 +498,8 @@ bundle = false
   # alternateName = ["Hugo DoIt"]
 
 # Analytics config
+# Recommended privacy-friendly, cookie-free option: Cloudflare Web Analytics (free).
+# To enable: set `enable = true` below and paste your Cloudflare Beacon token into `[analytics.cloudflare] token`.
 [analytics]
   enable = false
   # Google Analytics

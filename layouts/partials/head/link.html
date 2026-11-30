@@ -77,3 +77,18 @@
 {{- /* Let Google show a large cover thumbnail in results and Discover. Google merges this with the theme's
        <meta name="robots" content="noodp"> in baseof.html (multiple robots tags are combined). */ -}}
 <meta name="robots" content="max-image-preview:large">
+
+{{- /* Author Person identity with sameAs links (E-E-A-T signal across home, about, and post pages). */ -}}
+{{- with .Site.Params.author -}}
+    {{- if .sameAs -}}
+        {{- $person := dict
+            "@context" "https://schema.org"
+            "@type" "Person"
+            "@id" (printf "%s#author" $.Site.Home.Permalink)
+            "name" .name
+            "url" (printf "%sabout/" $.Site.Home.Permalink)
+            "sameAs" .sameAs
+        -}}
+        <script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
+    {{- end -}}
+{{- end -}}

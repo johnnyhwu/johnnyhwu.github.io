@@ -37,8 +37,10 @@ The procedure is in the `seo` skill (`.agents/skills/seo/`); this directory hold
 
 ## Data source
 
-GSC through the `gsc` MCP server (configured in `.agents/plugins/gsc/mcp_config.json`, OAuth, read-oriented use only;
-`GSC_ALLOW_DESTRUCTIVE` stays unset).
+GSC through the `gsc` MCP server (configured in `.agents/plugins/gsc/mcp_config.json`, read-oriented use only;
+`GSC_ALLOW_DESTRUCTIVE` stays unset). Prefer a Google Cloud Service Account JSON (`~/.config/gsc/service-account.json`,
+no 7-day OAuth Testing-mode expiry; setup in `.agents/plugins/gsc/README.md`) over OAuth `client_secrets.json`.
+Offline link-graph audits run via `python3 .agents/skills/seo/scripts/link_graph.py`.
 
 - Property used for analysis: `sc-domain:datasciocean.com` (whole site).
   `https://datasciocean.com/` is the URL-prefix twin, used for URL Inspection.
