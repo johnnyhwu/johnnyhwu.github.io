@@ -20,3 +20,6 @@ theme = "DoIt"
 
 # themes directory
 themesDir = "themes"
+
+# ignore local git worktrees
+ignoreFiles = ["\\.worktrees"]
