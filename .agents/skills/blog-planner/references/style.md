@@ -40,14 +40,16 @@ Cut the phrase and lead with the content.
 
 | Pattern | zh examples | en examples |
 |---|---|---|
-| Announcing instead of saying | 先講結論、一句話總結、簡單來說、換句話說、說白了、總的來說、綜上所述 | In summary, In other words, Simply put, The bottom line |
-| Throat-clearing / steering | 先退一步看、值得注意的是、值得一提的是、順帶一提、不難發現、讓我們來看看 | It's worth noting, Let's take a step back, Here's the thing |
+| Announcing instead of saying | 先講結論、一句話總結、簡單來說、換句話說、換言之、說白了、總的來說、綜上所述、歸根結底 | In summary, In other words, Simply put, In essence, The bottom line |
+| Throat-clearing / steering | 先退一步看、值得注意的是、值得一提的是、不容忽視、顯而易見、順帶一提、不難發現、讓我們來看看 | It's worth noting, Needless to say, Let's take a step back, Here's the thing |
 | Narrating the reading | 看完數字，回頭評估、如前所述、正如前面提到 | As mentioned, Now that we've seen, We'll look at |
+| Translationese / stiff verbs | 進行比較／評估／訓練（直接寫比較、跑評測、訓練）、提供了一種、展現了、實現了、透過…的方式來…、在這樣的背景下 | serves as a, stands out as, leverages, utilizes |
 | Inflation | 至關重要、扮演著關鍵角色、劃時代、革命性、顛覆、無縫 | pivotal, crucial, landscape, game-changer, a testament to |
 | Manufactured contrast | 不是 X，而是 Y (more than about twice a post) | not X, but Y; isn't X; it's Y |
 | Colon reveal / slogan | 結果：一句話。代價：一句話。 | The result: alignment. The cost: trust. |
 | Dash glue | —— between clauses | — between clauses |
 | Question then instant answer | **統計上站得住嗎？** 下表… (once is a signpost; as a habit it is a template) | So does it hold up? Yes. |
+| Stacked parenthetical glosses | 同一段塞三個以上 `**詞**（長解釋）`（首屏先講白話、把術語延後到機制段再介紹，或拆成獨立短句） | 3+ long `(...)` glosses in one paragraph; use plain words first and defer the term |
 | Parenthetical hedge | （原文語氣為「可能」） after every sentence | (arguably…), (and, increasingly, …) |
 
 A paper's hedge must survive, but say it inside the sentence once ("論文作者推測…", "the authors suggest…") instead
@@ -79,12 +81,17 @@ How often they appear is expression:
 
 ## 5. Rhythm and register
 
-- Vary sentence length. Three sentences of the same shape in a row (「X 是…。Y 是…。Z 是…。」) is a template.
+- **Write like an engineer explaining a paper to a smart friend**, not a textbook or press release. Vary sentence
+  length: after a dense mechanism sentence, land a short breather sentence (under ~12 zh chars or ~8 en words) so the
+  reader's brain can catch up. Three sentences of the same shape in a row (「X 是…。Y 是…。Z 是…。」) is a template.
+- **Concrete second-person scenes, never clickbait steering**: 「假設你丟給模型一支 20 分鐘的影片…」 builds a mental
+  picture; 「接下來帶你一探究竟」 is AI filler.
 - The post may have a stance; the review section usually does. State it plainly once, with its reason, instead of
   every paragraph landing at the same polished confidence.
-- Concrete verbs and actors: 「agent 把 500 筆結果全讀進上下文」, not 「造成上下文負擔」.
+- Concrete verbs and actors: 「agent 把 500 筆結果全讀進上下文」, not 「造成上下文負擔」; 「跑評測」「比對分數」, not
+  「進行評估」「進行比較」.
 
-## 6. Before and after (from the Is-Bash-All-You-Need post)
+## 6. Before and after (from real site posts)
 
 | Before | Why | After |
 |---|---|---|
@@ -92,6 +99,7 @@ How often they appear is expression:
 | 看完數字，回頭評估這份證據。整體來說，這是一篇有用但結論要打折的實證比較… | narrating the reading, then the fourth restatement of the verdict | open on the first concrete strength or weakness |
 | 優點有四個： | count announced | (drop; the list follows) |
 | 一句話總結：**這是一份「方向可用、幅度不可直接搬」的實證比較。** | announcing; the callout's own title already says it | (cut the sentence) |
+| 每題平均**前向**（把輸入送進模型算一遍）時間要 144.9 秒…讀出**隱藏狀態**（模型整理出來的特徵向量），交給共用**打分頭**（專門輸出分數的計分層）算分數。 | stacked parenthetical definitions on the first screen; reads like an inline glossary dump | 每題平均要算 144.9 秒，VideoJev 只要 1.12 秒。差別在於它不逐字寫答案，而是把選項一次掃過、直接幫每個候選打分。（「隱藏狀態」「打分頭」留到架構段再介紹） |
 
 ## 7. Self-check (adapted from unslop's rubric)
 

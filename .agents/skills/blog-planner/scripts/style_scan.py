@@ -19,21 +19,24 @@ import plan_lib as L  # noqa: E402
 ZH = {
     "recap_label": re.compile(r"^\s*(\*\*)?(小結|總結|一句話總結|重點整理|結論)(\*\*)?\s*[：:]"),
     "scaffold": ["先講結論", "一句話總結", "一句話來說", "順帶一提", "先退一步", "值得注意的是", "值得一提的是",
-                 "不難發現", "總的來說", "綜上所述", "總而言之", "簡單來說", "換句話說", "說白了", "讓我們",
-                 "我們來看看", "接下來我們", "下面我們", "本文將", "本節將", "如前所述", "正如前面提到",
-                 "毫無疑問", "不可否認", "至關重要", "扮演著", "賦能", "劃時代", "革命性", "無縫",
-                 "深入探討", "一探究竟", "帶你", "看完數字", "回頭評估"],
+                 "不難發現", "總的來說", "綜上所述", "總而言之", "簡單來說", "換句話說", "換言之", "說白了",
+                 "歸根結底", "顯而易見", "不容忽視", "在這樣的背景下", "讓我們", "我們來看看", "接下來我們",
+                 "下面我們", "本文將", "本節將", "如前所述", "正如前面提到", "毫無疑問", "不可否認", "至關重要",
+                 "扮演著", "賦能", "劃時代", "革命性", "無縫", "深入探討", "一探究竟", "帶你", "看完數字",
+                 "回頭評估"],
     "contrast": re.compile(r"不是[^，。；！？\n]{1,24}[，,]\s*而是|不只是[^，。；\n]{1,24}[，,]\s*更是"),
     "count_decl": re.compile(r"(有|分成|包括|分為)[一二三四五六七八九十兩\d]+(個|點|項|種|件|條)[^。\n]{0,6}[：:]"),
     "labels": re.compile(r"我的推論|我的推測|論文作者|論文未說明|論文沒有說明|論文沒說|一般知識|自編例子|原文語氣"),
     "route": re.compile(r"(先看|先講|首先).{0,60}(再看|接著|然後).{0,60}(最後|最終)"),
+    "paren_gloss": re.compile(r"（[^）\n]{8,}）"),
     "dash": "——",
 }
 EN = {
     "recap_label": re.compile(r"^\s*(\*\*)?(In short|Recap|Summary|In summary|Takeaway|Bottom line|The short version)"
                               r"(\*\*)?\s*:", re.I),
     "scaffold": ["in summary", "to summarize", "in conclusion", "in other words", "to put it simply", "simply put",
-                 "it's worth noting", "it is worth noting", "worth mentioning", "let's ", "let us ", "here's the thing",
+                 "in essence", "it's worth noting", "it is worth noting", "worth mentioning", "needless to say",
+                 "it goes without saying", "stands out as", "serves as a", "let's ", "let us ", "here's the thing",
                  "bottom line", "at its core", "when it comes to", "a testament", "delve", "pivotal", "landscape",
                  "seamless", "unlock", "game-changer", "game changer", "plays a key role", "plays a crucial role",
                  "first things first", "spoiler", "plot twist", "we'll look at", "we will look at", "as mentioned",
@@ -44,6 +47,7 @@ EN = {
     "labels": re.compile(r"my inference|my guess|the paper does not say|the paper doesn't say|general knowledge|"
                          r"made-up example|the paper's authors", re.I),
     "route": re.compile(r"\b(first|we start)\b.{0,80}\b(then|next)\b.{0,80}\b(finally|last)\b", re.I),
+    "paren_gloss": re.compile(r"\([^)\n]{25,}\)"),
     "dash": "—",
 }
 BOLD_LEAD_RE = re.compile(r"^\s*\*\*[^*]{1,40}\*\*\s*[：:]")
@@ -98,6 +102,12 @@ def scan(plan, lang):
         if n >= 3:
             out.append(f"style: {b['id']}: {n} voice/source labels in one block; label the block once, or gather the "
                        "inferences into one labelled callout (style.md §4)")
+    for b in order:
+        if b.get("type") == "paragraph":
+            n = len(P["paren_gloss"].findall(b.get("text", "")))
+            if n >= 3:
+                out.append(f"style: {b['id']}: {n} long parenthetical asides in one paragraph; use plain words first "
+                           "and defer jargon instead of stacking inline definitions (style.md §2)")
     if order:
         top = order[0].get("section")
         for b, s in prose:

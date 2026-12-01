@@ -215,6 +215,26 @@ class TestValidate(Base):
         self.assertEqual(code, 1)
         self.assertIn("numbers differ", out)
 
+    def test_style_scan_catches_stacked_parentheticals(self):
+        import style_scan
+        plan = {
+            "outline": [{"id": "s1", "title": "Intro"}],
+            "blocks": [{
+                "id": "s1.b1", "section": "s1", "type": "paragraph", "layer": "main",
+                "text": "模型做一次**前向**（把輸入送進模型算一遍），讀出**隱藏狀態**（模型在該位置整理出來的特徵向量），交給**打分頭**（接在末端專門輸出分數的計分層）。",
+            }],
+        }
+        ws = style_scan.scan(plan, "zh-tw")
+        self.assertTrue(any("long parenthetical asides" in w for w in ws), ws)
+        clean = {
+            "outline": [{"id": "s1", "title": "Intro"}],
+            "blocks": [{
+                "id": "s1.b1", "section": "s1", "type": "paragraph", "layer": "main",
+                "text": "模型把選項一次掃過，直接幫每個候選打分（不用逐字生成）。",
+            }],
+        }
+        self.assertEqual(style_scan.scan(clean, "zh-tw"), [])
+
 
 class TestNumberTokens(unittest.TestCase):
     def test_figure_label_does_not_swallow_the_next_table_cell(self):

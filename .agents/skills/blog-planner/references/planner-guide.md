@@ -45,6 +45,8 @@ Every later decision is checked against that promise.
 
 - The first screen gives a **reason to read before it asks for effort**: a scenario, a tension, or the verdict plus
   what is surprising about it. No definitions, symbols or setup before that reason exists.
+- **Keep the first screen nearly jargon-free.** Do not pile up `**術語**（長括號解釋）` in paragraph 1 just to satisfy
+  the glossary rule—say the idea in plain words first ("每題要算 144.9 秒", not "每題平均**前向**（把輸入送進模型算一遍）時間要 144.9 秒") and introduce the technical term only when the mechanism section actually needs it (`style.md` §2).
 - If `article.md` opens with the conclusion, keep it, but dress it: say why it matters.
 - No route paragraph that lists the sections ("先看…，再看…，最後…"): the headings and the TOC already do that. If
   the order needs justifying, give the reason for it in one sentence (`style.md` §1).
@@ -113,6 +115,9 @@ Rules of thumb:
 
 ## 4. Expression: what you may do to the sentences
 
+- **Preserve what already reads well in `article.md`.** Newer Step 2 articles may already open with a vivid scenario,
+  a clear analogy, or a clean running example. Keep and polish those instead of flattening their human voice or
+  inventing a competing example; focus Step 3's energy on layering, pacing, jargon budget, and bilingual transcreation.
 - Rewrite for flow and plain words; split long paragraphs (one idea each, point first); merge duplicates (one home
   per explanation); add transitions. Keep the Taiwan Traditional Chinese voice, full-width punctuation and the
   Writer's house style (`AI-Research/.agents/skills/blog-writer/references/writing-style.md`).

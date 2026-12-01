@@ -55,7 +55,8 @@ Check for these problems and report each one you find with a quote:
 - writing that reads as machine-made: announcing instead of saying (「先講結論」「一句話總結」「值得注意的是」), a
   section that ends by restating itself, every section ending the same way, the main verdict repeated section after
   section, who-said-what labels on nearly every sentence, most lists starting with a bold label, a route paragraph
-  that just lists the sections
+  that just lists the sections, stacked parenthetical definitions (`**詞**（長解釋）` piled up in one paragraph instead
+  of plain words first), or stiff translationese (「進行比較」「提供了一種」「在這樣的背景下」)
 
 Severity:
 - blocker: you could not follow, or you would stop reading, or you would walk away with a wrong idea
