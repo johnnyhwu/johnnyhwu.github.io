@@ -47,6 +47,7 @@
     - paper-intro/jev-as-a-judge
     - paper-intro/llm-as-a-verifier
     - paper-intro/chateval
+    - paper-intro/vision-as-a-tool
 
 - id: video-and-multimodal
   title_zh: "多模態與影片理解模型（VLM）"
@@ -57,6 +58,7 @@
     - paper-intro/sketchvlm
     - paper-intro/layernorm-tuning-multi-modal
     - paper-intro/cambrian-1-a-fully-open-vision-centric-exploration-of-multimodal-llms
+    - paper-intro/vision-as-a-tool
 
 - id: rag-and-retrieval
   title_zh: "檢索增強生成（RAG）與長文件搜尋"

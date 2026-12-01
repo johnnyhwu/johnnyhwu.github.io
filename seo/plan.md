@@ -228,6 +228,7 @@ monthly `site` row asks about the top one.
 | 2026-11-23 | ReAct agent | autocomplete (tw): "react agent loop", "… langchain", "… prompt", "react agent vs langgraph", "… vs chain of thought", "… vs planning agent"; GSC 90 days: zero impressions for "react"; the site has no ReAct page | `paper-intro/skill-state` | `decide` |
 | 2026-11-23 | long-horizon agents | autocomplete (en): "long horizon agents", "… meaning", "… benchmark", "long horizon agentic tasks"; site demand only for `plan-and-act`'s title | `paper-intro/skill-state` | `decide` |
 | 2026-11-27 | temporal grounding | autocomplete (tw + en): "temporal grounding meaning", "what is temporal grounding", "temporal grounding video llm", "video temporal grounding benchmark/survey"; site has no explainer page (GSC check skipped) | `paper-intro/videojev` | `decide` |
+| 2026-12-01 | multimodal agent | autocomplete (tw): "multimodal agents meaning", "multimodal agent framework", "multimodal agent benchmark", "multimodal vs multi agent"; site has no explainer page (GSC check skipped) | `paper-intro/vision-as-a-tool` | `decide` |
 
 ### G2. Link-back queue. `doing` (2026-11-30: bidirectional cluster links automated via `data/clusters.yaml` + `layouts/_partials/related.html`)
 
@@ -238,6 +239,7 @@ link-backs below remain optional for high-priority pages during monthly batches.
 
 | From (source post) | To | Listed in |
 |---|---|---|
+| `paper-intro/is-bash-all-you-need` (Unix tools for agents), `paper-intro/sketchvlm` (VLM drawing on images), `ai-concept/harness-engineering` | `paper-intro/vision-as-a-tool` | this PR |
 | `paper-intro/video-deep-research`, `ai-concept/vllm-agentic-serving`, `paper-intro/sparse-upcycling` | `paper-intro/videojev` | PR #111 |
 | `paper-intro/memgpt`, `ai-concept/context-engineering`, `paper-intro/plan-and-act` | `paper-intro/skill-state` | PR #107 |
 | `ai-concept/claude-code`, `ai-concept/context-engineering` | `paper-intro/is-bash-all-you-need` | PR #103 |

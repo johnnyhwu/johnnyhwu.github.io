@@ -1,0 +1,5 @@
+[
+ {"block": "s2b.b1", "zh": "Thinking-with-Images", "en": "Thinking-with-Images", "target": "../sketchvlm/"},
+ {"block": "s3.b3", "zh": "Unix 指令", "en": "Unix commands", "target": "../is-bash-all-you-need/"},
+ {"block": "s6a.b1", "zh": "Claude Code", "en": "Claude Code", "target": "../../ai-concept/claude-code/"}
+]

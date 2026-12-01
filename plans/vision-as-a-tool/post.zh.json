@@ -1,0 +1,3004 @@
+{
+ "schema": "post-plan/1",
+ "source": {
+  "article": "AI-Research/done/published/Vision-as-a-Tool/article.md",
+  "manifest": "AI-Research/done/published/Vision-as-a-Tool/assets/image-manifest.json",
+  "root": "AI-Research"
+ },
+ "meta": {
+  "section": "paper-intro",
+  "slug": "vision-as-a-tool",
+  "tags": [
+   "Vision Language Model",
+   "Single-Agent",
+   "Prompting"
+  ],
+  "title": "Vision-as-a-Tool 論文：agent 看圖寫程式卡在比對，VHarness 用五個視覺工具補上",
+  "title_alts": [
+   "Vision-as-a-Tool 論文解析：VHarness 把「看圖」做成 agent 能呼叫的五個工具",
+   "Agent 截圖寫網頁總是提早收工？VHarness 補上迴圈裡缺的比對者",
+   "不訓練模型也能讓 coding agent 看懂截圖：VHarness 的五個視覺工具與 token 代價",
+   "Vision-as-a-Tool 論文：agent 看圖寫程式卡在比對，VHarness 用五個視覺工具補上"
+  ],
+  "description": "讓 agent 把截圖還原成網頁、SVG 或 3D，最難的是看出哪裡畫錯。VHarness 不訓練任何模型，只用同一個 Gemini 加五份提示詞做成 grep、diff 這類視覺工具：四個模型全面進步，純文字模型也能上場，但輸出 token 變成 2.0 到 6.4 倍。",
+  "reader": {
+   "persona": "對 AI agent、coding agent 或多模態模型有興趣的工程師與學生；知道 AI、LLM、API，用過或聽過 Claude Code 這類寫程式的 agent，但沒讀過這篇論文，也不熟視覺相似度指標",
+   "promise": "讀完能說清楚看圖寫程式的迴圈為什麼卡在「比對」、VHarness 的五個工具各自吃什麼吐什麼、為什麼「把看圖包成有型別的工具」比自由提問有效，以及這套做法的 token 代價與證據缺口",
+   "assumes": [
+    "agent",
+    "token",
+    "prompt",
+    "HTML",
+    "CSS",
+    "JSON",
+    "Claude Code",
+    "Gemini",
+    "Unix",
+    "grep",
+    "diff"
+   ]
+  },
+  "takeaways": [
+   {
+    "id": "t1",
+    "text": "看圖寫程式的迴圈裡，寫程式和渲染都有確定的工具，真正的瓶頸是「比對」：自己看圖受限於自身視力、容易提早收工，既有的外接視覺只看單張圖。VHarness 不訓練任何模型，用同一個 Gemini-3.8-Flash 加五份提示詞做成五個工具，三個看懂目標、兩個負責比對。",
+    "memory_hook": "給寫碼者一組視覺版的 Unix 指令：grep 找東西、diff 比兩張圖"
+   },
+   {
+    "id": "t2",
+    "text": "把看圖包成「有型別的函式」本身就有價值：同一個 Gemini 改成自由提問，只拿到 DINOv2 約四成的提升（Chamfer 約七成），剩下的要靠五個固定工具補上；不過這只在一個模型、一個任務上驗證過。",
+    "memory_hook": "同一雙眼睛，自由提問只拿到四成"
+   },
+   {
+    "id": "t3",
+    "text": "好處是四個模型在三個任務全部進步、3D 最多，純文字模型也能接近能看圖模型單獨作業（50 題）；代價是寫碼者的輸出 token 變成 2.0 到 6.4 倍，輸入 token 與 Gemini 的費用論文沒有報告。",
+    "memory_hook": "品質全面上升，輸出 token 翻 2 到 6 倍"
+   }
+  ],
+  "hook": {
+   "kind": "tension",
+   "text": "目標網頁的文字繞著插圖排成一道圓弧，agent 自己看，卻排成一條直欄還覺得差不多了。寫程式和渲染都有現成工具，迴圈卡在「比對」這一步；VHarness 不訓練任何模型，只把同一個 Gemini 包成五個視覺工具，就讓四個模型全部進步，連看不到圖的模型都能上場。代價是輸出 token 變成 2 到 6 倍，而且「包成工具比自由提問好」只在一組實驗裡驗證過。"
+  },
+  "running_example": {
+   "id": "ex-arc",
+   "desc": "article.md 自編的說明情境：目標網頁的文字繞著插圖排成圓弧（對應論文 Figure 2 第一列），agent 第一版寫成直欄；標題文字為「Summer Sale」。串起 transcribe、grep、inspect、diff、align 的輸出範例與一次執行的七步示意"
+  },
+  "cover_brief": {
+   "metaphor": "一個四段閉環（寫程式 → 渲染 → 比對 → 修改），其中「比對」那一段被放大：兩張並排的版面（左邊文字繞成圓弧、右邊排成直欄）之間有一副外接的鏡片或鏡頭，把差異標出來送回迴圈；鏡片旁邊掛著五個小工具槽",
+   "labels": [
+    {
+     "text": "Vision-as-a-Tool",
+     "ledger": "L4"
+    },
+    {
+     "text": "diff(target, render)",
+     "ledger": "L27"
+    },
+    {
+     "text": "5 visual tools",
+     "ledger": "L20"
+    }
+   ]
+  },
+  "seo": {
+   "queries": [
+    "Vision-as-a-Tool",
+    "VHarness",
+    "visual harness",
+    "multimodal coding agent",
+    "screenshot to code"
+   ],
+   "notes": "本 session 沒有 gsc MCP 工具（~/.config/gsc/ 只有 OAuth client，MCP server 未掛載），GSC 步驟全部略過。suggest.py：台灣自動完成『vision as a tool』直接帶出論文全名『vision as a tool visual harness for multimodal agentic coding』，『VHarness』只撞到通用詞 harness（無語意需求），故標題以 Vision-as-a-Tool 開頭、VHarness 放在 52 字元內。『multimodal agent』有 meaning / framework / benchmark 等需求，但站上沒有對應概念頁，列入 G1 觀察；『截圖轉 html』『screenshot to code agent』無建議。英文『VHarness』同樣只撞到 harness / harness engineering（站上已有 ai-concept/harness-engineering，可內連）。"
+  }
+ },
+ "outline": [
+  {
+   "id": "s1",
+   "title": "不訓練模型，把「看圖」包成五個工具",
+   "role": "hook",
+   "goal": "知道 VHarness 解決的問題、做法、結果與代價，以及兩個要打折的前提",
+   "serves": [
+    "t1",
+    "t2",
+    "t3"
+   ],
+   "children": []
+  },
+  {
+   "id": "s2",
+   "title": "看圖寫程式的迴圈，卡在「比對」這一步",
+   "role": "context",
+   "goal": "說得出四步迴圈為什麼只有比對不確定，以及多模態與純文字 agent 各自卡在哪",
+   "serves": [
+    "t1"
+   ],
+   "children": [
+    {
+     "id": "s2a",
+     "title": "四步迴圈裡唯一不確定的一步",
+     "role": "context",
+     "goal": "看懂三種任務共用的四步迴圈與瓶頸",
+     "serves": [
+      "t1"
+     ],
+     "children": []
+    },
+    {
+     "id": "s2b",
+     "title": "多模態 agent：自己看圖，上限就是自己的視力",
+     "role": "context",
+     "goal": "知道自己看圖會看錯版面、也會提早收工",
+     "serves": [
+      "t1"
+     ],
+     "children": []
+    },
+    {
+     "id": "s2c",
+     "title": "純文字 agent：外接的眼睛只會看單張圖",
+     "role": "context",
+     "goal": "分得出三種外接視覺做法，以及為什麼只有能互比的撐得起迴圈",
+     "serves": [
+      "t1"
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "VHarness 的核心想法：給寫碼者一組視覺版 Unix 指令",
+   "role": "mechanism",
+   "goal": "說得出系統的五個角色與資料怎麼流動",
+   "serves": [
+    "t1"
+   ],
+   "children": []
+  },
+  {
+   "id": "s4",
+   "title": "五個工具：三個看懂目標，兩個負責比對",
+   "role": "mechanism",
+   "goal": "說得出每個工具回答哪個問題、吃什麼、吐什麼",
+   "serves": [
+    "t1",
+    "t2"
+   ],
+   "children": [
+    {
+     "id": "s4a",
+     "title": "先看懂目標：transcribe、grep、inspect 由粗到細",
+     "role": "mechanism",
+     "goal": "看懂骨架、定位、外觀三種輸出與 0 到 1000 的座標",
+     "serves": [
+      "t1"
+     ],
+     "children": []
+    },
+    {
+     "id": "s4b",
+     "title": "渲染之後：diff 找出問題，align 鎖住答案",
+     "role": "mechanism",
+     "goal": "分得出 diff 的兩種輸出格式與 align 的用途",
+     "serves": [
+      "t1"
+     ],
+     "children": []
+    },
+    {
+     "id": "s4c",
+     "title": "一次執行怎麼走：工具沒有固定順序",
+     "role": "mechanism",
+     "goal": "能用圓弧網頁走完一次呼叫順序，並知道為什麼不寫死流程",
+     "serves": [
+      "t1"
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "title": "工具的本體是提示詞：同一個 Gemini，五份說明書",
+   "role": "mechanism",
+   "goal": "說得出「工具」和「直接問模型」差在哪五種約束，以及停止條件的空白",
+   "serves": [
+    "t2",
+    "t3"
+   ],
+   "children": []
+  },
+  {
+   "id": "s6",
+   "title": "實驗：四個模型全部進步，包裝本身也有功勞",
+   "role": "evidence",
+   "goal": "能讀懂主結果、Freestyle 消融的功勞拆解，以及 token 代價",
+   "serves": [
+    "t2",
+    "t3"
+   ],
+   "children": [
+    {
+     "id": "s6a",
+     "title": "實驗設定：三種任務各 100 題，主要看兩個指標",
+     "role": "evidence",
+     "goal": "知道 DINOv2 和 Chamfer 各量什麼",
+     "serves": [
+      "t3"
+     ],
+     "children": []
+    },
+    {
+     "id": "s6b",
+     "title": "主結果：每一格都變好，最弱的模型進步最多",
+     "role": "evidence",
+     "goal": "讀懂精簡版主結果與 GLM-5.2 那一列的讀法",
+     "serves": [
+      "t3"
+     ],
+     "children": []
+    },
+    {
+     "id": "s6c",
+     "title": "Freestyle 消融：同一雙眼睛，自由提問只拿到一部分",
+     "role": "evidence",
+     "goal": "能算出多一雙眼睛與包成工具各佔多少功勞",
+     "serves": [
+      "t2"
+     ],
+     "children": []
+    },
+    {
+     "id": "s6d",
+     "title": "代價：寫碼者的輸出 token 變成 2.0 到 6.4 倍",
+     "role": "evidence",
+     "goal": "知道多出來的 token 從哪裡來、哪些成本沒算",
+     "serves": [
+      "t3"
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "title": "限制：功勞拆解只有一組實驗，成本只算了一半",
+   "role": "caveat",
+   "goal": "知道哪些結論證據窄、哪些成本未知、哪些細節不足以重現",
+   "serves": [
+    "t2",
+    "t3"
+   ],
+   "children": []
+  },
+  {
+   "id": "s8",
+   "title": "結論：補上比對者，把眼睛包成函式，再算清楚帳",
+   "role": "takeaway",
+   "goal": "帶走三個能轉述的重點，以及自己做類似 agent 時可以怎麼用",
+   "serves": [
+    "t1",
+    "t2",
+    "t3"
+   ],
+   "children": []
+  }
+ ],
+ "glossary": [
+  {
+   "term": "VHarness",
+   "defined_in": "s1.b2"
+  },
+  {
+   "term": "SVG",
+   "defined_in": "s2a.b1"
+  },
+  {
+   "term": "Blender",
+   "defined_in": "s2a.b1"
+  },
+  {
+   "term": "MLLM",
+   "defined_in": "s2b.b1"
+  },
+  {
+   "term": "Thinking-with-Images",
+   "defined_in": "s2b.b1"
+  },
+  {
+   "term": "baseline",
+   "defined_in": "s2b.b4"
+  },
+  {
+   "term": "MCP",
+   "defined_in": "s3.b6"
+  },
+  {
+   "term": "位置框",
+   "defined_in": "s4.b1"
+  },
+  {
+   "term": "DINOv2",
+   "defined_in": "s6a.b2"
+  },
+  {
+   "term": "Chamfer",
+   "defined_in": "s6a.b2"
+  },
+  {
+   "term": "消融",
+   "defined_in": "s6c.b2"
+  },
+  {
+   "term": "Freestyle",
+   "defined_in": "s6c.b2"
+  }
+ ],
+ "ledger": [
+  {
+   "id": "L1",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     3,
+     3
+    ]
+   },
+   "gist": "來源：Vision-as-a-Tool 論文連結與機構（2026 年 11 月）",
+   "layer": "support",
+   "section": "s1",
+   "dest": [
+    "s1.b5"
+   ]
+  },
+  {
+   "id": "L2",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     5,
+     5
+    ]
+   },
+   "gist": "作者 Haolin Yang 等、Furu Wei 團隊、arXiv 2611.17797v1（2026-11-13）、專案頁面",
+   "layer": "support",
+   "section": "s1",
+   "dest": [
+    "s1.b5"
+   ]
+  },
+  {
+   "id": "L3",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     9,
+     9
+    ]
+   },
+   "gist": "迴圈四步裡比對最難：自己看看不出圓弧排版、常提早收工；純文字模型跑不起來",
+   "layer": "main",
+   "section": "s1",
+   "dest": [
+    "s1.b1"
+   ]
+  },
+  {
+   "id": "L4",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     11,
+     11
+    ]
+   },
+   "gist": "解法：不改不訓練 agent，Gemini-3.8-Flash 當外接眼睛；VaaT／VHarness 五工具＋提示詞＋JSON，透過 MCP 呼叫；結果全面進步、3D 最明顯、純文字可完成；代價 2 到 6 倍輸出",
+   "layer": "main",
+   "section": "s1",
+   "dest": [
+    "s1.b2",
+    "s1.b3",
+    "s3.b6"
+   ]
+  },
+  {
+   "id": "L5",
+   "kind": "nav",
+   "src": {
+    "lines": [
+     13,
+     13
+    ]
+   },
+   "gist": "原文篇章導覽",
+   "layer": "none",
+   "section": "s1",
+   "dest": []
+  },
+  {
+   "id": "L6",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     19,
+     24
+    ]
+   },
+   "gist": "三種任務共用四步迴圈：寫程式、渲染、比對、修改",
+   "layer": "main",
+   "section": "s2a",
+   "dest": [
+    "s2a.b1",
+    "s2a.b2"
+   ]
+  },
+  {
+   "id": "L7",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     26,
+     26
+    ]
+   },
+   "gist": "寫程式與渲染結果可預期，比對是唯一不確定的一步，是瓶頸",
+   "layer": "main",
+   "section": "s2a",
+   "dest": [
+    "s2a.b3"
+   ]
+  },
+  {
+   "id": "L8",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     30,
+     30
+    ]
+   },
+   "gist": "MLLM 自己比對（Thinking-with-Images）；裁切放大仍受自身視力限制；DesignRepair、Chat2SVG 量身打造、換任務要重寫",
+   "layer": "main",
+   "section": "s2b",
+   "dest": [
+    "s2b.b1"
+   ]
+  },
+  {
+   "id": "L9",
+   "kind": "figure",
+   "src": {
+    "lines": [
+     32,
+     32
+    ]
+   },
+   "gist": "Figure 2 第一列是自己看圖出錯的例子",
+   "layer": "main",
+   "section": "s2b",
+   "dest": [
+    "s2b.b2",
+    "s2b.b3"
+   ]
+  },
+  {
+   "id": "L10",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     37,
+     37
+    ]
+   },
+   "gist": "baseline 把圓弧排成直欄；附錄 C.1：常漏看小位移就提早收工",
+   "layer": "main",
+   "section": "s2b",
+   "dest": [
+    "s2b.b3",
+    "s2b.b4"
+   ]
+  },
+  {
+   "id": "L11",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     41,
+     41
+    ]
+   },
+   "gist": "純文字模型請外部模型代看；既有兩類做法都只看單張圖不會互比",
+   "layer": "main",
+   "section": "s2c",
+   "dest": [
+    "s2c.b1"
+   ]
+  },
+  {
+   "id": "L12",
+   "kind": "table",
+   "src": {
+    "lines": [
+     43,
+     50
+    ]
+   },
+   "gist": "說明用情境與三種外接方式對照表（固定模組、看圖答題、VaaT）",
+   "layer": "main",
+   "section": "s2c",
+   "dest": [
+    "s2c.b2",
+    "s2c.b3"
+   ]
+  },
+  {
+   "id": "L13",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     52,
+     52
+    ]
+   },
+   "gist": "固定模組只輸出訓練過的東西；看圖答題前提是單張靜態圖；缺比對能力",
+   "layer": "main",
+   "section": "s2c",
+   "dest": [
+    "s2c.b4"
+   ]
+  },
+  {
+   "id": "L14",
+   "kind": "inference",
+   "src": {
+    "lines": [
+     54,
+     54
+    ]
+   },
+   "gist": "缺的是可靠可呼叫的比對者；VaaT 比較像既有做法補上比對與確認（本文推論）",
+   "layer": "main",
+   "section": "s2c",
+   "dest": [
+    "s2c.b5"
+   ]
+  },
+  {
+   "id": "L15",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     58,
+     58
+    ]
+   },
+   "gist": "VHarness 不動迴圈、不訓練寫碼模型，只加視覺工具箱與外接眼睛兩層",
+   "layer": "main",
+   "section": "s3",
+   "dest": [
+    "s3.b1"
+   ]
+  },
+  {
+   "id": "L16",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     60,
+     60
+    ]
+   },
+   "gist": "論文類比：工具箱是視覺版 Unix 指令，外接眼睛是指令背後的程式",
+   "layer": "main",
+   "section": "s3",
+   "dest": [
+    "s3.b3"
+   ]
+  },
+  {
+   "id": "L17",
+   "kind": "table",
+   "src": {
+    "lines": [
+     62,
+     70
+    ]
+   },
+   "gist": "五個角色對照表：寫碼者、渲染器、視覺工具箱、外接眼睛、自己的眼睛",
+   "layer": "support",
+   "section": "s3",
+   "dest": [
+    "s3.b4",
+    "s3.b5"
+   ]
+  },
+  {
+   "id": "L18",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     72,
+     72
+    ]
+   },
+   "gist": "資料流：寫程式→渲染→呼叫工具→外接眼睛→結構化答案；多模態兩種眼睛都能用，純文字只能靠工具",
+   "layer": "main",
+   "section": "s3",
+   "dest": [
+    "s3.b6",
+    "s3.b7"
+   ]
+  },
+  {
+   "id": "L19",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     76,
+     76
+    ]
+   },
+   "gist": "五個工具對應五個問題：看懂目標由粗到細三個、比對兩個",
+   "layer": "main",
+   "section": "s4",
+   "dest": [
+    "s4.b1"
+   ]
+  },
+  {
+   "id": "L20",
+   "kind": "table",
+   "src": {
+    "lines": [
+     78,
+     84
+    ]
+   },
+   "gist": "五工具對照表：階段、問題、輸入、輸出",
+   "layer": "main",
+   "section": "s4",
+   "dest": [
+    "s4.b2"
+   ]
+  },
+  {
+   "id": "L21",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     86,
+     86
+    ]
+   },
+   "gist": "輸出格式取自論文 Figure 9、10 的提示詞；範例內容為自編",
+   "layer": "support",
+   "section": "s4",
+   "dest": [
+    "s4.b3"
+   ]
+  },
+  {
+   "id": "L22",
+   "kind": "example",
+   "src": {
+    "lines": [
+     90,
+     95
+    ]
+   },
+   "gist": "transcribe 只給骨架不給座標顏色字型；flow/row 結構樹範例",
+   "layer": "main",
+   "section": "s4a",
+   "dest": [
+    "s4a.b1",
+    "s4a.b2"
+   ]
+  },
+  {
+   "id": "L23",
+   "kind": "example",
+   "src": {
+    "lines": [
+     98,
+     101
+    ]
+   },
+   "gist": "grep 回傳所有符合元素：類別、位置框、文字、信心分數；範例",
+   "layer": "main",
+   "section": "s4a",
+   "dest": [
+    "s4a.b3",
+    "s4a.b4"
+   ]
+  },
+  {
+   "id": "L24",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     104,
+     104
+    ]
+   },
+   "gist": "位置框格式 [上,左,下,右]、縮放到 0 到 1000；3000 px 換算 120 px；範例是扁長標題",
+   "layer": "support",
+   "section": "s4a",
+   "dest": [
+    "s4a.b5"
+   ]
+  },
+  {
+   "id": "L25",
+   "kind": "table",
+   "src": {
+    "lines": [
+     106,
+     112
+    ]
+   },
+   "gist": "inspect 文字模式與圖像模式對照表",
+   "layer": "support",
+   "section": "s4a",
+   "dest": [
+    "s4a.b6",
+    "s4a.b7"
+   ]
+  },
+  {
+   "id": "L26",
+   "kind": "inference",
+   "src": {
+    "lines": [
+     114,
+     114
+    ]
+   },
+   "gist": "文字模式用固定選項可直接對到 CSS、圖形無窮只能自由描述（本文解讀，論文未說明理由）",
+   "layer": "support",
+   "section": "s4a",
+   "dest": [
+    "s4a.b8"
+   ]
+  },
+  {
+   "id": "L27",
+   "kind": "table",
+   "src": {
+    "lines": [
+     118,
+     124
+    ]
+   },
+   "gist": "diff 吃兩張圖回差異清單、空則 []；兩種格式對照表",
+   "layer": "main",
+   "section": "s4b",
+   "dest": [
+    "s4b.b1",
+    "s4b.b2"
+   ]
+  },
+  {
+   "id": "L28",
+   "kind": "example",
+   "src": {
+    "lines": [
+     126,
+     129
+    ]
+   },
+   "gist": "依顯眼程度排序格式：where、what、prominence；範例",
+   "layer": "support",
+   "section": "s4b",
+   "dest": [
+    "s4b.b3",
+    "s4b.b4"
+   ]
+  },
+  {
+   "id": "L29",
+   "kind": "example",
+   "src": {
+    "lines": [
+     132,
+     135
+    ]
+   },
+   "gist": "成對位置框格式：tag、target_bbox、render_bbox，缺元素填 null；範例",
+   "layer": "support",
+   "section": "s4b",
+   "dest": [
+    "s4b.b5",
+    "s4b.b6"
+   ]
+  },
+  {
+   "id": "L30",
+   "kind": "example",
+   "src": {
+    "lines": [
+     138,
+     138
+    ]
+   },
+   "gist": "為什麼要兩個框：把兩個框換算成百分比的例子",
+   "layer": "fold",
+   "section": "s4b",
+   "dest": [
+    "s4b.b7"
+   ]
+  },
+  {
+   "id": "L31",
+   "kind": "inference",
+   "src": {
+    "lines": [
+     140,
+     140
+    ]
+   },
+   "gist": "對照表最後一列是本文推想；何時用哪種格式論文沒說明",
+   "layer": "support",
+   "section": "s4b",
+   "dest": [
+    "s4b.b1"
+   ]
+  },
+  {
+   "id": "L32",
+   "kind": "example",
+   "src": {
+    "lines": [
+     142,
+     145
+    ]
+   },
+   "gist": "align 只回 true/false、只看字義用字忽略字型；Summer Sale 範例",
+   "layer": "main",
+   "section": "s4b",
+   "dest": [
+    "s4b.b9",
+    "s4b.b10"
+   ]
+  },
+  {
+   "id": "L33",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     148,
+     148
+    ]
+   },
+   "gist": "diff 與 align 分工像先跑 diff 再用 assert 鎖住",
+   "layer": "support",
+   "section": "s4b",
+   "dest": [
+    "s4b.b11"
+   ]
+  },
+  {
+   "id": "L34",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     152,
+     152
+    ]
+   },
+   "gist": "五工具沒有固定流程，由寫碼者決定；以下是依論文 2.3 節編寫的示意",
+   "layer": "main",
+   "section": "s4c",
+   "dest": [
+    "s4c.b1"
+   ]
+  },
+  {
+   "id": "L35",
+   "kind": "table",
+   "src": {
+    "lines": [
+     154,
+     162
+    ]
+   },
+   "gist": "一次執行七步示意表",
+   "layer": "main",
+   "section": "s4c",
+   "dest": [
+    "s4c.b2"
+   ]
+  },
+  {
+   "id": "L36",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     164,
+     164
+    ]
+   },
+   "gist": "第 1、2 步看懂、第 4 到 7 步比對確認；不寫死流程是為了跨三種任務",
+   "layer": "main",
+   "section": "s4c",
+   "dest": [
+    "s4c.b3"
+   ]
+  },
+  {
+   "id": "L37",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     170,
+     170
+    ]
+   },
+   "gist": "五工具背後同一個 Gemini-3.8-Flash，未訓練、無專門視覺模型；差在各自專屬提示詞",
+   "layer": "main",
+   "section": "s5",
+   "dest": [
+    "s5.b1"
+   ]
+  },
+  {
+   "id": "L38",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     172,
+     175
+    ]
+   },
+   "gist": "提示詞版本：transcribe 兩版、inspect 兩版、diff 兩版、grep 與 align 各一版",
+   "layer": "support",
+   "section": "s5",
+   "dest": [
+    "s5.b2"
+   ]
+  },
+  {
+   "id": "L39",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     177,
+     182
+    ]
+   },
+   "gist": "FastMCP 常駐伺服器、mcp__atomic__*；一次 grep 呼叫的四步",
+   "layer": "fold",
+   "section": "s5",
+   "dest": [
+    "s5.b3",
+    "s5.b4"
+   ]
+  },
+  {
+   "id": "L40",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     186,
+     192
+    ]
+   },
+   "gist": "提示詞的五種約束：結構、用詞、順序、不做什麼、統一座標",
+   "layer": "main",
+   "section": "s5",
+   "dest": [
+    "s5.b5",
+    "s5.b6"
+   ]
+  },
+  {
+   "id": "L41",
+   "kind": "inference",
+   "src": {
+    "lines": [
+     194,
+     194
+    ]
+   },
+   "gist": "把 LLM 包成有型別的函式；固定格式讓輸出可串接（合理推想，論文沒闡述）；整體差別看 Freestyle",
+   "layer": "main",
+   "section": "s5",
+   "dest": [
+    "s5.b7"
+   ]
+  },
+  {
+   "id": "L42",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     198,
+     198
+    ]
+   },
+   "gist": "兩邊都不設最少輪數或 token 預算；baseline 靠自己提早收工，帶工具靠外接眼睛；具體停止條件論文沒說明",
+   "layer": "main",
+   "section": "s5",
+   "dest": [
+    "s5.b8"
+   ]
+  },
+  {
+   "id": "L43",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     202,
+     202
+    ]
+   },
+   "gist": "實驗結論預告：全部變好、3D 最大、提升來自兩部分、輸出 token 2.0 到 6.4 倍",
+   "layer": "main",
+   "section": "s6",
+   "dest": [
+    "s6.b1"
+   ]
+  },
+  {
+   "id": "L44",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     206,
+     206
+    ]
+   },
+   "gist": "三任務各 100 題；來源；Claude Code、推理強度 high、200K context",
+   "layer": "support",
+   "section": "s6a",
+   "dest": [
+    "s6a.b1"
+   ]
+  },
+  {
+   "id": "L45",
+   "kind": "nav",
+   "src": {
+    "lines": [
+     208,
+     208
+    ]
+   },
+   "gist": "主要看兩個指標",
+   "layer": "none",
+   "section": "s6a",
+   "dest": []
+  },
+  {
+   "id": "L46",
+   "kind": "table",
+   "src": {
+    "lines": [
+     210,
+     213
+    ]
+   },
+   "gist": "DINOv2 與 Chamfer 指標說明表",
+   "layer": "support",
+   "section": "s6a",
+   "dest": [
+    "s6a.b2"
+   ]
+  },
+  {
+   "id": "L47",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     215,
+     215
+    ]
+   },
+   "gist": "其他指標（SigLIP2、LPIPS、SSIM、Pixel MSE、輪廓 F1、Uni3D）方向一致",
+   "layer": "support",
+   "section": "s6a",
+   "dest": [
+    "s6a.b3"
+   ]
+  },
+  {
+   "id": "L48",
+   "kind": "figure",
+   "src": {
+    "lines": [
+     219,
+     219
+    ]
+   },
+   "gist": "主結果表列出所有寫碼者有無工具箱的成績",
+   "layer": "fold",
+   "section": "s6b",
+   "dest": [
+    "s6b.b3"
+   ]
+  },
+  {
+   "id": "L49",
+   "kind": "nav",
+   "src": {
+    "lines": [
+     224,
+     224
+    ]
+   },
+   "gist": "只取 DINOv2 和 Chamfer 整理成精簡版",
+   "layer": "none",
+   "section": "s6b",
+   "dest": []
+  },
+  {
+   "id": "L50",
+   "kind": "table",
+   "src": {
+    "lines": [
+     226,
+     232
+    ]
+   },
+   "gist": "精簡版主結果表（DINOv2、Chamfer）",
+   "layer": "main",
+   "section": "s6b",
+   "dest": [
+    "s6b.b1",
+    "s6b.b2"
+   ]
+  },
+  {
+   "id": "L51",
+   "kind": "nav",
+   "src": {
+    "lines": [
+     234,
+     234
+    ]
+   },
+   "gist": "讀這張表有三個重點",
+   "layer": "none",
+   "section": "s6b",
+   "dest": []
+  },
+  {
+   "id": "L52",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     236,
+     236
+    ]
+   },
+   "gist": "每一格都變好、3D 最大；GPT-5.6-sol 例子",
+   "layer": "main",
+   "section": "s6b",
+   "dest": [
+    "s6b.b4"
+   ]
+  },
+  {
+   "id": "L53",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     237,
+     237
+    ]
+   },
+   "gist": "最大提升來自 baseline 最弱的 Claude Opus 4.8；其餘 HTML 只多 0.007 到 0.020",
+   "layer": "main",
+   "section": "s6b",
+   "dest": [
+    "s6b.b4"
+   ]
+  },
+  {
+   "id": "L54",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     238,
+     238
+    ]
+   },
+   "gist": "純文字 GLM-5.2 沒有工具箱無法參賽，只有有工具箱一欄",
+   "layer": "main",
+   "section": "s6b",
+   "dest": [
+    "s6b.b4"
+   ]
+  },
+  {
+   "id": "L55",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     240,
+     246
+    ]
+   },
+   "gist": "GLM-5.2 只跑 50 題；Table 8 同 50 題對 GPT-5.5 無工具箱",
+   "layer": "main",
+   "section": "s6b",
+   "dest": [
+    "s6b.b5",
+    "s6b.b6"
+   ]
+  },
+  {
+   "id": "L56",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     248,
+     248
+    ]
+   },
+   "gist": "三任務大致打平：看不到圖的模型配工具箱接近能看圖模型單獨作業",
+   "layer": "main",
+   "section": "s6b",
+   "dest": [
+    "s6b.b7"
+   ]
+  },
+  {
+   "id": "L57",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     252,
+     252
+    ]
+   },
+   "gist": "主結果的混淆：多一雙眼睛 vs 包成固定工具",
+   "layer": "main",
+   "section": "s6c",
+   "dest": [
+    "s6c.b1"
+   ]
+  },
+  {
+   "id": "L58",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     254,
+     254
+    ]
+   },
+   "gist": "Freestyle：同一個 Gemini、單一自由提問工具；只用 GPT-5.6-sol 跑 3D",
+   "layer": "main",
+   "section": "s6c",
+   "dest": [
+    "s6c.b2"
+   ]
+  },
+  {
+   "id": "L59",
+   "kind": "table",
+   "src": {
+    "lines": [
+     259,
+     265
+    ]
+   },
+   "gist": "Freestyle 三欄對照（DINOv2、Chamfer）",
+   "layer": "main",
+   "section": "s6c",
+   "dest": [
+    "s6c.b3",
+    "s6c.b4"
+   ]
+  },
+  {
+   "id": "L60",
+   "kind": "number",
+   "src": {
+    "lines": [
+     267,
+     270
+    ]
+   },
+   "gist": "功勞拆解計算：DINOv2 0.107 中 0.043 約 40%；Chamfer 0.0122 中 0.0087 約 71%",
+   "layer": "main",
+   "section": "s6c",
+   "dest": [
+    "s6c.b5"
+   ]
+  },
+  {
+   "id": "L61",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     272,
+     272
+    ]
+   },
+   "gist": "兩指標故事不同：眼睛拿七成形狀改善、四成外觀；固定工具在兩指標都再推一段",
+   "layer": "main",
+   "section": "s6c",
+   "dest": [
+    "s6c.b6"
+   ]
+  },
+  {
+   "id": "L62",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     276,
+     276
+    ]
+   },
+   "gist": "直覺上外包應更輕鬆，token 統計顯示相反",
+   "layer": "main",
+   "section": "s6d",
+   "dest": [
+    "s6d.b1"
+   ]
+  },
+  {
+   "id": "L63",
+   "kind": "figure",
+   "src": {
+    "lines": [
+     278,
+     279
+    ]
+   },
+   "gist": "Table 5 寫碼者每題平均輸出 token（圖片行）",
+   "layer": "main",
+   "section": "s6d",
+   "dest": [
+    "s6d.b2"
+   ]
+  },
+  {
+   "id": "L64",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     281,
+     281
+    ]
+   },
+   "gist": "輸出 token 2.0 到 6.4 倍；工具回傳 JSON 是輸入 token 不在表內",
+   "layer": "main",
+   "section": "s6d",
+   "dest": [
+    "s6d.b2",
+    "s6d.b3"
+   ]
+  },
+  {
+   "id": "L65",
+   "kind": "inference",
+   "src": {
+    "lines": [
+     283,
+     287
+    ]
+   },
+   "gist": "多出 token 的三個可能來源與根據（附錄 C.1／本文推論）",
+   "layer": "main",
+   "section": "s6d",
+   "dest": [
+    "s6d.b4"
+   ]
+  },
+  {
+   "id": "L66",
+   "kind": "number",
+   "src": {
+    "lines": [
+     289,
+     289
+    ]
+   },
+   "gist": "工具呼叫次數與 token 倍數的對應（Table 7）；GLM-5.2 68.6 萬 token、733 次",
+   "layer": "support",
+   "section": "s6d",
+   "dest": [
+    "s6d.b5"
+   ]
+  },
+  {
+   "id": "L67",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     291,
+     291
+    ]
+   },
+   "gist": "輸入 token 與 Gemini 花費沒報告，總成本只會更高",
+   "layer": "main",
+   "section": "s6d",
+   "dest": [
+    "s6d.b6"
+   ]
+  },
+  {
+   "id": "L68",
+   "kind": "nav",
+   "src": {
+    "lines": [
+     295,
+     295
+    ]
+   },
+   "gist": "限制段開場",
+   "layer": "none",
+   "section": "s7",
+   "dest": []
+  },
+  {
+   "id": "L69",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     297,
+     297
+    ]
+   },
+   "gist": "功勞拆解證據窄：Freestyle 只一個模型一個任務",
+   "layer": "main",
+   "section": "s7",
+   "dest": [
+    "s1.b4",
+    "s7.b1"
+   ]
+  },
+  {
+   "id": "L70",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     298,
+     298
+    ]
+   },
+   "gist": "純文字結論只有 50 題",
+   "layer": "main",
+   "section": "s7",
+   "dest": [
+    "s7.b1"
+   ]
+  },
+  {
+   "id": "L71",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     299,
+     299
+    ]
+   },
+   "gist": "成本帳只算一半：無輸入 token 與 Gemini 費用",
+   "layer": "main",
+   "section": "s7",
+   "dest": [
+    "s1.b4",
+    "s7.b1"
+   ]
+  },
+  {
+   "id": "L72",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     300,
+     300
+    ]
+   },
+   "gist": "可重現性有缺口",
+   "layer": "main",
+   "section": "s7",
+   "dest": [
+    "s7.b1"
+   ]
+  },
+  {
+   "id": "L73",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     301,
+     306
+    ]
+   },
+   "gist": "可重現性缺口細目：帶工具說明未附、停止條件、block 編號、參數定義、align 規格提示詞、提示詞角色",
+   "layer": "fold",
+   "section": "s7",
+   "dest": [
+    "s7.b2"
+   ]
+  },
+  {
+   "id": "L74",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     310,
+     314
+    ]
+   },
+   "gist": "結論五點",
+   "layer": "main",
+   "section": "s8",
+   "dest": [
+    "s8.b1"
+   ]
+  }
+ ],
+ "blocks": [
+  {
+   "id": "s1.b1",
+   "section": "s1",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L3"
+   ],
+   "text": "請 agent 把一張網頁截圖還原成 HTML，它得反覆跑「寫程式、渲染、和目標比對、修改」這個迴圈。四步裡最難的是比對。目標頁面的文字繞著插圖排成一道圓弧，agent 只靠自己的眼睛，看不出這種版面差異，還常常覺得差不多了就提早收工。至於看不到圖的純文字模型，連這個迴圈都跑不起來。",
+   "purpose": "hook"
+  },
+  {
+   "id": "s1.b2",
+   "section": "s1",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L4"
+   ],
+   "text": "這篇論文的解法很工程：不改寫程式的 agent，也不訓練任何模型，只替它配一組視覺工具，背後由同一個能看圖的模型 Gemini-3.8-Flash 當「外接眼睛」。論文把這個思路叫做 Vision-as-a-Tool（VaaT），做出來的工具箱叫 **VHarness**：五個工具 `transcribe`、`grep`、`inspect`、`diff`、`align`，各配一份專屬提示詞和嚴格的 JSON 輸出格式，什麼時候叫哪一個由 agent 自己決定。"
+  },
+  {
+   "id": "s1.b3",
+   "section": "s1",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L4"
+   ],
+   "text": "結果是四個能看圖的模型，在網頁、向量圖、3D 三種任務上全部進步，3D 最明顯；純文字模型配上工具箱也能完成任務。代價是 agent 得多跑好幾輪，自己輸出的文字量變成原本的 2 到 6 倍。"
+  },
+  {
+   "id": "s1.b4",
+   "section": "s1",
+   "type": "callout",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L69",
+    "L71"
+   ],
+   "tone": "warning",
+   "title": "看數字前的兩個前提",
+   "text": "成本只算了一部分：論文只報告寫碼模型自己輸出的 token，它讀進來的 token 和 Gemini 那一側的費用都沒有數字。另外，「把看圖包成固定工具，比讓 agent 用自己的話直接問同一個模型更有效」這個結論，只在一個模型、一個任務上驗證過。"
+  },
+  {
+   "id": "s1.b5",
+   "section": "s1",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L1",
+    "L2"
+   ],
+   "text": "論文：[Vision-as-a-Tool: Visual Harness for Multimodal Agentic Coding](https://arxiv.org/abs/2611.17797)（北京大學、Microsoft Research、University of Edinburgh、南京大學，2026 年 11 月）。作者為 Haolin Yang 等人，屬於 Furu Wei 團隊的工作，arXiv 版本 2611.17797v1（2026-11-13），另有[專案頁面](https://vision-as-a-tool.github.io/)。"
+  },
+  {
+   "id": "s2a.b1",
+   "section": "s2a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L6"
+   ],
+   "text": "截圖轉 HTML、點陣圖轉 **SVG**（用座標和形狀描述圖形的向量圖檔）、四個視角的照片轉成 Blender（開源 3D 軟體）的建模腳本，看起來是三種任務，跑的其實是同一個四步迴圈："
+  },
+  {
+   "id": "s2a.b2",
+   "section": "s2a",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L6"
+   ],
+   "ordered": true,
+   "items": [
+    "寫程式：依目標圖寫出 HTML、SVG 或 Blender 腳本。",
+    "渲染：把程式轉成圖，例如瀏覽器截圖、SVG 點陣化、Blender 渲染。",
+    "比對：看渲染結果和目標圖哪裡不像。",
+    "修改：針對差異改程式，回到第 1 步。"
+   ]
+  },
+  {
+   "id": "s2a.b3",
+   "section": "s2a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L7"
+   ],
+   "text": "寫程式有程式語言，渲染有確定的工具，這兩步的結果都可以預期。唯一不確定的是比對：得有人真的看出渲染結果哪裡和目標不像，下一輪才知道要改哪裡。比對做不好，迴圈就只是在原地打轉。"
+  },
+  {
+   "id": "s2b.b1",
+   "section": "s2b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L8"
+   ],
+   "text": "現在最常見的做法，是讓 agent 底層的**多模態大型語言模型**（MLLM，能同時讀圖和文字的模型）自己比對，論文把這類做法稱為 Thinking-with-Images。進階一點的版本會先把圖裁切、放大再看，但那只是讓同一雙眼睛看更大的圖，上限仍是模型自己的視力。另一條路是為單一任務量身打造修正流程，例如修網頁的 DesignRepair、修 SVG 的 Chat2SVG，缺點是換一個任務就得整套重寫。"
+  },
+  {
+   "id": "s2b.b2",
+   "section": "s2b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L9"
+   ],
+   "text": "自己看圖會出什麼錯，論文 Figure 2 的第一列就是例子。"
+  },
+  {
+   "id": "s2b.b3",
+   "section": "s2b",
+   "type": "figure",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L9",
+    "L10"
+   ],
+   "manifest_id": "img-002",
+   "alt": "三列成品對照，分別是網頁、向量圖、3D 任務；每列由左到右是輸入、目標局部、帶工具箱的成品、沒有工具箱的成品。第一列的目標網頁文字繞著圓形插圖排成圓弧，沒有工具的版本把文字排成一條直欄。",
+   "caption": "圖 2 — 網頁、向量圖、3D 三種任務的成品對照。",
+   "paper_label": "Figure 2",
+   "role": "evidence"
+  },
+  {
+   "id": "s2b.b4",
+   "section": "s2b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L10"
+   ],
+   "text": "只看第一列：目標頁面的文字繞著插圖排成圓弧，沒有工具箱的 **baseline**（對照組，也就是不帶工具的原始 agent）沒看出這個排法，直接排成一條直欄。問題還不只看錯。「做完了沒」也靠同一雙眼睛判斷，論文附錄 C.1 指出，baseline 常常漏看細小的位移或缺漏，就自認完成、提早收工。"
+  },
+  {
+   "id": "s2c.b1",
+   "section": "s2c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L11"
+   ],
+   "text": "純文字模型看不到圖，只能請外面的模型代看。既有做法分兩類，撐不起迴圈的原因卻一樣：外接的東西只會看「一張」圖，不會拿目標和渲染結果「互比」。"
+  },
+  {
+   "id": "s2c.b2",
+   "section": "s2c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L12"
+   ],
+   "text": "用同一個說明用的情境最容易看清楚：目標頁面的文字繞著插圖排成圓弧，agent 的第一版卻寫成一條直欄。三種外接方式分別能幫上什麼忙？"
+  },
+  {
+   "id": "s2c.b3",
+   "section": "s2c",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L12"
+   ],
+   "headers": [
+    "",
+    "外接固定模組（MM-REACT、ViperGPT 等）",
+    "看圖答題流程（SeeingEye、DRP 等）",
+    "把視覺當工具（這篇論文的 VaaT）"
+   ],
+   "rows": [
+    [
+     "外面的模型",
+     "專門模型：圖說、OCR、版面偵測",
+     "一個通用多模態模型",
+     "一個通用多模態模型，包成五個固定工具"
+    ],
+    [
+     "給它目標圖時，agent 拿回什麼",
+     "「一張有插圖和文字的頁面」加上幾個文字框座標，說不出「圓弧」",
+     "問「文字怎麼排？」能答「繞插圖呈圓弧」",
+     "骨架、位置、字型顏色，依呼叫的工具而定"
+    ],
+    [
+     "能不能拿兩張圖比",
+     "不行",
+     "不行，設計上只看一張靜態圖",
+     "可以：`diff` 回報「中段排成直欄，目標是圓弧」，並附上兩邊的位置"
+    ],
+    [
+     "撐不撐得起迴圈",
+     "撐不起",
+     "撐不起",
+     "撐得起"
+    ]
+   ]
+  },
+  {
+   "id": "s2c.b4",
+   "section": "s2c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L13"
+   ],
+   "text": "外接固定模組的問題最根本：專門模型只會輸出它被訓練的那種東西，圖說模型給不出「圓弧」這種版面關係。看圖答題流程聰明得多，問對問題就能答出圓弧，但它的設計前提是「看一張靜態圖、回答問題」。看圖寫程式要的是說出兩張圖差在哪；沒有比對能力，迴圈的第 3 步依然空著。"
+  },
+  {
+   "id": "s2c.b5",
+   "section": "s2c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L14"
+   ],
+   "text": "所以不論多模態還是純文字，缺的都是同一樣東西：一個可靠、隨時叫得到的「比對者」。我的推論是，照上表來看，VaaT 並不是全新的類別，比較像把「純文字推理者＋外部看圖模型」這個既有做法，針對寫程式迴圈補上「比對」和「確認」兩個動作。"
+  },
+  {
+   "id": "s3.b1",
+   "section": "s3",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L15"
+   ],
+   "text": "VHarness 不動原本的迴圈，也不改、不訓練寫程式的模型，只在旁邊加兩層：一個「視覺工具箱」，以及工具背後實際看圖的「外接眼睛」。"
+  },
+  {
+   "id": "s3.b2",
+   "section": "s3",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "text": "先用那張圓弧網頁想像一輪（這是示意，論文沒有附實際紀錄）。agent 寫出第一版 HTML，瀏覽器截圖得到渲染圖。它把目標圖和渲染圖一起交給 `diff`，拿回一句「中段文字排成直欄，目標是圓弧」。照著改完再渲染，最後叫 `align` 確認標題的字沒寫錯。這一輪裡，真正盯著兩張圖看的是工具背後的外接眼睛。",
+   "purpose": "bridge",
+   "illustrative": true
+  },
+  {
+   "id": "s3.b3",
+   "section": "s3",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L16"
+   ],
+   "text": "論文自己的類比很好懂：寫程式的 agent 像一個在終端機工作的工程師，工具箱是**視覺版的 Unix 指令**，`grep` 用來找東西、`diff` 用來比兩份檔案，外接眼睛則是這些指令背後真正執行的程式。工程師不需要知道 `grep` 內部怎麼實作，只要知道丟什麼進去、會拿回什麼。"
+  },
+  {
+   "id": "s3.b4",
+   "section": "s3",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L17"
+   ],
+   "text": "系統裡有五個角色。下文用中文名稱稱呼它們，對應的論文原名如下："
+  },
+  {
+   "id": "s3.b5",
+   "section": "s3",
+   "type": "table",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L17"
+   ],
+   "headers": [
+    "本文名稱",
+    "論文原名",
+    "是什麼"
+   ],
+   "rows": [
+    [
+     "寫碼者",
+     "coding agent",
+     "在 Claude Code 裡寫程式的模型，可以是多模態，也可以是純文字"
+    ],
+    [
+     "渲染器",
+     "rendering environment",
+     "把程式轉成圖：瀏覽器截圖、SVG 點陣化、Blender 渲染"
+    ],
+    [
+     "視覺工具箱",
+     "VHarness，五個 atomic actions",
+     "`transcribe`、`grep`、`inspect`、`align`、`diff`"
+    ],
+    [
+     "外接眼睛",
+     "external visual utilities",
+     "工具背後實際看圖的模型，也就是 Gemini-3.8-Flash"
+    ],
+    [
+     "自己的眼睛",
+     "intrinsic vision",
+     "寫碼者本身的看圖能力，只有多模態模型才有"
+    ]
+   ]
+  },
+  {
+   "id": "s3.b6",
+   "section": "s3",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L18",
+    "L4"
+   ],
+   "text": "資料這樣流動：寫碼者寫程式，交給渲染器產生圖片；需要看圖時，它呼叫工具箱裡的某個工具，工具把圖和問題送給外接眼睛，再把結構化的答案交回來。工具透過 **MCP**（Model Context Protocol，讓 agent 用統一格式呼叫外部工具的協定）交給寫碼者。多模態寫碼者兩種眼睛都能用，自己的眼睛仍在；純文字寫碼者只能透過工具箱看世界。"
+  },
+  {
+   "id": "s3.b7",
+   "section": "s3",
+   "type": "diagram",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L18"
+   ],
+   "kind": "flow",
+   "direction": "TD",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "寫碼者：寫程式"
+    },
+    {
+     "id": "b",
+     "label": "渲染器：產生圖片"
+    },
+    {
+     "id": "c",
+     "label": "視覺工具箱：五個工具"
+    },
+    {
+     "id": "d",
+     "label": "外接眼睛：Gemini-3.8-Flash"
+    }
+   ],
+   "edges": [
+    {
+     "from": "a",
+     "to": "b",
+     "label": "程式"
+    },
+    {
+     "from": "b",
+     "to": "c",
+     "label": "圖片"
+    },
+    {
+     "from": "c",
+     "to": "d",
+     "label": "圖＋固定提示詞"
+    },
+    {
+     "from": "d",
+     "to": "a",
+     "label": "結構化 JSON"
+    }
+   ]
+  },
+  {
+   "id": "s4.b1",
+   "section": "s4",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L19"
+   ],
+   "text": "五個工具對應寫程式時真正會問的五個問題。動手寫之前要看懂目標，問題由粗到細：整體骨架是什麼、某個東西在哪、它長什麼樣。渲染之後要比對，問的是整張差在哪、某一處對不對。表裡的**位置框**指框住某個元素的矩形座標。"
+  },
+  {
+   "id": "s4.b2",
+   "section": "s4",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L20"
+   ],
+   "headers": [
+    "階段",
+    "工具",
+    "回答的問題",
+    "輸入",
+    "輸出"
+   ],
+   "rows": [
+    [
+     "看懂目標",
+     "`transcribe`",
+     "整體骨架是什麼？",
+     "目標圖（3D 任務是四張視角圖）",
+     "JSON 結構樹：區塊、閱讀順序、並排關係；不含座標、顏色、字型。3D 版輸出零件分解與材質"
+    ],
+    [
+     "看懂目標",
+     "`grep`",
+     "某個東西在哪？",
+     "一張圖＋文字查詢",
+     "所有符合的元素：類別、位置框、文字、信心分數"
+    ],
+    [
+     "看懂目標",
+     "`inspect`",
+     "這個東西長什麼樣？",
+     "一張圖或其中一塊＋模式（文字或圖像）",
+     "文字模式：逐字內容加一行固定選項的字型描述；圖像模式：自由描述"
+    ],
+    [
+     "比對",
+     "`diff`",
+     "整張圖差在哪？",
+     "目標圖＋渲染圖",
+     "差異清單，有兩種格式；沒有差異時回傳 `[]`"
+    ],
+    [
+     "比對",
+     "`align`",
+     "這一處對不對？",
+     "一張圖或其中一塊＋預期的文字",
+     "`{\"match\": true 或 false}`，只看字義與用字，忽略字型"
+    ]
+   ]
+  },
+  {
+   "id": "s4.b3",
+   "section": "s4",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L21"
+   ],
+   "text": "以下的輸出格式取自論文 Figure 9、10 附上的提示詞原文；範例內容則是我為了說明自編的。"
+  },
+  {
+   "id": "s4a.b1",
+   "section": "s4a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L22"
+   ],
+   "text": "**`transcribe` 先給骨架。**它只回答「這頁分成哪些區塊、怎麼排列」，刻意不給座標、顏色和字型。以一張「頁首、中段（插圖加環繞文字）、頁尾」的頁面為例，它會回傳類似這樣的結構樹：`layout: flow` 表示由上往下排，中段的 `layout: row` 表示插圖和文字塊並排。"
+  },
+  {
+   "id": "s4a.b2",
+   "section": "s4a",
+   "type": "code",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L22"
+   ],
+   "lang": "json",
+   "code": "{\"layout\":\"flow\",\"children\":[{\"block\":\"block_1\"},\n  {\"layout\":\"row\",\"children\":[{\"graphic\":\"asset_03\"},{\"block\":\"block_2\"}]},\n  {\"block\":\"block_3\"}]}",
+   "illustrative": true
+  },
+  {
+   "id": "s4a.b3",
+   "section": "s4a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L23"
+   ],
+   "text": "**`grep` 負責定位。**給一張圖和一段文字查詢，它回傳所有符合的元素，每一筆附上類別、位置框、文字和信心分數："
+  },
+  {
+   "id": "s4a.b4",
+   "section": "s4a",
+   "type": "code",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L23"
+   ],
+   "lang": "json",
+   "code": "[{\"category\":\"text\",\"bbox\":[40,80,95,920],\"text\":\"Summer Sale\",\"confidence\":0.93}]",
+   "illustrative": true
+  },
+  {
+   "id": "s4a.b5",
+   "section": "s4a",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L24"
+   ],
+   "text": "所有工具共用同一種位置框格式：`[上, 左, 下, 右]`，數值縮放到 0 到 1000，不用像素。好處是不論圖多大，座標的意義都一樣。換算也直接：頁面高 3000 px 時，「上＝40」代表從頂端往下 $40 / 1000 \\times 3000 = 120$ px。上面那筆 `[40,80,95,920]` 就是一條貼近頁面頂端、橫跨大部分寬度的扁長標題。"
+  },
+  {
+   "id": "s4a.b6",
+   "section": "s4a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L25"
+   ],
+   "text": "**`inspect` 負責描述外觀。**它有兩種模式，差別在看的是哪一種區塊。以同一頁的兩個區塊為例："
+  },
+  {
+   "id": "s4a.b7",
+   "section": "s4a",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L25"
+   ],
+   "headers": [
+    "",
+    "文字模式",
+    "圖像模式"
+   ],
+   "rows": [
+    [
+     "用在哪",
+     "標題、段落、按鈕上的字",
+     "插圖、圖示、SVG 形狀、3D 零件"
+    ],
+    [
+     "輸出",
+     "`Summer Sale` 加上 `[type] family: sans-geometric · weight: bold · width: normal · slant: normal · text-colour: #1A1A1A`",
+     "「橘色圓形太陽，中間三條白色波浪線，外圈 12 道短放射線，沒有文字。」"
+    ],
+    [
+     "寫碼者拿去做什麼",
+     "直接對應 CSS：bold 對應 `font-weight: 700`，顏色對應 `color`",
+     "用 SVG 或 CSS 把這個圖形畫出來"
+    ]
+   ],
+   "illustrative": true
+  },
+  {
+   "id": "s4a.b8",
+   "section": "s4a",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L26"
+   ],
+   "text": "為什麼文字模式用固定選項，圖像模式卻自由描述？論文沒有說明理由。我的解讀是：字型屬性的每個選項都能直接對到一個 CSS 屬性，寫碼者不必猜「看起來有點粗」到底是 600 還是 700；圖形的種類卻是無窮的，只能用自然語言描述。"
+  },
+  {
+   "id": "s4b.b1",
+   "section": "s4b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L27",
+    "L31"
+   ],
+   "text": "**`diff` 回答「整張差在哪」。**它吃目標圖和渲染圖，回傳差異清單；沒有差異時回傳 `[]`。它有兩種輸出格式，各自回答不同的問題，什麼情況下用哪一種，論文沒有說明。表格最後一列是我依工具設計推想的用法："
+  },
+  {
+   "id": "s4b.b2",
+   "section": "s4b",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L27"
+   ],
+   "headers": [
+    "",
+    "依顯眼程度排序",
+    "成對位置框"
+   ],
+   "rows": [
+    [
+     "回答",
+     "錯什麼？先修哪個？",
+     "這個元素在兩張圖裡各在哪？"
+    ],
+    [
+     "工程類比",
+     "依嚴重程度排序的 code review 意見",
+     "git diff 的「這段在舊檔的 10–20 行，新檔移到 40–60 行」"
+    ],
+    [
+     "寫碼者可能怎麼用",
+     "決定修改順序",
+     "把兩個框各自裁下，用 `inspect` 細看再改"
+    ]
+   ]
+  },
+  {
+   "id": "s4b.b3",
+   "section": "s4b",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L28"
+   ],
+   "text": "依顯眼程度排序的格式，每一條差異包含 `where`（在哪一區）、`what`（錯在哪）和 `prominence`（high、medium、low），大問題先列。以那張圓弧網頁為例："
+  },
+  {
+   "id": "s4b.b4",
+   "section": "s4b",
+   "type": "code",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L28"
+   ],
+   "lang": "json",
+   "code": "[{\"where\":\"中段\",\"what\":\"文字排成插圖下方的直欄，目標是繞著插圖排成圓弧\",\"prominence\":\"high\"}]",
+   "illustrative": true
+  },
+  {
+   "id": "s4b.b5",
+   "section": "s4b",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L29"
+   ],
+   "text": "成對位置框的格式，每一條包含 `tag`（哪個元素）、`target_bbox`（它在目標圖的位置）和 `render_bbox`（它在渲染圖的位置）；如果渲染圖裡根本缺這個元素，`render_bbox` 就填 `null`。要兩個框，是因為畫錯的元素在兩張圖裡的位置本來就不同，一個框框不住兩邊："
+  },
+  {
+   "id": "s4b.b6",
+   "section": "s4b",
+   "type": "code",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L29"
+   ],
+   "lang": "json",
+   "code": "[{\"tag\":\"環繞文字\",\"target_bbox\":[250,133,750,867],\"render_bbox\":[545,367,955,633]}]",
+   "illustrative": true
+  },
+  {
+   "id": "s4b.f1",
+   "section": "s4b",
+   "type": "fold",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "title": "把這兩個框換算成百分比",
+   "children": [
+    {
+     "id": "s4b.b7",
+     "section": "s4b",
+     "type": "paragraph",
+     "layer": "fold",
+     "origin": "source",
+     "ledger": [
+      "L30"
+     ],
+     "text": "目標圖裡的環繞文字框是 `[250,133,750,867]`，佔了頁面高度的 25% 到 75%、寬度的 13.3% 到 86.7%，是一大圈繞著插圖的範圍；渲染圖裡同一段文字的框是 `[545,367,955,633]`，縮在高度 54.5% 到 95.5%、寬度 36.7% 到 63.3% 的窄條裡，也就是插圖下方的一條直欄。只給其中一個框，寫碼者就無法同時裁出「目標長什麼樣」和「我畫成什麼樣」來對照。",
+     "illustrative": true
+    }
+   ]
+  },
+  {
+   "id": "s4b.b9",
+   "section": "s4b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L32"
+   ],
+   "text": "**`align` 回答「這一處對不對」。**它只回傳 `true` 或 `false`，判斷時只看字義與用字、忽略字型。例如寫碼者改完標題後，呼叫 `align(渲染圖的標題區, \"Summer Sale\")` 確認，拿回 `false` 就代表那一區的字還不對，得再改一次："
+  },
+  {
+   "id": "s4b.b10",
+   "section": "s4b",
+   "type": "code",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L32"
+   ],
+   "lang": "json",
+   "code": "{\"match\": false}",
+   "illustrative": true
+  },
+  {
+   "id": "s4b.b11",
+   "section": "s4b",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L33"
+   ],
+   "text": "`diff` 和 `align` 的分工，像先跑 diff 找出問題、排好優先順序，修完之後再用 assert 把某一點鎖住，確認它真的對了。"
+  },
+  {
+   "id": "s4c.b1",
+   "section": "s4c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L34"
+   ],
+   "text": "五個工具之間沒有固定流程，什麼時候呼叫哪一個完全由寫碼者決定。論文沒有附上逐步的實際執行紀錄，下表是我依論文 2.3 節描述的順序編寫的示意，目標仍是那張圓弧網頁："
+  },
+  {
+   "id": "s4c.b2",
+   "section": "s4c",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L35"
+   ],
+   "headers": [
+    "步",
+    "寫碼者的問題",
+    "呼叫",
+    "拿回什麼"
+   ],
+   "rows": [
+    [
+     "1",
+     "這頁大概分幾塊？",
+     "`transcribe(目標圖)`",
+     "版面骨架：頁首、中段（插圖＋環繞文字）、頁尾"
+    ],
+    [
+     "2",
+     "標題在哪、長什麼樣？",
+     "`grep` → `inspect`",
+     "標題的位置框；文字、粗體無襯線、#1A1A1A"
+    ],
+    [
+     "3",
+     "先寫第一版",
+     "（寫 code.html → 渲染）",
+     "render.png"
+    ],
+    [
+     "4",
+     "和目標差在哪？",
+     "`diff(目標圖, 渲染圖)`",
+     "最顯眼的排第一：「中段文字排成直欄，目標是圓弧」"
+    ],
+    [
+     "5",
+     "那一區目標怎麼排？",
+     "`grep` → `inspect`（看目標那一區）",
+     "細節描述，接著改程式、再渲染"
+    ],
+    [
+     "6",
+     "這行字對了嗎？",
+     "`align(渲染圖的區域, \"Summer Sale\")`",
+     "true 或 false"
+    ],
+    [
+     "7",
+     "還有差異嗎？",
+     "`diff`",
+     "回傳空清單或判斷已完成就停止，否則回到第 4 步"
+    ]
+   ],
+   "illustrative": true
+  },
+  {
+   "id": "s4c.b3",
+   "section": "s4c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L36"
+   ],
+   "text": "第 1、2 步在看懂目標，第 4 到 7 步在比對與確認。不把順序寫死，是因為同一套工具要能用在 HTML、SVG、3D 三種任務上，而固定流程正是前面那些「為單一任務量身打造」做法的弱點。"
+  },
+  {
+   "id": "s5.b1",
+   "section": "s5",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L37"
+   ],
+   "text": "五個工具背後都是同一個通用模型 Gemini-3.8-Flash，沒有經過訓練，也沒有用任何專門的視覺模型。那「工具」和「直接問模型」差在哪？差在每個工具都有**自己專屬的一份提示詞**，有些還依情境分版本："
+  },
+  {
+   "id": "s5.b2",
+   "section": "s5",
+   "type": "list",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L38"
+   ],
+   "ordered": false,
+   "items": [
+    "`transcribe` 分 HTML／SVG 與 3D 兩版。",
+    "`inspect` 分文字與圖像兩版。",
+    "`diff` 的兩種輸出格式各一版。",
+    "`grep` 與 `align` 各一版。"
+   ]
+  },
+  {
+   "id": "s5.f1",
+   "section": "s5",
+   "type": "fold",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "title": "實作上，一次 grep 呼叫發生了什麼",
+   "children": [
+    {
+     "id": "s5.b3",
+     "section": "s5",
+     "type": "paragraph",
+     "layer": "fold",
+     "origin": "source",
+     "ledger": [
+      "L39"
+     ],
+     "text": "工具由一個用 FastMCP 寫的常駐 MCP 伺服器提供，掛在 `mcp__atomic__*` 名稱底下。以 `grep` 為例："
+    },
+    {
+     "id": "s5.b4",
+     "section": "s5",
+     "type": "list",
+     "layer": "fold",
+     "origin": "source",
+     "ledger": [
+      "L39"
+     ],
+     "ordered": true,
+     "items": [
+      "寫碼者呼叫 `grep(./target.png, \"主標題\")`。",
+      "MCP 伺服器把參數填進固定模板：「這是一張 {寬}x{高} px 的圖，找出所有符合 \"{查詢}\" 的元素……只回嚴格 JSON」。",
+      "模板連同圖片送給 Gemini-3.8-Flash。",
+      "收到的 JSON 原樣交回寫碼者。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s5.b5",
+   "section": "s5",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L40"
+   ],
+   "text": "把「隨便問」變成「工具」，靠的是提示詞裡的五種約束："
+  },
+  {
+   "id": "s5.b6",
+   "section": "s5",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L40"
+   ],
+   "ordered": false,
+   "items": [
+    "限定輸出結構：只能回嚴格 JSON，欄位固定。",
+    "限定用詞：`inspect` 的字重只能從 thin 到 black 的固定選項裡挑。",
+    "規定順序：`diff` 先列大問題，後列小細節。",
+    "規定不做什麼：`transcribe` 不准給座標、顏色、字型。",
+    "統一座標：所有位置框都縮放到 0 到 1000。"
+   ]
+  },
+  {
+   "id": "s5.b7",
+   "section": "s5",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L41"
+   ],
+   "text": "用工程的話來說，這是把 LLM 包成**有型別的函式**。呼叫端只看得到函式簽名，也就是輸入什麼、回傳什麼結構；提示詞則是函式內部的實作。論文本身沒有這樣闡述，我的推論是固定格式讓寫碼者能直接串接輸出，例如把 `diff` 的位置框拿去裁圖、再丟給 `inspect`。至於「包成固定工具」整體帶來多少差別，後面的實驗會用一組對照把它單獨拆出來。"
+  },
+  {
+   "id": "s5.b8",
+   "section": "s5",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L42"
+   ],
+   "text": "什麼時候停？有沒有工具箱，兩邊都不設最少輪數或 token 預算，寫碼者判斷「成品看起來完成了」就停。差別在由誰來判斷：baseline 靠自己的眼睛，所以常常提早收工；帶工具箱時靠外接眼睛確認，`diff`、`inspect` 會持續回報剩下的差異，迴圈就繼續下去。具體的停止條件是什麼，例如是不是等到 `diff` 回空清單，論文沒有說明。這個設計同時牽動品質和成本，後面的 token 分析會再看到它。"
+  },
+  {
+   "id": "s6.b1",
+   "section": "s6",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L43"
+   ],
+   "text": "四個多模態寫碼者加上工具箱後，三個任務全部變好，3D 提升最大。提升一部分來自「多一雙眼睛」，一部分來自「把看圖包成固定工具」；代價是寫碼者的輸出 token 變成 2.0 到 6.4 倍。",
+   "purpose": "signpost"
+  },
+  {
+   "id": "s6a.b1",
+   "section": "s6a",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L44"
+   ],
+   "text": "三個任務各 100 題：HTML 與 SVG 題目選自公開來源的高複雜度案例，3D 題目抽自 3DCodeBench。所有寫碼者都跑在 Claude Code 裡，推理強度設為 high，context 長度 200K。主要看兩個指標："
+  },
+  {
+   "id": "s6a.b2",
+   "section": "s6a",
+   "type": "table",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L46"
+   ],
+   "headers": [
+    "指標",
+    "怎麼算",
+    "測哪一面"
+   ],
+   "rows": [
+    [
+     "DINOv2 ↑",
+     "用 DINOv2 視覺模型把兩張圖各轉成一個向量，計算相似度（0 到 1，越高越像）",
+     "整體外觀像不像"
+    ],
+    [
+     "Chamfer ↓",
+     "兩個 3D 模型表面點彼此最近距離的平均（越低越接近）",
+     "3D 形狀差多少，只用在 3D 任務"
+    ]
+   ]
+  },
+  {
+   "id": "s6a.b3",
+   "section": "s6a",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L47"
+   ],
+   "text": "論文另外還報告了 SigLIP2、LPIPS、SSIM、Pixel MSE、輪廓 F1、Uni3D 等指標，方向都和下面的結果一致。"
+  },
+  {
+   "id": "s6b.b1",
+   "section": "s6b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L50"
+   ],
+   "text": "論文的主結果表（Table 1）列出所有寫碼者在三個任務、多個指標下有無工具箱的成績。原表指標很多，下面只取 DINOv2 和 Chamfer，格式是「沒有工具箱 → 有工具箱」："
+  },
+  {
+   "id": "s6b.b2",
+   "section": "s6b",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L50"
+   ],
+   "headers": [
+    "寫碼者",
+    "HTML（DINOv2）",
+    "SVG（DINOv2）",
+    "3D（DINOv2）",
+    "3D（Chamfer）"
+   ],
+   "rows": [
+    [
+     "GPT-5.5",
+     "0.888 → 0.905",
+     "0.852 → 0.879",
+     "0.662 → 0.750",
+     "0.0094 → 0.0058"
+    ],
+    [
+     "GPT-5.6-sol",
+     "0.906 → 0.913",
+     "0.888 → 0.902",
+     "0.705 → 0.812",
+     "0.0157 → 0.0035"
+    ],
+    [
+     "Claude Opus 4.8",
+     "0.717 → 0.872",
+     "0.722 → 0.787",
+     "0.534 → 0.702",
+     "0.0339 → 0.0086"
+    ],
+    [
+     "GLM-5.3-Flash",
+     "0.902 → 0.922",
+     "0.897 → 0.921",
+     "0.759 → 0.819",
+     "0.0056 → 0.0035"
+    ],
+    [
+     "GLM-5.2（純文字，僅 50 題，只有「有工具箱」）",
+     "0.895",
+     "0.866",
+     "0.662",
+     "0.0092"
+    ]
+   ],
+   "source_figure": "img-003",
+   "extent": "excerpt",
+   "caption": "表 1 — 有無 VHarness 時三種任務的成品品質（每個任務 100 題），只取 DINOv2 與 Chamfer。"
+  },
+  {
+   "id": "s6b.f1",
+   "section": "s6b",
+   "type": "fold",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "title": "原始表格：論文 Table 1 的全部指標",
+   "children": [
+    {
+     "id": "s6b.b3",
+     "section": "s6b",
+     "type": "figure",
+     "layer": "fold",
+     "origin": "source",
+     "ledger": [
+      "L48"
+     ],
+     "manifest_id": "img-003",
+     "alt": "論文主結果表，分網頁、向量圖、3D 三個子表，列出各寫碼模型有無視覺工具箱時的 SigLIP2、DINOv2、LPIPS、SSIM、Pixel MSE、輪廓與 3D 幾何等相似度指標。",
+     "caption": "表 1 — 有無 VHarness 時，三種任務的成品品質比較（每個任務 100 題）。",
+     "paper_label": "Table 1",
+     "role": "evidence"
+    }
+   ]
+  },
+  {
+   "id": "s6b.b4",
+   "section": "s6b",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L52",
+    "L53",
+    "L54"
+   ],
+   "ordered": false,
+   "items": [
+    "每一格都變好，3D 欄的幅度最大。以 GPT-5.6-sol 為例，3D 的 DINOv2 從 0.705 升到 0.812，Chamfer 從 0.0157 降到 0.0035。",
+    "最大的提升來自 baseline 最弱的模型。Claude Opus 4.8 沒有工具箱時明顯偏弱（HTML 只有 0.717），加上工具後拉到 0.872；其餘三個模型在 HTML 上只多了 0.007 到 0.020。",
+    "純文字模型也跑得起來。GLM-5.2 看不到圖，沒有工具箱時根本無法參賽，所以只有「有工具箱」一欄。"
+   ]
+  },
+  {
+   "id": "s6b.b5",
+   "section": "s6b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L55"
+   ],
+   "text": "GLM-5.2 那一列要小心讀：它因為預算限制只跑了隨機抽的 50 題，不能直接和上面各跑 100 題的數字比。論文 Table 8 改在相同的 50 題上，拿它和「沒有工具箱的 GPT-5.5」比 DINOv2："
+  },
+  {
+   "id": "s6b.b6",
+   "section": "s6b",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L55"
+   ],
+   "headers": [
+    "任務",
+    "GLM-5.2＋工具箱",
+    "GPT-5.5 不帶工具箱"
+   ],
+   "rows": [
+    [
+     "HTML",
+     "0.895",
+     "0.894"
+    ],
+    [
+     "SVG",
+     "0.866",
+     "0.861"
+    ],
+    [
+     "3D",
+     "0.662",
+     "0.670"
+    ]
+   ]
+  },
+  {
+   "id": "s6b.b7",
+   "section": "s6b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L56"
+   ],
+   "text": "三個任務大致打平。一個看不到圖的模型配上工具箱，表現接近一個能看圖的模型單獨作業。"
+  },
+  {
+   "id": "s6c.b1",
+   "section": "s6c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L57"
+   ],
+   "text": "主結果藏著一個混淆：工具箱同時帶來兩樣東西，一是「多了一雙更好的眼睛」（Gemini），二是「把看圖包成五個固定工具」。進步到底是哪一個造成的？"
+  },
+  {
+   "id": "s6c.b2",
+   "section": "s6c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L58"
+   ],
+   "text": "論文用**消融**實驗（拿掉或替換系統的一部分，看成績掉多少）把兩者拆開，這組叫 **Freestyle**：保留同一個 Gemini，但只給寫碼者一個「自由提問」的工具，問題由寫碼者自己寫，不經過五個工具各自的提示詞。這組實驗只用 GPT-5.6-sol 跑 3D 任務，結果是三欄對照：沒有工具箱、Freestyle、五個工具。要看的是中間那一欄落在哪裡："
+  },
+  {
+   "id": "s6c.b3",
+   "section": "s6c",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L59"
+   ],
+   "headers": [
+    "設定",
+    "DINOv2 ↑",
+    "Chamfer ↓"
+   ],
+   "rows": [
+    [
+     "沒有工具箱",
+     "0.705",
+     "0.0157"
+    ],
+    [
+     "Freestyle（同一個 Gemini，自由提問）",
+     "0.748",
+     "0.0070"
+    ],
+    [
+     "五個工具",
+     "0.812",
+     "0.0035"
+    ]
+   ],
+   "source_figure": "img-007",
+   "extent": "excerpt",
+   "caption": "表 3 — 以單一自由提問介面取代五個工具的消融實驗（GPT-5.6-sol，3D 任務），只取 DINOv2 與 Chamfer。"
+  },
+  {
+   "id": "s6c.f1",
+   "section": "s6c",
+   "type": "fold",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "title": "原始表格：論文 Table 3 的全部指標",
+   "children": [
+    {
+     "id": "s6c.b4",
+     "section": "s6c",
+     "type": "figure",
+     "layer": "fold",
+     "origin": "source",
+     "ledger": [
+      "L59"
+     ],
+     "manifest_id": "img-007",
+     "alt": "消融實驗表，比較沒有工具箱、只有單一自由提問工具、完整五個工具三種設定在 3D 任務上的八項相似度指標。",
+     "caption": "表 3 — 以單一自由提問介面取代五個工具的消融實驗（GPT-5.6-sol，3D 任務）。",
+     "paper_label": "Table 3",
+     "role": "evidence"
+    }
+   ]
+  },
+  {
+   "id": "s6c.b5",
+   "section": "s6c",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L60"
+   ],
+   "ordered": false,
+   "items": [
+    "DINOv2：總提升是 $0.812 - 0.705 = 0.107$，其中 Freestyle 拿到 $0.748 - 0.705 = 0.043$，約佔 40%；剩下約六成來自「包成五個固定工具」。",
+    "Chamfer：總改善是 $0.0157 - 0.0035 = 0.0122$，其中 Freestyle 拿到 $0.0157 - 0.0070 = 0.0087$，約佔 71%。"
+   ]
+  },
+  {
+   "id": "s6c.b6",
+   "section": "s6c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L61"
+   ],
+   "text": "兩個指標說的故事不完全一樣。多一雙眼睛就能拿到大部分的形狀改善（Chamfer 約七成），外觀相似度（DINOv2）卻只拿到約四成，剩下的六成要靠「包成固定工具」補上。光是多一雙眼睛就有幫助，而把看圖整理成有型別的固定工具，在兩個指標上都還能再往前推一段。"
+  },
+  {
+   "id": "s6d.b1",
+   "section": "s6d",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L62"
+   ],
+   "text": "直覺上，把看圖外包給 Gemini，寫碼者應該更輕鬆才對，論文的 token 統計卻剛好相反。"
+  },
+  {
+   "id": "s6d.b2",
+   "section": "s6d",
+   "type": "figure",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L63",
+    "L64"
+   ],
+   "manifest_id": "img-019",
+   "alt": "數值表，列出各寫碼模型在網頁、向量圖、3D 三種任務上，有無視覺工具箱時每題平均輸出的 token 數。",
+   "caption": "表 5 — 寫碼者每題平均輸出 token 數。",
+   "paper_label": "Table 5",
+   "role": "evidence"
+  },
+  {
+   "id": "s6d.b3",
+   "section": "s6d",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L64"
+   ],
+   "text": "加上工具箱後，寫碼者的輸出 token 變成原本的 2.0 到 6.4 倍。工具回傳的 JSON 對寫碼者來說是輸入 token，不算在這張表裡，所以增加的部分全是寫碼者自己寫出來的。多出來的 token 可能來自三個地方："
+  },
+  {
+   "id": "s6d.b4",
+   "section": "s6d",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L65"
+   ],
+   "headers": [
+    "來源",
+    "說明",
+    "根據"
+   ],
+   "rows": [
+    [
+     "輪數變多",
+     "baseline 自己判斷完成就停；有工具箱時 `diff` 持續回報差異，迴圈繼續",
+     "論文附錄 C.1"
+    ],
+    [
+     "每次呼叫工具都要寫",
+     "決定叫哪個工具、寫查詢、讀完結果再思考下一步",
+     "我的推論"
+    ],
+    [
+     "修改次數變多",
+     "每輪針對新回報的差異改程式",
+     "我的推論；baseline 的修改次數論文沒有報告"
+    ]
+   ]
+  },
+  {
+   "id": "s6d.b5",
+   "section": "s6d",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L66"
+   ],
+   "text": "工具呼叫次數和 token 倍數之間看得出一點對應，雖然只有 4 個模型，稱不上嚴格的相關：依論文 Table 7，工具呼叫最少的 GLM-5.3-Flash 每題叫 11 到 36 次，token 倍數也最小，是 2.0 到 3.0 倍；呼叫最多的 GPT-5.5 每題叫 92 到 285 次，倍數是 3.3 到 6.3 倍；另外兩個模型也落在整體 2.0 到 6.4 倍的範圍內，確切倍數在表 5。純文字的 GLM-5.2 更極端，在 HTML 任務每題輸出 68.6 萬 token、呼叫工具 733 次，畢竟它所有的「看」都得透過工具完成。"
+  },
+  {
+   "id": "s6d.b6",
+   "section": "s6d",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L67"
+   ],
+   "text": "而這張表只是寫碼者的輸出；它讀進來的 token 和 Gemini 那一側的花費都沒報告，實際總成本只會更高。"
+  },
+  {
+   "id": "s7.b1",
+   "section": "s7",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L69",
+    "L70",
+    "L71",
+    "L72"
+   ],
+   "ordered": false,
+   "items": [
+    "**功勞拆解的證據很窄。**「固定工具比自由提問好」是整篇最有工程意義的結論，卻只來自一組 Freestyle 消融：一個模型（GPT-5.6-sol）、一個任務（3D）。在 HTML、SVG 或其他寫碼者上是否同樣成立，論文沒有驗證。",
+    "**純文字模型的結論樣本較小。**GLM-5.2 只跑了 50 題，「接近能看圖的模型」建立在這 50 題上。",
+    "**成本帳只算了一半。**論文只報告寫碼者的輸出 token；輸入 token 和 Gemini 的呼叫費用都沒有數字，沒辦法判斷品質提升值不值得多花的錢。",
+    "**可重現性有缺口。**幾個實作細節論文沒有交代，要完整重現並不容易，細目收在下面。"
+   ]
+  },
+  {
+   "id": "s7.f1",
+   "section": "s7",
+   "type": "fold",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "title": "論文沒交代的實作細節",
+   "children": [
+    {
+     "id": "s7.b2",
+     "section": "s7",
+     "type": "list",
+     "layer": "fold",
+     "origin": "source",
+     "ledger": [
+      "L73"
+     ],
+     "ordered": false,
+     "items": [
+      "帶工具箱時寫碼者收到的使用說明沒有附上。附錄只附了兩種給寫碼者的說明，分別給「沒有工具箱的 baseline」和「Freestyle」；我推想這份說明也會左右寫碼者的行為。",
+      "停止條件沒有明確定義（提示詞段提到的那個空白），而它同時影響品質與成本。",
+      "`transcribe` 輸出裡 `block_1` 這類編號從哪裡來。",
+      "各工具的參數定義，例如 `inspect` 的模式由誰指定。",
+      "`align` 在內文說能檢查「文字或規格」，附錄卻只附了檢查文字的提示詞。",
+      "提示詞放在 system 還是 user 角色，也沒有交代。"
+     ]
+    }
+   ],
+   "tone": "warning"
+  },
+  {
+   "id": "s8.b1",
+   "section": "s8",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L74"
+   ],
+   "ordered": false,
+   "items": [
+    "看圖寫程式的迴圈裡，寫程式和渲染都有確定的工具，卡住的是比對。自己看圖受限於自身視力、容易提早收工；既有的外接視覺只看單張圖。VHarness 不改、不訓練寫碼者，用同一個 Gemini-3.8-Flash 加五份提示詞做出 `transcribe`、`grep`、`inspect`（看懂目標）與 `diff`、`align`（比對與確認），透過 MCP 讓寫碼者自由呼叫。",
+    "包裝本身就有價值。Freestyle 消融顯示，同一個外接模型讓寫碼者自由提問，外觀相似度（DINOv2）只拿到約四成的進步，剩下約六成要靠五個固定工具；形狀改善（Chamfer）倒有約七成光靠多一雙眼睛就拿到。四個多模態模型三個任務全部進步，baseline 最弱的 Claude Opus 4.8 提升最多、3D 最明顯；純文字模型配上工具箱，也接近能看圖模型單獨作業的水準。",
+    "帳還沒算完：寫碼者輸出 token 增加 2.0 到 6.4 倍，輸入 token 與外接模型的花費仍是未知數。"
+   ]
+  },
+  {
+   "id": "s8.b2",
+   "section": "s8",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "text": "如果你正在做讓 agent 看截圖、看設計稿的流程，最便宜的一步是把現有的看圖呼叫改成幾個固定格式的工具：一個回差異清單、一個回 true 或 false，座標統一縮放，先看品質變化。接著盯住輸出 token，它會隨輪數一起漲。對「包成工具勝過自由提問」這個結論，記得它目前只有一個模型、一個任務的證據，換到你的任務上要自己再驗一次。"
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "kind": "folded",
+   "ledger": "L73",
+   "why": "可重現性缺口的六個細目（帶工具時的使用說明未附、停止條件、block 編號來源、參數定義、align 規格版提示詞、提示詞角色）收進限制段的折疊；主線保留「可重現性有缺口」一句與停止條件的空白（工具段已在主線交代），不影響任何結果的讀法",
+   "needs_human": true
+  },
+  {
+   "id": "D2",
+   "kind": "moved",
+   "ledger": "L69",
+   "why": "Freestyle 證據窄與成本只算一半（L71）兩個前提，除了限制段，也提前到首屏的提醒框，讓讀者看數字前就知道要打折",
+   "needs_human": false
+  },
+  {
+   "id": "D3",
+   "kind": "reworded",
+   "ledger": "L9",
+   "why": "article.md 自己的圖表編號（圖 1、表 1、表 2、表 3）改用論文編號（圖 2、表 1、表 3、表 5），讓標號與來源註記一致；內容不變",
+   "needs_human": false
+  },
+  {
+   "id": "D4",
+   "kind": "moved",
+   "ledger": "L39",
+   "why": "FastMCP 伺服器與一次 grep 呼叫的四步屬於實作細節，折疊在提示詞段內；主線保留「同一個模型、各自的提示詞」",
+   "needs_human": false
+  },
+  {
+   "id": "D5",
+   "kind": "reworded",
+   "ledger": "L14",
+   "why": "Writer 的「本文推論／本文解讀」一律改寫成「我的推論／我的解讀」，強度不變",
+   "needs_human": false
+  }
+ ]
+}
