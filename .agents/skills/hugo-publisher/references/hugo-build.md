@@ -75,6 +75,18 @@ $S/node.sh tests/check_fold.js <section>/<slug>                         # post h
   happened once; the fix is in `assets/css/_custom.scss`). If subscripts render full-size, compare
   `grep -o 'class="sizing[^"]*"'` on a built page with that override before re-diagnosing.
 
+## Sharing `.tools` across git worktrees
+
+A fresh `git worktree` does not inherit the gitignored `.tools/` directory, so running `hugo.sh` and `node.sh` from scratch would re-download Hugo, Node, Playwright and Chromium (~400 MB). If the main repo already has `.tools/` populated, symlink **only** the shared tool installations—**never `.tools/public`, `.tools/shots`, or `.tools/hugo-cache`**, so parallel builds and layout checks stay isolated:
+
+```bash
+MAIN_TOOLS=/path/to/main/johnnyhwu.github.io/.tools
+mkdir -p .tools
+for d in hugo node node_modules browsers; do
+  [ -e "$MAIN_TOOLS/$d" ] && ln -sfn "$MAIN_TOOLS/$d" ".tools/$d"
+done
+```
+
 ## Cleaning up
 
 With `-d .tools/public` there is nothing to clean: `.tools/` is gitignored. A build without `-d` writes `public/`

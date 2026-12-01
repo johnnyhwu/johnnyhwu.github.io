@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Make the files a Reviewer reads, from the plan JSON. The Reviewers never see the JSON itself.
 
-  views.py reader   <plan.json> [--delta delta.json] [--out file]
+  views.py reader   <plan.json> [--delta delta.json | --first-screen] [--out file]
       What a reader sees: title, description, headings and blocks as plain markdown. No ledger, no source text.
       Each block is tagged ⟦id⟧ so a finding can point at it; ignore the tags when reading as a reader.
+      With --first-screen, outputs only the title, description, and first three top-level blocks (for the P5 English
+      first-screen cold read).
   views.py fidelity <plan.json> --article <article.md> [--delta delta.json] [--out file]
       For the fidelity check: each block next to the verbatim article.md lines of the ledger items it cites, plus
       the decisions, and any ledger item that lands in no block, with its source lines.
@@ -95,8 +97,23 @@ def header(plan):
     return f"# {m['title']}\n\n> {m['description']}\n"
 
 
-def reader(plan, delta=None):
+def reader(plan, delta=None, first_screen=False):
     secs = sections_of(plan)
+    if first_screen:
+        out = ["FIRST SCREEN ONLY — title, description, and first 3 blocks.\n", header(plan)]
+        top_blocks = plan.get("blocks", [])
+        shown = 0
+        for node, depth in L.outline_nodes(plan["outline"]):
+            mine = [b for b in top_blocks if b.get("section") == node["id"]]
+            if not mine:
+                continue
+            out.append("#" * (depth + 1) + " " + node["title"] + "\n")
+            for b in mine:
+                out.append(f"⟦{b['id']}⟧ " + block_view(b) + "\n")
+                shown += 1
+                if shown >= 3:
+                    return "\n".join(out)
+        return "\n".join(out)
     if delta:
         out = [f"ROUND {delta.get('round', '?')} — changed blocks only. Outline of the whole post:\n",
                outline_view(plan), ""]
@@ -168,12 +185,18 @@ def main():
     ap.add_argument("plan")
     ap.add_argument("--article")
     ap.add_argument("--delta")
+    ap.add_argument("--first-screen", action="store_true",
+                    help="reader view only: output title, description, and first 3 top-level blocks")
     ap.add_argument("--out")
     a = ap.parse_args()
+    if a.first_screen and a.view != "reader":
+        ap.error("--first-screen is only supported for the reader view")
+    if a.first_screen and a.delta:
+        ap.error("--first-screen cannot be combined with --delta")
     plan = L.load(a.plan)
     delta = json.loads(Path(a.delta).read_text(encoding="utf-8")) if a.delta else None
     if a.view == "reader":
-        text = reader(plan, delta)
+        text = reader(plan, delta, first_screen=a.first_screen)
     else:
         if not a.article:
             ap.error("fidelity needs --article")

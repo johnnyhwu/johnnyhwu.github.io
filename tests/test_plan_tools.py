@@ -235,12 +235,57 @@ class TestValidate(Base):
         }
         self.assertEqual(style_scan.scan(clean, "zh-tw"), [])
 
+    def test_style_scan_help_flag(self):
+        code, out = self.run_cli(PLANNER / "style_scan.py", "--help")
+        self.assertEqual(code, 0, out)
+        self.assertIn("usage:", out.lower())
+
+    def test_table_role_silences_adjacent_table_image_warning(self):
+        manifest = json.loads((self.base / "image-manifest.json").read_text(encoding="utf-8"))
+        manifest["images"][0]["type"] = "table"
+        (self.base / "image-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        z = copy.deepcopy(self.zh)
+        tbl = {
+            "id": "s2.b3", "section": "s2", "type": "table", "layer": "support", "origin": "editorial",
+            "headers": ["Source", "Basis"], "rows": [["More rounds", "Appendix"]],
+        }
+        z["blocks"].append(tbl)
+        code, out = self.validate(z)
+        self.assertEqual(code, 0, out)
+        self.assertIn("hand-written table next to table image", out)
+        tbl["table_role"] = "synthesis"
+        code, out = self.validate(z)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("hand-written table next to table image", out)
+        tbl["table_role"] = "bogus"
+        code, out = self.validate(z)
+        self.assertEqual(code, 1)
+        self.assertIn("table_role must be one of", out)
+        tbl["table_role"] = "derived"
+        tbl["source_figure"] = "img-001"
+        tbl["extent"] = "excerpt"
+        tbl["caption"] = "表 1 — 摘錄"
+        code, out = self.validate(z)
+        self.assertEqual(code, 1)
+        self.assertIn("table_role cannot be combined with source_figure", out)
+
 
 class TestNumberTokens(unittest.TestCase):
     def test_figure_label_does_not_swallow_the_next_table_cell(self):
         import plan_lib
         self.assertEqual(plan_lib.num_tokens("無圖\n58.8\n-"), ["58.8"])
         self.assertEqual(plan_lib.num_tokens("看圖 2 和表 3"), [])
+
+    def test_plural_section_and_chinese_range_refs_stripped(self):
+        import plan_lib
+        self.assertEqual(
+            plan_lib.num_tokens("See Figures 9 and 10, Steps 4 through 7, and §2.3 (score 88.5)."),
+            ["88.5"],
+        )
+        self.assertEqual(
+            plan_lib.num_tokens("參考第 10–20 行、第 4 到 7 步、第 1、2 步與圖 9、10，結果 0.812。"),
+            ["0.812"],
+        )
 
     def test_magnitude_units_compare_by_value(self):
         import plan_lib
@@ -275,6 +320,18 @@ class TestViews(Base):
         self.assertEqual(code, 0, out)
         self.assertIn("NEEDS YOUR CALL", out)
         self.assertIn("editorial block", out)
+
+    def test_first_screen_view_limits_to_three_blocks(self):
+        code, out = self.run_cli(PLANNER / "views.py", "reader", self.base / "post.en.json", "--first-screen")
+        self.assertEqual(code, 0, out)
+        self.assertIn("FIRST SCREEN ONLY", out)
+        self.assertIn("⟦s1.b1⟧", out)
+        self.assertIn("⟦s1.b2⟧", out)
+        self.assertIn("⟦s2.b1⟧", out)
+        self.assertNotIn("⟦s2.b2⟧", out)
+        code, _ = self.run_cli(PLANNER / "views.py", "fidelity", self.base / "post.zh.json",
+                               "--article", self.base / "article.md", "--first-screen")
+        self.assertNotEqual(code, 0)
 
 
 class TestRender(Base):

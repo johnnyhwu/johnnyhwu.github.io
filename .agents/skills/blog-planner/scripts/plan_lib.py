@@ -19,6 +19,7 @@ ROLES = {"hook", "context", "mechanism", "evidence", "caveat", "takeaway", "deep
 DECISION_KINDS = {"moved", "folded", "reworded", "dropped"}
 HOOK_KINDS = {"tension", "scenario", "question"}
 DIAGRAM_KINDS = {"flow", "tree", "mindmap"}
+TABLE_ROLES = {"synthesis", "derived"}
 
 CODE_FENCE_RE = re.compile(r"^```.*?^```[ \t]*$", re.S | re.M)
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
@@ -27,8 +28,10 @@ IMG_LINE_RE = re.compile(r"^!\[.*\]\((img-\d+)\)\s*$")
 # Cross-references that are renumbered on purpose (our own figure labels, the paper's section numbers) are not data.
 # Spaces only, never a newline: a table cell ending in 圖 must not swallow the number in the next cell.
 REF_RE = re.compile(
-    r"(?:圖|表|第)[ \t]?\d+(?:\.\d+)*(?:[ \t]?節)?"
-    r"|(?<![A-Za-z])(?:Figure|Fig\.|Table|Section|Sections|Appendix|Step|Round|R)[ \t]?[A-Z]?\d+(?:\.\d+)*")
+    r"(?:圖|表|第)[ \t]?\d+(?:\.\d+)*(?:[ \t]*(?:[–—\-~～]|到|至|、)[ \t]*\d+(?:\.\d+)*)*(?:[ \t]?[節行步格列頁])?"
+    r"|§[ \t]?[A-Z]?\d+(?:\.\d+)*(?:[ \t]*(?:[–—\-]|to|through|and|&|,)[ \t]*[A-Z]?\d+(?:\.\d+)*)*"
+    r"|(?<![A-Za-z])(?:Figures?|Figs?\.|Tables?|Sections?|Appendix|Steps?|Rounds?|R)[ \t]?[A-Z]?\d+(?:\.\d+)*"
+    r"(?:[ \t]*(?:[–—\-]|to|through|and|&)[ \t]*[A-Z]?\d+(?:\.\d+)*)*")
 NUM_RE = re.compile(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)(?!\w)")
 # A number with a magnitude unit. zh and en group digits differently (270億 = 27B, 7,970萬 = 79.7M), so the zh/en
 # parity check compares the value, never a forced literal like "270 × 10⁸".

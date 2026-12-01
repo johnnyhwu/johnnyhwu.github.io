@@ -81,7 +81,7 @@ A `source` block must cite at least one ledger item. Reading order is the outlin
 |---|---|
 | `paragraph` | `text` (markdown; inline math as `$..$`; never a literal `$` for prices) |
 | `list` | `items[]` (strings), `ordered` (bool) |
-| `table` | `headers[]`, `rows[][]` (cells are inline markdown); optional `source_figure` (a manifest id this table transcribes), then also `extent` (`full` or `excerpt`) and `caption` (「表 6 — ...」 without the source note; the renderer appends 「來源：」 or 「摘自」). See `planner-guide.md` §5 |
+| `table` | `headers[]`, `rows[][]` (cells are inline markdown); optional `source_figure` (a manifest id this table transcribes), then also `extent` (`full` or `excerpt`) and `caption` (「表 6 — ...」 without the source note; the renderer appends 「來源：」 or 「摘自」). For an analytical/summary table next to a table image that does *not* transcribe it, set `table_role` to `"synthesis"` or `"derived"` (mutually exclusive with `source_figure`). See `planner-guide.md` §5 |
 | `formula` | `latex` (no delimiters), `intuition` (id of the block that explains it in words; must come earlier) |
 | `figure` | `manifest_id`, `alt`, `caption` (visible label such as 「圖 2 — ...」 without the source note; in paper-intro, the paper's own number), `paper_label` (optional), `role` |
 | `callout` | `tone` (note, abstract, info, tip, success, question, warning, example, quote), `title`, `text` |

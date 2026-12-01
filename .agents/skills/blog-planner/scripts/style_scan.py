@@ -8,6 +8,7 @@ reason to look, never a reason to change a sentence by itself (style.md, "How to
 
 Usage: style_scan.py <post.zh.json|post.en.json>      (validate_plan.py also runs it at the draft stage)
 """
+import argparse
 import re
 import sys
 from collections import Counter
@@ -130,9 +131,10 @@ def check(r, plan, lang):
 
 
 def main():
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
-    path = sys.argv[1]
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("plan", help="Path to post.zh.json or post.en.json")
+    a = ap.parse_args()
+    path = a.plan
     plan = L.load(path)
     lang = "en" if path.endswith(".en.json") else "zh-tw"
     ws = scan(plan, lang)

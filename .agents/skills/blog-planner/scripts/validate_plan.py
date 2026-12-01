@@ -299,9 +299,11 @@ def check_figures(r, plan, article, entries):
         if entries.get(b.get("manifest_id"), {}).get("type") != "table":
             continue
         for nb in order[max(0, i - 2):i + 3]:
-            if nb.get("type") == "table" and not nb.get("source_figure") and nb.get("section") == b.get("section"):
+            if (nb.get("type") == "table" and not nb.get("source_figure")
+                    and nb.get("table_role") not in L.TABLE_ROLES and nb.get("section") == b.get("section")):
                 r.warn(f"{nb['id']}: a hand-written table next to table image {b['id']}; if it repeats that "
-                       "image's data, declare source_figure/extent and fold or drop the image (planner-guide.md §5)")
+                       "image's data, declare source_figure/extent and fold or drop the image, or mark "
+                       "table_role: 'synthesis'|'derived' if it is an analytical table (planner-guide.md §5)")
     if plan.get("meta", {}).get("section") != "paper-intro":
         return
     for b, _ in flat:
@@ -329,6 +331,12 @@ def check_block_fields(r, b, t, manifest_ids, pos):
         elif any(len(row) != len(h) for row in rows):
             r.err(f"{bid}: every table row must have {len(h)} cells")
         sf = b.get("source_figure")
+        tr = b.get("table_role")
+        if tr is not None:
+            if tr not in L.TABLE_ROLES:
+                r.err(f"{bid}: table_role must be one of {sorted(L.TABLE_ROLES)}")
+            if sf is not None:
+                r.err(f"{bid}: table_role cannot be combined with source_figure")
         if sf is not None:
             if sf not in manifest_ids:
                 r.err(f"{bid}: source_figure {sf!r} is not in the image manifest")
@@ -469,7 +477,7 @@ def check_parity(r, zh, en):
     for bid in zb.keys() & eb.keys():
         z, e = zb[bid], eb[bid]
         for key in ("type", "section", "layer", "origin", "ledger", "manifest_id", "tone", "kind", "source_figure",
-                    "extent"):
+                    "extent", "table_role"):
             if z.get(key) != e.get(key):
                 r.err(f"{bid}: '{key}' differs between zh ({z.get(key)!r}) and en ({e.get(key)!r})")
         zc = [c["id"] for c in z.get("children", [])]

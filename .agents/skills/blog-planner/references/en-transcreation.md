@@ -45,7 +45,7 @@ python3 .agents/skills/blog-planner/scripts/validate_plan.py plans/<slug>/post.e
 
 Read your English once yourself, start to end, for broken sentences before anyone else does. Then one **fresh
 Reader** (`reviewer-reader.md`, the same fixed prompt) reads the English title, description and
-first screen only (make a short view yourself: the title, description and first three blocks) and answers questions
+first screen only (`views.py reader plans/<slug>/post.en.json --first-screen --out plans/<slug>/work/en-first-screen.md`) and answers questions
 1 and 2. A "no" on clicking, or a stall in the first screen, is fixed before handing over. The English body does not
 get a second full review: the zh plan was reviewed, parity is mechanical, and the validator catches drift in numbers
 and structure.
