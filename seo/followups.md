@@ -32,6 +32,8 @@ Recurring: `site` baseline monthly, never-crawled pages monthly.
 | 2026-12-22 | post | `ai-concept/jev-overview` (zh): movers check, clicks 22 to 4 and impressions 1,154 to 348 at the same position (28 days to 2026-11-21) | post check; same position means demand changed, so record it; do not change the page from this alone |
 | 2026-12-04 | post | `paper-intro/videojev` (PR opened 2026-11-27): is it indexed and crawled? | `batch_url_inspection` on the zh and en URLs; pre-publish GSC checks were skipped (local GSC MCP unavailable / timed out) |
 | 2026-12-18 | post | `paper-intro/videojev`: impressions, position, CTR | post check; pre-publish GSC checks were skipped (`suggest.py` ran: VideoJev has no collision, `temporal grounding` has concept demand, `video QA` collides with video quality / game QA); under about 30 impressions means record it and do not tweak the title |
+| 2026-12-08 | post | `paper-intro/vision-as-a-tool` (PR opened 2026-12-01): is it indexed and crawled? | `batch_url_inspection` on the zh and en URLs; pre-publish GSC checks were skipped (no gsc MCP tools in the session) |
+| 2026-12-22 | post | `paper-intro/vision-as-a-tool`: impressions, position, CTR | post check; pre-publish GSC checks skipped (`suggest.py` ran: 'vision as a tool' completes to the paper's full title, 'VHarness' only collides with generic 'harness'); under about 30 impressions means record it and do not tweak the title |
 
 ## Done
 
