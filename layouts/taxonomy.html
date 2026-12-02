@@ -1,0 +1,15 @@
+{{ define "main" }}
+<div class="container">
+  <div class="section-bar">
+    <h2>{{ .Title }}</h2>
+  </div>
+  <div class="term-grid">
+    {{- range .Data.Terms.ByCount }}
+    <a class="term-pill" href="{{ .Page.RelPermalink }}">
+      <span>{{ T (printf "cat_%s" .Page.Title) | default .Page.Title }}</span>
+      <span class="count">{{ .Count }}</span>
+    </a>
+    {{- end }}
+  </div>
+</div>
+{{ end }}

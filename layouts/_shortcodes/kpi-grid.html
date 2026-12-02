@@ -1,0 +1,4 @@
+{{- $cols := .Get "cols" | default "4" -}}
+<div class="kpi-grid cols-{{ $cols }}">
+  {{ .Inner }}
+</div>

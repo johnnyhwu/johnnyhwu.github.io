@@ -1,0 +1,28 @@
+{{- $src := "" -}}
+{{- $alt := "" -}}
+{{- $caption := "" -}}
+{{- $title := "" -}}
+{{- $width := "" -}}
+{{- $height := "" -}}
+{{- if .IsNamedParams -}}
+  {{- $src = .Get "src" -}}
+  {{- $alt = .Get "alt" | default "" -}}
+  {{- $caption = .Get "caption" | default "" -}}
+  {{- $title = .Get "title" | default "" -}}
+  {{- $width = .Get "width" | default "" -}}
+  {{- $height = .Get "height" | default "" -}}
+{{- else -}}
+  {{- $src = .Get 0 -}}
+  {{- $alt = .Get 1 | default "" -}}
+  {{- $caption = .Get 2 | default "" -}}
+{{- end -}}
+{{- $resolved := $src -}}
+{{- with .Page.Resources.GetMatch $src -}}
+  {{- $resolved = .RelPermalink -}}
+{{- end -}}
+<figure class="dso-figure">
+  <img src="{{ $resolved }}" alt="{{ $alt | default ($caption | plainify) }}"{{ with $title }} title="{{ . }}"{{ end }}{{ with $width }} style="max-width: {{ . }}; width: 100%;"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} loading="lazy" decoding="async">
+  {{- with $caption }}
+  <figcaption>{{ . | $.Page.RenderString }}</figcaption>
+  {{- end }}
+</figure>

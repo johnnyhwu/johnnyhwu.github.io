@@ -1,0 +1,65 @@
+[toc]
+other = "目錄"
+
+[allPosts]
+other = "所有文章"
+
+[latestPosts]
+other = "最新文章"
+
+[readingTime]
+other = "約 {{ . }} 分鐘閱讀"
+
+[relatedContent]
+other = "延伸閱讀"
+
+[prevPost]
+other = "上一篇"
+
+[nextPost]
+other = "下一篇"
+
+[searchPlaceholder]
+other = "搜尋文章標題、標籤或關鍵字…"
+
+[searchHint]
+other = "輸入關鍵字立即搜尋全站文章"
+
+[searchEmpty]
+other = "找不到相符的文章"
+
+[likePrompt]
+other = "喜歡這篇文章嗎？點幾下愛心鼓勵我吧！"
+
+[hitsLabel]
+other = "瀏覽"
+
+[sponsorAction]
+other = "請我喝杯咖啡"
+
+[interactiveBadge]
+other = "互動演示"
+
+[interactiveHint]
+other = "試著點擊或操作下方元件"
+
+[notFoundTitle]
+other = "找不到這個頁面"
+
+[notFoundDesc]
+other = "你要找的文章可能已經搬家或連結有誤。"
+
+[backHome]
+other = "回到首頁"
+
+[cat_paper-intro]
+other = "論文導讀"
+
+[cat_ai-concept]
+other = "AI 觀念"
+
+[cat_python-tutorial]
+other = "Python 教學"
+
+[cat_other]
+other = "其他技術"

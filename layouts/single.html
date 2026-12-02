@@ -1,0 +1,15 @@
+{{ define "main" }}
+<div class="container" style="max-width: 860px;">
+  <article class="article-main">
+    <header class="article-header">
+      <h1 class="article-title">{{ .Title }}</h1>
+      {{- with .Description }}
+      <p class="article-lead">{{ . }}</p>
+      {{- end }}
+    </header>
+    <div class="content">
+      {{ .Content }}
+    </div>
+  </article>
+</div>
+{{ end }}

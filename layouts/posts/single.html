@@ -1,0 +1,120 @@
+{{ define "main" }}
+{{- $hasToc := and (ne .Params.toc false) (gt (len .TableOfContents) 40) -}}
+{{- $cover := "" -}}
+{{- with .Params.featuredImage -}}
+  {{- with $.Resources.GetMatch . -}}
+    {{- $cover = .RelPermalink -}}
+  {{- else -}}
+    {{- if or (strings.HasPrefix . "/") (strings.HasPrefix . "http") -}}
+      {{- $cover = . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+<div class="article-shell">
+  <aside class="article-sidebar" aria-label="Article sidebar">
+    {{- if $hasToc }}
+    <div class="toc-card">
+      <div class="toc-title">{{ T "toc" }}</div>
+      {{ .TableOfContents }}
+    </div>
+    {{- end }}
+    <div class="reaction-card">
+      {{- partial "heart-button.html" (dict "uid" "side") -}}
+      <div class="metric-pill" title="{{ T "hitsLabel" }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span data-hit-count>1</span>
+        <span>{{ T "hitsLabel" }}</span>
+      </div>
+    </div>
+  </aside>
+
+  <article class="article-main">
+    <header class="article-header">
+      <div class="article-meta-top">
+        {{- with .Params.categories }}
+          {{- range . }}
+          <a class="badge-cat" href="{{ (printf "categories/%s/" (. | urlize)) | relLangURL }}">{{ T (printf "cat_%s" .) | default . }}</a>
+          {{- end }}
+        {{- end }}
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+        <span>· {{ T "readingTime" .ReadingTime }}</span>
+        <span class="metric-pill">· <span data-hit-count>1</span> {{ T "hitsLabel" }}</span>
+      </div>
+
+      <h1 class="article-title">{{ .Title }}</h1>
+
+      {{- with .Description }}
+      <p class="article-lead">{{ . }}</p>
+      {{- end }}
+
+      {{- with .Params.tags }}
+      <div class="post-card-tags">
+        {{- range . }}
+        <a class="tag-chip" href="{{ (printf "tags/%s/" (. | urlize)) | relLangURL }}">#{{ . }}</a>
+        {{- end }}
+      </div>
+      {{- end }}
+
+      {{- if $cover }}
+      <div class="article-featured-img">
+        <img src="{{ $cover }}" alt="{{ .Title }}" decoding="async">
+      </div>
+      {{- end }}
+    </header>
+
+    {{- if $hasToc }}
+    <details class="toc-mobile">
+      <summary>{{ T "toc" }}</summary>
+      {{ .TableOfContents }}
+    </details>
+    {{- end }}
+
+    <div class="content">
+      {{ .Content }}
+    </div>
+
+    <footer class="article-footer-sections">
+      <div class="reaction-bar">
+        <div class="reaction-group">
+          {{- partial "heart-button.html" (dict "uid" "bottom") -}}
+          <span style="font-size: 0.9rem; color: var(--text-secondary);">{{ T "likePrompt" }}</span>
+        </div>
+        <div class="metric-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span data-hit-count>1</span>
+          <span>{{ T "hitsLabel" }}</span>
+        </div>
+      </div>
+
+      {{- if and .Site.Params.sponsor.enable .Site.Params.sponsor.link }}
+      <div class="sponsor-card">
+        <p>{{ .Site.Params.sponsor.bio }}</p>
+        <a class="sponsor-btn" href="{{ .Site.Params.sponsor.link }}" target="_blank" rel="noopener noreferrer">☕ {{ T "sponsorAction" }}</a>
+      </div>
+      {{- end }}
+
+      {{- partial "related.html" . -}}
+
+      {{- if or .PrevInSection .NextInSection }}
+      <nav class="post-nav" aria-label="Post navigation">
+        {{- with .PrevInSection }}
+        <a class="post-nav-link" href="{{ .RelPermalink }}">
+          <span class="post-nav-label">← {{ T "prevPost" }}</span>
+          <span class="post-nav-title">{{ .Title }}</span>
+        </a>
+        {{- else }}
+        <div></div>
+        {{- end }}
+        {{- with .NextInSection }}
+        <a class="post-nav-link" href="{{ .RelPermalink }}" style="text-align: right;">
+          <span class="post-nav-label">{{ T "nextPost" }} →</span>
+          <span class="post-nav-title">{{ .Title }}</span>
+        </a>
+        {{- end }}
+      </nav>
+      {{- end }}
+    </footer>
+  </article>
+</div>
+{{ end }}

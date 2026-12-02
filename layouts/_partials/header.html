@@ -1,0 +1,55 @@
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-brand" href="{{ .Site.Home.RelPermalink }}">
+      <span class="brand-mark" aria-hidden="true">D</span>
+      <span>{{ .Site.Title }}</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      {{- $cur := .RelPermalink -}}
+      {{- range .Site.Menus.main }}
+        {{- $url := .URL | relLangURL -}}
+        <a href="{{ $url }}"{{ if eq $cur $url }} class="active"{{ end }}>{{ .Name }}</a>
+      {{- end }}
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="icon-btn search-trigger" data-search-open aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="search-kbd">⌘K</span>
+      </button>
+
+      {{- if .IsTranslated }}
+        {{- range .Translations }}
+          <a class="icon-btn lang-switch" href="{{ .RelPermalink }}" title="{{ .Language.Label }}">{{ cond (eq .Language.Lang "en") "EN" "中文" }}</a>
+        {{- end }}
+      {{- else }}
+        {{- range hugo.Sites }}
+          {{- if ne .Language.Lang $.Site.Language.Lang }}
+            <a class="icon-btn lang-switch" href="{{ cond (eq .Language.Lang "en") "/en/" "/" }}" title="{{ .Language.Label }}">{{ cond (eq .Language.Lang "en") "EN" "中文" }}</a>
+          {{- end }}
+        {{- end }}
+      {{- end }}
+
+      <button type="button" id="dso-sound-toggle" class="icon-btn" aria-label="Toggle sound effects" title="Sound">
+        <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+
+      <button type="button" id="dso-theme-toggle" class="icon-btn" aria-label="Toggle color theme" title="Theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+
+      <button type="button" id="dso-mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="dso-mobile-drawer" class="mobile-drawer">
+  {{- range .Site.Menus.main }}
+    <a href="{{ .URL | relLangURL }}">{{ .Name }}</a>
+  {{- end }}
+</div>

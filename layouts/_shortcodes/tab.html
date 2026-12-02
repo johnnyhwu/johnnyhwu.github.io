@@ -1,0 +1,6 @@
+{{- $label := .Get "label" | default (.Get 0) | default "Tab" -}}
+{{- $body := .Inner | .Page.RenderString -}}
+{{- with .Parent -}}
+  {{- $tabs := .Scratch.Get "tabs" | default slice -}}
+  {{- .Scratch.Set "tabs" ($tabs | append (dict "label" $label "body" $body)) -}}
+{{- end -}}

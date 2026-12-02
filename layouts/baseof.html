@@ -1,0 +1,110 @@
+{{- $tokens := resources.Get "css/tokens.css" -}}
+{{- $main := resources.Get "css/main.css" -}}
+{{- $comps := resources.Get "css/components.css" -}}
+{{- $bundleCSS := slice $tokens $main $comps | resources.Concat "css/dso.css" | minify | fingerprint -}}
+{{- $siteJS := resources.Get "js/site.js" | minify | fingerprint -}}
+{{- $hasMath := and .IsPage (or (findRE `\$\$|\\\[|\\\(` .RawContent) (.Params.math)) -}}
+{{- $hasMermaid := .Store.Get "hasMermaid" -}}
+{{- $metricsSlug := "" -}}
+{{- if and .IsPage (eq .Section "posts") -}}
+  {{- $metricsSlug = strings.TrimSuffix "/" (strings.TrimPrefix "/" .RelPermalink) -}}
+{{- end -}}
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Params.locale | default .Site.Language.Lang }}" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {{- partial "seo.html" . -}}
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <!-- Prevent dark-mode flash before paint (light is default) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('dso-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="{{ $bundleCSS.RelPermalink }}">
+  {{- if $hasMath }}
+  <link rel="stylesheet" href="/lib/katex/katex.min.css">
+  {{- end }}
+
+  <script>
+    window.DSO_CONFIG = {
+      searchIndex: {{ "index.json" | relLangURL }},
+      metricsEndpoint: {{ .Site.Params.metrics.endpoint | default "" }}
+    };
+  </script>
+</head>
+<body{{ with $metricsSlug }} data-metrics-slug="{{ . }}"{{ end }}>
+  {{- if and .IsPage (eq .Section "posts") }}
+  <div id="dso-reading-progress" class="reading-progress" aria-hidden="true"></div>
+  {{- end }}
+
+  {{- partial "header.html" . -}}
+
+  <main class="site-main">
+    {{- block "main" . }}{{- end }}
+  </main>
+
+  {{- partial "footer.html" . -}}
+
+  <!-- ⌘K Search Modal -->
+  <dialog id="dso-search-modal" class="search-modal" aria-label="Search">
+    <div class="search-head">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="dso-search-input" class="search-input" type="search" placeholder="{{ T "searchPlaceholder" }}" autocomplete="off">
+      <button type="button" class="icon-btn" onclick="document.getElementById('dso-search-modal').close()">ESC</button>
+    </div>
+    <div id="dso-search-results" class="search-results" data-hint="{{ T "searchHint" }}" data-empty="{{ T "searchEmpty" }}">
+      <div class="search-empty">{{ T "searchHint" }}</div>
+    </div>
+  </dialog>
+
+  <!-- Image Lightbox -->
+  <dialog id="dso-lightbox" class="lightbox-dialog" aria-label="Image preview">
+    <img id="dso-lightbox-img" src="" alt="">
+    <div id="dso-lightbox-caption" class="lightbox-caption"></div>
+  </dialog>
+
+  <script defer src="{{ $siteJS.RelPermalink }}"></script>
+
+  {{- if $hasMath }}
+  <script defer src="/lib/katex/katex.min.js"></script>
+  <script defer src="/lib/katex/auto-render.min.js"></script>
+  <script defer src="/lib/katex/copy-tex.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.querySelector('.content') || document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  {{- end }}
+
+  {{- if $hasMermaid }}
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    mermaid.initialize({ startOnLoad: true, theme: isDark ? 'dark' : 'default' });
+  </script>
+  {{- end }}
+</body>
+</html>

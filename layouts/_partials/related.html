@@ -1,74 +1,71 @@
-{{- $params := .Scratch.Get "params" -}}
-
 {{- /* Curated Topic Cluster bidirectional internal links (driven by data/clusters.yaml) */ -}}
 {{- if .File -}}
-    {{- $currentKey := strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .File.Dir "\\" "/")) -}}
-    {{- $clusters := hugo.Data.clusters -}}
-    {{- range $clusters -}}
-        {{- if in .posts $currentKey -}}
-            {{- $clusterTitle := cond (eq $.Site.Language.Lang "en") .title_en .title_zh -}}
-            {{- $heading := cond (eq $.Site.Language.Lang "en") (printf "In This Topic Cluster: %s" $clusterTitle) (printf "同主題延伸閱讀：%s" $clusterTitle) -}}
-            {{- $siblings := slice -}}
-            {{- range .posts -}}
-                {{- if ne . $currentKey -}}
-                    {{- with $.Site.GetPage (printf "posts/%s" .) -}}
-                        {{- $siblings = $siblings | append . -}}
-                    {{- end -}}
-                {{- end -}}
-            {{- end -}}
-            {{- with $siblings -}}
-<div class="cluster-related">
-    <h2>{{ $heading }}</h2>
-    <ul>
-        {{- range . }}
-        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
-        {{- end }}
-    </ul>
-</div>
-            {{- end -}}
+  {{- $currentKey := strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .File.Dir "\\" "/")) -}}
+  {{- $clusters := hugo.Data.clusters -}}
+  {{- range $clusters -}}
+    {{- if in .posts $currentKey -}}
+      {{- $clusterTitle := cond (eq $.Site.Language.Lang "en") .title_en .title_zh -}}
+      {{- $heading := cond (eq $.Site.Language.Lang "en") (printf "In This Topic Cluster: %s" $clusterTitle) (printf "同主題延伸閱讀：%s" $clusterTitle) -}}
+      {{- $siblings := slice -}}
+      {{- range .posts -}}
+        {{- if ne . $currentKey -}}
+          {{- with $.Site.GetPage (printf "posts/%s" .) -}}
+            {{- $siblings = $siblings | append . -}}
+          {{- end -}}
         {{- end -}}
+      {{- end -}}
+      {{- with $siblings -}}
+<div class="cluster-related">
+  <h2>{{ $heading }}</h2>
+  <ul>
+    {{- range . }}
+    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+    {{- end }}
+  </ul>
+</div>
+      {{- end -}}
     {{- end -}}
+  {{- end -}}
 {{- end -}}
 
-{{ $related := first $params.related.count (where (where .Site.Pages ".Params.tags" "intersect" .Params.tags) "Permalink" "!=" .Permalink) }}
-{{ with $related }}
-
-<h2>{{- T "relatedContent" -}}</h2>
-<div class="related-container">
-    {{ range . }}
-        {{- $params := .Params | merge .Site.Params.page -}}
-        <div class="related-item-container">
-            {{ $relPermalink := .RelPermalink}}
-            {{- $image := $params.featuredImagePreview | default $params.featuredImage -}}
-            {{- $height := "auto" -}}
-            {{- $width := "auto" -}}
-            {{- with .Resources.GetMatch (printf "%s" ($image)) -}}
-                {{- $image = .RelPermalink -}}
-                {{- $height = .Height -}}
-                {{- $width = .Width -}}
-            {{- end -}}
-            {{- with .Resources.GetMatch "featured-image" -}}
-                {{- $image = .RelPermalink -}}
-                {{- $height = .Height -}}
-                {{- $width = .Width -}}
-            {{- end -}}
-            {{- with .Resources.GetMatch "featured-image-preview" -}}
-                {{- $image = .RelPermalink -}}
-                {{- $height = .Height -}}
-                {{- $width = .Width -}}
-            {{- end -}}
-            {{- with $image -}}
-            <div class="related-image">
-                <a href="{{ $relPermalink }}">
-                    {{- dict "Src" $image "Height" "200" "Width" "400" "Alt" ($.Description | default $.Title) | partial "plugin/image.html" -}}
-                </a>
-            </div>
-            {{- end -}}
-            <h2 class="related-title">
-                <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-            </h2>
-        </div>
-    {{ end }}
-
+{{- $relatedCount := .Site.Params.page.related.count | default 4 -}}
+{{- $related := slice -}}
+{{- with .Params.tags -}}
+  {{- $related = first $relatedCount (where (where $.Site.RegularPages ".Params.tags" "intersect" .) "Permalink" "!=" $.Permalink) -}}
+{{- end -}}
+{{- with $related -}}
+<div>
+  <h2 class="related-heading">{{ T "relatedContent" }}</h2>
+  <div class="related-container">
+    {{- range . }}
+      {{- $cover := "" -}}
+      {{- with .Params.featuredImagePreview | default .Params.featuredImage -}}
+        {{- with $.Resources.GetMatch . -}}
+          {{- $cover = .RelPermalink -}}
+        {{- else -}}
+          {{- if or (strings.HasPrefix . "/") (strings.HasPrefix . "http") -}}
+            {{- $cover = . -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if not $cover -}}
+        {{- with .Resources.GetMatch "featured-image*" -}}
+          {{- $cover = .RelPermalink -}}
+        {{- end -}}
+      {{- end -}}
+    <div class="related-item-container">
+      {{- if $cover }}
+      <div class="related-image">
+        <a href="{{ .RelPermalink }}">
+          <img src="{{ $cover }}" alt="{{ .Title }}" loading="lazy" decoding="async">
+        </a>
+      </div>
+      {{- end }}
+      <h3 class="related-title">
+        <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+      </h3>
+    </div>
+    {{- end }}
+  </div>
 </div>
-{{ end }}
+{{- end -}}

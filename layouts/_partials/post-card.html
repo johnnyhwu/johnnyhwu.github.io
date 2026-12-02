@@ -1,0 +1,48 @@
+{{- $cover := "" -}}
+{{- with .Params.featuredImagePreview | default .Params.featuredImage -}}
+  {{- with $.Resources.GetMatch . -}}
+    {{- $cover = .RelPermalink -}}
+  {{- else -}}
+    {{- if or (strings.HasPrefix . "/") (strings.HasPrefix . "http") -}}
+      {{- $cover = . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $cover -}}
+  {{- with .Resources.GetMatch "featured-image*" -}}
+    {{- $cover = .RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+
+<article class="post-card">
+  <a class="post-card-cover" href="{{ .RelPermalink }}">
+    {{- if $cover }}
+      <img src="{{ $cover }}" alt="{{ .Title }}" loading="lazy" decoding="async">
+    {{- else }}
+      <div class="post-card-cover-placeholder">{{ .Title }}</div>
+    {{- end }}
+  </a>
+  <div class="post-card-body">
+    <div class="post-card-meta">
+      {{- with .Params.categories }}
+        {{- $cat := index . 0 -}}
+        <a class="badge-cat" href="{{ (printf "categories/%s/" ($cat | urlize)) | relLangURL }}">{{ T (printf "cat_%s" $cat) | default $cat }}</a>
+      {{- end }}
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+      <span>· {{ T "readingTime" .ReadingTime }}</span>
+    </div>
+    <h3 class="post-card-title">
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    </h3>
+    {{- with .Description | default .Summary }}
+    <p class="post-card-desc">{{ . | plainify | truncate 140 }}</p>
+    {{- end }}
+    {{- with .Params.tags }}
+    <div class="post-card-tags">
+      {{- range first 3 . }}
+        <a class="tag-chip" href="{{ (printf "tags/%s/" (. | urlize)) | relLangURL }}">#{{ . }}</a>
+      {{- end }}
+    </div>
+    {{- end }}
+  </div>
+</article>

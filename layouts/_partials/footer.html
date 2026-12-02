@@ -1,0 +1,25 @@
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      © {{ now.Year }} <strong>{{ .Site.Title }}</strong> · {{ .Site.Params.author.name | default "Johnny Wu" }}
+    </div>
+    <div class="footer-links">
+      {{- with .Site.Params.social.Youtubechannel }}
+      <a href="https://www.youtube.com/channel/{{ . }}" target="_blank" rel="noopener noreferrer">YouTube</a>
+      {{- end }}
+      {{- with .Site.Params.social.Instagram }}
+      <a href="https://www.instagram.com/{{ . }}" target="_blank" rel="noopener noreferrer">Instagram</a>
+      {{- end }}
+      {{- with .Site.Params.social.Linkedin }}
+      <a href="https://www.linkedin.com/in/{{ . }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      {{- end }}
+      {{- with .Site.Params.social.Spotify.url }}
+      <a href="{{ . }}" target="_blank" rel="noopener noreferrer">Spotify</a>
+      {{- end }}
+      {{- with .Site.Params.social.Applepodcast.url }}
+      <a href="{{ . }}" target="_blank" rel="noopener noreferrer">Apple Podcast</a>
+      {{- end }}
+      <a href="{{ "index.xml" | relLangURL }}">RSS</a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,32 @@
+{{- /*
+  Interactive widget shortcode. Loads a page-bundle JS module from widgets/<name>.js.
+  Usage: {{< widget name="harness-layers" title="互動探索：8 種執行外殼元件" hint="點擊元件查看載入時機與成本" >}}
+*/ -}}
+{{- $name := .Get "name" | default (.Get 0) -}}
+{{- $title := .Get "title" | default $name -}}
+{{- $hint := .Get "hint" | default (T "interactiveHint") -}}
+{{- $lang := .Page.Site.Language.Lang -}}
+{{- $wid := printf "dso-widget-%s-%d" ($name | urlize) .Ordinal -}}
+{{- $jsRes := .Page.Resources.GetMatch (printf "widgets/%s.js" $name) -}}
+{{- $dataRes := .Page.Resources.GetMatch (printf "widgets/%s.json" $name) -}}
+<section class="widget-shell" aria-label="{{ $title }}">
+  <div class="widget-header">
+    <div class="widget-title-wrap">
+      <span class="widget-badge">{{ T "interactiveBadge" }}</span>
+      <span class="widget-title">{{ $title }}</span>
+    </div>
+    {{- with $hint }}<span class="widget-hint">{{ . }}</span>{{ end }}
+  </div>
+  <div class="widget-stage" id="{{ $wid }}" data-widget="{{ $name }}" data-lang="{{ $lang }}"{{ with $dataRes }} data-config="{{ .RelPermalink }}"{{ end }}></div>
+  {{- with $jsRes }}
+  <script type="module">
+    import initWidget from '{{ .RelPermalink }}';
+    const rootEl = document.getElementById('{{ $wid }}');
+    if (rootEl && typeof initWidget === 'function') {
+      initWidget(rootEl, { lang: '{{ $lang }}', configUrl: rootEl.dataset.config || '' });
+    }
+  </script>
+  {{- else }}
+  <div class="widget-stage" style="color: var(--rose); font-size: 0.88rem;">Missing widget script: <code>widgets/{{ $name }}.js</code></div>
+  {{- end }}
+</section>

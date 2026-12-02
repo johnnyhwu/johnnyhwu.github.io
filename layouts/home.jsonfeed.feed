@@ -1,0 +1,20 @@
+{{- $posts := first 20 (where .Site.RegularPages "Section" "posts") -}}
+{{- $items := slice -}}
+{{- range $posts -}}
+  {{- $items = $items | append (dict
+    "id" .Permalink
+    "url" .Permalink
+    "title" .Title
+    "summary" (.Description | default (.Summary | plainify | truncate 200))
+    "date_published" (.Date.Format "2006-01-02T15:04:05Z07:00")
+    "date_modified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
+  ) -}}
+{{- end -}}
+{{- dict
+  "version" "https://jsonfeed.org/version/1.1"
+  "title" .Site.Title
+  "home_page_url" .Site.Home.Permalink
+  "feed_url" .Permalink
+  "description" .Site.Params.description
+  "items" $items
+| jsonify -}}

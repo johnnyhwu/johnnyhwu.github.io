@@ -1,0 +1,65 @@
+[toc]
+other = "On this page"
+
+[allPosts]
+other = "All Posts"
+
+[latestPosts]
+other = "Latest Articles"
+
+[readingTime]
+other = "{{ . }} min read"
+
+[relatedContent]
+other = "Related Reading"
+
+[prevPost]
+other = "Previous"
+
+[nextPost]
+other = "Next"
+
+[searchPlaceholder]
+other = "Search titles, tags, or topics..."
+
+[searchHint]
+other = "Type to search all articles"
+
+[searchEmpty]
+other = "No matching articles found"
+
+[likePrompt]
+other = "Enjoyed this article? Tap the heart to show some love!"
+
+[hitsLabel]
+other = "views"
+
+[sponsorAction]
+other = "Buy me a coffee"
+
+[interactiveBadge]
+other = "Interactive"
+
+[interactiveHint]
+other = "Click or interact below to explore"
+
+[notFoundTitle]
+other = "Page not found"
+
+[notFoundDesc]
+other = "The article you are looking for may have moved or no longer exists."
+
+[backHome]
+other = "Back to Home"
+
+[cat_paper-intro]
+other = "Paper Notes"
+
+[cat_ai-concept]
+other = "AI Concepts"
+
+[cat_python-tutorial]
+other = "Python"
+
+[cat_other]
+other = "Engineering"

@@ -15,11 +15,5 @@ enableGitInfo = true
 # whether to use emoji code
 enableEmoji = true
 
-# theme
-theme = "DoIt"
-
-# themes directory
-themesDir = "themes"
-
-# ignore local git worktrees
-ignoreFiles = ["\\.worktrees"]
+# ignore local git worktrees (only relative to project root, not when building inside a worktree)
+ignoreFiles = ["^\\.worktrees"]

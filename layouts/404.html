@@ -1,0 +1,8 @@
+{{ define "main" }}
+<div class="container" style="text-align: center; padding-top: 80px; padding-bottom: 100px;">
+  <h1 style="font-size: 4rem; margin: 0 0 12px; color: var(--accent);">404</h1>
+  <h2 style="margin: 0 0 10px; color: var(--text-heading);">{{ T "notFoundTitle" }}</h2>
+  <p style="color: var(--text-secondary); margin: 0 0 28px;">{{ T "notFoundDesc" }}</p>
+  <a class="sponsor-btn" style="background: var(--accent);" href="{{ .Site.Home.RelPermalink }}">{{ T "backHome" }}</a>
+</div>
+{{ end }}

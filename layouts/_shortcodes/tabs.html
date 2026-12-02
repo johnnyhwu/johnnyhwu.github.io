@@ -1,0 +1,16 @@
+{{- .Scratch.Set "tabs" slice -}}
+{{- $_ := .Inner -}}
+{{- $tabs := .Scratch.Get "tabs" -}}
+{{- $gid := printf "dso-tabs-%d" .Ordinal -}}
+<div class="dso-tabs" id="{{ $gid }}">
+  <div class="dso-tablist" role="tablist">
+    {{- range $i, $t := $tabs }}
+    <button type="button" class="dso-tab-btn" role="tab" id="{{ $gid }}-tab-{{ $i }}" aria-controls="{{ $gid }}-panel-{{ $i }}" aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}" tabindex="{{ if eq $i 0 }}0{{ else }}-1{{ end }}">{{ $t.label }}</button>
+    {{- end }}
+  </div>
+  {{- range $i, $t := $tabs }}
+  <div class="dso-tabpanel" role="tabpanel" id="{{ $gid }}-panel-{{ $i }}" aria-labelledby="{{ $gid }}-tab-{{ $i }}"{{ if ne $i 0 }} hidden{{ end }}>
+    {{ $t.body }}
+  </div>
+  {{- end }}
+</div>

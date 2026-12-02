@@ -1,0 +1,8 @@
+{{- $label := .Get "label" | default "" -}}
+{{- $value := .Get "value" | default "" -}}
+{{- $tone := .Get "tone" | default "blue" -}}
+<div class="kpi-card tone-{{ $tone }}">
+  {{- with $label }}<div class="kpi-label">{{ . }}</div>{{ end }}
+  {{- with $value }}<div class="kpi-value">{{ . }}</div>{{ end }}
+  {{- with .Inner }}<div class="kpi-note">{{ . | $.Page.RenderString }}</div>{{ end }}
+</div>

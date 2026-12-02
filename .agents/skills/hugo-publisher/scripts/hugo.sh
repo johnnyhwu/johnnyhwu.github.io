@@ -53,8 +53,8 @@ if [ ! -x "$BIN" ]; then
   rm -rf "$TOOLS/download"
 fi
 
-[ -f "$ROOT/themes/DoIt/theme.toml" ] || {
-  echo "theme missing: run  git submodule update --init themes/DoIt  (not a bare --init: that also clones AI-Research)" >&2
+[ -f "$ROOT/layouts/baseof.html" ] || {
+  echo "site layouts missing: expected $ROOT/layouts/baseof.html" >&2
   exit 1
 }
 

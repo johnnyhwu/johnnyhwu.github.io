@@ -566,3 +566,8 @@ bundle = false
 [caches]
   [caches.images]
     dir = ':cacheDir/images'
+
+# Pluggable Cloudflare Workers + KV endpoint for cross-visitor hit & heart counters.
+# See cloudflare-worker/metrics-worker.js. Leave empty to run locally via localStorage.
+[metrics]
+  endpoint = ""

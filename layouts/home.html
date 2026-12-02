@@ -1,0 +1,57 @@
+{{ define "main" }}
+{{- $posts := where .Site.RegularPages "Section" "posts" -}}
+{{- $paginator := .Paginate $posts 12 -}}
+
+<div class="container">
+  {{- if eq $paginator.PageNumber 1 }}
+  <section class="home-hero">
+    <img class="hero-avatar" src="/images/avatar.png" alt="{{ .Site.Title }}" width="76" height="76">
+    <div class="hero-copy">
+      <h1>{{ .Site.Title }}</h1>
+      <p class="hero-subtitle">{{ .Site.Params.home.profile.subtitle | default .Site.Params.description }}</p>
+      <div class="social-row">
+        {{- with .Site.Params.social.Youtubechannel }}
+        <a class="social-pill" href="https://www.youtube.com/channel/{{ . }}" target="_blank" rel="noopener noreferrer">YouTube</a>
+        {{- end }}
+        {{- with .Site.Params.social.Spotify.url }}
+        <a class="social-pill" href="{{ . }}" target="_blank" rel="noopener noreferrer">Spotify Podcast</a>
+        {{- end }}
+        {{- with .Site.Params.social.Applepodcast.url }}
+        <a class="social-pill" href="{{ . }}" target="_blank" rel="noopener noreferrer">Apple Podcast</a>
+        {{- end }}
+        {{- with .Site.Params.social.Instagram }}
+        <a class="social-pill" href="https://www.instagram.com/{{ . }}" target="_blank" rel="noopener noreferrer">Instagram</a>
+        {{- end }}
+        {{- with .Site.Params.social.Linkedin }}
+        <a class="social-pill" href="https://www.linkedin.com/in/{{ . }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        {{- end }}
+        {{- with .Site.Params.sponsor.link }}
+        <a class="social-pill" href="{{ . }}" target="_blank" rel="noopener noreferrer">☕ {{ T "sponsorAction" }}</a>
+        {{- end }}
+      </div>
+    </div>
+  </section>
+  {{- end }}
+
+  <div class="section-bar">
+    <h2>{{ T "latestPosts" }}</h2>
+    <div class="category-pills">
+      <a class="cat-pill active" href="{{ "posts/" | relLangURL }}">{{ T "allPosts" }} <span class="count">{{ len $posts }}</span></a>
+      {{- range $name, $taxonomy := .Site.Taxonomies.categories }}
+      <a class="cat-pill" href="{{ (printf "categories/%s/" ($name | urlize)) | relLangURL }}">
+        {{ T (printf "cat_%s" $name) | default $name }}
+        <span class="count">{{ len $taxonomy }}</span>
+      </a>
+      {{- end }}
+    </div>
+  </div>
+
+  <div class="post-grid">
+    {{- range $paginator.Pages }}
+      {{- partial "post-card.html" . -}}
+    {{- end }}
+  </div>
+
+  {{- partial "pagination.html" $paginator -}}
+</div>
+{{ end }}

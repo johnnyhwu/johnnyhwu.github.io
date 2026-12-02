@@ -1,0 +1,39 @@
+{{- $type := "note" -}}
+{{- $title := "" -}}
+{{- $open := true -}}
+{{- if .IsNamedParams -}}
+  {{- $type = .Get "type" | default "note" -}}
+  {{- $title = .Get "title" | default "" -}}
+  {{- if isset .Params "open" -}}
+    {{- $open = ne (.Get "open") false -}}
+  {{- end -}}
+{{- else -}}
+  {{- $type = .Get 0 | default "note" -}}
+  {{- $title = .Get 1 | default "" -}}
+  {{- if gt (len .Params) 2 -}}
+    {{- $open = ne (.Get 2) false -}}
+  {{- end -}}
+{{- end -}}
+{{- $title = $title | default (strings.FirstUpper $type) -}}
+<div class="details admonition {{ $type }}{{ if $open }} open{{ end }}">
+  <div class="details-summary admonition-title" role="button" tabindex="0" aria-expanded="{{ if $open }}true{{ else }}false{{ end }}">
+    <span class="icon" aria-hidden="true">
+      {{- if or (eq $type "warning") (eq $type "danger") (eq $type "failure") (eq $type "bug") -}}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      {{- else if or (eq $type "tip") (eq $type "success") -}}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>
+      {{- else -}}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      {{- end -}}
+    </span>
+    <span>{{ $title }}</span>
+    <span class="details-icon" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+    </span>
+  </div>
+  <div class="details-content">
+    <div class="admonition-content">
+      {{- .Inner | .Page.RenderString -}}
+    </div>
+  </div>
+</div>

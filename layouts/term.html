@@ -1,0 +1,15 @@
+{{ define "main" }}
+{{- $paginator := .Paginate .Pages 12 -}}
+<div class="container">
+  <div class="section-bar">
+    <h2>{{ T (printf "cat_%s" .Title) | default .Title }}</h2>
+    <span style="font-size: 0.88rem; color: var(--text-muted);">{{ len .Pages }} {{ T "allPosts" }}</span>
+  </div>
+  <div class="post-grid">
+    {{- range $paginator.Pages }}
+      {{- partial "post-card.html" . -}}
+    {{- end }}
+  </div>
+  {{- partial "pagination.html" $paginator -}}
+</div>
+{{ end }}

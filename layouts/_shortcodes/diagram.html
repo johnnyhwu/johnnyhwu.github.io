@@ -1,0 +1,29 @@
+{{- /*
+  Dual-layout or single pure-vector SVG diagram shortcode.
+  Usage:
+    {{< diagram src="diagrams/arch.svg" caption="..." >}}
+    {{< diagram desktop="diagrams/arch-desktop.svg" mobile="diagrams/arch-mobile.svg" caption="..." >}}
+*/ -}}
+{{- $src := .Get "src" | default "" -}}
+{{- $desktop := .Get "desktop" | default "" -}}
+{{- $mobile := .Get "mobile" | default "" -}}
+{{- $caption := .Get "caption" | default "" -}}
+<figure class="diagram-box">
+  <div class="diagram-canvas">
+    {{- if and $desktop $mobile }}
+      {{- with .Page.Resources.GetMatch $desktop }}
+        <div class="svg-desktop">{{ .Content | safeHTML }}</div>
+      {{- end }}
+      {{- with .Page.Resources.GetMatch $mobile }}
+        <div class="svg-mobile">{{ .Content | safeHTML }}</div>
+      {{- end }}
+    {{- else if $src }}
+      {{- with .Page.Resources.GetMatch $src }}
+        <div>{{ .Content | safeHTML }}</div>
+      {{- end }}
+    {{- end }}
+  </div>
+  {{- with $caption }}
+  <figcaption>{{ . | $.Page.RenderString }}</figcaption>
+  {{- end }}
+</figure>

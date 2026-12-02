@@ -1,0 +1,26 @@
+{{ define "main" }}
+{{- $paginator := .Paginate .RegularPagesRecursive 12 -}}
+<div class="container">
+  <div class="section-bar">
+    <h2>{{ .Title | default (T "allPosts") }}</h2>
+    {{- if eq .Section "posts" }}
+    <div class="category-pills">
+      {{- range $name, $taxonomy := .Site.Taxonomies.categories }}
+      <a class="cat-pill" href="{{ (printf "categories/%s/" ($name | urlize)) | relLangURL }}">
+        {{ T (printf "cat_%s" $name) | default $name }}
+        <span class="count">{{ len $taxonomy }}</span>
+      </a>
+      {{- end }}
+    </div>
+    {{- end }}
+  </div>
+
+  <div class="post-grid">
+    {{- range $paginator.Pages }}
+      {{- partial "post-card.html" . -}}
+    {{- end }}
+  </div>
+
+  {{- partial "pagination.html" $paginator -}}
+</div>
+{{ end }}

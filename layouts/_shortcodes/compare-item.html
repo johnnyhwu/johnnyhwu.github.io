@@ -1,0 +1,6 @@
+{{- $title := .Get "title" | default "" -}}
+{{- $tone := .Get "tone" | default "blue" -}}
+<div class="compare-card tone-{{ $tone }}">
+  {{- with $title }}<div class="compare-title">{{ . }}</div>{{ end }}
+  <div class="compare-body">{{ .Inner | .Page.RenderString }}</div>
+</div>
