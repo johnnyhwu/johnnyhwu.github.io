@@ -26,7 +26,7 @@
     <div class="post-card-meta">
       {{- with .Params.categories }}
         {{- $cat := index . 0 -}}
-        <a class="badge-cat" href="{{ (printf "categories/%s/" ($cat | urlize)) | relLangURL }}">{{ T (printf "cat_%s" $cat) | default $cat }}</a>
+        <a class="badge-cat cat-{{ $cat }}" href="{{ (printf "categories/%s/" ($cat | urlize)) | relLangURL }}">{{ T (printf "cat_%s" $cat) | default $cat }}</a>
       {{- end }}
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
       <span>· {{ T "readingTime" .ReadingTime }}</span>

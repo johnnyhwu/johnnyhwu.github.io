@@ -22,6 +22,11 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
 
+  <!-- Progressive web fonts (non-blocking swap, graceful offline fallback) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
   <!-- Prevent dark-mode flash before paint (light is default) -->
   <script>
     (function () {
@@ -58,6 +63,14 @@
   </main>
 
   {{- partial "footer.html" . -}}
+
+  <!-- Floating Back-to-Top with Reading Progress Ring -->
+  <button type="button" id="dso-back-to-top" class="back-to-top" aria-label="Back to top">
+    <svg class="ring" viewBox="0 0 44 44" aria-hidden="true">
+      <circle cx="22" cy="22" r="20" fill="none" stroke="var(--accent)" stroke-width="2.2" id="dso-back-to-top-ring" />
+    </svg>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
 
   <!-- ⌘K Search Modal -->
   <dialog id="dso-search-modal" class="search-modal" aria-label="Search">

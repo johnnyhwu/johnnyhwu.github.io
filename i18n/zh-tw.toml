@@ -63,3 +63,33 @@ other = "Python 教學"
 
 [cat_other]
 other = "其他技術"
+
+[heroEyebrow]
+other = "AI 論文導讀 · Agent 架構 · 互動技術筆記"
+
+[heroHeadlinePre]
+other = "深入探索"
+
+[heroHeadlineHighlight]
+other = "AI 與資料科學海洋"
+
+[heroAuthorRole]
+other = "AI / 軟體工程師 · DataSci Ocean 作者"
+
+[statArticles]
+other = "深度文章"
+
+[statPapers]
+other = "論文導讀"
+
+[statClusters]
+other = "主題專欄"
+
+[featuredLatest]
+other = "最新主打閱讀"
+
+[readArticle]
+other = "開始閱讀全文"
+
+[curatedClusters]
+other = "精選主題專欄"

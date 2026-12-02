@@ -63,3 +63,33 @@ other = "Python"
 
 [cat_other]
 other = "Engineering"
+
+[heroEyebrow]
+other = "AI Paper Notes · Agent Systems · Interactive Guides"
+
+[heroHeadlinePre]
+other = "Dive Deep into"
+
+[heroHeadlineHighlight]
+other = "AI & Data Science"
+
+[heroAuthorRole]
+other = "Software & AI Engineer · Author of DataSci Ocean"
+
+[statArticles]
+other = "Articles"
+
+[statPapers]
+other = "Papers"
+
+[statClusters]
+other = "Series"
+
+[featuredLatest]
+other = "Featured Latest"
+
+[readArticle]
+other = "Read full article"
+
+[curatedClusters]
+other = "Curated Topic Series"

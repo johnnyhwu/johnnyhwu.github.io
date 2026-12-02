@@ -1,36 +1,135 @@
 {{ define "main" }}
 {{- $posts := where .Site.RegularPages "Section" "posts" -}}
-{{- $paginator := .Paginate $posts 12 -}}
+{{- $paperCount := len (where $posts "Params.categories" "intersect" (slice "paper-intro")) -}}
+{{- $clusterCount := len (hugo.Data.clusters | default slice) -}}
+{{- $paginator := .Paginate $posts 10 -}}
 
-<div class="container">
-  {{- if eq $paginator.PageNumber 1 }}
-  <section class="home-hero">
-    <img class="hero-avatar" src="/images/avatar.png" alt="{{ .Site.Title }}" width="76" height="76">
-    <div class="hero-copy">
-      <h1>{{ .Site.Title }}</h1>
+{{- if eq $paginator.PageNumber 1 }}
+<section class="ocean-hero-band">
+  <div class="ocean-hero-inner">
+    <div class="ocean-hero-copy">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+        <span>{{ T "heroEyebrow" }}</span>
+      </div>
+      <h1>
+        {{ T "heroHeadlinePre" }} <span class="hero-gradient-text">{{ T "heroHeadlineHighlight" }}</span>
+      </h1>
       <p class="hero-subtitle">{{ .Site.Params.home.profile.subtitle | default .Site.Params.description }}</p>
       <div class="social-row">
         {{- with .Site.Params.social.Youtubechannel }}
-        <a class="social-pill" href="https://www.youtube.com/channel/{{ . }}" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a class="social-pill" href="https://www.youtube.com/channel/{{ . }}" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          YouTube
+        </a>
         {{- end }}
         {{- with .Site.Params.social.Spotify.url }}
-        <a class="social-pill" href="{{ . }}" target="_blank" rel="noopener noreferrer">Spotify Podcast</a>
+        <a class="social-pill" href="{{ . }}" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          Spotify
+        </a>
         {{- end }}
         {{- with .Site.Params.social.Applepodcast.url }}
-        <a class="social-pill" href="{{ . }}" target="_blank" rel="noopener noreferrer">Apple Podcast</a>
+        <a class="social-pill" href="{{ . }}" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="11" r="1"/><path d="M11 17a1 1 0 0 1 2 0c0 .5-.34 3-.5 4.5a.5.5 0 0 1-1 0c-.16-1.5-.5-4-.5-4.5Z"/><path d="M8 14a5 5 0 1 1 8 0"/><path d="M5 17a9 9 0 1 1 14 0"/></svg>
+          Podcast
+        </a>
         {{- end }}
         {{- with .Site.Params.social.Instagram }}
-        <a class="social-pill" href="https://www.instagram.com/{{ . }}" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a class="social-pill" href="https://www.instagram.com/{{ . }}" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          Instagram
+        </a>
         {{- end }}
         {{- with .Site.Params.social.Linkedin }}
-        <a class="social-pill" href="https://www.linkedin.com/in/{{ . }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        {{- end }}
-        {{- with .Site.Params.sponsor.link }}
-        <a class="social-pill" href="{{ . }}" target="_blank" rel="noopener noreferrer">☕ {{ T "sponsorAction" }}</a>
+        <a class="social-pill" href="https://www.linkedin.com/in/{{ . }}" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+          LinkedIn
+        </a>
         {{- end }}
       </div>
     </div>
-  </section>
+
+    <aside class="hero-profile-card">
+      <div class="hero-profile-top">
+        <img class="hero-avatar" src="/images/avatar.png" alt="{{ .Site.Title }}" width="62" height="62">
+        <div>
+          <div class="hero-profile-name">{{ .Site.Params.author.name | default "Johnny Wu" }}</div>
+          <div class="hero-profile-role">{{ T "heroAuthorRole" }}</div>
+        </div>
+      </div>
+      <div class="hero-stats-grid">
+        <div class="hero-stat">
+          <div class="hero-stat-num">{{ len $posts }}</div>
+          <div class="hero-stat-label">{{ T "statArticles" }}</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">{{ $paperCount }}</div>
+          <div class="hero-stat-label">{{ T "statPapers" }}</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">{{ $clusterCount }}</div>
+          <div class="hero-stat-label">{{ T "statClusters" }}</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Double-Layer Ocean Wave Divider -->
+  <div class="ocean-wave-divider" aria-hidden="true">
+    <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
+      <path d="M0,36 C240,76 480,4 720,40 C960,76 1200,12 1440,42 L1440,80 L0,80 Z" fill="var(--hero-wave-back)" />
+      <path d="M0,52 C320,14 640,82 960,44 C1180,18 1340,46 1440,56 L1440,80 L0,80 Z" fill="var(--hero-wave-front)" />
+    </svg>
+  </div>
+</section>
+{{- end }}
+
+<div class="container">
+  {{- $gridPages := $paginator.Pages -}}
+  {{- if and (eq $paginator.PageNumber 1) (gt (len $paginator.Pages) 0) }}
+    {{- $feat := index $paginator.Pages 0 -}}
+    {{- $gridPages = after 1 $paginator.Pages -}}
+    {{- $featCover := "" -}}
+    {{- with $feat.Params.featuredImagePreview | default $feat.Params.featuredImage -}}
+      {{- with $feat.Resources.GetMatch . -}}
+        {{- $featCover = .RelPermalink -}}
+      {{- else -}}
+        {{- if or (strings.HasPrefix . "/") (strings.HasPrefix . "http") -}}
+          {{- $featCover = . -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    <article class="featured-post-card">
+      <a class="featured-post-media" href="{{ $feat.RelPermalink }}">
+        {{- if $featCover }}
+          <img src="{{ $featCover }}" alt="{{ $feat.Title }}" decoding="async">
+        {{- else }}
+          <div class="post-card-cover-placeholder">{{ $feat.Title }}</div>
+        {{- end }}
+      </a>
+      <div class="featured-post-body">
+        <div class="featured-label">✦ {{ T "featuredLatest" }}</div>
+        <div class="post-card-meta">
+          {{- with $feat.Params.categories }}
+            {{- $cat := index . 0 -}}
+            <a class="badge-cat cat-{{ $cat }}" href="{{ (printf "categories/%s/" ($cat | urlize)) | relLangURL }}">{{ T (printf "cat_%s" $cat) | default $cat }}</a>
+          {{- end }}
+          <time datetime="{{ $feat.Date.Format "2006-01-02" }}">{{ $feat.Date.Format "2006-01-02" }}</time>
+          <span>· {{ T "readingTime" $feat.ReadingTime }}</span>
+        </div>
+        <h2 class="featured-post-title">
+          <a href="{{ $feat.RelPermalink }}">{{ $feat.Title }}</a>
+        </h2>
+        {{- with $feat.Description | default $feat.Summary }}
+        <p class="featured-post-desc">{{ . | plainify | truncate 200 }}</p>
+        {{- end }}
+        <a class="featured-read-cta" href="{{ $feat.RelPermalink }}">
+          <span>{{ T "readArticle" }}</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </article>
   {{- end }}
 
   <div class="section-bar">
@@ -47,11 +146,45 @@
   </div>
 
   <div class="post-grid">
-    {{- range $paginator.Pages }}
+    {{- range $gridPages }}
       {{- partial "post-card.html" . -}}
     {{- end }}
   </div>
 
   {{- partial "pagination.html" $paginator -}}
+
+  {{- if eq $paginator.PageNumber 1 }}
+  {{- with hugo.Data.clusters }}
+  <section class="clusters-section" aria-label="{{ T "curatedClusters" }}">
+    <div class="section-bar">
+      <h2>{{ T "curatedClusters" }}</h2>
+    </div>
+    <div class="clusters-grid">
+      {{- range . }}
+        {{- $cTitle := cond (eq $.Site.Language.Lang "en") .title_en .title_zh -}}
+        {{- $resolved := slice -}}
+        {{- range .posts -}}
+          {{- with $.Site.GetPage (printf "posts/%s" .) -}}
+            {{- $resolved = $resolved | append . -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if gt (len $resolved) 0 }}
+        <div class="cluster-card">
+          <div class="cluster-card-head">
+            <h3 class="cluster-card-title">{{ $cTitle }}</h3>
+            <span class="cluster-count">{{ len $resolved }}</span>
+          </div>
+          <ul class="cluster-post-list">
+            {{- range first 4 $resolved }}
+            <li><a href="{{ .RelPermalink }}">{{ .Title | truncate 58 }}</a></li>
+            {{- end }}
+          </ul>
+        </div>
+        {{- end }}
+      {{- end }}
+    </div>
+  </section>
+  {{- end }}
+  {{- end }}
 </div>
 {{ end }}
