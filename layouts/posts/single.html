@@ -1,5 +1,10 @@
 {{ define "main" }}
 {{- $hasToc := and (ne .Params.toc false) (gt (len .TableOfContents) 40) -}}
+{{- $baseHits := 0 -}}
+{{- with hugo.Data.gsc_hits -}}
+  {{- $baseHits = index . $.RelPermalink | default 0 -}}
+{{- end -}}
+{{- $showHits := or (gt $baseHits 0) (ne (.Site.Params.metrics.endpoint | default "") "") -}}
 {{- $cover := "" -}}
 {{- with .Params.featuredImage -}}
   {{- with $.Resources.GetMatch . -}}
@@ -21,7 +26,9 @@
       {{- end }}
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
       <span>· {{ T "readingTime" .ReadingTime }}</span>
-      <span class="metric-pill">· <span data-hit-count>1</span> {{ T "hitsLabel" }}</span>
+      {{- if $showHits }}
+      <span class="metric-pill">· <span data-hit-count>{{ $baseHits }}</span> {{ T "hitsLabel" }}</span>
+      {{- end }}
     </div>
 
     <h1 class="article-title">{{ .Title }}</h1>
@@ -56,11 +63,13 @@
     {{- end }}
     <div class="reaction-card">
       {{- partial "heart-button.html" (dict "uid" "side") -}}
+      {{- if $showHits }}
       <div class="metric-pill" title="{{ T "hitsLabel" }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-        <span data-hit-count>1</span>
+        <span data-hit-count>{{ $baseHits }}</span>
         <span>{{ T "hitsLabel" }}</span>
       </div>
+      {{- end }}
     </div>
   </aside>
 
@@ -82,11 +91,13 @@
           {{- partial "heart-button.html" (dict "uid" "bottom") -}}
           <span style="font-size: 0.92rem; color: var(--text-secondary); font-weight: 500;">{{ T "likePrompt" }}</span>
         </div>
+        {{- if $showHits }}
         <div class="metric-pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span data-hit-count>1</span>
+          <span data-hit-count>{{ $baseHits }}</span>
           <span>{{ T "hitsLabel" }}</span>
         </div>
+        {{- end }}
       </div>
 
       {{- if and .Site.Params.sponsor.enable .Site.Params.sponsor.link }}

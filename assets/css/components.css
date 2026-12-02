@@ -277,8 +277,13 @@
   box-shadow: var(--shadow-lg);
 }
 
-.search-modal { width: min(640px, calc(100vw - 28px)); max-height: min(78vh, 620px); margin: 10vh auto auto; overflow: hidden; }
-.search-modal::backdrop, .lightbox-dialog::backdrop { background: rgba(9, 14, 26, 0.62); backdrop-filter: blur(5px); }
+.search-modal { width: min(640px, calc(100vw - 24px)); max-height: min(80vh, 620px); margin: 10vh auto auto; overflow: hidden; }
+@media (max-width: 640px) {
+  .search-modal { margin: 4vh auto auto; max-height: 82vh; }
+  .reaction-bar { padding: 16px 18px; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .reaction-group { width: 100%; flex-wrap: wrap; gap: 10px; }
+}
+.search-modal::backdrop, .lightbox-dialog::backdrop { background: rgba(6, 21, 26, 0.62); backdrop-filter: blur(4px); }
 .search-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .search-input { flex: 1; border: 0; outline: 0; background: transparent; color: var(--text-heading); font-family: var(--font-sans); font-size: 1rem; }
 .search-results { max-height: 460px; overflow-y: auto; padding: 10px; }

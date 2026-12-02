@@ -64,11 +64,8 @@ other = "Python"
 [cat_other]
 other = "Engineering"
 
-[heroEyebrow]
-other = "AI Paper Notes · Agent Systems · Interactive Guides"
-
 [heroHeadlinePre]
-other = "Dive Deep into"
+other = "Deep Dives into"
 
 [heroHeadlineHighlight]
 other = "AI & Data Science"
@@ -86,10 +83,10 @@ other = "Papers"
 other = "Series"
 
 [featuredLatest]
-other = "Featured Latest"
+other = "Latest"
 
 [readArticle]
-other = "Read full article"
+other = "Read article"
 
 [curatedClusters]
 other = "Curated Topic Series"

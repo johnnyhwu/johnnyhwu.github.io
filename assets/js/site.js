@@ -265,8 +265,9 @@
     lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
   }
 
-  // 10. Sparkle Heart + Hit Counter
+  // 10. Sparkle Heart + Hit Counter (supports historical GSC base hits + live KV)
   const metricsSlug = document.body.getAttribute('data-metrics-slug');
+  const baseHits = parseInt(document.body.getAttribute('data-base-hits') || '0', 10) || 0;
   const metricsApi = (window.DSO_CONFIG && window.DSO_CONFIG.metricsEndpoint) || '';
   const heartBtns = Array.from(document.querySelectorAll('[data-heart-btn]'));
   const hitEls = Array.from(document.querySelectorAll('[data-hit-count]'));
@@ -276,13 +277,14 @@
     const hitKey = 'dso-hits:' + metricsSlug;
     let userLikes = 0;
     let totalLikes = 0;
-    let totalHits = 1;
+    let totalHits = baseHits + 1;
 
     try {
       userLikes = parseInt(localStorage.getItem(likeKey) || '0', 10) || 0;
       totalLikes = userLikes;
-      totalHits = (parseInt(localStorage.getItem(hitKey) || '0', 10) || 0) + 1;
-      localStorage.setItem(hitKey, String(totalHits));
+      const localHits = (parseInt(localStorage.getItem(hitKey) || '0', 10) || 0) + 1;
+      localStorage.setItem(hitKey, String(localHits));
+      totalHits = baseHits + localHits;
     } catch (e) {}
 
     const renderMetrics = () => {
@@ -308,7 +310,7 @@
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (!data) return;
-          if (typeof data.hits === 'number') totalHits = data.hits;
+          if (typeof data.hits === 'number') totalHits = baseHits + data.hits;
           if (typeof data.likes === 'number') totalLikes = Math.max(data.likes, userLikes);
           renderMetrics();
         })
@@ -316,7 +318,7 @@
     }
 
     const spawnParticles = (btn, count) => {
-      const colors = ['#e11d48', '#f59e0b', '#2563eb', '#7c3aed', '#10b981', '#06b6d4'];
+      const colors = ['#be2b49', '#dda642', '#076876', '#1f8a8d', '#69b4aa', '#e5b354'];
       for (let i = 0; i < count; i++) {
         const dot = document.createElement('span');
         dot.className = 'heart-particle';
@@ -447,7 +449,15 @@
   if (searchModal) searchModal.addEventListener('click', (e) => { if (e.target === searchModal) searchModal.close(); });
   if (searchInput) searchInput.addEventListener('input', (e) => runSearch(e.target.value.trim()));
   document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
-    else if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) { e.preventDefault(); openSearch(); }
+    if (e.key === 'Escape' && searchModal && searchModal.open) {
+      e.preventDefault();
+      searchModal.close();
+    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openSearch();
+    } else if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+      e.preventDefault();
+      openSearch();
+    }
   });
 })();

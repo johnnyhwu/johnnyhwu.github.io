@@ -51,7 +51,11 @@
     };
   </script>
 </head>
-<body{{ with $metricsSlug }} data-metrics-slug="{{ . }}"{{ end }}>
+{{- $baseHits := 0 -}}
+{{- with hugo.Data.gsc_hits -}}
+  {{- $baseHits = index . $.RelPermalink | default 0 -}}
+{{- end -}}
+<body{{ with $metricsSlug }} data-metrics-slug="{{ . }}"{{ end }}{{ if gt $baseHits 0 }} data-base-hits="{{ $baseHits }}"{{ end }}>
   {{- if and .IsPage (eq .Section "posts") }}
   <div id="dso-reading-progress" class="reading-progress" aria-hidden="true"></div>
   {{- end }}
