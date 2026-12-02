@@ -1,0 +1,136 @@
+<svg viewBox="0 0 980 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="8 種可編輯執行外殼元件執行期架構圖（桌面版）">
+            <defs>
+              <marker id="d2-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#076876" />
+              </marker>
+              <marker id="d2-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#7c3aed" />
+              </marker>
+              <marker id="d2-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#059669" />
+              </marker>
+              <marker id="d2-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#e11d48" />
+              </marker>
+              <marker id="d2-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#0f172a" />
+              </marker>
+            </defs>
+
+            <!-- LEFT: Context Construction (Blue) -->
+            <rect x="12" y="12" width="318" height="386" rx="14" fill="#eaf4f5" stroke="#b6d8dc" stroke-width="1.8" />
+            <text x="28" y="38" font-size="14" font-weight="800" fill="#076876">1. 上下文建構（Context Construction）</text>
+            <text x="28" y="56" font-size="11.5" fill="#475569">決定什麼資訊進入模型上下文，以及何時進入</text>
+
+            <!-- C1 -->
+            <rect x="24" y="70" width="294" height="72" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" />
+            <rect x="34" y="80" width="30" height="20" rx="5" fill="#076876" />
+            <text x="49" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">C1</text>
+            <text x="72" y="95" font-size="13" font-weight="800" fill="#0f172a">System prompt</text>
+            <rect x="234" y="80" width="74" height="20" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1" />
+            <text x="271" y="94" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">every call</text>
+            <text x="34" y="124" font-family="monospace" font-size="11.5" fill="#475569">systemprompt.md</text>
+
+            <!-- C2 -->
+            <rect x="24" y="152" width="294" height="72" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" />
+            <rect x="34" y="162" width="30" height="20" rx="5" fill="#076876" />
+            <text x="49" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">C2</text>
+            <text x="72" y="177" font-size="13" font-weight="800" fill="#0f172a">Guardrails</text>
+            <rect x="234" y="162" width="74" height="20" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1" />
+            <text x="271" y="176" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">every call</text>
+            <text x="34" y="206" font-family="monospace" font-size="11.5" fill="#475569">guardrails.md</text>
+
+            <!-- C3 -->
+            <rect x="24" y="234" width="294" height="72" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4" />
+            <rect x="34" y="244" width="30" height="20" rx="5" fill="#076876" />
+            <text x="49" y="258" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">C3</text>
+            <text x="72" y="259" font-size="13" font-weight="800" fill="#0f172a">Memory</text>
+            <rect x="234" y="244" width="74" height="20" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1" />
+            <text x="271" y="258" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">every call</text>
+            <text x="34" y="288" font-family="monospace" font-size="11.5" fill="#475569">LongTermMEMORY.md</text>
+
+            <!-- C6 -->
+            <rect x="24" y="316" width="294" height="70" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+            <rect x="34" y="326" width="30" height="20" rx="5" fill="#076876" />
+            <text x="49" y="340" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">C6</text>
+            <text x="72" y="341" font-size="13" font-weight="800" fill="#0f172a">Skills</text>
+            <rect x="232" y="326" width="76" height="20" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />
+            <text x="270" y="340" text-anchor="middle" font-size="10.5" font-weight="700" fill="#059669">on invoke</text>
+            <text x="34" y="370" font-family="monospace" font-size="11.5" fill="#475569">skills/&lt;n&gt;/SKILL.md</text>
+
+            <!-- Arrow Context -> Frozen Model -->
+            <line x1="330" y1="180" x2="386" y2="180" stroke="#076876" stroke-width="2.2" marker-end="url(#d2-blue)" />
+
+            <!-- CENTER: Frozen Model M -->
+            <circle cx="465" cy="180" r="74" fill="#ffffff" stroke="#0f172a" stroke-width="2.4" />
+            <circle cx="465" cy="180" r="66" fill="#eaf4f5" stroke="#b6d8dc" stroke-width="1.4" />
+            <text x="465" y="168" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">凍結基礎模型</text>
+            <text x="465" y="191" text-anchor="middle" font-size="16" font-weight="800" fill="#076876">Frozen Model M</text>
+            <text x="465" y="212" text-anchor="middle" font-size="11" fill="#475569">權重完全不變</text>
+
+            <!-- Down Arrow -> Trajectory + Deliverable -->
+            <line x1="465" y1="254" x2="465" y2="306" stroke="#0f172a" stroke-width="2" marker-end="url(#d2-slate)" />
+            <rect x="380" y="312" width="170" height="62" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="465" y="338" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">執行軌跡 + 交付物</text>
+            <text x="465" y="359" text-anchor="middle" font-size="11.5" fill="#64748b">trajectory (τ) + deliverable (y)</text>
+
+            <!-- Bidirectional Arrows Model <-> Middleware -->
+            <line x1="539" y1="158" x2="594" y2="158" stroke="#7c3aed" stroke-width="2" marker-end="url(#d2-purple)" />
+            <text x="566" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">call</text>
+            <line x1="598" y1="194" x2="543" y2="194" stroke="#059669" stroke-width="2" marker-end="url(#d2-emerald)" />
+            <text x="570" y="211" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">result</text>
+
+            <!-- Dashed Delegation Arrow Model -> Orchestration -->
+            <path d="M 526 226 Q 558 320 594 338" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#d2-rose)" />
+
+            <!-- RIGHT TOP: Middleware Control (Purple) wrapping Tool Interface (Emerald) -->
+            <rect x="600" y="12" width="368" height="266" rx="14" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.8" />
+            <text x="616" y="38" font-size="14" font-weight="800" fill="#7c3aed">4. 中介層控制（Middleware Control）</text>
+            <text x="616" y="56" font-size="11.5" fill="#475569">於模型裁量之外，強制攔截每次工具呼叫與回合邊界</text>
+
+            <!-- C8 Plugin -->
+            <rect x="614" y="70" width="132" height="194" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6" />
+            <rect x="624" y="82" width="30" height="20" rx="5" fill="#7c3aed" />
+            <text x="639" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">C8</text>
+            <text x="662" y="97" font-size="13" font-weight="800" fill="#0f172a">Plugin</text>
+            <text x="624" y="132" font-family="monospace" font-size="10.5" fill="#475569">plugin/&lt;name&gt;.ts</text>
+            <rect x="624" y="152" width="112" height="24" rx="12" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1" />
+            <text x="680" y="168" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7c3aed">inside tool loop</text>
+            <text x="624" y="204" font-size="11" fill="#475569">無法被模型無視</text>
+            <text x="624" y="222" font-size="11" fill="#475569">之硬性程式掛鉤</text>
+
+            <!-- Arrow Plugin <-> Tool Interface -->
+            <line x1="746" y1="148" x2="764" y2="148" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#d2-purple)" />
+            <line x1="768" y1="180" x2="750" y2="180" stroke="#059669" stroke-width="1.8" marker-end="url(#d2-emerald)" />
+
+            <!-- Nested Tool Interface (Emerald) -->
+            <rect x="770" y="70" width="184" height="194" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.6" />
+            <text x="782" y="92" font-size="12.5" font-weight="800" fill="#059669">2. 工具介面（Tool）</text>
+
+            <!-- C4 -->
+            <rect x="780" y="102" width="164" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+            <rect x="788" y="110" width="28" height="18" rx="4" fill="#059669" />
+            <text x="802" y="123" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">C4</text>
+            <text x="822" y="124" font-size="12" font-weight="800" fill="#0f172a">Tool guidance</text>
+            <text x="788" y="146" font-family="monospace" font-size="10" fill="#475569">tool_guidance.md</text>
+            <text x="788" y="164" font-size="10.5" font-weight="700" fill="#b45309">every call</text>
+
+            <!-- C7 -->
+            <rect x="780" y="182" width="164" height="72" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+            <rect x="788" y="190" width="28" height="18" rx="4" fill="#059669" />
+            <text x="802" y="203" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">C7</text>
+            <text x="822" y="204" font-size="12" font-weight="800" fill="#0f172a">Scripts</text>
+            <text x="788" y="226" font-family="monospace" font-size="10" fill="#475569">scripts/&lt;name&gt;.py</text>
+            <text x="788" y="244" font-size="10.5" font-weight="700" fill="#059669">via bash（確定性）</text>
+
+            <!-- RIGHT BOTTOM: Orchestration (Rose) -->
+            <rect x="600" y="292" width="368" height="106" rx="14" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.8" />
+            <text x="616" y="316" font-size="14" font-weight="800" fill="#e11d48">3. 編排與委派（Orchestration）</text>
+            <rect x="614" y="328" width="340" height="58" rx="9" fill="#ffffff" stroke="#fecdd3" stroke-width="1.4" />
+            <rect x="624" y="338" width="30" height="20" rx="5" fill="#e11d48" />
+            <text x="639" y="352" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">C5</text>
+            <text x="662" y="353" font-size="13" font-weight="800" fill="#0f172a">Subagents</text>
+            <rect x="854" y="338" width="90" height="20" rx="10" fill="#fff1f2" stroke="#fecdd3" stroke-width="1" />
+            <text x="899" y="352" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e11d48">task tool</text>
+            <text x="624" y="376" font-family="monospace" font-size="11" fill="#475569">sub_agents/&lt;n&gt;/AGENT.md（獨立上下文視窗）</text>
+          </svg>

@@ -11,7 +11,7 @@
       <h1>
         {{ T "heroHeadlinePre" }} <span class="hero-accent-text">{{ T "heroHeadlineHighlight" }}</span>
       </h1>
-      <p class="hero-subtitle">{{ .Site.Params.home.profile.subtitle | default .Site.Params.description }}</p>
+      <p class="hero-subtitle" data-typewriter>{{ .Site.Params.home.profile.subtitle | default .Site.Params.description }}</p>
       <div class="social-row">
         {{- with .Site.Params.social.Youtubechannel }}
         <a class="social-link" href="https://www.youtube.com/channel/{{ . }}" target="_blank" rel="noopener noreferrer">

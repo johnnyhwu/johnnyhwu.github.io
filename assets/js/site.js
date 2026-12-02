@@ -460,4 +460,33 @@
       openSearch();
     }
   });
+
+  // 12. Home Subtitle Typewriter Effect
+  const twEl = document.querySelector('[data-typewriter]');
+  if (twEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const fullText = (twEl.textContent || '').trim();
+    if (fullText.length > 0) {
+      const h = twEl.getBoundingClientRect().height;
+      if (h > 0) twEl.style.minHeight = `${Math.ceil(h)}px`;
+      twEl.textContent = '';
+      const textSpan = document.createElement('span');
+      const cursor = document.createElement('span');
+      cursor.className = 'typewriter-cursor';
+      cursor.setAttribute('aria-hidden', 'true');
+      twEl.appendChild(textSpan);
+      twEl.appendChild(cursor);
+
+      const isCJK = /[\u4e00-\u9fff]/.test(fullText);
+      const stepMs = isCJK ? 55 : 28;
+      let idx = 0;
+      const tick = () => {
+        idx += 1;
+        textSpan.textContent = fullText.slice(0, idx);
+        if (idx < fullText.length) {
+          setTimeout(tick, stepMs);
+        }
+      };
+      setTimeout(tick, 220);
+    }
+  }
 })();

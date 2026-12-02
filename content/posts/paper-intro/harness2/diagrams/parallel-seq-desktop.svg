@@ -1,0 +1,130 @@
+<svg viewBox="0 0 1000 508" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="平行遞迴與序列遞迴在 k=3 時的算力帳與證據流對照圖（桌面版）">
+            <defs>
+              <marker id="d3-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#076876" />
+              </marker>
+              <marker id="d3-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="#059669" />
+              </marker>
+            </defs>
+
+            <!-- Panel A: Parallel -->
+            <rect x="12" y="10" width="976" height="232" rx="14" fill="#eaf4f5" stroke="#b6d8dc" stroke-width="1.8" />
+            <text x="28" y="36" font-size="14" font-weight="800" fill="#076876">(a) 平行遞迴 Parallel（k = 3）— 寬度海選＋共享證據池混搭</text>
+            <rect x="742" y="18" width="230" height="26" rx="13" fill="#ffffff" stroke="#b6d8dc" stroke-width="1.2" />
+            <text x="857" y="35" text-anchor="middle" font-size="11.5" font-weight="800" fill="#076876">算力帳：3 基準 + 6 探測 + 3 實跑 = 12 次</text>
+
+            <rect x="26" y="56" width="126" height="168" rx="10" fill="#ffffff" stroke="#076876" stroke-width="1.6" />
+            <text x="89" y="80" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">3 次基準執行</text>
+            <rect x="38" y="92" width="102" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+            <text x="89" y="109" text-anchor="middle" font-size="11" fill="#475569">Base-1 (H₀)</text>
+            <rect x="38" y="124" width="102" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+            <text x="89" y="141" text-anchor="middle" font-size="11" fill="#475569">Base-2 (H₀)</text>
+            <rect x="38" y="156" width="102" height="26" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+            <text x="89" y="173" text-anchor="middle" font-size="11" fill="#475569">Base-3 (H₀)</text>
+            <text x="89" y="207" text-anchor="middle" font-size="10.5" font-weight="700" fill="#076876">整包共享基準池 B</text>
+
+            <line x1="152" y1="140" x2="176" y2="140" stroke="#076876" stroke-width="1.8" marker-end="url(#d3-blue)" />
+
+            <rect x="180" y="56" width="154" height="168" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="257" y="79" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">6 個平行編輯器</text>
+            <text x="257" y="96" text-anchor="middle" font-size="10.5" fill="#64748b">（皆讀取全部 3 條基準）</text>
+            <rect x="192" y="106" width="130" height="46" rx="7" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" />
+            <text x="257" y="125" text-anchor="middle" font-size="11.5" font-weight="800" fill="#059669">INV-1, INV-2, INV-3</text>
+            <text x="257" y="143" text-anchor="middle" font-size="10.5" fill="#475569">3 份通則流程候選</text>
+            <rect x="192" y="160" width="130" height="46" rx="7" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2" />
+            <text x="257" y="179" text-anchor="middle" font-size="11.5" font-weight="800" fill="#d97706">DOM-1, DOM-2, DOM-3</text>
+            <text x="257" y="197" text-anchor="middle" font-size="10.5" fill="#475569">3 份領域專業候選</text>
+
+            <line x1="334" y1="140" x2="358" y2="140" stroke="#076876" stroke-width="1.8" marker-end="url(#d3-blue)" />
+
+            <rect x="362" y="56" width="144" height="168" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="434" y="82" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">6 次平行探測</text>
+            <text x="434" y="104" text-anchor="middle" font-size="11.5" fill="#475569">每個候選各實跑 1 次</text>
+            <rect x="374" y="122" width="120" height="84" rx="8" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.4" />
+            <text x="434" y="146" text-anchor="middle" font-size="12" font-weight="800" fill="#7c3aed">共享大證據池 P</text>
+            <text x="434" y="167" text-anchor="middle" font-size="10.5" fill="#475569">集中 3 基準＋</text>
+            <text x="434" y="185" text-anchor="middle" font-size="10.5" fill="#475569">6 候選與探測軌跡</text>
+
+            <line x1="506" y1="140" x2="530" y2="140" stroke="#076876" stroke-width="1.8" marker-end="url(#d3-blue)" />
+
+            <rect x="534" y="56" width="166" height="168" rx="10" fill="#ffffff" stroke="#076876" stroke-width="1.6" />
+            <text x="617" y="79" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">3 個獨立合成器</text>
+            <text x="617" y="96" text-anchor="middle" font-size="10.5" fill="#64748b">（皆看全池，反共識押注）</text>
+            <rect x="546" y="106" width="142" height="30" rx="6" fill="#eaf4f5" stroke="#b6d8dc" stroke-width="1" />
+            <text x="617" y="125" text-anchor="middle" font-size="11" font-weight="700" fill="#076876">Composer 1 → H'₁</text>
+            <rect x="546" y="142" width="142" height="30" rx="6" fill="#eaf4f5" stroke="#b6d8dc" stroke-width="1" />
+            <text x="617" y="161" text-anchor="middle" font-size="11" font-weight="700" fill="#076876">Composer 2 → H'₂</text>
+            <rect x="546" y="178" width="142" height="30" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+            <text x="617" y="197" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Composer 3 → H'₃</text>
+
+            <line x1="700" y1="140" x2="724" y2="140" stroke="#076876" stroke-width="1.8" marker-end="url(#d3-blue)" />
+
+            <rect x="728" y="76" width="102" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="779" y="104" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">3 次實跑</text>
+            <text x="779" y="128" text-anchor="middle" font-size="11" fill="#475569">產出 3 份</text>
+            <text x="779" y="146" text-anchor="middle" font-size="11" fill="#475569">最終交付物</text>
+            <text x="779" y="172" text-anchor="middle" font-size="10.5" fill="#64748b">（可含 KEEP_BASE）</text>
+
+            <line x1="830" y1="140" x2="854" y2="140" stroke="#076876" stroke-width="1.8" marker-end="url(#d3-blue)" />
+
+            <rect x="858" y="64" width="116" height="152" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" />
+            <text x="916" y="96" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">盲選裁判</text>
+            <text x="916" y="118" text-anchor="middle" font-size="11" fill="#475569">匿名洗牌成品</text>
+            <text x="916" y="138" text-anchor="middle" font-size="11" fill="#475569">對照 source/</text>
+            <text x="916" y="164" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">選出 1 份交卷</text>
+            <text x="916" y="186" text-anchor="middle" font-size="10.5" fill="#059669">反查得 H*ₜ</text>
+
+            <!-- Panel B: Sequential -->
+            <rect x="12" y="258" width="976" height="238" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.8" />
+            <text x="28" y="284" font-size="14" font-weight="800" fill="#059669">(b) 序列遞迴 Sequential（k = 3）— 深度接力修正＋檢查點保留</text>
+            <rect x="728" y="266" width="244" height="26" rx="13" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2" />
+            <text x="850" y="283" text-anchor="middle" font-size="11.5" font-weight="800" fill="#059669">算力帳：3 基準 + 3×(2 探測 + 1 檢查點) = 12 次</text>
+
+            <rect x="26" y="304" width="126" height="170" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+            <text x="89" y="330" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">3 次基準執行</text>
+            <text x="89" y="356" text-anchor="middle" font-size="11" fill="#475569">H⁽⁰⁾ = H₀</text>
+            <text x="89" y="380" text-anchor="middle" font-size="11" fill="#475569">固定共享底稿</text>
+            <text x="89" y="400" text-anchor="middle" font-size="11" fill="#475569">全程保留</text>
+            <rect x="38" y="424" width="102" height="32" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+            <text x="89" y="444" text-anchor="middle" font-size="10.5" font-weight="700" fill="#059669">掛載 context/</text>
+
+            <line x1="152" y1="389" x2="176" y2="389" stroke="#059669" stroke-width="1.8" marker-end="url(#d3-emerald)" />
+
+            <rect x="180" y="304" width="194" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="277" y="328" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">第 1 輪（在 H₀ 上改）</text>
+            <text x="277" y="352" text-anchor="middle" font-size="11.5" fill="#475569">1 INV + 1 DOM 提案</text>
+            <text x="277" y="372" text-anchor="middle" font-size="11.5" fill="#475569">→ 2 次探測 → 1 合成器</text>
+            <rect x="194" y="392" width="166" height="62" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" />
+            <text x="277" y="416" text-anchor="middle" font-size="12" font-weight="800" fill="#059669">檢查點 H⁽¹⁾ 實跑</text>
+            <text x="277" y="438" text-anchor="middle" font-size="10.5" fill="#475569">產出 on-policy 證據 e⁽¹⁾</text>
+
+            <line x1="374" y1="389" x2="398" y2="389" stroke="#059669" stroke-width="1.8" marker-end="url(#d3-emerald)" />
+
+            <rect x="402" y="304" width="194" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="499" y="328" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">第 2 輪（在 H⁽¹⁾ 上改）</text>
+            <text x="499" y="352" text-anchor="middle" font-size="11.5" fill="#475569">按需讀取檔案系統歷史</text>
+            <text x="499" y="372" text-anchor="middle" font-size="11.5" fill="#475569">→ 2 次探測 → 1 合成器</text>
+            <rect x="416" y="392" width="166" height="62" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" />
+            <text x="499" y="416" text-anchor="middle" font-size="12" font-weight="800" fill="#059669">檢查點 H⁽²⁾ 實跑</text>
+            <text x="499" y="438" text-anchor="middle" font-size="10.5" fill="#475569">支援跨輪合併或回滾舊版</text>
+
+            <line x1="596" y1="389" x2="620" y2="389" stroke="#059669" stroke-width="1.8" marker-end="url(#d3-emerald)" />
+
+            <rect x="624" y="304" width="204" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+            <text x="726" y="328" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">第 3 輪（在 H⁽²⁾ 上改）</text>
+            <text x="726" y="352" text-anchor="middle" font-size="11.5" fill="#475569">統整全歷史紀錄與軌跡</text>
+            <text x="726" y="372" text-anchor="middle" font-size="11.5" fill="#475569">→ 2 次探測 → 1 合成器</text>
+            <rect x="638" y="392" width="176" height="62" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" />
+            <text x="726" y="416" text-anchor="middle" font-size="12" font-weight="800" fill="#059669">檢查點 H⁽³⁾ 實跑</text>
+            <text x="726" y="438" text-anchor="middle" font-size="10.5" fill="#475569">不強迫交最後一輪</text>
+
+            <line x1="828" y1="389" x2="854" y2="389" stroke="#059669" stroke-width="1.8" marker-end="url(#d3-emerald)" />
+
+            <rect x="858" y="314" width="116" height="150" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+            <text x="916" y="346" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">盲選裁判</text>
+            <text x="916" y="370" text-anchor="middle" font-size="11" fill="#475569">從已實跑檢查點</text>
+            <text x="916" y="388" text-anchor="middle" font-size="11" fill="#475569">與基準成品中</text>
+            <text x="916" y="414" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">盲選 1 份交卷</text>
+            <text x="916" y="438" text-anchor="middle" font-size="10.5" fill="#059669">避免後面改歪</text>
+          </svg>
