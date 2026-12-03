@@ -14,6 +14,12 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/Prompt-RepetitionAI-e3qrnji"
+podcastDuration: "23 min"
+youtubeVideos:
+  - title: "Prompt Repetition：題目貼兩遍，AI 答對的機率會變高嗎？"
+    url: "https://youtu.be/0R6qYz9VAx8"
+    duration: "09:40"
 ---
 
 <!--more-->

@@ -14,6 +14,8 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/WikiSkill-AI-e3prn9k"
+podcastDuration: "31 min"
 ---
 
 <!--more-->

@@ -14,6 +14,8 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/JevAct-AI-e3spiij"
+podcastDuration: "22 min"
 ---
 
 <!--more-->

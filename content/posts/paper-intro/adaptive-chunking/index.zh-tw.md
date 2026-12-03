@@ -14,6 +14,8 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/Adaptive-ChunkingAI-e3qjs8q"
+podcastDuration: "29 min"
 ---
 
 <!--more-->

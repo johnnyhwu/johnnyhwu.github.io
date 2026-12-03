@@ -109,8 +109,14 @@ other = "Share"
 [companionYoutube]
 other = "Watch YouTube Explainer"
 
+[companionYoutubeMulti]
+other = "Watch YouTube Explainers ({{ . }})"
+
 [companionPodcast]
 other = "Listen to Podcast Episode"
+
+[companionPodcastMulti]
+other = "Listen to Podcast Episodes ({{ . }})"
 
 [searchKbdHint]
 other = "↑↓ navigate · Enter open · ESC close"

@@ -14,6 +14,8 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/Mem0-AI-Agent--4-e3p45a7"
+podcastDuration: "27 min"
 ---
 
 <!--more-->

@@ -160,6 +160,7 @@
             {{- $resolved = $resolved | append . -}}
           {{- end -}}
         {{- end -}}
+        {{- $resolved = sort $resolved "Date" "desc" -}}
         {{- if gt (len $resolved) 0 }}
         <div class="cluster-card">
           <div class="cluster-card-head">

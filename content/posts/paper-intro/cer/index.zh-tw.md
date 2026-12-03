@@ -14,6 +14,9 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+youtubeVideos:
+  - title: "CER 信心加權投票（Confidence-Weighted Voting）"
+    url: "https://youtu.be/YRKcy7ZuQ7E"
 ---
 
 <!--more-->

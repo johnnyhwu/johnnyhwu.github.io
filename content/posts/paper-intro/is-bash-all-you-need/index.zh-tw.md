@@ -14,6 +14,8 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/Is-Bash-All-You-Need-AI-e3spk6n"
+podcastDuration: "20 min"
 ---
 
 <!--more-->

@@ -14,6 +14,8 @@ categories: ["ai-concept"]
 lightgallery: true
 
 url: "ai-concept/:contentbasename"
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/GPT--Jev--193-e3pc58p"
+podcastDuration: "36 min"
 ---
 
 <!--more-->

@@ -606,9 +606,20 @@
 
   function openSearch() {
     if (!searchModal) return;
-    searchModal.showModal();
+    if (!searchModal.open) searchModal.showModal();
     ensureSearchReady();
-    if (searchInput) { searchInput.focus(); searchInput.select(); }
+    if (searchInput) {
+      searchInput.focus();
+      requestAnimationFrame(() => {
+        searchInput.focus();
+        searchInput.select();
+      });
+      setTimeout(() => {
+        if (searchModal.open && document.activeElement !== searchInput) {
+          searchInput.focus();
+        }
+      }, 30);
+    }
   }
 
   searchTriggers.forEach((btn) => btn.addEventListener('click', openSearch));
@@ -631,30 +642,43 @@
       }
     });
   }
-  document.addEventListener('keydown', (e) => {
+  window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && searchModal && searchModal.open) {
       e.preventDefault();
       searchModal.close();
-    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    } else if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
       e.preventDefault();
+      e.stopPropagation();
       openSearch();
-    } else if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+    } else if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable) {
       e.preventDefault();
       openSearch();
     }
+  }, true);
+
+  // Close companion media dropdowns when clicking outside
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll('.companion-dropdown[open]').forEach((dd) => {
+      if (!dd.contains(e.target)) dd.removeAttribute('open');
+    });
   });
 
-  // 12. Home Curated Cluster Expand / Collapse
+  // 12. Home Curated Cluster Expand / Collapse (scrollable list inside card)
   document.querySelectorAll('.cluster-expand-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const card = btn.closest('.cluster-card');
       if (!card) return;
       const expanded = btn.getAttribute('aria-expanded') === 'true';
       const next = !expanded;
+      card.classList.toggle('is-expanded', next);
       card.querySelectorAll('.cluster-extra').forEach((li) => {
         if (next) li.removeAttribute('hidden');
         else li.setAttribute('hidden', '');
       });
+      if (!next) {
+        const list = card.querySelector('.cluster-post-list');
+        if (list) list.scrollTop = 0;
+      }
       btn.setAttribute('aria-expanded', String(next));
       const labelSpan = btn.querySelector('span:first-child');
       const chevron = btn.querySelector('.cluster-expand-chevron');

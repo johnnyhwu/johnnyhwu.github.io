@@ -14,6 +14,8 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/AgentOpt-AI-e3rt5b7"
+podcastDuration: "23 min"
 ---
 
 <!--more-->

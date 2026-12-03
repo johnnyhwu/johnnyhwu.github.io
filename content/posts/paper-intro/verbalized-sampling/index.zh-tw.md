@@ -14,6 +14,8 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/Verbalized-SamplingAI-e3r56vl"
+podcastDuration: "20 min"
 ---
 
 <!--more-->

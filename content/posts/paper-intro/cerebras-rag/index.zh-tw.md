@@ -14,6 +14,10 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+youtubeVideos:
+  - title: "RRF 排名融合（Reciprocal Rank Fusion）"
+    url: "https://youtu.be/vVW26HKH7n0"
+    duration: "07:59"
 ---
 
 <!--more-->

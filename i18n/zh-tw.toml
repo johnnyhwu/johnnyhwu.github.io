@@ -109,8 +109,14 @@ other = "分享"
 [companionYoutube]
 other = "觀看 YouTube 動畫解說"
 
+[companionYoutubeMulti]
+other = "觀看相關動畫解說（{{ . }} 支）"
+
 [companionPodcast]
 other = "收聽 Podcast 導讀"
+
+[companionPodcastMulti]
+other = "收聽相關 Podcast（{{ . }} 集）"
 
 [searchKbdHint]
 other = "↑↓ 選擇 · Enter 開啟 · ESC 關閉"

@@ -13,6 +13,8 @@ categories: ["ai-concept"]
 # series_weight: 1
 
 url: "ai-concept/:contentbasename"
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/Claude-CodeAI-e3qv9se"
+podcastDuration: "25 min"
 ---
 
 <!--more-->

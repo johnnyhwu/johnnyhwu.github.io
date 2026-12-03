@@ -14,6 +14,8 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/SkillOptAI--AI-e3q9o4o"
+podcastDuration: "29 min"
 ---
 
 <!--more-->
