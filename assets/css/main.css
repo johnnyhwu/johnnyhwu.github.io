@@ -564,6 +564,43 @@ a:hover {
   margin-top: 3px;
 }
 
+.profile-social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.profile-social-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-page);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 640;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.profile-social-item svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.profile-social-item:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--text-heading);
+}
+
 /* ==========================================================================
    Featured Hero Article Card (Full-Width 2-Column Editorial Spotlight)
    ========================================================================== */

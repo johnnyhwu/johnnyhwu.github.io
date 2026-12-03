@@ -1,34 +1,29 @@
 ---
 title: "About DataSci Ocean"
-date: 2026-11-30
-lastmod: 2026-11-30
+date: 2026-12-03
+lastmod: 2026-12-03
 draft: false
-description: "About DataSci Ocean and author Hong-Wei Wu: bilingual machine learning and LLM paper walkthroughs, concept explainers, and our editorial review process."
+description: "About DataSci Ocean and Hong-Wei Wu: AI & LLM paper walkthroughs, agent system notes, and software engineering articles."
 ---
 
-**DataSci Ocean** is a bilingual (Traditional Chinese & English) technical blog maintained by **Hong-Wei Wu**, a software engineer sharing deep dives, paper walkthroughs, and implementation notes on Machine Learning, Deep Learning, Large Language Models (LLMs), AI Agents, and computer science fundamentals.
+Hi, I'm **Hong-Wei Wu (Johnny)**, a software and AI engineer.
 
-## What You Will Find Here
+**DataSci Ocean** is my bilingual (Traditional Chinese & English) notebook for sharing technical deep dives. Reading AI papers and agent architecture posts is a regular part of my work, and this site is where I turn dense mechanisms, benchmarks, and engineering trade-offs into clear, interactive explanations.
 
-- **Paper Walkthroughs (`paper-intro`)**: Critical, detail-faithful breakdowns of AI and LLM papers—covering mechanisms, benchmark numbers, caveats, and unspecified gaps rather than repeating abstracts.
-- **AI Concepts (`ai-concept`)**: Intuition-first explainers on training, inference optimization, and agentic systems.
-- **Tutorials & Engineering Notes (`python-tutorial`, `other`)**: Practical Python fundamentals and developer tooling guides.
+## What You'll Find Here
 
-## Editorial & Verification Process
+- **Paper Notes**: Detailed walkthroughs of AI, LLM, and agent papers—covering how methods work, what the numbers actually show, where they fall short, and what engineers can apply.
+- **AI Concepts**: Intuition-first guides on model training, inference optimization, and agentic systems.
+- **Engineering Notes**: Practical Python and developer tooling notes from day-to-day work.
 
-Recent posts on this site follow a structured research-to-publication workflow:
+## Elsewhere & Contact
 
-1. **Source-Grounded Notes**: Claims, numbers, and caveats are anchored to the paper's figures and tables, explicitly separating author claims from personal inferences.
-2. **Layered Readability & Independent Review**: Technical notes are restructured into progressive layers (main narrative, collapsible details, and further reading), then checked independently for both newcomer readability and source fidelity.
-3. **Native Bilingual Publishing & Automated Checks**: Traditional Chinese and English versions are written natively for each audience and verified for broken links, math/layout rendering, and clean builds before publishing.
-
-## Connect
-
+- **YouTube**: [DataSci Ocean](https://www.youtube.com/channel/UCKzu0kgUsffUddIORpQFGtQ)
+- **Podcast**: [Spotify](https://open.spotify.com/show/3IR5znvck4YiTcEAZWsyAV) / [Apple Podcasts](https://podcasts.apple.com/us/podcast/datasci-ocean/id6816790612)
+- **Instagram**: [@datasciocean](https://www.instagram.com/datasciocean/)
 - **LinkedIn**: [Hong-Wei Wu](https://www.linkedin.com/in/johnnyhwu/)
 - **GitHub**: [johnnyhwu](https://github.com/johnnyhwu)
-- **Podcast**: [Spotify](https://open.spotify.com/show/2Y6mMugTfa8svrDaU4XmoA) / [Apple Podcasts](https://podcasts.apple.com/us/podcast/datasci-ocean/id6816790612)
-- **YouTube**: [DataSci Ocean](https://www.youtube.com/channel/UCKzu0kgUsffUddIORpQFGtQ)
-- **Instagram**: [@datasciocean](https://www.instagram.com/datasciocean/)
+- **RSS**: [RSS Feed](/en/index.xml)
 - **Email**: `l066858998@gmail.com`
 
-Unless noted otherwise, content on this site is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+Feel free to reach out if you'd like to discuss a paper or spot anything that can be improved. Unless noted otherwise, content on this site is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).

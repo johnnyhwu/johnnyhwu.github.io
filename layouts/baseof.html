@@ -88,10 +88,14 @@
     </div>
   </dialog>
 
-  <!-- Image Lightbox -->
-  <dialog id="dso-lightbox" class="lightbox-dialog" aria-label="Image preview">
+  <!-- Image & SVG Diagram Lightbox -->
+  <dialog id="dso-lightbox" class="lightbox-dialog" aria-label="Diagram and image preview">
+    <div class="lightbox-head">
+      <span id="dso-lightbox-caption" class="lightbox-caption"></span>
+      <button type="button" class="icon-btn" onclick="document.getElementById('dso-lightbox').close()" aria-label="Close">✕</button>
+    </div>
     <img id="dso-lightbox-img" src="" alt="">
-    <div id="dso-lightbox-caption" class="lightbox-caption"></div>
+    <div id="dso-lightbox-svg" class="lightbox-svg-stage" hidden></div>
   </dialog>
 
   <script defer src="{{ $siteJS.RelPermalink }}"></script>

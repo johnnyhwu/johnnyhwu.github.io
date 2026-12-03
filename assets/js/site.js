@@ -247,13 +247,16 @@
     wrap.appendChild(table);
   });
 
-  // 9. Native Dialog Lightbox
+  // 9. Native Dialog Lightbox (Images + Pure-Vector SVG Diagrams)
   const lightbox = document.getElementById('dso-lightbox');
   const lightboxImg = document.getElementById('dso-lightbox-img');
+  const lightboxSvg = document.getElementById('dso-lightbox-svg');
   const lightboxCap = document.getElementById('dso-lightbox-caption');
   if (lightbox && lightboxImg) {
     document.querySelectorAll('.content .dso-figure img').forEach((img) => {
       img.addEventListener('click', () => {
+        if (lightboxSvg) { lightboxSvg.hidden = true; lightboxSvg.innerHTML = ''; }
+        lightboxImg.hidden = false;
         lightboxImg.src = img.currentSrc || img.src;
         lightboxImg.alt = img.alt || '';
         const fig = img.closest('figure');
@@ -262,6 +265,27 @@
         lightbox.showModal();
       });
     });
+
+    document.querySelectorAll('.content .diagram-box .diagram-canvas').forEach((canvas) => {
+      canvas.addEventListener('click', () => {
+        if (!lightboxSvg) return;
+        const desktopSvg = canvas.querySelector('.svg-desktop svg');
+        const fallbackSvg = canvas.querySelector('svg');
+        const isDesktop = window.innerWidth >= 768;
+        const targetSvg = (isDesktop && desktopSvg) ? desktopSvg : (canvas.querySelector('.svg-mobile svg') || fallbackSvg);
+        if (!targetSvg) return;
+        lightboxImg.hidden = true;
+        lightboxImg.src = '';
+        lightboxSvg.innerHTML = '';
+        lightboxSvg.appendChild(targetSvg.cloneNode(true));
+        lightboxSvg.hidden = false;
+        const fig = canvas.closest('figure');
+        const cap = fig ? fig.querySelector('figcaption') : null;
+        if (lightboxCap) lightboxCap.textContent = cap ? cap.textContent : '';
+        lightbox.showModal();
+      });
+    });
+
     lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
   }
 
