@@ -1,12 +1,21 @@
 {{- $items := slice -}}
 {{- range where .Site.RegularPages "Section" "posts" -}}
+  {{- $cat := "" -}}
+  {{- $catLabel := "" -}}
+  {{- with .Params.categories -}}
+    {{- $cat = index . 0 -}}
+    {{- $catLabel = T (printf "cat_%s" $cat) | default $cat -}}
+  {{- end -}}
   {{- $items = $items | append (dict
     "uri" .RelPermalink
     "title" .Title
+    "date" (.Date.Format "2006-01-02")
     "description" (.Description | default "")
     "summary" (.Summary | plainify | truncate 200)
     "tags" (.Params.tags | default slice)
     "categories" (.Params.categories | default slice)
+    "category" $cat
+    "categoryLabel" $catLabel
     "content" (.Plain | truncate 3000)
   ) -}}
 {{- end -}}

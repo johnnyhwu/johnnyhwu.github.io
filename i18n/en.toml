@@ -90,3 +90,33 @@ other = "Read article"
 
 [curatedClusters]
 other = "Curated Topic Series"
+
+[clusterExpand]
+other = "Show {{ . }} more"
+
+[clusterCollapse]
+other = "Show less"
+
+[copyLink]
+other = "Copy link"
+
+[copiedLink]
+other = "Copied"
+
+[shareTo]
+other = "Share"
+
+[companionYoutube]
+other = "Watch YouTube Explainer"
+
+[companionPodcast]
+other = "Listen to Podcast Episode"
+
+[searchKbdHint]
+other = "↑↓ navigate · Enter open · ESC close"
+
+[zoomToggle]
+other = "Zoom in"
+
+[zoomReset]
+other = "Reset zoom"

@@ -90,3 +90,33 @@ other = "閱讀全文"
 
 [curatedClusters]
 other = "精選主題專欄"
+
+[clusterExpand]
+other = "展開其餘 {{ . }} 篇"
+
+[clusterCollapse]
+other = "收合文章清單"
+
+[copyLink]
+other = "複製連結"
+
+[copiedLink]
+other = "已複製"
+
+[shareTo]
+other = "分享"
+
+[companionYoutube]
+other = "觀看 YouTube 動畫解說"
+
+[companionPodcast]
+other = "收聽 Podcast 導讀"
+
+[searchKbdHint]
+other = "↑↓ 選擇 · Enter 開啟 · ESC 關閉"
+
+[zoomToggle]
+other = "放大檢視"
+
+[zoomReset]
+other = "還原大小"

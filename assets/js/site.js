@@ -16,6 +16,7 @@
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
       try { localStorage.setItem('dso-theme', next); } catch (e) {}
+      window.dispatchEvent(new CustomEvent('dso:themechange', { detail: { theme: next } }));
       playTone(next === 'dark' ? 392 : 587.33, 0.08, 'sine');
     });
   }
@@ -91,10 +92,12 @@
     });
   }
 
-  // 4. Reading Progress Bar + Floating Back-to-Top Ring + TOC Scroll Spy
+  // 4. Reading Progress Bar + Floating Back-to-Top Ring + TOC Scroll Spy & Mobile TOC Sheet
   const progressBar = document.getElementById('dso-reading-progress');
   const backTopBtn = document.getElementById('dso-back-to-top');
   const backTopCircle = document.getElementById('dso-back-to-top-ring');
+  const tocFab = document.getElementById('dso-toc-fab');
+  const tocSheet = document.getElementById('dso-toc-sheet');
   const ringCircumference = 2 * Math.PI * 20;
 
   if (backTopCircle) {
@@ -109,17 +112,35 @@
     });
   }
 
+  if (tocFab && tocSheet) {
+    tocFab.addEventListener('click', () => {
+      tocSheet.showModal();
+      const activeInSheet = tocSheet.querySelector('nav a.active');
+      if (activeInSheet) activeInSheet.scrollIntoView({ block: 'center' });
+    });
+    tocSheet.addEventListener('click', (e) => {
+      if (e.target === tocSheet) tocSheet.close();
+    });
+    tocSheet.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => tocSheet.close());
+    });
+  }
+
   const updateScrollUI = () => {
     const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const ratio = Math.min(1, Math.max(0, window.scrollY / docH));
     if (progressBar) progressBar.style.width = (ratio * 100).toFixed(1) + '%';
     if (backTopBtn) backTopBtn.classList.toggle('visible', window.scrollY > 420);
+    if (tocFab) tocFab.classList.toggle('visible', window.scrollY > 280);
     if (backTopCircle) backTopCircle.style.strokeDashoffset = String(ringCircumference * (1 - ratio));
   };
   window.addEventListener('scroll', updateScrollUI, { passive: true });
   updateScrollUI();
 
+  const tocCard = document.querySelector('.toc-card');
   const tocLinks = Array.from(document.querySelectorAll('.toc-card nav a'));
+  const sheetTocLinks = Array.from(document.querySelectorAll('#dso-toc-sheet nav a'));
+  const allTocLinks = tocLinks.concat(sheetTocLinks);
   if ('IntersectionObserver' in window && tocLinks.length > 0) {
     const targets = tocLinks
       .map((a) => {
@@ -129,10 +150,22 @@
       .filter(Boolean);
 
     const setActive = (id) => {
-      tocLinks.forEach((a) => {
+      allTocLinks.forEach((a) => {
         const match = decodeURIComponent((a.getAttribute('href') || '').slice(1)) === id;
         a.classList.toggle('active', match);
       });
+      if (tocCard) {
+        const activeLink = tocCard.querySelector('nav a.active');
+        if (activeLink) {
+          const cardRect = tocCard.getBoundingClientRect();
+          const linkRect = activeLink.getBoundingClientRect();
+          if (linkRect.top < cardRect.top + 28) {
+            tocCard.scrollTop -= (cardRect.top + 28 - linkRect.top);
+          } else if (linkRect.bottom > cardRect.bottom - 28) {
+            tocCard.scrollTop += (linkRect.bottom - (cardRect.bottom - 28));
+          }
+        }
+      }
     };
 
     const observer = new IntersectionObserver(
@@ -205,7 +238,7 @@
     });
   });
 
-  // 8. Rich Dark Code Blocks (macOS header bar + Copy button) & Responsive Tables
+  // 8. Rich Dark Code Blocks (macOS header bar + language badge + Copy button) & Responsive Tables
   document.querySelectorAll('.content pre').forEach((pre) => {
     if (pre.classList.contains('mermaid') || pre.closest('.code-block-wrap')) return;
     const host = pre.closest('.highlight') || pre;
@@ -213,16 +246,33 @@
     const wrap = document.createElement('div');
     wrap.className = 'code-block-wrap';
 
+    const codeEl = host.querySelector('code[data-lang], code[class*="language-"]') || pre.querySelector('code');
+    let lang = (codeEl && codeEl.getAttribute('data-lang')) || '';
+    if (!lang && codeEl) {
+      const m = (codeEl.className || '').match(/language-([a-z0-9+#._-]+)/i);
+      if (m) lang = m[1];
+    }
+    const cleanLang = lang && lang.toLowerCase() !== 'fallback' && lang.toLowerCase() !== 'plaintext' ? lang.toUpperCase() : '';
+
     const bar = document.createElement('div');
     bar.className = 'code-block-bar';
-    bar.innerHTML = '<div class="code-dots"><span></span><span></span><span></span></div>';
+    const leftGroup = document.createElement('div');
+    leftGroup.className = 'code-bar-left';
+    leftGroup.innerHTML = '<div class="code-dots"><span></span><span></span><span></span></div>';
+    if (cleanLang) {
+      const langBadge = document.createElement('span');
+      langBadge.className = 'code-lang-badge';
+      langBadge.textContent = cleanLang;
+      leftGroup.appendChild(langBadge);
+    }
+    bar.appendChild(leftGroup);
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'code-copy-btn';
     btn.textContent = 'Copy';
     btn.addEventListener('click', async () => {
-      const code = pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+      const code = codeEl ? codeEl.innerText : pre.innerText;
       try {
         await navigator.clipboard.writeText(code);
         btn.textContent = 'Copied!';
@@ -247,14 +297,71 @@
     wrap.appendChild(table);
   });
 
-  // 9. Native Dialog Lightbox (Images + Pure-Vector SVG Diagrams)
+  // Horizontal scroll fade hints for wide tables and display math
+  function bindScrollHints() {
+    const scrollables = document.querySelectorAll('.content .table-wrapper, .content .katex-display');
+    scrollables.forEach((el) => {
+      if (el.dataset.scrollHintBound) return;
+      el.dataset.scrollHintBound = '1';
+      const sync = () => {
+        const overflow = el.scrollWidth - el.clientWidth > 6;
+        const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+        el.classList.toggle('has-scroll-right', overflow && !atEnd);
+        el.classList.toggle('has-scroll-left', overflow && el.scrollLeft > 4);
+      };
+      el.addEventListener('scroll', sync, { passive: true });
+      window.addEventListener('resize', sync, { passive: true });
+      sync();
+    });
+  }
+  bindScrollHints();
+  window.addEventListener('dso:mathrendered', bindScrollHints);
+
+  // 9. Native Dialog Lightbox (Images + Pure-Vector SVG Diagrams + 1x/1.8x Zoom)
   const lightbox = document.getElementById('dso-lightbox');
+  const lightboxStage = document.getElementById('dso-lightbox-stage');
   const lightboxImg = document.getElementById('dso-lightbox-img');
   const lightboxSvg = document.getElementById('dso-lightbox-svg');
   const lightboxCap = document.getElementById('dso-lightbox-caption');
+  const lightboxZoomBtn = document.getElementById('dso-lightbox-zoom');
+
+  function setLightboxZoom(zoomed) {
+    if (!lightbox || !lightboxStage) return;
+    lightbox.classList.toggle('is-zoomed', zoomed);
+    if (lightboxZoomBtn) {
+      lightboxZoomBtn.setAttribute('aria-pressed', String(zoomed));
+      lightboxZoomBtn.textContent = zoomed ? '180%' : '100%';
+      lightboxZoomBtn.title = zoomed
+        ? (lightboxZoomBtn.getAttribute('data-zoom-out') || 'Reset zoom')
+        : (lightboxZoomBtn.getAttribute('data-zoom-in') || 'Zoom in');
+    }
+    if (!zoomed) {
+      lightboxStage.scrollLeft = 0;
+      lightboxStage.scrollTop = 0;
+    }
+  }
+
   if (lightbox && lightboxImg) {
+    if (lightboxZoomBtn) {
+      lightboxZoomBtn.addEventListener('click', () => {
+        setLightboxZoom(!lightbox.classList.contains('is-zoomed'));
+      });
+    }
+    if (lightboxImg) {
+      lightboxImg.addEventListener('click', () => {
+        setLightboxZoom(!lightbox.classList.contains('is-zoomed'));
+      });
+    }
+    if (lightboxSvg) {
+      lightboxSvg.addEventListener('click', () => {
+        setLightboxZoom(!lightbox.classList.contains('is-zoomed'));
+      });
+    }
+    lightbox.addEventListener('close', () => setLightboxZoom(false));
+
     document.querySelectorAll('.content .dso-figure img').forEach((img) => {
       img.addEventListener('click', () => {
+        setLightboxZoom(false);
         if (lightboxSvg) { lightboxSvg.hidden = true; lightboxSvg.innerHTML = ''; }
         lightboxImg.hidden = false;
         lightboxImg.src = img.currentSrc || img.src;
@@ -274,6 +381,7 @@
         const isDesktop = window.innerWidth >= 768;
         const targetSvg = (isDesktop && desktopSvg) ? desktopSvg : (canvas.querySelector('.svg-mobile svg') || fallbackSvg);
         if (!targetSvg) return;
+        setLightboxZoom(false);
         lightboxImg.hidden = true;
         lightboxImg.src = '';
         lightboxSvg.innerHTML = '';
@@ -392,7 +500,7 @@
     });
   }
 
-  // 11. ⌘K Search Modal
+  // 11. ⌘K Search Modal (with ↑/↓/Enter keyboard navigation + match highlight + category badge)
   const searchModal = document.getElementById('dso-search-modal');
   const searchInput = document.getElementById('dso-search-input');
   const searchResults = document.getElementById('dso-search-results');
@@ -400,6 +508,7 @@
 
   let fuseInstance = null;
   let searchLoading = false;
+  let activeSearchIdx = -1;
 
   async function ensureSearchReady() {
     if (fuseInstance || searchLoading) return;
@@ -436,8 +545,34 @@
     }
   }
 
+  function highlightTerms(text, query) {
+    const safe = escapeHtml(text || '');
+    const tokens = String(query || '').trim().split(/\s+/).filter((t) => t.length >= 2);
+    if (tokens.length === 0) return safe;
+    const pattern = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    try {
+      return safe.replace(new RegExp(`(${pattern})`, 'gi'), '<mark class="search-hl">$1</mark>');
+    } catch (e) {
+      return safe;
+    }
+  }
+
+  function setActiveSearchItem(idx) {
+    if (!searchResults) return;
+    const items = Array.from(searchResults.querySelectorAll('.search-result-item'));
+    if (items.length === 0) { activeSearchIdx = -1; return; }
+    activeSearchIdx = ((idx % items.length) + items.length) % items.length;
+    items.forEach((el, i) => {
+      const isAct = i === activeSearchIdx;
+      el.classList.toggle('is-active', isAct);
+      el.setAttribute('aria-selected', String(isAct));
+      if (isAct) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
   function runSearch(q) {
     if (!searchResults) return;
+    activeSearchIdx = -1;
     if (!q) {
       searchResults.innerHTML = `<div class="search-empty">${searchResults.getAttribute('data-hint') || ''}</div>`;
       return;
@@ -450,12 +585,19 @@
     }
     searchResults.innerHTML = hits
       .map(({ item }) => {
-        const title = escapeHtml(item.title || '');
-        const desc = escapeHtml(item.description || item.summary || '');
+        const title = highlightTerms(item.title || '', q);
+        const desc = highlightTerms(item.description || item.summary || '', q);
         const uri = escapeHtml(item.uri || '#');
-        return `<a class="search-result-item" href="${uri}"><div class="search-result-title">${title}</div>${desc ? `<div class="search-result-desc">${desc}</div>` : ''}</a>`;
+        const cat = escapeHtml(item.category || '');
+        const catLabel = escapeHtml(item.categoryLabel || '');
+        const date = escapeHtml(item.date || '');
+        const metaHtml = (catLabel || date)
+          ? `<div class="search-result-meta">${catLabel ? `<span class="badge-cat cat-${cat}">${catLabel}</span>` : ''}${date ? `<span class="search-result-date">${date}</span>` : ''}</div>`
+          : '';
+        return `<a class="search-result-item" href="${uri}">${metaHtml}<div class="search-result-title">${title}</div>${desc ? `<div class="search-result-desc">${desc}</div>` : ''}</a>`;
       })
       .join('');
+    setActiveSearchItem(0);
   }
 
   function escapeHtml(str) {
@@ -471,7 +613,24 @@
 
   searchTriggers.forEach((btn) => btn.addEventListener('click', openSearch));
   if (searchModal) searchModal.addEventListener('click', (e) => { if (e.target === searchModal) searchModal.close(); });
-  if (searchInput) searchInput.addEventListener('input', (e) => runSearch(e.target.value.trim()));
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => runSearch(e.target.value.trim()));
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActiveSearchItem(activeSearchIdx + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActiveSearchItem(activeSearchIdx - 1);
+      } else if (e.key === 'Enter' && searchResults) {
+        const active = searchResults.querySelector('.search-result-item.is-active') || searchResults.querySelector('.search-result-item');
+        if (active && active.href) {
+          e.preventDefault();
+          window.location.href = active.href;
+        }
+      }
+    });
+  }
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && searchModal && searchModal.open) {
       e.preventDefault();
@@ -485,7 +644,47 @@
     }
   });
 
-  // 12. Home Subtitle Typewriter Effect
+  // 12. Home Curated Cluster Expand / Collapse
+  document.querySelectorAll('.cluster-expand-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.cluster-card');
+      if (!card) return;
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      const next = !expanded;
+      card.querySelectorAll('.cluster-extra').forEach((li) => {
+        if (next) li.removeAttribute('hidden');
+        else li.setAttribute('hidden', '');
+      });
+      btn.setAttribute('aria-expanded', String(next));
+      const labelSpan = btn.querySelector('span:first-child');
+      const chevron = btn.querySelector('.cluster-expand-chevron');
+      if (labelSpan) labelSpan.textContent = next ? (btn.getAttribute('data-collapse-label') || 'Show less') : (btn.getAttribute('data-expand-label') || 'Show more');
+      if (chevron) chevron.textContent = next ? '↑' : '↓';
+      playTone(next ? 587.33 : 440, 0.05, 'sine');
+    });
+  });
+
+  // 13. Article Copy-Link Share Button
+  document.querySelectorAll('[data-copy-link]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const url = window.location.origin + window.location.pathname;
+      const labelSpan = btn.querySelector('span');
+      const orig = btn.getAttribute('data-label') || 'Copy link';
+      const copied = btn.getAttribute('data-copied') || 'Copied';
+      try {
+        await navigator.clipboard.writeText(url);
+        btn.classList.add('is-copied');
+        if (labelSpan) labelSpan.textContent = copied + ' ✓';
+        playTone(659.25, 0.07, 'sine');
+        setTimeout(() => {
+          btn.classList.remove('is-copied');
+          if (labelSpan) labelSpan.textContent = orig;
+        }, 1800);
+      } catch (e) {}
+    });
+  });
+
+  // 14. Home Subtitle Typewriter Effect
   const twEl = document.querySelector('[data-typewriter]');
   if (twEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const fullText = (twEl.textContent || '').trim();

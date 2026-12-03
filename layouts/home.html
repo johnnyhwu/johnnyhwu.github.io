@@ -167,10 +167,17 @@
             <span class="cluster-count">{{ len $resolved }}</span>
           </div>
           <ul class="cluster-post-list">
-            {{- range first 4 $resolved }}
-            <li><a href="{{ .RelPermalink }}">{{ .Title | truncate 58 }}</a></li>
+            {{- range $idx, $p := $resolved }}
+            <li{{ if ge $idx 4 }} class="cluster-extra" hidden{{ end }}><a href="{{ $p.RelPermalink }}">{{ $p.Title | truncate 58 }}</a></li>
             {{- end }}
           </ul>
+          {{- if gt (len $resolved) 4 }}
+          {{- $more := sub (len $resolved) 4 -}}
+          <button type="button" class="cluster-expand-btn" aria-expanded="false" data-expand-label="{{ T "clusterExpand" $more }}" data-collapse-label="{{ T "clusterCollapse" }}">
+            <span>{{ T "clusterExpand" $more }}</span>
+            <span class="cluster-expand-chevron" aria-hidden="true">↓</span>
+          </button>
+          {{- end }}
         </div>
         {{- end }}
       {{- end }}

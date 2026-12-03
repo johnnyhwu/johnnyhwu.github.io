@@ -45,6 +45,27 @@
     </div>
     {{- end }}
 
+    {{- $ytUrl := .Params.youtubeUrl | default "" -}}
+    {{- $podUrl := .Params.podcastUrl | default (.Params.spotifyUrl | default (.Params.applePodcastUrl | default "")) -}}
+    {{- if or $ytUrl $podUrl }}
+    <div class="article-companion-bar" aria-label="Companion media">
+      {{- if $ytUrl }}
+      <a class="companion-pill companion-youtube" href="{{ $ytUrl }}" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+        <span>{{ .Params.youtubeLabel | default (T "companionYoutube") }}</span>
+        {{- with .Params.youtubeDuration }}<span class="companion-meta">{{ . }}</span>{{- end }}
+      </a>
+      {{- end }}
+      {{- if $podUrl }}
+      <a class="companion-pill companion-podcast" href="{{ $podUrl }}" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        <span>{{ .Params.podcastLabel | default (T "companionPodcast") }}</span>
+        {{- with .Params.podcastDuration }}<span class="companion-meta">{{ . }}</span>{{- end }}
+      </a>
+      {{- end }}
+    </div>
+    {{- end }}
+
     {{- if $cover }}
     <div class="article-featured-img">
       <img src="{{ $cover }}" alt="{{ .Title }}" decoding="async">
@@ -91,13 +112,24 @@
           {{- partial "heart-button.html" (dict "uid" "bottom") -}}
           <span style="font-size: 0.92rem; color: var(--text-secondary); font-weight: 500;">{{ T "likePrompt" }}</span>
         </div>
-        {{- if $showHits }}
-        <div class="metric-pill">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span data-hit-count>{{ $baseHits }}</span>
-          <span>{{ T "hitsLabel" }}</span>
+        <div class="reaction-meta-actions">
+          {{- if $showHits }}
+          <div class="metric-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span data-hit-count>{{ $baseHits }}</span>
+            <span>{{ T "hitsLabel" }}</span>
+          </div>
+          {{- end }}
+          {{- $shareText := printf "%s %s" .Title .Permalink -}}
+          <div class="share-actions" aria-label="{{ T "shareTo" }}">
+            <button type="button" class="share-btn" data-copy-link data-label="{{ T "copyLink" }}" data-copied="{{ T "copiedLink" }}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span>{{ T "copyLink" }}</span>
+            </button>
+            <a class="share-btn" href="https://www.threads.net/intent/post?text={{ $shareText | urlquery }}" target="_blank" rel="noopener noreferrer" title="Share on Threads">Threads</a>
+            <a class="share-btn" href="https://twitter.com/intent/tweet?text={{ .Title | urlquery }}&url={{ .Permalink | urlquery }}" target="_blank" rel="noopener noreferrer" title="Share on X">X</a>
+          </div>
         </div>
-        {{- end }}
       </div>
 
       {{- if and .Site.Params.sponsor.enable .Site.Params.sponsor.link }}
@@ -130,4 +162,20 @@
     </footer>
   </article>
 </div>
+
+{{- if $hasToc }}
+<button type="button" id="dso-toc-fab" class="toc-fab" aria-label="{{ T "toc" }}" aria-haspopup="dialog">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg>
+  <span>{{ T "toc" }}</span>
+</button>
+<dialog id="dso-toc-sheet" class="toc-sheet" aria-label="{{ T "toc" }}">
+  <div class="toc-sheet-head">
+    <span class="toc-sheet-title">{{ T "toc" }}</span>
+    <button type="button" class="icon-btn" onclick="document.getElementById('dso-toc-sheet').close()" aria-label="Close">✕</button>
+  </div>
+  <div class="toc-sheet-body">
+    {{ .TableOfContents }}
+  </div>
+</dialog>
+{{- end }}
 {{ end }}
