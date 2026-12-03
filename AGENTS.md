@@ -115,6 +115,7 @@ Then:
   anything here (not `checkout main`: the local branch can be stale).
 - The site uses a custom editorial Hugo theme directly in `layouts/` and `assets/` (the legacy `themes/DoIt` submodule has been removed).
 - **Theme rendering invariants**:
+  - **Next-Gen Visual & Interactive Paper Posts**: For topics with conceptual SVGs (`assets/diagrams/*.svg`) or visual HTML study notes from `AI-Research`, use the **`.agents/skills/interactive-paper-post/SKILL.md`** skill (combines scenario-hook narrative, diagram convergence, 1–2 bilingual `widgets/*.js`, editorial `cover.png`, `data/clusters.yaml` registration, and `scripts/check_post_quality.py`). Legacy Markdown-only topics continue to use `blog-planner` + `hugo-publisher`.
   - Inline math MUST use `\(...\)` and display math `$$...$$` (single `$` is intentionally disabled in `config/_default/markup.toml` so currency literals like `"$50"` never break rendering).
   - Avoid closing CJK bold `**` right after full-width punctuation (`）`, `」`) when immediately followed by a CJK character (Goldmark/CommonMark won't close it); place parenthetical notes outside `**...**` or add spacing.
   - Every post front matter MUST include `url: "<section>/:contentbasename"` so URLs resolve at `/<section>/<slug>/` (not `/posts/<section>/<slug>/`).
