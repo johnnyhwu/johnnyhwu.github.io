@@ -69,9 +69,11 @@ def main() -> int:
                 elif len(en_title) > 52:
                     warnings.append(f"index.en.md: English title slightly over 52 chars ({len(en_title)}): {en_title}")
 
-        # 4. Leaked implementation wording in captions
-        if "桌面橫版／手機豎版" in raw or "自動切換" in raw:
-            errors.append(f"{lang_file}: remove layout-switching implementation wording from visible captions")
+        # 4. Leaked implementation wording inside diagram/image captions only
+        for cm in re.finditer(r'caption="([^"]*)"', raw):
+            cap = cm.group(1)
+            if "桌面橫版／手機豎版" in cap or "自動切換" in cap:
+                errors.append(f"{lang_file}: remove layout-switching implementation wording from caption: {cap}")
 
         # 5. Widget file existence
         for wm in re.finditer(r'\{\{<\s*widget\s+[^>]*name="([^"]+)"', raw):

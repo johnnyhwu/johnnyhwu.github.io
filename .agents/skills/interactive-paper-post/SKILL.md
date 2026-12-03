@@ -11,14 +11,16 @@ Use this skill when publishing a topic from `AI-Research/done/unpublished/<Topic
 
 1. **Clean Markdown body + isolated visual/interactive shortcodes**: Never paste raw Tailwind/HTML study notes into `index.*.md`. Keep headings, paragraphs, tables, and `{{< image ... >}}` in clean Markdown so downstream repos (`datasciocean-concept-wiki`, `datasciocean-podcast`) parse `index.zh-tw.md` with zero breakage.
 2. **Inline math MUST use `\(...\)`**, display math `$$...$$`. Never use single `$...$` (disabled in `config/_default/markup.toml` to protect currency strings like `"$50"`).
-3. **Avoid unclosed CJK bold `**`**: Never end `**...**` with full-width punctuation (`）`, `」`) immediately followed by a CJK character (put parentheses outside `**...**` or add a space).
+3. **Avoid unclosed CJK bold `**`**: Never end `**...**` with full-width punctuation (`）`, `」`, `。`) immediately followed by a CJK character (put parentheses/punctuation outside `**...**` or add a space). `scripts/check_post_quality.py` checks built HTML for any literal `**`.
 4. **Required front matter**: Always include `url: "<section>/:contentbasename"`, `featuredImage: "cover.png"`, `featuredImagePreview: "cover.png"`, `toc: true`, `math: true`, and keep English `title` **≤ 52 characters** with key search terms front-loaded.
-5. **Blog narrative, not raw study-note dump**:
+5. **Human Taiwanese engineer voice — never thin or AI-sounding**:
    - Open with a concrete, relatable engineering scenario hook before introducing the paper's architecture.
+   - Keep full explanatory depth (intuition before math, concrete numerical walkthroughs, honest caveats). Do **not** over-compress into terse bullet summaries or use AI clichés (「本文將深入探討」、「總而言之」、「值得關注的是」、「賦能」).
    - Main prose must remain self-contained even if a reader skips clicking the interactive widgets; widgets extend intuition through hands-on exploration.
    - Keep `zh-TW` and `en` information density balanced (both native, never a thin summary for English).
 6. **Never leak layout implementation details in captions**: Never write "(桌面橫版／手機豎版自動切換)" in figure captions.
-7. **Always build in a worktree** (`repos/johnnyhwu.github.io/.worktrees/<slug>`), symlink `.tools` during local builds/tests, and **remove `.tools` symlink before `git add`**.
+7. **Cover spec overrides legacy `check_cover.py`**: Use `1280×720` (2× DPR) with the fixed DataSci Ocean brand palette (`#F4F0E8` / `#0A2229` / `#076876` / `#B57F1F`). Visually inspect `cover.png` and widget screenshots (desktop + 390px mobile, light + dark) via a subagent; filter out third-party AdSense `[Report Only]` CSP console messages during Playwright checks.
+8. **Always build in a worktree** (`repos/johnnyhwu.github.io/.worktrees/<slug>`), symlink `.tools` during local builds/tests (use `-d public` or a worktree-local dir to avoid overwriting the main clone's `.tools/public` if running in parallel), and **remove `.tools` symlink before `git add`**.
 
 ## Step-by-Step Procedure
 
