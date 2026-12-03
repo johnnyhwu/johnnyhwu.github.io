@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 420" role="img" aria-label="FRAMES 三輪線上推論橫向執行路徑圖">
+              <defs>
+                <marker id="s2-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#d97706" />
+                </marker>
+                <marker id="s2-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669" />
+                </marker>
+              </defs>
+
+              <rect x="20" y="14" width="1280" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4" />
+              <text x="40" y="41" fill="#0f172a" font-size="13.5" font-weight="700">初始狀態 s₀ = q：</text>
+              <text x="165" y="41" fill="#334155" font-size="13.5">「事件 A 發生日到事件 B 發生日之間，精確相隔幾天？」（Step 0 已載入本題專用技能手冊 H_q）</text>
+
+              <!-- TURN 1: Search -->
+              <g>
+                <rect x="20" y="82" width="380" height="316" rx="14" fill="#eaf4f5" stroke="#076876" stroke-width="1.8" />
+                <rect x="38" y="98" width="70" height="24" rx="12" fill="#076876" />
+                <text x="73" y="114.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">TURN 1</text>
+                <text x="118" y="116" fill="#1e3a8a" font-size="16" font-weight="700">模式：search（查資料）</text>
+
+                <rect x="38" y="134" width="344" height="58" rx="9" fill="#ffffff" stroke="#b6d8dc" stroke-width="1.3" />
+                <text x="52" y="156" fill="#1d4ed8" font-size="12" font-weight="700">1. 鎖定範圍</text>
+                <text x="52" y="177" fill="#334155" font-size="12">工具：{WebSearch, LocalSearch}｜3 候選模型</text>
+
+                <rect x="38" y="202" width="344" height="58" rx="9" fill="#ffffff" stroke="#b6d8dc" stroke-width="1.3" />
+                <text x="52" y="224" fill="#1d4ed8" font-size="12" font-weight="700">2. 辨識活躍技能與權重</text>
+                <text x="52" y="245" fill="#334155" font-size="12">date_lookup (70%) ＋ entity_lookup (30%)</text>
+
+                <rect x="38" y="270" width="344" height="110" rx="9" fill="#ffffff" stroke="#076876" stroke-width="1.6" />
+                <text x="52" y="293" fill="#1e3a8a" font-size="12.5" font-weight="700">3. 派出最佳 Agent：Qwen3-32B</text>
+                <text x="52" y="315" fill="#475569" font-size="12">兩項技能勝率皆 100% 且成本最低 ($0.8/M)</text>
+                <line x1="52" y1="330" x2="368" y2="330" stroke="#e2e8f0" stroke-width="1" />
+                <text x="52" y="351" fill="#059669" font-size="12" font-weight="700">回傳觀測 o₀：取得事件 A、B 確切日期</text>
+                <text x="52" y="370" fill="#475569" font-size="11.5">→ 狀態更新為 s₁（已備齊兩個日期）</text>
+              </g>
+
+              <line x1="400" y1="240" x2="466" y2="240" stroke="#d97706" stroke-width="2.4" marker-end="url(#s2-arrow-amber)" />
+              <rect x="411" y="208" width="44" height="22" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2" />
+              <text x="433" y="223" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="700">s₁</text>
+
+              <!-- TURN 2: Code -->
+              <g>
+                <rect x="470" y="82" width="380" height="316" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+                <rect x="488" y="98" width="70" height="24" rx="12" fill="#d97706" />
+                <text x="523" y="114.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">TURN 2</text>
+                <text x="568" y="116" fill="#78350f" font-size="16" font-weight="700">模式：code（寫程式算）</text>
+
+                <rect x="488" y="134" width="344" height="58" rx="9" fill="#ffffff" stroke="#fde68a" stroke-width="1.3" />
+                <text x="502" y="156" fill="#b45309" font-size="12" font-weight="700">1. 觸發模式切換洞察 (ID: 4f49b05a)</text>
+                <text x="502" y="177" fill="#334155" font-size="12">多日期差改切 code｜鎖定 {PythonExec}</text>
+
+                <rect x="488" y="202" width="344" height="58" rx="9" fill="#ffffff" stroke="#fde68a" stroke-width="1.3" />
+                <text x="502" y="224" fill="#b45309" font-size="12" font-weight="700">2. 辨識活躍技能與權重</text>
+                <text x="502" y="245" fill="#334155" font-size="12">code.math.date_calculation (100%)</text>
+
+                <rect x="488" y="270" width="344" height="110" rx="9" fill="#ffffff" stroke="#d97706" stroke-width="1.6" />
+                <text x="502" y="293" fill="#78350f" font-size="12.5" font-weight="700">3. 派出最佳 Agent：Qwen2.5-Coder-32B</text>
+                <text x="502" y="315" fill="#475569" font-size="12">勝率 100% 勝過 GPT-5 (60%) 且更省錢</text>
+                <line x1="502" y1="330" x2="818" y2="330" stroke="#e2e8f0" stroke-width="1" />
+                <text x="502" y="351" fill="#059669" font-size="12" font-weight="700">回傳觀測 o₁：沙盒執行 datetime 算出天數</text>
+                <text x="502" y="370" fill="#475569" font-size="11.5">→ 狀態更新為 s₂（資料與計算皆齊備）</text>
+              </g>
+
+              <line x1="850" y1="240" x2="916" y2="240" stroke="#059669" stroke-width="2.4" marker-end="url(#s2-arrow-emerald)" />
+              <rect x="861" y="208" width="44" height="22" rx="6" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" />
+              <text x="883" y="223" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">s₂</text>
+
+              <!-- TURN 3: Answer -->
+              <g>
+                <rect x="920" y="82" width="380" height="316" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+                <rect x="938" y="98" width="70" height="24" rx="12" fill="#059669" />
+                <text x="973" y="114.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">TURN 3</text>
+                <text x="1018" y="116" fill="#064e3b" font-size="16" font-weight="700">模式：answer（彙整結案）</text>
+
+                <rect x="938" y="134" width="344" height="58" rx="9" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.3" />
+                <text x="952" y="156" fill="#047857" font-size="12" font-weight="700">1. 鎖定範圍</text>
+                <text x="952" y="177" fill="#334155" font-size="12">無外部工具 (∅)｜6 個候選作答模型</text>
+
+                <rect x="938" y="202" width="344" height="58" rx="9" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.3" />
+                <text x="952" y="224" fill="#047857" font-size="12" font-weight="700">2. 依整體表現與成本挑選</text>
+                <text x="952" y="245" fill="#334155" font-size="12">依題目難度分流至合適模型（非無腦叫 GPT-5）</text>
+
+                <rect x="938" y="270" width="344" height="110" rx="9" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+                <text x="952" y="295" fill="#064e3b" font-size="13" font-weight="700">3. 彙整上下文輸出最終答案</text>
+                <text x="952" y="320" fill="#334155" font-size="12">整合事件日期與 Python 精確計算結果</text>
+                <rect x="952" y="338" width="316" height="28" rx="6" fill="#d1fae5" />
+                <text x="1110" y="356.5" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700">✓ 輸出 &lt;answer&gt; 精確天數 &lt;/answer&gt;，結束軌跡</text>
+              </g>
+            </svg>

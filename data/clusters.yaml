@@ -30,6 +30,7 @@
     - paper-intro/evoontology
     - paper-intro/rrsi
     - paper-intro/harness2
+    - paper-intro/skillorchestra
 
 - id: agent-execution-and-eval
   title_zh: "Agent 執行架構、工具使用與評估"
@@ -50,6 +51,7 @@
     - paper-intro/chateval
     - paper-intro/vision-as-a-tool
     - paper-intro/harness2
+    - paper-intro/skillorchestra
 
 - id: video-and-multimodal
   title_zh: "多模態與影片理解模型（VLM）"

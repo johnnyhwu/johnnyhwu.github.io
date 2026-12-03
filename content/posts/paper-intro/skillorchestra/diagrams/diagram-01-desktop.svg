@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 660" role="img" aria-label="SkillOrchestra 橫向三階段系統全景架構圖">
+              <defs>
+                <marker id="s1-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#076876" />
+                </marker>
+                <marker id="s1-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#d97706" />
+                </marker>
+                <marker id="s1-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669" />
+                </marker>
+                <marker id="s1-arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569" />
+                </marker>
+              </defs>
+
+              <!-- STAGE 1: 離線學習 (Blue) -->
+              <g>
+                <rect x="16" y="16" width="374" height="628" rx="16" fill="#eaf4f5" stroke="#076876" stroke-width="1.8" />
+                <rect x="36" y="34" width="74" height="24" rx="12" fill="#076876" />
+                <text x="73" y="50.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">STAGE 1</text>
+                <text x="120" y="52" fill="#1e3a8a" font-size="17.5" font-weight="700">離線學習</text>
+                <text x="36" y="76" fill="#076876" font-size="12.5" font-weight="600">Skill Handbook Learning</text>
+
+                <rect x="36" y="92" width="334" height="64" rx="11" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+                <text x="203" y="118" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="700">輸入：Agent 執行軌跡 (k &lt; 50 題)</text>
+                <text x="203" y="141" text-anchor="middle" fill="#475569" font-size="12.5">
+                  對比 <tspan fill="#059669" font-weight="700">成功軌跡 τ⁺</tspan> vs. <tspan fill="#e11d48" font-weight="700">失敗軌跡 τ⁻</tspan>
+                </text>
+
+                <line x1="203" y1="156" x2="203" y2="180" stroke="#076876" stroke-width="2" marker-end="url(#s1-arrow-blue)" />
+
+                <rect x="36" y="182" width="334" height="92" rx="11" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+                <rect x="48" y="194" width="146" height="68" rx="9" fill="#eaf4f5" stroke="#b6d8dc" stroke-width="1.2" />
+                <text x="121" y="216" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="700">探索者 (Discoverer)</text>
+                <text x="121" y="235" text-anchor="middle" fill="#334155" font-size="11.5">隔離能力缺口、抽象技能</text>
+                <text x="121" y="252" text-anchor="middle" fill="#334155" font-size="11.5">累積 Beta 勝率與洞察</text>
+
+                <line x1="194" y1="228" x2="210" y2="228" stroke="#076876" stroke-width="1.8" marker-end="url(#s1-arrow-blue)" />
+
+                <rect x="212" y="194" width="146" height="68" rx="9" fill="#eaf4f5" stroke="#b6d8dc" stroke-width="1.2" />
+                <text x="285" y="216" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="700">反思者 (Reflector)</text>
+                <text x="285" y="235" text-anchor="middle" fill="#334155" font-size="11.5">高變異 → 拆分技能</text>
+                <text x="285" y="252" text-anchor="middle" fill="#334155" font-size="11.5">統計無異 → 合併冗餘</text>
+
+                <line x1="203" y1="274" x2="203" y2="298" stroke="#076876" stroke-width="2" marker-end="url(#s1-arrow-blue)" />
+
+                <rect x="36" y="300" width="334" height="324" rx="13" fill="#ffffff" stroke="#076876" stroke-width="2" />
+                <path d="M 36 313 Q 36 300 49 300 L 357 300 Q 370 300 370 313 L 370 342 L 36 342 Z" fill="#dbeafe" />
+                <text x="203" y="327" text-anchor="middle" fill="#1e3a8a" font-size="14.5" font-weight="700">產出：全域技能手冊 H*</text>
+
+                <rect x="50" y="356" width="306" height="76" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+                <circle cx="72" cy="381" r="11" fill="#076876" />
+                <text x="72" y="385.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">1</text>
+                <text x="92" y="386" fill="#0f172a" font-size="13.5" font-weight="700">模式切換洞察 (V_Ψ)</text>
+                <text x="92" y="410" fill="#475569" font-size="12">跨階段切換規則、證據與信心度</text>
+
+                <rect x="50" y="444" width="306" height="76" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+                <circle cx="72" cy="469" r="11" fill="#076876" />
+                <text x="72" y="473.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">2</text>
+                <text x="92" y="474" fill="#0f172a" font-size="13.5" font-weight="700">技能註冊表 (V_Σ)</text>
+                <text x="92" y="498" fill="#475569" font-size="12">階層式能力定義、觸發指標與範例</text>
+
+                <rect x="50" y="532" width="306" height="78" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+                <circle cx="72" cy="557" r="11" fill="#076876" />
+                <text x="72" y="561.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">3</text>
+                <text x="92" y="562" fill="#0f172a" font-size="13.5" font-weight="700">Agent 檔案 (V_P)</text>
+                <text x="92" y="585" fill="#475569" font-size="12">按模式記錄勝率估計、成本、優缺點</text>
+              </g>
+
+              <!-- 連接 1 -> 2 -->
+              <line x1="390" y1="330" x2="442" y2="330" stroke="#475569" stroke-width="2.4" marker-end="url(#s1-arrow-slate)" />
+              <rect x="401" y="298" width="30" height="22" rx="6" fill="#eaf4f5" stroke="#93c5fd" stroke-width="1.2" />
+              <text x="416" y="313" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="700">H*</text>
+
+              <!-- STAGE 2: 帕累托篩選 (Amber) -->
+              <g>
+                <rect x="446" y="16" width="320" height="628" rx="16" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+                <rect x="466" y="34" width="74" height="24" rx="12" fill="#d97706" />
+                <text x="503" y="50.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">STAGE 2</text>
+                <text x="550" y="52" fill="#78350f" font-size="17.5" font-weight="700">帕累托篩選</text>
+                <text x="466" y="76" fill="#b45309" font-size="12.5" font-weight="600">Pareto-Optimal Handbook Selection</text>
+
+                <rect x="466" y="92" width="280" height="110" rx="11" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5" />
+                <text x="484" y="117" fill="#78350f" font-size="13.5" font-weight="700">輸入要素</text>
+                <text x="484" y="142" fill="#334155" font-size="12.5">• 候選子集 H⁽¹⁾ ... H⁽ᴷ⁾ ⊆ H*</text>
+                <text x="484" y="165" fill="#334155" font-size="12.5">• 目標編排器 (Orchestrator O)</text>
+                <text x="484" y="188" fill="#334155" font-size="12.5">• 驗證集 D_val (整條軌跡評估)</text>
+
+                <line x1="606" y1="202" x2="606" y2="228" stroke="#d97706" stroke-width="2" marker-end="url(#s1-arrow-amber)" />
+
+                <rect x="466" y="230" width="280" height="222" rx="13" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+                <text x="606" y="256" text-anchor="middle" fill="#92400e" font-size="14" font-weight="700">最大化「獎勵 − λ · 累積成本」</text>
+
+                <g transform="translate(494, 274)">
+                  <rect x="0" y="0" width="224" height="104" rx="8" fill="#fffbeb" stroke="#fde68a" stroke-width="1" />
+                  <line x1="28" y1="84" x2="204" y2="84" stroke="#94a3b8" stroke-width="1.4" />
+                  <line x1="28" y1="84" x2="28" y2="14" stroke="#94a3b8" stroke-width="1.4" />
+                  <text x="15" y="50" text-anchor="middle" fill="#64748b" font-size="10" transform="rotate(-90 15 50)">準確率 ↑</text>
+                  <text x="116" y="97" text-anchor="middle" fill="#64748b" font-size="10">總成本 ↓</text>
+                  <path d="M 46 68 Q 76 26 178 20" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3" />
+                  <circle cx="56" cy="58" r="4.5" fill="#94a3b8" />
+                  <text x="64" y="70" fill="#64748b" font-size="10">過粗</text>
+                  <circle cx="154" cy="50" r="4.5" fill="#94a3b8" />
+                  <text x="162" y="56" fill="#64748b" font-size="10">過細誤判</text>
+                  <circle cx="100" cy="31" r="8" fill="#fde68a" />
+                  <circle cx="100" cy="31" r="4.5" fill="#d97706" />
+                  <text x="112" y="26" fill="#92400e" font-size="11" font-weight="700">最佳粒度</text>
+                </g>
+
+                <text x="606" y="405" text-anchor="middle" fill="#334155" font-size="12.5">讓技能粒度貼合目標編排器容量</text>
+                <text x="606" y="427" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="700">避免小模型眼花誤判子技能</text>
+
+                <line x1="606" y1="452" x2="606" y2="478" stroke="#d97706" stroke-width="2" marker-end="url(#s1-arrow-amber)" />
+
+                <rect x="466" y="480" width="280" height="144" rx="13" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+                <text x="606" y="512" text-anchor="middle" fill="#78350f" font-size="14.5" font-weight="700">產出：專屬基礎子集</text>
+                <rect x="526" y="526" width="160" height="36" rx="9" fill="#ffffff" stroke="#d97706" stroke-width="1.5" />
+                <text x="606" y="550" text-anchor="middle" fill="#92400e" font-size="16" font-weight="700">
+                  H<tspan dy="4" font-size="11">base</tspan><tspan dy="-10" font-size="11">(O)</tspan>
+                </text>
+                <text x="606" y="588" text-anchor="middle" fill="#78350f" font-size="12">直接跨編排器遷移、無需重新訓練</text>
+                <text x="606" y="608" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="600">作為線上常駐底稿</text>
+              </g>
+
+              <!-- 連接 2 -> 3 -->
+              <line x1="766" y1="330" x2="818" y2="330" stroke="#059669" stroke-width="2.4" marker-end="url(#s1-arrow-emerald)" />
+              <rect x="769" y="298" width="46" height="22" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2" />
+              <text x="792" y="313" text-anchor="middle" fill="#92400e" font-size="11" font-weight="700">H_base</text>
+
+              <!-- STAGE 3: 線上推論部署 (Emerald) -->
+              <g>
+                <rect x="822" y="16" width="482" height="628" rx="16" fill="#ecfdf5" stroke="#059669" stroke-width="2.5" />
+                <rect x="842" y="34" width="74" height="24" rx="12" fill="#059669" />
+                <text x="879" y="50.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">STAGE 3</text>
+                <text x="926" y="52" fill="#064e3b" font-size="17.5" font-weight="700">線上推論部署</text>
+                <text x="842" y="76" fill="#047857" font-size="12.5" font-weight="600">Online Deployment (4-Step Runtime Loop)</text>
+
+                <rect x="842" y="92" width="442" height="52" rx="11" fill="#ffffff" stroke="#34d399" stroke-width="1.6" />
+                <text x="1063" y="114" text-anchor="middle" fill="#065f46" font-size="13.5" font-weight="700">
+                  Step 0：組裝本題手冊 H<tspan dy="3" font-size="10">q</tspan><tspan dy="-3"> = H</tspan><tspan dy="3" font-size="10">base</tspan><tspan dy="-3"> ∪ (可選) 動態檢索 N</tspan><tspan dy="3" font-size="10">k</tspan><tspan dy="-3">(q)</tspan>
+                </text>
+                <text x="1063" y="135" text-anchor="middle" fill="#475569" font-size="11.5">輸入查詢 q ＋ 結構化文字手冊塞入編排器 Prompt</text>
+
+                <line x1="1063" y1="144" x2="1063" y2="166" stroke="#059669" stroke-width="2" marker-end="url(#s1-arrow-emerald)" />
+
+                <rect x="842" y="168" width="442" height="456" rx="13" fill="#ffffff" stroke="#10b981" stroke-width="1.8" stroke-dasharray="6 4" />
+                <rect x="858" y="182" width="218" height="24" rx="12" fill="#d1fae5" />
+                <text x="967" y="198.5" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700">每輪狀態 s_t 的 4 步決策迴圈</text>
+
+                <rect x="858" y="218" width="370" height="78" rx="10" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.4" />
+                <rect x="870" y="232" width="24" height="24" rx="6" fill="#059669" />
+                <text x="882" y="248.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">1</text>
+                <text x="904" y="249" fill="#0f172a" font-size="13.5" font-weight="700">Mode Selection：選操作模式 ψ_t</text>
+                <text x="904" y="274" fill="#475569" font-size="12">鎖定合法工具、候選模型池與模式專屬技能</text>
+
+                <line x1="1043" y1="296" x2="1043" y2="314" stroke="#059669" stroke-width="2" marker-end="url(#s1-arrow-emerald)" />
+
+                <rect x="858" y="316" width="370" height="66" rx="10" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.4" />
+                <rect x="870" y="336" width="24" height="24" rx="6" fill="#059669" />
+                <text x="882" y="352.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">2</text>
+                <text x="904" y="345" fill="#0f172a" font-size="13.5" font-weight="700">Identify Active Skills：辨識技能與權重</text>
+                <text x="904" y="368" fill="#475569" font-size="12">輸出 &lt;skill_analysis&gt; 所需技能 Σ_t 與權重 w</text>
+
+                <line x1="1043" y1="382" x2="1043" y2="400" stroke="#059669" stroke-width="2" marker-end="url(#s1-arrow-emerald)" />
+
+                <rect x="858" y="402" width="370" height="76" rx="10" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.4" />
+                <rect x="870" y="426" width="24" height="24" rx="6" fill="#059669" />
+                <text x="882" y="442.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">3</text>
+                <text x="904" y="432" fill="#0f172a" font-size="13.5" font-weight="700">Competence-Aware Routing：查表權衡</text>
+                <text x="904" y="458" fill="#047857" font-size="12.5" font-weight="700">最大化「加權預估勝率 − λ_c · 模式成本」</text>
+
+                <line x1="1043" y1="478" x2="1043" y2="496" stroke="#059669" stroke-width="2" marker-end="url(#s1-arrow-emerald)" />
+
+                <rect x="858" y="498" width="370" height="106" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+                <rect x="870" y="514" width="24" height="24" rx="6" fill="#059669" />
+                <text x="882" y="530.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">4</text>
+                <text x="904" y="531" fill="#064e3b" font-size="13.5" font-weight="700">Execute &amp; Update：派工執行與更新狀態</text>
+                <text x="904" y="556" fill="#334155" font-size="12">呼叫最佳 Agent A_t*（或自行回答），回傳觀測 o_t</text>
+                <text x="904" y="581" fill="#047857" font-size="12" font-weight="600">推進至 s_{t+1}，繼續下一輪或收斂輸出最終答案</text>
+
+                <path d="M 1228 551 L 1260 551 L 1260 257 L 1231 257" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#s1-arrow-emerald)" />
+                <rect x="1239" y="390" width="40" height="24" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" />
+                <text x="1259" y="406" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">s_t+1</text>
+              </g>
+            </svg>
