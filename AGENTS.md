@@ -113,9 +113,12 @@ Then:
   teammate's `git submodule update` would fail to find that commit. After
   pushing the branch, re-run the update command above before staging
   anything here (not `checkout main`: the local branch can be stale).
-- The theme is the other submodule. To fetch only it (e.g. for a local
-  Hugo build), use `git submodule update --init themes/DoIt`; a bare
-  `git submodule update --init` also pulls `AI-Research` and its PDFs.
+- The site uses a custom editorial Hugo theme directly in `layouts/` and `assets/` (the legacy `themes/DoIt` submodule has been removed).
+- **Theme rendering invariants**:
+  - Inline math MUST use `\(...\)` and display math `$$...$$` (single `$` is intentionally disabled in `config/_default/markup.toml` so currency literals like `"$50"` never break rendering).
+  - Avoid closing CJK bold `**` right after full-width punctuation (`）`, `」`) when immediately followed by a CJK character (Goldmark/CommonMark won't close it); place parenthetical notes outside `**...**` or add spacing.
+  - Every post front matter MUST include `url: "<section>/:contentbasename"` so URLs resolve at `/<section>/<slug>/` (not `/posts/<section>/<slug>/`).
+  - Technical SEO & AdSense live in `layouts/_partials/seo.html`, `layouts/robots.txt`, `layouts/baseof.html`, `content/privacy/`, and `config/_default/params.toml` (`[adsense]` + `[metrics]`). Taxonomy/term/offline pages carry `noindex, follow`; bilingual posts emit reciprocal `hreflang` + `x-default`, `BlogPosting` + `BreadcrumbList` JSON-LD. Historical GSC view baselines live in `data/gsc_hits.json` (updated via `scripts/import_gsc_hits.py` or GSC API).
 
 ### The three buckets, and which one you want
 

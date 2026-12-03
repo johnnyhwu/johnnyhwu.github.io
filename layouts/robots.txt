@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /offline/
+Disallow: /en/offline/
+
+Sitemap: {{ "sitemap.xml" | absURL }}

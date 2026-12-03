@@ -19,6 +19,7 @@
       {{- with .Site.Params.social.Applepodcast.url }}
       <a href="{{ . }}" target="_blank" rel="noopener noreferrer">Apple Podcast</a>
       {{- end }}
+      <a href="{{ "privacy/" | relLangURL }}">{{ cond (eq .Site.Language.Lang "en") "Privacy" "隱私權政策" }}</a>
       <a href="{{ "index.xml" | relLangURL }}">RSS</a>
     </div>
   </div>

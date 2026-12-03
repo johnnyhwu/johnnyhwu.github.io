@@ -571,3 +571,7 @@ bundle = false
 # See cloudflare-worker/metrics-worker.js. Leave empty to run locally via localStorage.
 [metrics]
   endpoint = ""
+
+# Google AdSense publisher ID (matches static/ads.txt). Leave empty to disable.
+[adsense]
+  client = "ca-pub-4670030831550253"

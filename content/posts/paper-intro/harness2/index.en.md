@@ -1,5 +1,5 @@
 ---
-title: "HARNESS² Paper Notes: Recursive Agent Harnessing for an Open World Without Ground-Truth Verifiers"
+title: "HARNESS²: Recursive Agent Harnessing for Open Worlds"
 subtitle: "Decoupling the execution harness from the improvement harness via contrastive probing and an append-only experience library"
 date: 2026-12-02
 lastmod: 2026-12-02

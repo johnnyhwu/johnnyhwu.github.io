@@ -94,3 +94,12 @@
     - paper-intro/dpo
     - ai-concept/llm-fine-tuning-rlhf
     - paper-intro/npo
+
+- id: systems-and-backend
+  title_zh: "計算機結構與後端工程基礎"
+  title_en: "Computer Architecture & Backend Engineering"
+  posts:
+    - other/what-is-computer-architecture
+    - other/fastapi-race-condition
+    - other/onnx-profile-shape-inference
+    - other/heroku-vs-aws

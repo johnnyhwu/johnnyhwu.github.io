@@ -129,6 +129,14 @@ whether the position moved too (same position with fewer clicks is a SERP or dem
 ours). Add a `post` row for any mover not already in `followups.md`; do not change a page from this
 check alone.
 
+## Technical SEO & AdSense Invariants (Custom Theme)
+
+- **Primary domain**: `https://datasciocean.com` (never submit legacy `datasciocean.tech` to GSC or AdSense).
+- **Thin-page protection (`layouts/_partials/seo.html`)**: `taxonomy`, `term` (`/tags/*`, `/categories/*`), and `/offline/` emit `<meta name="robots" content="noindex, follow">` to protect crawl budget and prevent AdSense "Low value content" rejections.
+- **Internationalization & Structured Data**: Translated pages must emit reciprocal `hreflang` (`zh-TW`, `en`) plus `x-default` (pointing to `zh-TW`), `BlogPosting` with `publisher.logo`, and `BreadcrumbList` JSON-LD.
+- **Robots & Privacy**: `layouts/robots.txt` declares `Sitemap: https://datasciocean.com/sitemap.xml` and disallows `/offline/`; bilingual `/privacy/` pages and `static/ads.txt` (`ca-pub-4670030831550253`) must remain linked from the footer.
+- **Historical GSC view baseline**: `data/gsc_hits.json` seeds per-post view counters from 16-month GSC page clicks (refresh during monthly `site` audits via GSC API or `scripts/import_gsc_hits.py`).
+
 ## Guardrails
 
 - Property for analysis `sc-domain:datasciocean.com`; URL Inspection needs `https://datasciocean.com/`.
