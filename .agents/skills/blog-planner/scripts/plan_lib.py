@@ -176,7 +176,7 @@ class Article:
                 prev_img = False
                 continue
             prev_img = False
-            if not s or s.startswith("#") or re.fullmatch(r"-{3,}", s) or re.fullmatch(r"\|?[\s:|-]+\|?", s):
+            if not s or (s.startswith("<!--") and s.endswith("-->")) or s.startswith("#") or re.fullmatch(r"-{3,}", s) or re.fullmatch(r"\|?[\s:|-]+\|?", s):
                 self.exempt.add(i)
 
     def line(self, n):

@@ -77,6 +77,8 @@ def check_meta(r, plan, lang):
     dlo, dhi = (120, 170) if lang == "en" else (40, 180)
     if desc and not dlo <= len(desc) <= dhi:
         r.warn(f"meta.description is {len(desc)} chars, outside {dlo}-{dhi}")
+    if "synthesis" in meta and not isinstance(meta["synthesis"], bool):
+        r.err("meta.synthesis must be true or false (true renders `synthesis: true` so concept-wiki skips the post)")
     reader = need(r, meta, "reader", dict, "meta")
     if reader:
         need(r, reader, "persona", str, "meta.reader")
@@ -502,7 +504,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("plan")
     ap.add_argument("--article", required=True)
-    ap.add_argument("--manifest", required=True)
+    ap.add_argument("--manifest", help="the image manifest; omit for a topic with no figures (e.g. a synthesis article)")
     ap.add_argument("--stage", choices=["skeleton", "draft"], default="draft")
     ap.add_argument("--zh", help="the zh plan; makes this an en plan check (parity)")
     a = ap.parse_args()
@@ -513,7 +515,7 @@ def main():
     if plan.get("schema") != L.SCHEMA:
         r.err(f"schema must be {L.SCHEMA!r}")
     article = L.Article(a.article)
-    manifest = L.load(a.manifest)
+    manifest = L.load(a.manifest) if a.manifest else {"images": []}
     entries = {e["id"]: e for e in manifest.get("images", [])}
     manifest_ids = set(entries)
 

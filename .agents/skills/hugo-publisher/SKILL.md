@@ -51,7 +51,7 @@ For a topic `<Topic>` with slug `<slug>`:
 
 ## Workflow
 
-0. **Preflight.** Fail early on missing tooling: `uv --version`, `git submodule update --init themes/DoIt`,
+0. **Preflight.** Fail early on missing tooling: `uv --version`,
    and `.agents/skills/hugo-publisher/scripts/node.sh --version` (installs Node, Playwright and Chromium into the
    gitignored `.tools/` on first use; never `brew install` or `npm i -g`). `git fetch origin main`: other posts
    publish in parallel, and the cover register and the `AI-Research` pointer are what they collide on.

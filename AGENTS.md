@@ -76,6 +76,15 @@ sources as background for a concept, it's `ai-concept`. A post citing a
 famous paper in passing (e.g. the 1986 backpropagation paper) is still
 `ai-concept` — the article is teaching the idea, not reviewing the paper.
 
+**Cross-paper synthesis posts (`SYNTHESIS-ARTICLE`)**: articles assembled from
+`datasciocean-concept-wiki` (marked with `<!-- SYNTHESIS-ARTICLE: ... -->` on
+line 1, no PDF or image manifest) always go under **`ai-concept`**, register in
+the matching cluster in `data/clusters.yaml`, set `source.manifest: null` and
+`meta.synthesis: true` in both plan JSONs so `render_post.py` emits
+`synthesis: true` in front matter (preventing `datasciocean-concept-wiki` from
+re-distilling them). Step 8 bucket move only runs `git mv` and updates
+`source.article` in the plan JSONs (no manifest rewrite or `verify_manifest.py`).
+
 When it is genuinely ambiguous, say which way you're leaning and why, and
 ask — a wrong section is expensive to move after publication (the URL is
 already indexed and other posts may already link to it).

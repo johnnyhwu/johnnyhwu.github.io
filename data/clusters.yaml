@@ -16,6 +16,7 @@
     - paper-intro/skill-state
     - paper-intro/context-language-models
     - paper-intro/agentic-context-engineering
+    - ai-concept/context-management
 
 - id: self-evolving-skills
   title_zh: "自演化 Agent 技能與知識結構"
