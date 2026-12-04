@@ -232,7 +232,9 @@ def front_matter(plan, date, lastmod):
         f'title: "{esc_attr(m["title"])}"\n'
         f"date: {date}\nlastmod: {lastmod}\ndraft: false\n"
         f'description: "{esc_attr(m["description"])}"\n'
-        'featuredImage: "featured-image.png"\n\n'
+        'featuredImage: "featured-image.png"\n'
+        + ("synthesis: true\n" if m.get("synthesis") else "")
+        + "\n"
         f"tags: {json.dumps(m['tags'], ensure_ascii=False)}\n"
         f'categories: ["{sec}"]\n# series: ["getting-start"]\n# series_weight: 1\nlightgallery: true\n\n'
         f'url: "{sec}/:contentbasename"\n---\n\n<!--more-->\n\n'
@@ -314,7 +316,8 @@ def main():
             raise SystemExit(f"missing plan for {lg}")
     ref = plans["zh-tw"]
     src = ref["source"]
-    manifest = L.load(base / src["manifest"])
+    # A topic with no figures (e.g. a synthesis article) has no manifest: source.manifest is null.
+    manifest = L.load(base / src["manifest"]) if src.get("manifest") else {"images": []}
     fig_files, widths, srcs = collect_figures(list(plans.values()), manifest, base / src.get("root", "."))
     links = L.load(pdir / "links.json") if (pdir / "links.json").exists() else []
 

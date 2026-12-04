@@ -1,0 +1,9 @@
+[
+ {"block": "s2a.b2", "zh": "《Is Bash All You Need?》", "en": "Is Bash All You Need?", "target": "../../paper-intro/is-bash-all-you-need/"},
+ {"block": "s3a.b1", "zh": "Context Language Models", "en": "Context Language Models", "target": "../../paper-intro/context-language-models/"},
+ {"block": "s5a.b1", "zh": "SkillZip", "en": "SkillZip", "target": "../../paper-intro/skillzip/"},
+ {"block": "s6.b1", "zh": "SKILL.state", "en": "SKILL.state", "target": "../../paper-intro/skill-state/"},
+ {"block": "s7b.b1", "zh": "Claude Code", "en": "Claude Code", "target": "../claude-code/"},
+ {"block": "s7b.b5", "zh": "不要為了拆而拆", "en": "don't split just for the sake of splitting", "target": "../subagent-fold/"},
+ {"block": "s2c.b2", "zh": "決策框架", "en": "decision framework", "target": "../context-engineering/"}
+]

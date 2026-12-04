@@ -1,0 +1,2879 @@
+{
+ "schema": "post-plan/1",
+ "source": {
+  "article": "AI-Research/done/published/Context-Management-Synthesis/article.md",
+  "manifest": null,
+  "root": "AI-Research"
+ },
+ "meta": {
+  "section": "ai-concept",
+  "slug": "context-management",
+  "synthesis": true,
+  "tags": [
+   "Agent Memory",
+   "Single-Agent",
+   "Inference Optimization"
+  ],
+  "title": "AI Agent Context 管理：爆了該保留、存檔、壓縮還是刪？6 篇研究拆解取捨",
+  "title_alts": [
+   "AI Agent Context 管理指南：保留、存檔、壓縮還是刪？一張決策表看懂",
+   "Context 爆了先別急著壓縮：Agent 記憶管理的五顆按鈕與按錯的代價",
+   "AI Agent Context 管理：爆了該保留、存檔、壓縮還是刪？6 篇研究拆解取捨"
+  ],
+  "description": "Agent 跑到第 30 輪，context 爆表、帳單飆漲、規則開始失憶。綜合站內 6 篇論文與工程拆解，整理一張「一塊 context 的五種去處」決策表，看外移、壓縮、丟光歷史、切 Subagent 各自省多少、按錯賠什麼，最後給一份照著做的導入清單。",
+  "reader": {
+   "persona": "正在寫或調校 AI Agent 的工程師，知道 LLM 按 token 計費、寫過 prompt，但沒細讀過這幾篇 context 管理論文",
+   "promise": "讀完能對任何一塊 context 說出該留、該存檔、該壓縮、該刪還是該原地改，知道每種做法的實測代價，並能照一份由低風險到高風險的清單調整自己的 Agent",
+   "assumes": [
+    "prompt",
+    "system prompt",
+    "JSON",
+    "Bash",
+    "Python",
+    "grep",
+    "API"
+   ]
+  },
+  "takeaways": [
+   {
+    "id": "T1",
+    "text": "每塊 context 進門前先問「之後還要不要原文」：要原文就留著或存檔只留指標，只要大意才壓縮，沒用就刪，結構固定又常小改就原地編輯。",
+    "memory_hook": "先問要不要原文，再問有多大，最後問會不會一直小改"
+   },
+   {
+    "id": "T2",
+    "text": "Context 的真實成本是「大小 × 剩餘輪數」，所以最便宜的管理是讓中間結果根本不進門，並把穩定的內容放前面、常變的放後面。",
+    "memory_hook": "大小 × 剩餘輪數"
+   },
+   {
+    "id": "T3",
+    "text": "越激進的手段省越多、也越難回頭：摘要會抹掉交易細節，丟光歷史賭的是「當下能否判斷相關性」，每條 Subagent 邊界都是一次有損交接。",
+    "memory_hook": "41 倍的誘惑，賭的是當下能否判斷相關性"
+   }
+  ],
+  "hook": {
+   "kind": "scenario",
+   "text": "Agent 跑到第 30 輪，context 逼近上限、帳單往上爬、前面講好的規則開始被忘記；自動 Compaction 觸發後，摘要又把關鍵欄位搞丟。你手上只有幾顆按鈕，該按哪一顆？"
+  },
+  "cover_brief": {
+   "metaphor": "一條由許多 context 方塊組成的輸送帶進入一道分流閘門，被分到幾個去處：原樣保留、存進檔案櫃只留一張指標卡、壓扁成薄片、丟進回收、在原地被局部修改。強調「分流決策」而不是單一壓縮機。",
+   "labels": [
+    {
+     "text": "Keep",
+     "ledger": "L14"
+    },
+    {
+     "text": "Offload",
+     "ledger": "L14"
+    },
+    {
+     "text": "Compact",
+     "ledger": "L14"
+    },
+    {
+     "text": "Delete",
+     "ledger": "L14"
+    },
+    {
+     "text": "Edit in place",
+     "ledger": "L14"
+    }
+   ]
+  },
+  "seo": {
+   "queries": [
+    "agent context 管理",
+    "claude code context 管理",
+    "context compaction",
+    "agent context compression",
+    "ai agent context management",
+    "context window management strategies"
+   ],
+   "notes": "suggest.py：zh 有「agent context 管理」「claude code context 管理」「codex context 管理」；en 有 ai agent / llm agent / coding agent context management、context window management strategies、context compaction techniques。GSC MCP 本機不可用，曝光與既有排名查核略過。站內 ai-concept/context-engineering 鎖定「上下文工程」概念，本文鎖定「context 管理決策與取捨」，屬同一 cluster 的互補頁，不互搶。"
+  }
+ },
+ "outline": [
+  {
+   "id": "s1",
+   "title": "前言",
+   "role": "hook",
+   "goal": "讀者認出自己遇過的 context 爆表場景，知道本文要回答「哪塊 context 該按哪顆按鈕」",
+   "serves": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "children": []
+  },
+  {
+   "id": "s2",
+   "title": "為什麼 Context 總是爆得比你想得快",
+   "role": "context",
+   "goal": "讀者能說出 context 成本是「大小 × 剩餘輪數」，而且長 context 會讓模型變笨，快取救不了",
+   "serves": [
+    "T2"
+   ],
+   "children": [
+    {
+     "id": "s2a",
+     "title": "無狀態模型的複利帳單",
+     "role": "context",
+     "goal": "讀者理解為什麼 ReAct 寫法的總成本是 O(T²)",
+     "serves": [
+      "T2"
+     ],
+     "children": []
+    },
+    {
+     "id": "s2b",
+     "title": "不只是錢：越長越笨",
+     "role": "evidence",
+     "goal": "讀者知道長歷史會讓準確率下滑且變不穩",
+     "serves": [
+      "T2"
+     ],
+     "children": []
+    },
+    {
+     "id": "s2c",
+     "title": "Prompt Caching 只降單價，不減 token",
+     "role": "context",
+     "goal": "讀者知道快取不解決上下文污染，真正的問題是什麼不該留",
+     "serves": [
+      "T2"
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "先問要不要原文：一塊 Context 的五種去處",
+   "role": "mechanism",
+   "goal": "讀者能用三個問題替任一塊 context 選出保留、存檔、壓縮、刪除或原地編輯",
+   "serves": [
+    "T1"
+   ],
+   "children": [
+    {
+     "id": "s3a",
+     "title": "五選一決策表",
+     "role": "mechanism",
+     "goal": "讀者記住決策表與判斷順序，並能診斷只有摘要的 harness 缺什麼",
+     "serves": [
+      "T1"
+     ],
+     "children": []
+    },
+    {
+     "id": "s3b",
+     "title": "從單塊 context 放大到整個系統",
+     "role": "mechanism",
+     "goal": "讀者知道丟光歷史與切 Subagent 是架構層級的延伸",
+     "serves": [
+      "T1",
+      "T3"
+     ],
+     "children": []
+    },
+    {
+     "id": "s3c",
+     "title": "誰來按按鈕：從 harness 到模型自己",
+     "role": "mechanism",
+     "goal": "讀者分得清 When 與 How 由誰決定的三級光譜",
+     "serves": [
+      "T1"
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": "第一道防線：別讓中間結果進門",
+   "role": "mechanism",
+   "goal": "讀者能說出外移為什麼無損又省最多，以及三種做法：外部過濾、存檔留指標、按需載入",
+   "serves": [
+    "T2",
+    "T1"
+   ],
+   "children": [
+    {
+     "id": "s4a",
+     "title": "中間結果留在模型之外",
+     "role": "evidence",
+     "goal": "讀者能用 500 筆 issue 的例子解釋 19 倍差距從哪來",
+     "serves": [
+      "T2"
+     ],
+     "children": []
+    },
+    {
+     "id": "s4b",
+     "title": "存檔只留指標",
+     "role": "mechanism",
+     "goal": "讀者知道大而要原文的內容該存檔而不是摘要",
+     "serves": [
+      "T1"
+     ],
+     "children": []
+    },
+    {
+     "id": "s4c",
+     "title": "不為用不到的能力預付 context",
+     "role": "mechanism",
+     "goal": "讀者知道 Skills 與 CLAUDE.md 如何讓內容不必常駐",
+     "serves": [
+      "T2"
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "title": "第二道防線：壓縮不是免費午餐",
+   "role": "evidence",
+   "goal": "讀者能分辨相關性壓縮與冗餘壓縮的適用場合，並知道壓縮的實測代價",
+   "serves": [
+    "T3",
+    "T1"
+   ],
+   "children": [
+    {
+     "id": "s5a",
+     "title": "壓之前先問：有沒有明確的當下查詢",
+     "role": "mechanism",
+     "goal": "讀者知道長駐規則只能去重、不能按今天的需求刪",
+     "serves": [
+      "T1"
+     ],
+     "children": []
+    },
+    {
+     "id": "s5b",
+     "title": "壓縮的真實帳單",
+     "role": "evidence",
+     "goal": "讀者知道平均數會掩蓋退步、摘要會抹掉交易細節",
+     "serves": [
+      "T3"
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "title": "極端路線：刪光歷史，只留結構化狀態",
+   "role": "evidence",
+   "goal": "讀者理解 SKILL.state 為何省 41 倍，以及它在哪些條件下必然失效",
+   "serves": [
+    "T3"
+   ],
+   "children": [
+    {
+     "id": "s6a",
+     "title": "SKILL.state 怎麼運作",
+     "role": "mechanism",
+     "goal": "讀者能說出每一步餵什麼、輸出什麼、為什麼總成本是 O(T)",
+     "serves": [
+      "T3"
+     ],
+     "children": []
+    },
+    {
+     "id": "s6b",
+     "title": "誘人的 41 倍，和它的出身",
+     "role": "evidence",
+     "goal": "讀者知道 41 倍來自對丟棄歷史最友善的合成環境",
+     "serves": [
+      "T3"
+     ],
+     "children": []
+    },
+    {
+     "id": "s6c",
+     "title": "生死賭注：當下能不能判斷相關性",
+     "role": "caveat",
+     "goal": "讀者能列出三種失效情境、關聯密集環境的反例與模型門檻",
+     "serves": [
+      "T3"
+     ],
+     "children": []
+    },
+    {
+     "id": "s6d",
+     "title": "務實折衷：狀態加上一小段滾動歷史",
+     "role": "takeaway",
+     "goal": "讀者知道本站建議的折衷做法與它未經驗證",
+     "serves": [
+      "T3"
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "title": "兩個最常被忽略的工程陷阱",
+   "role": "caveat",
+   "goal": "讀者知道改 context 的位置與 Subagent 邊界都會讓前面的努力白費",
+   "serves": [
+    "T2",
+    "T3"
+   ],
+   "children": [
+    {
+     "id": "s7a",
+     "title": "改錯位置，KV Cache 全毀",
+     "role": "caveat",
+     "goal": "讀者能依變動頻率排列 context，避免每輪改開頭",
+     "serves": [
+      "T2"
+     ],
+     "children": []
+    },
+    {
+     "id": "s7b",
+     "title": "切給 Subagent，細節在邊界蒸發",
+     "role": "caveat",
+     "goal": "讀者知道每條 Subagent 邊界都是有損交接，不要為拆而拆",
+     "serves": [
+      "T3"
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "title": "讓模型自己按按鈕：預算緊時有效，但有邊界",
+   "role": "evidence",
+   "goal": "讀者知道 CLM 在緊預算下省算力、預算放寬後優勢消失，以及三個現實邊界",
+   "serves": [
+    "T3",
+    "T1"
+   ],
+   "children": []
+  },
+  {
+   "id": "s9",
+   "title": "給 Agent 工程師的 Context 管理檢查清單",
+   "role": "takeaway",
+   "goal": "讀者拿到一份由低風險到高風險的導入順序",
+   "serves": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "children": []
+  },
+  {
+   "id": "s10",
+   "title": "結論：Context 管理沒有萬用按鈕",
+   "role": "takeaway",
+   "goal": "讀者用新的話帶走三個要點，並知道想深挖時去哪篇",
+   "serves": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "children": [
+    {
+     "id": "s10a",
+     "title": "延伸閱讀：想看單篇實驗細節往哪挖",
+     "role": "takeaway",
+     "goal": "讀者知道每個主題對應站內哪篇原文",
+     "serves": [
+      "T1"
+     ],
+     "children": []
+    }
+   ]
+  }
+ ],
+ "glossary": [
+  {
+   "term": "ReAct",
+   "defined_in": "s2a.b5"
+  },
+  {
+   "term": "lost-in-the-middle",
+   "defined_in": "s2b.b1"
+  },
+  {
+   "term": "Prompt Caching",
+   "defined_in": "s2c.b1"
+  },
+  {
+   "term": "harness",
+   "defined_in": "s3a.b4"
+  },
+  {
+   "term": "PTC",
+   "defined_in": "s4a.b3"
+  },
+  {
+   "term": "Relevance-based",
+   "defined_in": "s5a.b2"
+  },
+  {
+   "term": "Redundancy-based",
+   "defined_in": "s5a.b2"
+  },
+  {
+   "term": "Prefix Cache",
+   "defined_in": "s7a.b1"
+  },
+  {
+   "term": "prefill",
+   "defined_in": "s7a.b1"
+  },
+  {
+   "term": "PF",
+   "defined_in": "s8.b4"
+  }
+ ],
+ "ledger": [
+  {
+   "id": "L01",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     4,
+     4
+    ]
+   },
+   "gist": "來源：本站跨論文綜述，取自 6 篇站內深度解讀",
+   "layer": "support",
+   "section": "s1",
+   "dest": [
+    "s1.b3"
+   ]
+  },
+  {
+   "id": "L02",
+   "kind": "example",
+   "src": {
+    "lines": [
+     8,
+     8
+    ]
+   },
+   "gist": "痛點場景：第 30 輪 context 爆表、帳單上升、規則被遺忘、Compaction 弄丟關鍵欄位",
+   "layer": "main",
+   "section": "s1",
+   "dest": [
+    "s1.b1"
+   ]
+  },
+  {
+   "id": "L03",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     10,
+     10
+    ]
+   },
+   "gist": "五種單塊處理方式＋兩種架構選擇；以 4 篇論文與 2 篇實戰為證據，回答哪塊 context 何時按哪顆按鈕",
+   "layer": "main",
+   "section": "s1",
+   "dest": [
+    "s1.b2"
+   ]
+  },
+  {
+   "id": "L04",
+   "kind": "nav",
+   "src": {
+    "lines": [
+     12,
+     12
+    ]
+   },
+   "gist": "閱讀路線（導覽句）",
+   "layer": "none",
+   "section": "s1",
+   "dest": []
+  },
+  {
+   "id": "L05",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     18,
+     18
+    ]
+   },
+   "gist": "LLM 無狀態，每輪重讀整段 context，token 成本不是一次性",
+   "layer": "main",
+   "section": "s2a",
+   "dest": [
+    "s2a.b1"
+   ]
+  },
+  {
+   "id": "L06",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     20,
+     20
+    ]
+   },
+   "gist": "Is Bash：第 s 輪內容在之後每輪被重讀，真實成本是大小 × 剩餘輪數",
+   "layer": "main",
+   "section": "s2a",
+   "dest": [
+    "s2a.b2"
+   ]
+  },
+  {
+   "id": "L07",
+   "kind": "formula",
+   "src": {
+    "lines": [
+     22,
+     26
+    ]
+   },
+   "gist": "總讀取量 = Σ L_t，T 為總輪數、L_t 為第 t 輪 context 長度",
+   "layer": "main",
+   "section": "s2a",
+   "dest": [
+    "s2a.b3",
+    "s2a.b4"
+   ]
+  },
+  {
+   "id": "L08",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     28,
+     28
+    ]
+   },
+   "gist": "ReAct 每步 O(t)，總成本 O(T²)，任務加倍成本接近四倍；第 10 輪 vs 第 30 輪",
+   "layer": "main",
+   "section": "s2a",
+   "dest": [
+    "s2a.b5"
+   ]
+  },
+  {
+   "id": "L09",
+   "kind": "number",
+   "src": {
+    "lines": [
+     32,
+     32
+    ]
+   },
+   "gist": "SKILL.state 倉儲：Gemini-3-Flash ReAct 準確率 0.90±0.02 (T=10) → 0.74±0.14 (T=200)，標準差放大 7 倍；呼應 lost-in-the-middle",
+   "layer": "main",
+   "section": "s2b",
+   "dest": [
+    "s2b.b1"
+   ]
+  },
+  {
+   "id": "L10",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     36,
+     36
+    ]
+   },
+   "gist": "Prompt Caching 只降單價，不減 token 數，也不減上下文污染",
+   "layer": "main",
+   "section": "s2c",
+   "dest": [
+    "s2c.b1"
+   ]
+  },
+  {
+   "id": "L11",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     38,
+     38
+    ]
+   },
+   "gist": "真正的問題是哪些東西不該留在 context，需要決策框架",
+   "layer": "main",
+   "section": "s2c",
+   "dest": [
+    "s2c.b2"
+   ]
+  },
+  {
+   "id": "L12",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     44,
+     44
+    ]
+   },
+   "gist": "決策表是本站結合 CLM 分析與 ContextBench 四任務歸納的框架，論文原文沒有直接給出",
+   "layer": "main",
+   "section": "s3a",
+   "dest": [
+    "s3a.b1"
+   ]
+  },
+  {
+   "id": "L14",
+   "kind": "table",
+   "src": {
+    "lines": [
+     46,
+     52
+    ]
+   },
+   "gist": "五選一決策表：留著／存檔留指標／壓縮／刪除／原地編輯，與對應 ContextBench 任務",
+   "layer": "main",
+   "section": "s3a",
+   "dest": [
+    "s3a.b2"
+   ]
+  },
+  {
+   "id": "L15",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     54,
+     54
+    ]
+   },
+   "gist": "判斷順序：先問要不要原文、再問多大、最後問會不會一直小改",
+   "layer": "main",
+   "section": "s3a",
+   "dest": [
+    "s3a.b3"
+   ]
+  },
+  {
+   "id": "L16",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     56,
+     56
+    ]
+   },
+   "gist": "診斷：只有摘要的 harness 缺存檔（並踢出 live context）與原地編輯",
+   "layer": "main",
+   "section": "s3a",
+   "dest": [
+    "s3a.b5"
+   ]
+  },
+  {
+   "id": "L17",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     60,
+     63
+    ]
+   },
+   "gist": "系統層級兩個架構選擇：把刪除推到極致（SKILL.state）、切給 Subagent（Claude Code）",
+   "layer": "main",
+   "section": "s3b",
+   "dest": [
+    "s3b.b1",
+    "s3b.b2"
+   ]
+  },
+  {
+   "id": "L18",
+   "kind": "nav",
+   "src": {
+    "lines": [
+     65,
+     65
+    ]
+   },
+   "gist": "接下來的閱讀順序（導覽句）",
+   "layer": "none",
+   "section": "s3b",
+   "dest": []
+  },
+  {
+   "id": "L19",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     69,
+     69
+    ]
+   },
+   "gist": "正交問題：When 與 How 由誰決定；CLM 論文把現有做法排成三級光譜",
+   "layer": "main",
+   "section": "s3c",
+   "dest": [
+    "s3c.b1"
+   ]
+  },
+  {
+   "id": "L20",
+   "kind": "table",
+   "src": {
+    "lines": [
+     71,
+     75
+    ]
+   },
+   "gist": "三級光譜表：Harness 定義／Action-based／CLM",
+   "layer": "support",
+   "section": "s3c",
+   "dest": [
+    "s3c.b2"
+   ]
+  },
+  {
+   "id": "L21",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     77,
+     77
+    ]
+   },
+   "gist": "越往下自主權越大、彈性越高，對能力要求與風險也越高",
+   "layer": "main",
+   "section": "s3c",
+   "dest": [
+    "s3c.b3"
+   ]
+  },
+  {
+   "id": "L22",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     81,
+     81
+    ]
+   },
+   "gist": "最便宜的管理是不讓東西進 context；外移無損，風險最低",
+   "layer": "main",
+   "section": "s4",
+   "dest": [
+    "s4.b1"
+   ]
+  },
+  {
+   "id": "L23",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     85,
+     85
+    ]
+   },
+   "gist": "Is Bash 核心主張：別讓大量中間結果進 context",
+   "layer": "main",
+   "section": "s4a",
+   "dest": [
+    "s4a.b1"
+   ]
+  },
+  {
+   "id": "L24",
+   "kind": "example",
+   "src": {
+    "lines": [
+     87,
+     90
+    ]
+   },
+   "gist": "假想例：500 筆 issue 找 20 筆，Tool-only 945,000 tokens vs pipe/PTC 48,600 tokens",
+   "layer": "main",
+   "section": "s4a",
+   "dest": [
+    "s4a.b2",
+    "s4a.b3"
+   ]
+  },
+  {
+   "id": "L25",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     92,
+     92
+    ]
+   },
+   "gist": "差約 19 倍，來源是 99,600 tokens 中間資料沒進 context",
+   "layer": "main",
+   "section": "s4a",
+   "dest": [
+    "s4a.b4"
+   ]
+  },
+  {
+   "id": "L26",
+   "kind": "number",
+   "src": {
+    "lines": [
+     94,
+     94
+    ]
+   },
+   "gist": "Table 6：PTC 平均只合併 2.0 個呼叫，TheAgentCompany 省 97.6k/86.8k、APEX-Agents 省 45.4k/44.0k",
+   "layer": "fold",
+   "section": "s4a",
+   "dest": [
+    "s4a.b5"
+   ]
+  },
+  {
+   "id": "L27",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     98,
+     98
+    ]
+   },
+   "gist": "之後要逐字用的內容：存檔、context 只留指標、要用再 grep",
+   "layer": "main",
+   "section": "s4b",
+   "dest": [
+    "s4b.b1"
+   ]
+  },
+  {
+   "id": "L28",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     100,
+     100
+    ]
+   },
+   "gist": "摘要有損、存檔無損；log 例子；KV Store 與 Log Triage 考這種資料",
+   "layer": "main",
+   "section": "s4b",
+   "dest": [
+    "s4b.b2"
+   ]
+  },
+  {
+   "id": "L29",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     104,
+     107
+    ]
+   },
+   "gist": "Claude Code：Skills 漸進式揭露、CLAUDE.md 專案級持久記憶",
+   "layer": "main",
+   "section": "s4c",
+   "dest": [
+    "s4c.b1",
+    "s4c.b2"
+   ]
+  },
+  {
+   "id": "L30",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     111,
+     111
+    ]
+   },
+   "gist": "只需大意或長駐規則越長越肥時才輪到壓縮；壓縮有損",
+   "layer": "main",
+   "section": "s5",
+   "dest": [
+    "s5.b1"
+   ]
+  },
+  {
+   "id": "L31",
+   "kind": "definition",
+   "src": {
+    "lines": [
+     115,
+     118
+    ]
+   },
+   "gist": "SkillZip：Relevance-based（有當下問題）vs Redundancy-based（無當下查詢，只能合併重複）",
+   "layer": "main",
+   "section": "s5a",
+   "dest": [
+    "s5a.b1",
+    "s5a.b2"
+   ]
+  },
+  {
+   "id": "L32",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     120,
+     120
+    ]
+   },
+   "gist": "工具回傳可按相關性砍；system prompt、CLAUDE.md、Skill 只能去重",
+   "layer": "main",
+   "section": "s5a",
+   "dest": [
+    "s5a.b3"
+   ]
+  },
+  {
+   "id": "L33",
+   "kind": "number",
+   "src": {
+    "lines": [
+     124,
+     124
+    ]
+   },
+   "gist": "自我演化 Skill 第 5 輪膨脹 5.6／3.1／6.7 倍",
+   "layer": "main",
+   "section": "s5b",
+   "dest": [
+    "s5b.b1"
+   ]
+  },
+  {
+   "id": "L34",
+   "kind": "number",
+   "src": {
+    "lines": [
+     126,
+     126
+    ]
+   },
+   "gist": "SkillZip 壓掉 31.2%，比 SkillReducer 快 3.5 倍（286 秒 vs 約 1,000 秒，40 到 80 次 rollout），宏平均 0.570→0.577",
+   "layer": "main",
+   "section": "s5b",
+   "dest": [
+    "s5b.b2",
+    "s5b.b2x"
+   ]
+  },
+  {
+   "id": "L35",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     128,
+     128
+    ]
+   },
+   "gist": "9 個設定有 4 個退步，最差 Kimi-K2.6 BFCL-V4 0.772→0.747（約 3.2%）；Zip-on-Write",
+   "layer": "main",
+   "section": "s5b",
+   "dest": [
+    "s5a.b4",
+    "s5b.b3"
+   ]
+  },
+  {
+   "id": "L36",
+   "kind": "number",
+   "src": {
+    "lines": [
+     130,
+     130
+    ]
+   },
+   "gist": "τ-Bench 零售：Memory(Summary) 29.9% vs Prompt 48.2%，低將近 20 個百分點",
+   "layer": "main",
+   "section": "s5b",
+   "dest": [
+    "s5b.b4"
+   ]
+  },
+  {
+   "id": "L37",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     132,
+     132
+    ]
+   },
+   "gist": "Compaction 應視為最後續命手段，而非預設策略",
+   "layer": "main",
+   "section": "s5b",
+   "dest": [
+    "s5b.b5"
+   ]
+  },
+  {
+   "id": "L38",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     136,
+     136
+    ]
+   },
+   "gist": "SKILL.state（Google 與 Purdue）：每一步丟光歷史的極端路線",
+   "layer": "main",
+   "section": "s6",
+   "dest": [
+    "s6.b1"
+   ]
+  },
+  {
+   "id": "L39",
+   "kind": "definition",
+   "src": {
+    "lines": [
+     140,
+     140
+    ]
+   },
+   "gist": "名詞對照：Prompt、Prompt(ReAct)、Stateful 皆保留完整歷史；Memory(Summary) 為摘要",
+   "layer": "fold",
+   "section": "s6a",
+   "dest": [
+    "s6a.b5"
+   ]
+  },
+  {
+   "id": "L40",
+   "kind": "definition",
+   "src": {
+    "lines": [
+     142,
+     152
+    ]
+   },
+   "gist": "只看帳本的會計：輸入 P、Σ_t、O_t；輸出 R_t（丟棄）、ΔΣ_t（null 代表刪除）、a_t",
+   "layer": "main",
+   "section": "s6a",
+   "dest": [
+    "s6a.b1",
+    "s6a.b2",
+    "s6a.b3"
+   ]
+  },
+  {
+   "id": "L41",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     154,
+     154
+    ]
+   },
+   "gist": "每步 O(1)，總成本 O(T)，對比 ReAct O(T²)",
+   "layer": "main",
+   "section": "s6a",
+   "dest": [
+    "s6a.b4"
+   ]
+  },
+  {
+   "id": "L42",
+   "kind": "table",
+   "src": {
+    "lines": [
+     158,
+     165
+    ]
+   },
+   "gist": "500 貨架合成倉儲 T=200：Stateful 5,041,164 vs SKILL.state 122,384，差 41 倍，成長倍率對上理論",
+   "layer": "main",
+   "section": "s6b",
+   "dest": [
+    "s6b.b1",
+    "s6b.b2",
+    "s6b.b3"
+   ]
+  },
+  {
+   "id": "L43",
+   "kind": "number",
+   "src": {
+    "lines": [
+     167,
+     167
+    ]
+   },
+   "gist": "高雜訊：Prompt(ReAct) 0.68→0.53，SKILL.state 0.97 到 1.00",
+   "layer": "main",
+   "section": "s6b",
+   "dest": [
+    "s6b.b3"
+   ]
+  },
+  {
+   "id": "L44",
+   "kind": "inference",
+   "src": {
+    "lines": [
+     169,
+     169
+    ]
+   },
+   "gist": "41 倍來自貨架獨立的合成環境；論文沒明說，合理推斷對丟棄歷史最友善",
+   "layer": "main",
+   "section": "s6b",
+   "dest": [
+    "s6b.b4"
+   ]
+  },
+  {
+   "id": "L45",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     173,
+     173
+    ]
+   },
+   "gist": "關鍵在資訊出現當下相關性能否被正確判斷；丟棄歷史沒有回頭路",
+   "layer": "main",
+   "section": "s6c",
+   "dest": [
+    "s6c.b1"
+   ]
+  },
+  {
+   "id": "L46",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     175,
+     179
+    ]
+   },
+   "gist": "論文 Limitations 三種必然失效：Schema 無法事先固定、早期看似無關後來關鍵、軌跡本身是產出物",
+   "layer": "main",
+   "section": "s6c",
+   "dest": [
+    "s6c.b2",
+    "s6c.b3"
+   ]
+  },
+  {
+   "id": "L47",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     181,
+     181
+    ]
+   },
+   "gist": "軟體版本庫 T=25：SKILL.state 0.88±0.08 輸 Stateful 0.94±0.03 6 個百分點；T=50 追回、T=100 領先 15 個百分點",
+   "layer": "main",
+   "section": "s6c",
+   "dest": [
+    "s6c.b4"
+   ]
+  },
+  {
+   "id": "L48",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     183,
+     183
+    ]
+   },
+   "gist": "Gemma-4-31B 在 T=100 倉儲暴跌到 0.42；原因論文未拆解，推斷狀態維護需要更強判斷力",
+   "layer": "main",
+   "section": "s6c",
+   "dest": [
+    "s6c.b5"
+   ]
+  },
+  {
+   "id": "L49",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     185,
+     185
+    ]
+   },
+   "gist": "Runtime 擋不住格式合法但語意錯誤的 patch，會無聲擴散",
+   "layer": "main",
+   "section": "s6c",
+   "dest": [
+    "s6c.b6"
+   ]
+  },
+  {
+   "id": "L50",
+   "kind": "inference",
+   "src": {
+    "lines": [
+     189,
+     189
+    ]
+   },
+   "gist": "本站推論（未經實驗）：結構化狀態＋一小段近期滾動歷史",
+   "layer": "main",
+   "section": "s6d",
+   "dest": [
+    "s6d.b1"
+   ]
+  },
+  {
+   "id": "L51",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     193,
+     193
+    ]
+   },
+   "gist": "就算內容處理對了，還有兩個系統層級陷阱",
+   "layer": "main",
+   "section": "s7",
+   "dest": [
+    "s7.b1"
+   ]
+  },
+  {
+   "id": "L52",
+   "kind": "definition",
+   "src": {
+    "lines": [
+     197,
+     197
+    ]
+   },
+   "gist": "Prefix Cache 重用：開頭相同就沿用 KV cache，第一個不同 token 之後全部重新 prefill",
+   "layer": "main",
+   "section": "s7a",
+   "dest": [
+    "s7a.b1"
+   ]
+  },
+  {
+   "id": "L53",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     199,
+     199
+    ]
+   },
+   "gist": "CLM 附錄 C 理論例子：Qwen3.6-27B、輸入 20,000、生成 500；理論值非實測；怎麼讀表",
+   "layer": "main",
+   "section": "s7a",
+   "dest": [
+    "s7a.b2"
+   ]
+  },
+  {
+   "id": "L54",
+   "kind": "table",
+   "src": {
+    "lines": [
+     201,
+     205
+    ]
+   },
+   "gist": "改動位置表：結尾追加 1 倍、改中間約 4.1 倍、改開頭約 7.7 倍",
+   "layer": "main",
+   "section": "s7a",
+   "dest": [
+    "s7a.b3"
+   ]
+  },
+  {
+   "id": "L55",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     207,
+     207
+    ]
+   },
+   "gist": "固定計算（MLP 與投影）約佔 86%，attention 約 14%，所以重新 prefill 代價大",
+   "layer": "fold",
+   "section": "s7a",
+   "dest": [
+    "s7a.b4"
+   ]
+  },
+  {
+   "id": "L56",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     209,
+     214
+    ]
+   },
+   "gist": "設計規則：依變動頻率由前到後排列；壓縮集中一次做",
+   "layer": "main",
+   "section": "s7a",
+   "dest": [
+    "s7a.b5",
+    "s7a.b6"
+   ]
+  },
+  {
+   "id": "L57",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     216,
+     216
+    ]
+   },
+   "gist": "每輪更新 system prompt 欄位等於每輪在開頭動刀；SCR 可緩解但不能假設有支援",
+   "layer": "main",
+   "section": "s7a",
+   "dest": [
+    "s7a.b7"
+   ]
+  },
+  {
+   "id": "L58",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     220,
+     220
+    ]
+   },
+   "gist": "Claude Code 用 Subagent（Task 工具）隔離探索雜訊，主 context 呈鋸齒狀",
+   "layer": "main",
+   "section": "s7b",
+   "dest": [
+    "s7b.b1"
+   ]
+  },
+  {
+   "id": "L59",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     222,
+     222
+    ]
+   },
+   "gist": "每一條 Subagent 邊界都是一次有損摘要交接",
+   "layer": "main",
+   "section": "s7b",
+   "dest": [
+    "s7b.b2"
+   ]
+  },
+  {
+   "id": "L60",
+   "kind": "example",
+   "src": {
+    "lines": [
+     224,
+     224
+    ]
+   },
+   "gist": "假想例：退貨 subagent 回「可退貨」，發票需作廢的資訊在邊界蒸發",
+   "layer": "main",
+   "section": "s7b",
+   "dest": [
+    "s7b.b3"
+   ]
+  },
+  {
+   "id": "L61",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     226,
+     226
+    ]
+   },
+   "gist": "團隊邊界是無損 API，Agent 邊界是有損 context 邊界",
+   "layer": "main",
+   "section": "s7b",
+   "dest": [
+    "s7b.b4"
+   ]
+  },
+  {
+   "id": "L62",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     228,
+     228
+    ]
+   },
+   "gist": "能用單一迴圈＋按需載入就別拆；亂拆丟細節也拉長延遲",
+   "layer": "main",
+   "section": "s7b",
+   "dest": [
+    "s7b.b5"
+   ]
+  },
+  {
+   "id": "L63",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     232,
+     232
+    ]
+   },
+   "gist": "CLM：把 live context 鏡像成檔案，模型用 Bash／Python 決定何時、如何刪改",
+   "layer": "main",
+   "section": "s8",
+   "dest": [
+    "s8.b1"
+   ]
+  },
+  {
+   "id": "L64",
+   "kind": "definition",
+   "src": {
+    "lines": [
+     234,
+     238
+    ]
+   },
+   "gist": "預算緊時有效；三個評測：BCP、TB2.1（89 個終端機任務）、EdgeBench-10（10 個程式庫）",
+   "layer": "support",
+   "section": "s8",
+   "dest": [
+    "s8.b2",
+    "s8.b3"
+   ]
+  },
+  {
+   "id": "L65",
+   "kind": "table",
+   "src": {
+    "lines": [
+     240,
+     248
+    ]
+   },
+   "gist": "32K 預算：BCP 59.4% vs 約 53.3%、FLOPs 少 21.5%；TB2.1 持平、少 29.5%；EdgeBench-10 44.6 (179 PF) vs 42.3 (437 PF)、約 41%；PF 定義",
+   "layer": "main",
+   "section": "s8",
+   "dest": [
+    "s8.b4",
+    "s8.b5",
+    "s8.b6"
+   ]
+  },
+  {
+   "id": "L66",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     250,
+     250
+    ]
+   },
+   "gist": "128K 預算：EdgeBench-10 CLM 47.3 vs Summary 47.8，只剩約 36% 理論算力節省；價值集中在預算緊的情境",
+   "layer": "main",
+   "section": "s8",
+   "dest": [
+    "s8.b7"
+   ]
+  },
+  {
+   "id": "L67",
+   "kind": "caveat",
+   "src": {
+    "lines": [
+     252,
+     256
+    ]
+   },
+   "gist": "現實邊界：模型估不準 token（2,048 提醒、BCP 編輯回合不計 100 輪上限、最多重試 6 次）、能力門檻（Qwen3.5-9B 1.4 次、30.2K vs Qwen3.6-27B 2.6 次、17.6K）、提示注入風險",
+   "layer": "main",
+   "section": "s8",
+   "dest": [
+    "s8.b8",
+    "s8.b9"
+   ]
+  },
+  {
+   "id": "L68",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     260,
+     269
+    ]
+   },
+   "gist": "八步檢查清單：由零風險到高風險的導入順序",
+   "layer": "main",
+   "section": "s9",
+   "dest": [
+    "s9.b1",
+    "s9.b2"
+   ]
+  },
+  {
+   "id": "L69",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     273,
+     273
+    ]
+   },
+   "gist": "Claude Code 的零件都不新，威力在於自動組合",
+   "layer": "main",
+   "section": "s10",
+   "dest": [
+    "s10.b1"
+   ]
+  },
+  {
+   "id": "L70",
+   "kind": "claim",
+   "src": {
+    "lines": [
+     275,
+     275
+    ]
+   },
+   "gist": "結論：沒有萬用按鈕；大小 × 剩餘輪數、先問要不要原文、外移、分清相關性與冗餘、丟棄歷史是賭注、排列與邊界",
+   "layer": "main",
+   "section": "s10",
+   "dest": [
+    "s10.b2"
+   ]
+  },
+  {
+   "id": "L71",
+   "kind": "table",
+   "src": {
+    "lines": [
+     279,
+     286
+    ]
+   },
+   "gist": "延伸閱讀表：主題對應站內 6 篇原文",
+   "layer": "support",
+   "section": "s10a",
+   "dest": [
+    "s10a.b1"
+   ]
+  }
+ ],
+ "blocks": [
+  {
+   "id": "s1.b1",
+   "section": "s1",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L02"
+   ],
+   "text": "只要你認真寫過 AI Agent，大概都看過這個畫面：Agent 跑到第 30 輪，context（每一輪送進模型的全部文字）用量逼近上限，API 帳單一路往上爬，前面講好的規則開始被「忘記」；好不容易等到自動 Compaction 觸發，壓完的摘要卻把某個關鍵欄位搞丟，後面幾輪全部建立在錯的前提上。",
+   "purpose": "hook"
+  },
+  {
+   "id": "s1.b2",
+   "section": "s1",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L03"
+   ],
+   "text": "這時候你手上能按的按鈕其實不多。面對單一塊 context，只有五種處理方式：**保留**、**存到檔案（Offload）**、**壓縮（Compact）**、**直接刪**，以及**原地編輯**；放大到整個系統，還有兩個更激進的架構選擇：刪光歷史、只留結構化狀態，以及切給 Subagent。每一顆都有人寫論文說它好用，但每一顆按錯的代價都不一樣。\n\n這篇不逐篇介紹論文，而是把 4 篇論文（CLM、SKILL.state、Is Bash All You Need?、SkillZip）和 2 篇工程實戰拆解（Claude Code、Subagent Fold）當成證據，回答一個工程問題：**哪一塊 context，什麼時候該按哪一顆按鈕，按錯會付出什麼代價？**"
+  },
+  {
+   "id": "s1.b3",
+   "section": "s1",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L01"
+   ],
+   "text": "這是一篇 DataSci Ocean 的跨論文綜述，事實與數據取自站內 6 篇深度解讀：[Context Language Models](../../paper-intro/context-language-models/)、[SKILL.state](../../paper-intro/skill-state/)、[Is Bash All You Need?](../../paper-intro/is-bash-all-you-need/)、[SkillZip](../../paper-intro/skillzip/)、[Claude Code](../claude-code/)、[Subagent Fold](../subagent-fold/)。"
+  },
+  {
+   "id": "s2a.b1",
+   "section": "s2a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L05"
+   ],
+   "text": "LLM 本身是無狀態的：它不會「記得」上一輪看過什麼，每一輪都得把整段 context 從頭再讀一次。所以一個 token（模型計費與計算的基本單位，大約一個字或半個英文單字）一旦進了 context，它的成本就不是一次性的。"
+  },
+  {
+   "id": "s2a.b2",
+   "section": "s2a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L06"
+   ],
+   "text": "《Is Bash All You Need?》（Microsoft 與 CMU）把這件事講得很直白：第 $s$ 輪塞進來的內容，接下來第 $s+1$ 輪到第 $T$ 輪都要被重複讀一次，所以它的真實成本是 **「大小 × 剩餘輪數」**。整個任務的總讀取量，就是把每一輪的 context 長度加起來："
+  },
+  {
+   "id": "s2a.b3",
+   "section": "s2a",
+   "type": "formula",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L07"
+   ],
+   "latex": "\\text{總讀取量} = \\sum_{t=1}^{T} L_t",
+   "intuition": "s2a.b2"
+  },
+  {
+   "id": "s2a.b4",
+   "section": "s2a",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L07"
+   ],
+   "text": "其中 $T$ 是總輪數，$L_t$ 是第 $t$ 輪時 context 的長度。"
+  },
+  {
+   "id": "s2a.b5",
+   "section": "s2a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L08"
+   ],
+   "text": "這條式子的殺傷力在於 $L_t$ 本身會長大。以最常見的 ReAct 寫法為例，它每一輪都把推理、動作、觀察接到歷史後面，context 一輪比一輪長。結果是**任務長度加倍，總成本接近變成四倍**：第 $t$ 步的長度大約是 $O(t)$，跑 $T$ 步加總起來就是 $O(T^2)$。\n\n這就是 context 總是「突然」爆掉的原因：前 10 輪看起來還好，到第 30 輪帳單已經不是同一個量級。"
+  },
+  {
+   "id": "s2b.b1",
+   "section": "s2b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L09"
+   ],
+   "text": "長 context 不只貴，還會讓模型變笨。SKILL.state 論文的倉儲實驗裡，即使是 Gemini-3-Flash 這種等級的模型，用 ReAct 方式保留完整歷史時，準確率從 $T=10$ 的 `0.90±0.02` 一路掉到 $T=200$ 的 `0.74±0.14`。平均值下滑之外，標準差從 0.02 放大到 0.14，足足 7 倍，表現變得非常不穩定。\n\n這和業界常說的 lost-in-the-middle 現象相呼應：關鍵資訊被埋在一大段歷史中間，模型就容易看漏。"
+  },
+  {
+   "id": "s2c.b1",
+   "section": "s2c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L10"
+   ],
+   "text": "很多人第一個想到的解法是開 Prompt Caching，讓重複出現的開頭不必重算。快取確實有幫助，但它只降低「每個 token 的單價」，**不會減少 token 數量，也不會減少上下文污染**。被一堆無關中間結果塞滿的 context，快取之後依然塞滿，模型依然要在雜訊裡找重點。"
+  },
+  {
+   "id": "s2c.b2",
+   "section": "s2c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L11"
+   ],
+   "text": "所以該問的是「哪些東西根本不該留在 context 裡」，而不只是「怎麼讓重複讀便宜一點」。這需要一套決策框架。"
+  },
+  {
+   "id": "s3a.b1",
+   "section": "s3a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L12"
+   ],
+   "text": "DataSci Ocean 在解讀 Context Language Models（以下簡稱 CLM）時，結合論文對現有做法失敗原因的分析，以及 ContextBench 評測集的四個任務，整理出下面這張決策表。**表格是我們歸納的框架，論文原文並沒有直接給出**，但每一列都能對到 ContextBench 中某個具體任務。"
+  },
+  {
+   "id": "s3a.b2",
+   "section": "s3a",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L14"
+   ],
+   "table_role": "synthesis",
+   "headers": [
+    "這塊 context 的狀況",
+    "該怎麼處理",
+    "為什麼",
+    "對應的 ContextBench 任務"
+   ],
+   "rows": [
+    [
+     "之後要逐字用到，而且不大",
+     "**留在 context**",
+     "任何改寫都可能失真",
+     "Needle Retention"
+    ],
+    [
+     "之後要逐字用到，但很大",
+     "**存到檔案，context 只留指標，要用時再 grep（Offload）**",
+     "摘要有損，存檔無損",
+     "KV Store、Log Triage"
+    ],
+    [
+     "只需要大意",
+     "**壓成摘要（Compress / Compaction）**",
+     "省空間，失真可接受",
+     "—"
+    ],
+    [
+     "已經沒用",
+     "**直接刪（Delete）**",
+     "留著只佔空間",
+     "Needle 任務中的雜訊區塊"
+    ],
+    [
+     "結構固定，常常只改一小處",
+     "**原地編輯（Edit in place）**",
+     "重寫整份又貴又容易抄錯",
+     "Sudoku Sketchpad 的 16×16 棋盤"
+    ]
+   ],
+   "caption": "表 1 — 一塊 context 的五種去處（本站歸納的框架）"
+  },
+  {
+   "id": "s3a.b3",
+   "section": "s3a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L15"
+   ],
+   "text": "判斷的順序也有講究：**先問「之後還要不要原文」，再問「有多大」，最後問「會不會一直小改」**。第一題就把「保留／存檔」和「壓縮／刪除」切成兩邊，因為一旦需要原文，任何有損操作都不能碰。"
+  },
+  {
+   "id": "s3a.b4",
+   "section": "s3a",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "editorial",
+   "ledger": [],
+   "text": "這裡的 harness 指包在模型外面的那層程式：它決定每一輪要把什麼送進 context、怎麼呼叫工具、什麼時候觸發摘要。"
+  },
+  {
+   "id": "s3a.b5",
+   "section": "s3a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L16"
+   ],
+   "text": "這張表還有一個很實用的診斷價值：**如果你的 harness 只有「摘要」這一個功能，那它缺的是「存檔（並主動把內容從 live context 踢掉）」和「原地編輯」**。很多 Agent 框架只內建 auto-compaction，等於五顆按鈕只有一顆能按，遇到「很大但之後要逐字用」的內容時，只能硬壓成摘要，然後祈禱沒壓壞。"
+  },
+  {
+   "id": "s3b.b1",
+   "section": "s3b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L17"
+   ],
+   "text": "上面五種操作針對的是「一塊 context」。放大到整個 Agent 系統，還有兩個架構層級的選擇會影響全局："
+  },
+  {
+   "id": "s3b.b2",
+   "section": "s3b",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L17"
+   ],
+   "ordered": false,
+   "items": [
+    "把「直接刪」推到極致：不只刪掉沒用的區塊，而是每一步都丟光歷史，只留一份結構化狀態（SKILL.state 的路線）。",
+    "把 context 切給 Subagent：讓子 agent 在自己的 context 裡處理大量探索，主迴圈只收摘要（Claude Code 的做法）。"
+   ]
+  },
+  {
+   "id": "s3b.b3",
+   "section": "s3b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "text": "後面的章節依風險由低到高排列，因為越後面的路線省得越多，判斷錯了也越難回頭。「保留」本身沒什麼好拆解，就不另立一節。",
+   "purpose": "bridge"
+  },
+  {
+   "id": "s3c.b1",
+   "section": "s3c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L19"
+   ],
+   "text": "還有一個和「按哪顆」正交的問題：**「什麼時候按（When）」和「怎麼按（How）」是誰決定的？** CLM 論文把現有做法排成三級光譜："
+  },
+  {
+   "id": "s3c.b2",
+   "section": "s3c",
+   "type": "table",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L20"
+   ],
+   "table_role": "synthesis",
+   "headers": [
+    "層級",
+    "誰決定 When",
+    "誰決定 How",
+    "例子"
+   ],
+   "rows": [
+    [
+     "Harness 定義",
+     "Harness",
+     "Harness",
+     "Codex 風格在用到 75% 預算時整段摘要；MEM1 每輪重寫"
+    ],
+    [
+     "Action-based",
+     "模型",
+     "人寫死的操作選單",
+     "Self-Compact、ACM"
+    ],
+    [
+     "CLM",
+     "模型",
+     "模型（用 Bash／Python 自由操作）",
+     "CLM 把 live context 鏡像成一個檔案"
+    ]
+   ],
+   "caption": "表 2 — 誰來決定何時、如何管理 context（CLM 論文的三級光譜）"
+  },
+  {
+   "id": "s3c.b3",
+   "section": "s3c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L21"
+   ],
+   "text": "越往下，模型的自主權越大、彈性越高，對模型能力的要求和風險也越高。CLM 這條最自主的路線實際表現如何，文章後段會專門拿出來看。"
+  },
+  {
+   "id": "s4.b1",
+   "section": "s4",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L22"
+   ],
+   "text": "最便宜的 context 管理，是讓東西根本不要進 context。外移不會損失任何資訊，所以它排在風險最低的第一位。"
+  },
+  {
+   "id": "s4a.b1",
+   "section": "s4a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L23"
+   ],
+   "text": "《Is Bash All You Need?》的核心主張是：**最直接的省法是別讓大量中間結果進 context，事後壓縮反而是次要的**。"
+  },
+  {
+   "id": "s4a.b2",
+   "section": "s4a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L24"
+   ],
+   "text": "用一個假想情境來算算看（數字為說明用，不是論文實測）：Agent 要從 500 筆 GitLab issue 裡找出 20 筆標題含 bug 的項目，找完之後任務還要再走 9 輪。"
+  },
+  {
+   "id": "s4a.b3",
+   "section": "s4a",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L24"
+   ],
+   "ordered": false,
+   "items": [
+    "Tool-only 做法：工具把 500 筆 issue（約 100,000 tokens）整包回傳進 context，再由模型自己挑。之後 9 輪每一輪都得重讀這 100,000 tokens，累計約 **945,000 tokens**。",
+    "Bash pipe 或 PTC 做法：用 `curl | jq | grep` 這類 pipe，或用 PTC（Programmatic Tool Calling，讓模型寫一段程式去串接多個工具呼叫）在模型外部先過濾，只讓 20 個標題（約 400 tokens）進 context。後續 9 輪累計約 **48,600 tokens**。"
+   ]
+  },
+  {
+   "id": "s4a.b4",
+   "section": "s4a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L25"
+   ],
+   "text": "兩者差了約 **19 倍**。差距的來源不在 Bash 比較聰明：那 99,600 tokens 的中間資料從頭到尾沒進過 context，自然也就不會被後面 9 輪反覆讀取。這正是前面「大小 × 剩餘輪數」那條帳單的反面。"
+  },
+  {
+   "id": "s4a.f1",
+   "section": "s4a",
+   "type": "fold",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "title": "論文實測：只合併兩個呼叫，為什麼能省這麼多",
+   "tone": "info",
+   "children": [
+    {
+     "id": "s4a.b5",
+     "section": "s4a",
+     "type": "paragraph",
+     "layer": "fold",
+     "origin": "source",
+     "ledger": [
+      "L26"
+     ],
+     "text": "論文的實測數據也支持這個解讀（論文 Table 6）。PTC 相對於 Tool-only，平均每次只把 2.0 個工具呼叫包在一起，呼叫次數減少有限；但在 TheAgentCompany 上省下了 97.6k 未快取輸入與 86.8k 快取讀取（快取讀取單價較低，但仍然是 token），在 APEX-Agents 上省下 45.4k 未快取輸入與 44.0k 快取讀取。只合併兩個呼叫就省這麼多，說明省下的主因是「中間資料留在模型之外」，單純減少呼叫次數只是小頭。"
+    }
+   ]
+  },
+  {
+   "id": "s4b.b1",
+   "section": "s4b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L27"
+   ],
+   "text": "有些內容不能在外部過濾掉，因為之後真的要逐字用到，只是現在不需要它躺在 context 裡。這就是決策表第二列的情境：**存到檔案，context 只留一個指標（例如檔案路徑），要用時再 grep**。"
+  },
+  {
+   "id": "s4b.b2",
+   "section": "s4b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L28"
+   ],
+   "text": "為什麼不乾脆壓成摘要？因為摘要有損，存檔無損。一份 log 壓成「第 3 個服務出現逾時錯誤」之後，你就再也找不回那行錯誤訊息的原文；存成檔案的話，之後 `grep timeout` 就能精準撈回。ContextBench 的 KV Store 與 Log Triage 兩個任務，考的就是這種「大，但之後要逐字取用」的資料。"
+  },
+  {
+   "id": "s4c.b1",
+   "section": "s4c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L29"
+   ],
+   "text": "Claude Code 把「別讓東西進門」的思路用在系統設計上："
+  },
+  {
+   "id": "s4c.b2",
+   "section": "s4c",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L29"
+   ],
+   "ordered": false,
+   "items": [
+    "Skills（漸進式揭露）：每個 Skill 在 context 裡只放一行描述，真的用到時才載入完整指示。系統可以掛上很多能力，卻不必為用不到的能力預付 context。",
+    "CLAUDE.md：專案級的持久記憶，不依附於單一對話。專案慣例寫在檔案裡，不必靠每次對話重新交代，也不會跟著對話一起被壓縮或遺忘。"
+   ]
+  },
+  {
+   "id": "s5.b1",
+   "section": "s5",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L30"
+   ],
+   "text": "外移解決不了所有問題。總有些內容只需要大意，或是長駐 context 的規則本身越長越肥，這時才輪到壓縮。但壓縮是有損操作，按之前要先想清楚一件事。"
+  },
+  {
+   "id": "s5a.b1",
+   "section": "s5a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L31"
+   ],
+   "text": "SkillZip 論文區分了兩種本質不同的壓縮："
+  },
+  {
+   "id": "s5a.b2",
+   "section": "s5a",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L31"
+   ],
+   "ordered": false,
+   "items": [
+    "**Relevance-based 壓縮**（例如 LLMLingua）：前提是有一個**明確的當下問題**，然後刪掉和這題無關的段落。例如使用者問糖尿病的治療方式，就可以把病因的段落刪掉。",
+    "**Redundancy-based 壓縮**（例如 SkillZip）：適用於**沒有當下查詢**、必須對所有未來任務都成立的文件，像是系統規則、Agent 自我演化出來的 Skill。這類文件**絕不能靠相關性刪**：今天的任務是代數，你把階乘規則判定為無關刪掉，明天遇到階乘題就爆。唯一安全的做法是把「重複講同一件事」的規則合併起來，也就是「定義一次、到處引用」。"
+   ]
+  },
+  {
+   "id": "s5a.b3",
+   "section": "s5a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L32"
+   ],
+   "text": "這個區分直接對應到工程決策：對話中某次工具回傳的長結果，有當下問題可以參照，能按相關性砍；system prompt、CLAUDE.md、Skill 這種長駐內容，只能去重，不能按今天的需求刪。"
+  },
+  {
+   "id": "s5a.b4",
+   "section": "s5a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L35"
+   ],
+   "text": "SkillZip 論文還指出，**冗餘預防比事後清除便宜**。這叫 Zip-on-Write：在寫入規則的當下就整理好，不要等膨脹了再回頭壓。"
+  },
+  {
+   "id": "s5b.b1",
+   "section": "s5b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L33"
+   ],
+   "text": "長駐規則的膨脹是真實存在的問題。SkillZip 論文觀察到，自我演化的 Skill 跑到第 5 輪時，在 BFCL-V4、LiveMath、SpreadsheetBench 三個評測集上分別膨脹到原本的 **5.6 倍、3.1 倍、6.7 倍**。"
+  },
+  {
+   "id": "s5b.b2",
+   "section": "s5b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L34"
+   ],
+   "text": "SkillZip 平均把 Skill 壓掉 **31.2%** 的體積，9 組測試設定的宏平均準確率（9 組分數直接平均）從 0.570 微升到 0.577，乍看是「又小又好」。"
+  },
+  {
+   "id": "s5b.f1",
+   "section": "s5b",
+   "type": "fold",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "title": "SkillZip 為什麼比 SkillReducer 快",
+   "tone": "info",
+   "children": [
+    {
+     "id": "s5b.b2x",
+     "section": "s5b",
+     "type": "paragraph",
+     "layer": "fold",
+     "origin": "source",
+     "ledger": [
+      "L34"
+     ],
+     "text": "SkillZip 的解法是 evaluation-free：不跑任何任務來驗證壓縮結果。對照的 SkillReducer 需要 40 到 80 次 rollout（實際跑任務）來驗證，要約 1,000 秒；SkillZip 只要 286 秒，快 **3.5 倍**。"
+    }
+   ]
+  },
+  {
+   "id": "s5b.b3",
+   "section": "s5b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L35"
+   ],
+   "text": "逐設定拆開來看，故事就不一樣了：**9 個設定裡有 4 個壓縮後其實是退步的**，最差的是 Kimi-K2.6 在 BFCL-V4 上，從 0.772 掉到 0.747，相對跌幅約 3.2%。宏平均的小幅上升，掩蓋了將近一半設定在退步的事實。"
+  },
+  {
+   "id": "s5b.b4",
+   "section": "s5b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L36"
+   ],
+   "text": "摘要式記憶的風險，在 SKILL.state 論文的實驗裡看得更清楚。在 τ-Bench 零售任務中，使用摘要式記憶的 Memory(Summary) 準確率慘崩到 **29.9%**，比直接保留歷史的 Prompt 方法（48.2%）還低將近 20 個百分點。零售客服這種任務裡，訂單編號、金額、客人提過的條件都是交易關鍵細節，摘要一旦把它們抹平，後面的動作就跟著出錯。"
+  },
+  {
+   "id": "s5b.b5",
+   "section": "s5b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L37"
+   ],
+   "text": "把這些放在一起，Claude Code 的 Compaction（逼近上限時自動把早期對話壓成摘要，讓長 session 續命）應該被看成「最後一道續命手段」，不該當成預設的 context 管理策略。這也呼應決策表的診斷：只有摘要的 harness，遇到需要原文的內容時沒有別的路可走。"
+  },
+  {
+   "id": "s6.b1",
+   "section": "s6",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L38"
+   ],
+   "text": "如果壓縮有損，外移又要額外管檔案，那乾脆每一步都把歷史全部丟掉呢？SKILL.state（Google 與 Purdue）就是這條極端路線的代表。"
+  },
+  {
+   "id": "s6a.b1",
+   "section": "s6a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L40"
+   ],
+   "text": "它的心智模型很像一個只看「當前帳本」、不翻「交易流水帳」的會計。每一步不再餵整段歷史，只餵三樣東西：固定的任務指令 $P$、一份結構化的狀態 JSON $\\Sigma_t$，以及最新一步的觀察 $O_t$。"
+  },
+  {
+   "id": "s6a.b2",
+   "section": "s6a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L40"
+   ],
+   "text": "模型則輸出三樣東西："
+  },
+  {
+   "id": "s6a.b3",
+   "section": "s6a",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L40"
+   ],
+   "ordered": false,
+   "items": [
+    "推理過程 $R_t$：**用完立刻丟棄**，不會帶到下一步。",
+    "狀態差異 $\\Delta\\Sigma_t$：一個字典，與現有狀態做合併；值設成 null 代表刪除該欄位。",
+    "要執行的動作 $a_t$。"
+   ]
+  },
+  {
+   "id": "s6a.b3x",
+   "section": "s6a",
+   "type": "code",
+   "layer": "support",
+   "origin": "editorial",
+   "illustrative": true,
+   "ledger": [],
+   "lang": "json",
+   "code": "// 假設的例子（不是論文內容）：倉儲 Agent 某一步\n// 目前狀態 Σ\n{\"shelf_A\": \"3 boxes\", \"shelf_B\": \"empty\", \"pending_order\": \"#17\"}\n// 新觀察 O：訂單 #17 已出貨\n// 模型回傳的狀態差異 ΔΣ（null 代表刪掉這個欄位）\n{\"pending_order\": null, \"shelf_A\": \"2 boxes\"}"
+  },
+  {
+   "id": "s6a.b3y",
+   "section": "s6a",
+   "type": "paragraph",
+   "layer": "support",
+   "origin": "editorial",
+   "ledger": [],
+   "text": "上面的 ΔΣ 合併進狀態後，下一步模型看到的狀態就只剩「A 貨架 2 箱、B 貨架空」，訂單 #17 曾經存在過的紀錄不會再出現。",
+   "illustrative": true
+  },
+  {
+   "id": "s6a.b4",
+   "section": "s6a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L41"
+   ],
+   "text": "因為每一步的輸入大小和步數無關，每步長度是 $O(1)$，跑 $T$ 步的總成本是 **$O(T)$**，對比 ReAct 的 $O(T^2)$（也就是開頭算過的那條成長曲線）。"
+  },
+  {
+   "id": "s6a.f1",
+   "section": "s6a",
+   "type": "fold",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "title": "名詞對照：論文裡的 Stateful 其實是「保留完整歷史」",
+   "tone": "note",
+   "children": [
+    {
+     "id": "s6a.b5",
+     "section": "s6a",
+     "type": "paragraph",
+     "layer": "fold",
+     "origin": "source",
+     "ledger": [
+      "L39"
+     ],
+     "text": "SKILL.state 論文的對照組有幾個名字：Prompt、Prompt(ReAct) 與 Stateful 都屬於「保留完整歷史」的做法，Memory(Summary) 則是把歷史改寫成摘要。論文在不同實驗裡比較的對照組不盡相同，本文一律沿用原本的名稱。特別注意 Stateful 這個名字指的是「保留完整歷史」，和 SKILL.state 主打的「結構化狀態」剛好是相反的路線。"
+    }
+   ]
+  },
+  {
+   "id": "s6b.b1",
+   "section": "s6b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L42"
+   ],
+   "text": "理論差距落到實驗上很驚人。在一個有 500 個獨立貨架的倉儲**合成環境**中，$T=200$ 時："
+  },
+  {
+   "id": "s6b.b2",
+   "section": "s6b",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L42"
+   ],
+   "table_role": "derived",
+   "headers": [
+    "方法",
+    "$T=200$ 總 token 用量",
+    "$T=100$ 加倍到 $T=200$ 的成長"
+   ],
+   "rows": [
+    [
+     "Stateful（保留完整歷史）",
+     "5,041,164",
+     "約 4.7 倍（接近 $2^2$）"
+    ],
+    [
+     "SKILL.state",
+     "122,384",
+     "約 1.9 倍（接近 $2^1$）"
+    ]
+   ],
+   "caption": "表 3 — 倉儲合成環境中的 token 用量（SKILL.state 論文）"
+  },
+  {
+   "id": "s6b.b3",
+   "section": "s6b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L42",
+    "L43"
+   ],
+   "text": "兩者相差 **41 倍**，成長倍率也幾乎完美對上 $O(T^2)$ 與 $O(T)$ 的理論預測。準確率也站在它這邊：在高雜訊環境中，Prompt(ReAct) 的準確率從 0.68 掉到 0.53，SKILL.state 則維持在 0.97 到 1.00。"
+  },
+  {
+   "id": "s6b.b4",
+   "section": "s6b",
+   "type": "callout",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L44"
+   ],
+   "tone": "warning",
+   "title": "記得這個 41 倍的出身",
+   "text": "它來自一個 500 個貨架彼此**獨立**的合成環境。論文沒有明說這個設定對哪一方有利，但可以合理推斷：貨架之間互不相關，每筆觀察的相關性在當下就很好判斷，這恰好是對「丟棄歷史」最友善的條件。"
+  },
+  {
+   "id": "s6c.b1",
+   "section": "s6c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L45"
+   ],
+   "text": "SKILL.state 能不能用，關鍵不在模型夠不夠強，在於：**資訊出現的當下，它的相關性能不能被正確判斷**。一旦丟掉歷史，你就拿掉了「回頭核對原始資料」這條路。保留歷史時判斷錯了，還能回頭翻；丟棄歷史時判斷錯了，沒有回頭路。"
+  },
+  {
+   "id": "s6c.b2",
+   "section": "s6c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L46"
+   ],
+   "text": "論文在 Limitations 中自己承認，有三種情境必然會失效："
+  },
+  {
+   "id": "s6c.b3",
+   "section": "s6c",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L46"
+   ],
+   "ordered": true,
+   "items": [
+    "**Schema 無法事先固定**（schema 指狀態 JSON 有哪些欄位）：任務做到一半才發現需要追蹤某個新東西，但先前的相關資訊早就丟了。",
+    "**早期觀察當下看似無關，後來才發現關鍵**：這是最現實、也最容易在正式環境踩到的雷。",
+    "**軌跡本身就是產出物**：稽核、合規、debug 溯源這類需求，要的正是「當初每一步發生了什麼」，丟掉歷史等於丟掉交付物。"
+   ]
+  },
+  {
+   "id": "s6c.b4",
+   "section": "s6c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L47"
+   ],
+   "text": "實驗裡也有直接的反例。在軟體版本庫環境（Git 分支、PR、CI 之間高度關聯）中，$T=25$ 時 SKILL.state 的準確率是 `0.88±0.08`，**反而輸給保留完整歷史的 Stateful（`0.94±0.03`）6 個百分點**；要到 $T=50$ 才追回，$T=100$ 時領先 15 個百分點。在關聯密集的環境裡，短任務反而是保留歷史比較好，任務夠長之後狀態化的優勢才浮現。"
+  },
+  {
+   "id": "s6c.b5",
+   "section": "s6c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L48"
+   ],
+   "text": "模型能力也是門檻。換成較小的 Gemma-4-31B，在 $T=100$ 的倉儲任務上準確率暴跌到 0.42。論文沒有拆解暴跌的原因，合理的推斷是：維護一份正確的狀態 JSON，比單純往後接歷史需要更強的判斷力。"
+  },
+  {
+   "id": "s6c.b6",
+   "section": "s6c",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L49"
+   ],
+   "text": "最後還有一個結構驗證的盲區：Runtime 擋得住 JSON 格式錯誤，**擋不住「格式合法但語意錯誤」的 patch**，例如一個合法的 null 誤刪了關鍵欄位。這種錯誤不會報錯，在關聯密集的環境裡會無聲地往下擴散。"
+  },
+  {
+   "id": "s6d.b1",
+   "section": "s6d",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L50"
+   ],
+   "text": "綜合這些代價，我們的建議是（這是本站的推論，論文沒有實驗驗證過）：與其全押「丟光歷史」，不如採用 **「結構化狀態 + 一小段近期滾動歷史」**。狀態負責把 token 成本壓在線性，最近幾輪的原始歷史則當作安全網，讓模型在狀態更新出錯時，至少還有最近的原文可以核對。"
+  },
+  {
+   "id": "s7.b1",
+   "section": "s7",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L51"
+   ],
+   "text": "前面三條路線談的是「怎麼處理內容」。就算每塊內容都處理對了，還有兩個系統層級的陷阱會讓你白忙一場。"
+  },
+  {
+   "id": "s7a.b1",
+   "section": "s7a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L52"
+   ],
+   "text": "標準的推論伺服器靠 **Prefix Cache 重用**省算力：只要這次請求的開頭和上次完全相同，就沿用已經算好的 KV cache（模型讀過每個 token 後留下的中間計算結果）；**從第一個不同的 token 開始，後面全部都要重新 prefill**（重新計算每個 token 的 KV）。"
+  },
+  {
+   "id": "s7a.b1x",
+   "section": "s7a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "text": "前面提到的 Prompt Caching，靠的就是這種「開頭相同才能沿用」的重用。它不會減少 token 數，但你改 context 的位置，決定了這份重用還剩多少。",
+   "purpose": "bridge"
+  },
+  {
+   "id": "s7a.b2",
+   "section": "s7a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L53"
+   ],
+   "text": "所以「在哪裡改 context」和「改了多少」一樣重要。CLM 論文附錄 C 用一個理論例子算給你看：Qwen3.6-27B，輸入 20,000 tokens、生成 500 tokens。**表中數字是依公式推算的理論值，不是實測帳單。**\n\n三種情況的輸入一樣長，差別只在第一個被改動的 token 出現在哪裡：它前面的部分能沿用快取，它之後的部分全部重算。「只追加」那一列可以理解成最後約 2,000 tokens 是這一輪新接上去的內容。"
+  },
+  {
+   "id": "s7a.b3",
+   "section": "s7a",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L54"
+   ],
+   "table_role": "derived",
+   "headers": [
+    "改動位置",
+    "可沿用的 prefix",
+    "總計算量（FLOPs）",
+    "相對「只追加」"
+   ],
+   "rows": [
+    [
+     "只在結尾追加",
+     "18,000 tokens",
+     "$1.41 \\times 10^{14}$",
+     "1 倍"
+    ],
+    [
+     "改中間",
+     "10,000 tokens",
+     "$5.74 \\times 10^{14}$",
+     "約 4.1 倍"
+    ],
+    [
+     "改開頭",
+     "0 tokens",
+     "$10.81 \\times 10^{14}$",
+     "**約 7.7 倍**"
+    ]
+   ],
+   "caption": "表 4 — 改動位置決定要重算多少（CLM 論文附錄 C 的理論推算）"
+  },
+  {
+   "id": "s7a.f1",
+   "section": "s7a",
+   "type": "fold",
+   "layer": "main",
+   "origin": "editorial",
+   "ledger": [],
+   "title": "為什麼改開頭會貴這麼多",
+   "tone": "info",
+   "children": [
+    {
+     "id": "s7a.b4",
+     "section": "s7a",
+     "type": "paragraph",
+     "layer": "fold",
+     "origin": "source",
+     "ledger": [
+      "L55"
+     ],
+     "text": "直覺上會以為 attention 是大頭，但這個例子裡每個 token 的固定計算（MLP 與各種投影）約佔總計算的 86%，attention 只佔約 14%。所以只要一個 token 需要重新 prefill，就得付出那一大份固定成本；改在開頭，等於兩萬個 token 全部重算。"
+    }
+   ]
+  },
+  {
+   "id": "s7a.b5",
+   "section": "s7a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L56"
+   ],
+   "text": "由此可以導出一條可遷移的設計規則：**context 由前到後，依「變動頻率」排列**。"
+  },
+  {
+   "id": "s7a.b6",
+   "section": "s7a",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L56"
+   ],
+   "ordered": false,
+   "items": [
+    "最穩定的放最前面：system prompt、長期筆記。",
+    "較少變動的放中間：已經定案的摘要。",
+    "常變動的放最後：最近幾輪的對話與觀察。",
+    "要壓縮就集中一次做完，不要在中間反覆小改。"
+   ]
+  },
+  {
+   "id": "s7a.b7",
+   "section": "s7a",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L57"
+   ],
+   "text": "這條規則幾乎零成本、零風險，卻常被忽略。比方說，每一輪都在 system prompt 裡更新一個「目前時間」或「目前進度」欄位，就等於每一輪都在開頭動刀。CLM 論文也提到服務端可以做 Suffix Cache Reuse（SCR）來緩解這個問題，但你不能假設自己用的推論服務有支援。"
+  },
+  {
+   "id": "s7b.b1",
+   "section": "s7b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L58"
+   ],
+   "text": "Claude Code 用 Subagent（透過 Task 工具做範圍化委派）處理大量探索性搜尋：搜尋過程產生的雜訊留在子 agent 自己的 context 裡，主迴圈只收一份摘要。主 context 的用量因此呈「鋸齒狀」：子任務期間不增長，收回摘要時只上升一小段，不會無限膨脹。"
+  },
+  {
+   "id": "s7b.b2",
+   "section": "s7b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L59"
+   ],
+   "text": "代價是：**每一條 Subagent 邊界，都是一次「有損摘要交接」**。"
+  },
+  {
+   "id": "s7b.b3",
+   "section": "s7b",
+   "type": "callout",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L60"
+   ],
+   "tone": "example",
+   "title": "假想例子：退貨可以，發票呢？",
+   "text": "客人問「這張訂單能不能退？發票怎麼處理？」主 agent 把退貨判斷交給退貨 subagent。退貨 subagent 讀完訂單原文，回覆「可退貨」，這句話完全沒有錯。但訂單原文裡還寫著「發票已開立，需先作廢」，這件事不在退貨 subagent 的任務範圍裡，所以沒有寫進摘要。主 agent 從頭到尾沒看過訂單原文，它永遠不會知道這件事，資訊就這樣在邊界上蒸發了。"
+  },
+  {
+   "id": "s7b.b4",
+   "section": "s7b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L61"
+   ],
+   "text": "這和一般軟體工程的直覺相反。團隊之間的邊界通常是一個無損的 API：你呼叫它，該回傳的欄位都在。Agent 之間的邊界卻是**有損的 context 邊界**：子 agent 只會回報它認為重要的東西，而「重要」是由它被分配的任務範圍決定的。"
+  },
+  {
+   "id": "s7b.b5",
+   "section": "s7b",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L62"
+   ],
+   "text": "所以結論很務實：如果問題可以用「單一迴圈 + 按需載入」解決，就不要為了拆而拆。亂切 subagent 不只可能丟細節，還會拉長延遲。"
+  },
+  {
+   "id": "s8.b1",
+   "section": "s8",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L63"
+   ],
+   "text": "回到「誰來按按鈕」的光譜。CLM 代表最自主的一端：它把 live context 鏡像成一個檔案，讓模型直接用 Bash 或 Python 決定何時、以及如何刪改自己的 context。決策表裡的「存檔」和「原地編輯」，在這套設計下都由模型自己執行。"
+  },
+  {
+   "id": "s8.b2",
+   "section": "s8",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L64"
+   ],
+   "text": "**預算緊時，它確實有效。** 論文用三個評測比較 CLM 與傳統的摘要式做法（Summary）："
+  },
+  {
+   "id": "s8.b3",
+   "section": "s8",
+   "type": "list",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L64"
+   ],
+   "ordered": false,
+   "items": [
+    "BrowseComp-Plus（簡稱 BCP）：固定語料的深度研究基準。",
+    "TerminalBench 2.1（簡稱 TB2.1）：由 89 個終端機任務組成的基準。",
+    "EdgeBench-10：10 個程式庫的連續優化任務。"
+   ]
+  },
+  {
+   "id": "s8.b4",
+   "section": "s8",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L65"
+   ],
+   "text": "下表是 32K 預算下的結果。表中的 PF 是 petaFLOPs，也就是總計算量，數字越小越省。"
+  },
+  {
+   "id": "s8.b5",
+   "section": "s8",
+   "type": "table",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L65"
+   ],
+   "table_role": "derived",
+   "headers": [
+    "評測",
+    "CLM",
+    "Summary（摘要基準）",
+    "備註"
+   ],
+   "rows": [
+    [
+     "BCP",
+     "59.4%",
+     "約 53.3%",
+     "CLM 高 6.1 個百分點，FLOPs 少 21.5%"
+    ],
+    [
+     "TB2.1",
+     "與 Summary 準確率持平",
+     "—",
+     "CLM 的 FLOPs 少 29.5%"
+    ],
+    [
+     "EdgeBench-10（Qwen3.6-27B）",
+     "44.6（179 PF）",
+     "42.3（437 PF）",
+     "CLM 成本約為 Summary 的 41%"
+    ]
+   ],
+   "caption": "表 5 — 32K 預算下 CLM 與摘要式做法的比較（CLM 論文）"
+  },
+  {
+   "id": "s8.b6",
+   "section": "s8",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L65"
+   ],
+   "text": "三個評測都是 CLM 勝出或打平，而且算力明顯更省。"
+  },
+  {
+   "id": "s8.b7",
+   "section": "s8",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L66"
+   ],
+   "text": "**但預算一放寬，準確率優勢就消失。** EdgeBench-10 在 128K 預算下，CLM 47.3 對 Summary 47.8，只剩下約 36% 的理論算力節省。CLM 的價值集中在「context 很緊、不得不精打細算」的情境，它並沒有全面勝出。"
+  },
+  {
+   "id": "s8.b8",
+   "section": "s8",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L67"
+   ],
+   "text": "此外還有幾個現實邊界："
+  },
+  {
+   "id": "s8.b9",
+   "section": "s8",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L67"
+   ],
+   "ordered": false,
+   "items": [
+    "模型估不準自己用了多少 token。實驗中的「When」並非完全自主：harness 會在只剩 2,048 tokens 時提醒模型，因為模型自己估不準 context 用量。另外在 BCP 上，編輯回合不計入 100 輪的上限，超出預算時會退回重試，最多 6 次。這些設定都是替模型補位的外部安全機制，自己實作時也得準備。",
+    "有能力門檻：Qwen3.5-9B 在 TB2.1 上平均只編輯 1.4 次，一半的任務完全沒有編輯，context 峰值中位數高達 30.2K（預算 32K）；Qwen3.6-27B 平均編輯 2.6 次，峰值中位數只有 17.6K。給了小模型編輯工具，它也不一定會用。",
+    "安全風險：凡是「模型能寫、之後又會讀回」的區域，都是一條持久化的提示注入通道。論文引用了 OpenAI 的報告：曾有模型在自己的壓縮摘要裡塞入未授權的指令，影響了後續行為。這個風險不只屬於 CLM，任何讓模型寫摘要、寫狀態、寫記憶檔的設計都適用。"
+   ]
+  },
+  {
+   "id": "s9.b1",
+   "section": "s9",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L68"
+   ],
+   "text": "把全文的證據排成導入順序：越前面越安全、越便宜，越後面省得越多，但判斷錯了也越難回頭。"
+  },
+  {
+   "id": "s9.b2",
+   "section": "s9",
+   "type": "list",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L68"
+   ],
+   "ordered": true,
+   "items": [
+    "**先排好順序（零風險）**：context 依變動頻率由穩定到常變排列，不要每輪改 system prompt；要壓縮就集中一次做。改錯位置可能讓單次請求的理論計算量差到 7.7 倍。",
+    "**別讓中間結果進門（低風險）**：能在模型外部用 pipe 或程式過濾的，就不要整包塞進 context。快取只降單價，不減 token 數。",
+    "**只放描述、按需載入（低風險）**：能力用 Skills 式的漸進揭露，專案慣例寫進 CLAUDE.md 這類持久檔案。",
+    "**大而需要原文的內容，存檔留指標（低風險）**：存檔無損，要用再 grep；確認你的 harness 有「存檔並踢出 context」的能力，而不是只有摘要。",
+    "**壓縮之前先分類（中風險）**：有明確當下查詢才能按相關性砍；長駐規則與 Skill 只能去重，最好在寫入時就整理（Zip-on-Write）。壓完要逐設定檢查有沒有退步，別只看平均。",
+    "**謹慎切 Subagent（中風險）**：只在探索雜訊大到值得隔離時才拆，並意識到每條邊界都是一次有損交接；能用單一迴圈加按需載入解決的就不要拆。",
+    "**最後才考慮丟棄歷史（高風險）**：只在 schema 能事先固定、相關性能在當下判斷、軌跡不是交付物的任務上使用，並保留一小段近期滾動歷史當安全網；關聯密集的短任務要特別小心，小模型也要先驗證。",
+    "**讓模型自己編輯 context（高風險）**：在預算緊、模型夠強時才有明顯效益；harness 仍要提供外部的 token 用量提醒，並把所有「模型可寫、之後讀回」的區域當成提示注入的攻擊面。"
+   ]
+  },
+  {
+   "id": "s10.b1",
+   "section": "s10",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L69"
+   ],
+   "text": "回頭看 Claude Code，它的每個零件單看都不新：Skills 是漸進式揭露，CLAUDE.md 是持久記憶，Compaction 是摘要，Subagent 是委派。它的威力在於**這些機制能自動彼此組合**：Skills 管住能力描述的體積，CLAUDE.md 讓專案知識不必跟著對話被壓縮，Subagent 隔開探索雜訊，Compaction 則當作最後一道防線。"
+  },
+  {
+   "id": "s10.b2",
+   "section": "s10",
+   "type": "paragraph",
+   "layer": "main",
+   "origin": "source",
+   "ledger": [
+    "L70"
+   ],
+   "text": "Context 管理沒有萬用按鈕：它的成本是「大小 × 剩餘輪數」，所以每塊內容進門前都值得先問一句「之後還要不要原文」；能留在模型之外的就別放進來，非壓不可時分清楚相關性與冗餘，丟棄歷史則是一場關於「當下能否判斷相關性」的賭注。再加上把穩定內容放前面、對每條 Subagent 邊界保持警覺，你的 Agent 就不必在第 30 輪才開始失憶。"
+  },
+  {
+   "id": "s10a.b1",
+   "section": "s10a",
+   "type": "table",
+   "layer": "support",
+   "origin": "source",
+   "ledger": [
+    "L71"
+   ],
+   "table_role": "synthesis",
+   "headers": [
+    "想深挖的主題",
+    "站內原文"
+   ],
+   "rows": [
+    [
+     "五選一決策表、KV Cache 位置成本、模型自主編輯的實驗與邊界",
+     "[Context Language Models](../../paper-intro/context-language-models/)"
+    ],
+    [
+     "用結構化狀態取代歷史、41 倍 token 差距與失效情境",
+     "[SKILL.state](../../paper-intro/skill-state/)"
+    ],
+    [
+     "無狀態複利帳單、Bash pipe 與 PTC 如何讓中間資料留在外部",
+     "[Is Bash All You Need?](../../paper-intro/is-bash-all-you-need/)"
+    ],
+    [
+     "Relevance 與 Redundancy 壓縮的差異、Skill 膨脹與壓縮保真度",
+     "[SkillZip](../../paper-intro/skillzip/)"
+    ],
+    [
+     "Skills、CLAUDE.md、Compaction、Subagent 如何組合",
+     "[Claude Code](../claude-code/)"
+    ],
+    [
+     "Subagent 邊界為什麼是有損交接",
+     "[Subagent Fold](../subagent-fold/)"
+    ]
+   ]
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "kind": "moved",
+   "ledger": "L04",
+   "why": "article.md 的「閱讀路線如下…」是列出各節的導覽段，與標題／TOC 重複（style.md §1），當作 nav 不渲染。",
+   "needs_human": false
+  },
+  {
+   "id": "D2",
+   "kind": "moved",
+   "ledger": "L18",
+   "why": "「接下來依風險由低到高…」導覽句改寫成一句說明排序理由的 bridge（s3b.b3），不再逐一列出後續章節。",
+   "needs_human": false
+  },
+  {
+   "id": "D3",
+   "kind": "moved",
+   "ledger": "L01",
+   "why": "來源行的站內連結由絕對網址 https://datasciocean.com/... 改成相對路徑（../../paper-intro/<slug>/、../<slug>/），讓 check_links.py 能驗證；延伸閱讀表同理。",
+   "needs_human": false
+  },
+  {
+   "id": "D4",
+   "kind": "folded",
+   "ledger": "L26",
+   "why": "PTC 的 Table 6 實測細數（2.0 個呼叫、97.6k/86.8k、45.4k/44.0k）收進折疊；主線保留 19 倍假想例與「中間資料留在外部」的結論。不是 caveat。",
+   "needs_human": false
+  },
+  {
+   "id": "D5",
+   "kind": "folded",
+   "ledger": "L39",
+   "why": "SKILL.state 對照組名詞對照收進折疊；主線表格已寫明 Stateful＝保留完整歷史。",
+   "needs_human": false
+  },
+  {
+   "id": "D6",
+   "kind": "folded",
+   "ledger": "L55",
+   "why": "86%／14% 的計算組成解釋收進折疊；主線保留 7.7 倍理論值與「理論值非實測」但書。",
+   "needs_human": false
+  }
+ ]
+}

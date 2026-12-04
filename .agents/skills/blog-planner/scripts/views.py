@@ -89,7 +89,10 @@ def flat_with_context(plan, changed):
         if i is None:
             continue
         keep.update({max(0, i - 1), i, min(len(order) - 1, i + 1)})
-    return [order[i] for i in sorted(keep)]
+    shown = [order[i] for i in sorted(keep)]
+    # A fold already prints its children; do not print a child again as a standalone neighbour.
+    inside = {c["id"] for b in shown if b.get("type") == "fold" for c in b.get("children", [])}
+    return [b for b in shown if b["id"] not in inside]
 
 
 def header(plan):
