@@ -143,7 +143,7 @@ other = "訂閱"
 other = "送出中…"
 
 [newsletterSuccess]
-other = "訂閱已送出！請到信箱收信並點擊確認連結。"
+other = "收到囉！如果這是你第一次訂閱，請到信箱收信並點擊確認連結。"
 
 [newsletterError]
 other = "送出時發生一點問題，請稍後再試一次。"
