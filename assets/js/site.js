@@ -784,4 +784,62 @@
       setTimeout(tick, 220);
     }
   }
+
+  // 15. Newsletter Subscription (Kit AJAX submit with native form fallback)
+  document.querySelectorAll('[data-newsletter-form]').forEach(form => {
+    const btn = form.querySelector('[data-newsletter-btn]');
+    const btnSpan = btn?.querySelector('span');
+    const input = form.querySelector('input[type="email"]');
+    const statusEl = form.querySelector('[data-newsletter-status]');
+    const origLabel = btnSpan?.textContent || '';
+
+    form.addEventListener('submit', async (e) => {
+      if (!window.fetch || !input || !input.value.trim()) return;
+      e.preventDefault();
+
+      if (btn) btn.disabled = true;
+      if (btnSpan && form.dataset.msgSubmitting) {
+        btnSpan.textContent = form.dataset.msgSubmitting;
+      }
+      if (statusEl) {
+        statusEl.hidden = true;
+        statusEl.className = 'newsletter-status';
+      }
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && (!data || data.status !== 'failed')) {
+          if (statusEl) {
+            statusEl.textContent = form.dataset.msgSuccess || 'Subscribed!';
+            statusEl.classList.add('is-success');
+            statusEl.hidden = false;
+          }
+          input.value = '';
+          playTone(659.25, 0.08, 'sine');
+        } else {
+          throw new Error('kit-rejected');
+        }
+      } catch (err) {
+        if (err && err.message === 'kit-rejected') {
+          if (statusEl) {
+            statusEl.textContent = form.dataset.msgError || 'Something went wrong.';
+            statusEl.classList.add('is-error');
+            statusEl.hidden = false;
+          }
+        } else {
+          // Network/CORS fallback: submit natively to Kit
+          form.submit();
+          return;
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+        if (btnSpan) btnSpan.textContent = origLabel;
+      }
+    });
+  });
 })();

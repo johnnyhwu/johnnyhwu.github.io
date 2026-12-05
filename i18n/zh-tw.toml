@@ -126,3 +126,30 @@ other = "放大檢視"
 
 [zoomReset]
 other = "還原大小"
+
+[newsletterTitle]
+other = "訂閱新文章通知"
+
+[newsletterDesc]
+other = "有新的 AI 論文筆記、技術文章或動畫影片上線時寄信通知你。不定期發送，隨時可退訂。"
+
+[newsletterPlaceholder]
+other = "輸入你的 Email"
+
+[newsletterButton]
+other = "訂閱"
+
+[newsletterSubmitting]
+other = "送出中…"
+
+[newsletterSuccess]
+other = "訂閱已送出！請到信箱收信並點擊確認連結。"
+
+[newsletterError]
+other = "送出時發生一點問題，請稍後再試一次。"
+
+[newsletterRssHint]
+other = "偏好 RSS 閱讀器？"
+
+[newsletterRssLink]
+other = "訂閱 RSS Feed"

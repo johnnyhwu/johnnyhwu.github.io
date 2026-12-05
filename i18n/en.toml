@@ -126,3 +126,30 @@ other = "Zoom in"
 
 [zoomReset]
 other = "Reset zoom"
+
+[newsletterTitle]
+other = "Get notified when new posts drop"
+
+[newsletterDesc]
+other = "Occasional emails when I publish a new AI paper breakdown, deep dive, or video. No spam, unsubscribe anytime."
+
+[newsletterPlaceholder]
+other = "you@example.com"
+
+[newsletterButton]
+other = "Subscribe"
+
+[newsletterSubmitting]
+other = "Subscribing..."
+
+[newsletterSuccess]
+other = "Almost done! Check your inbox to confirm your subscription."
+
+[newsletterError]
+other = "Something went wrong. Please try again in a moment."
+
+[newsletterRssHint]
+other = "Prefer an RSS reader?"
+
+[newsletterRssLink]
+other = "Subscribe via RSS"

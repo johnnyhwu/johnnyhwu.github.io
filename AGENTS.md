@@ -131,6 +131,18 @@ Then:
   - Every post front matter MUST include `url: "<section>/:contentbasename"` so URLs resolve at `/<section>/<slug>/` (not `/posts/<section>/<slug>/`).
   - Technical SEO & AdSense live in `layouts/_partials/seo.html`, `layouts/robots.txt`, `layouts/baseof.html`, `content/privacy/`, and `config/_default/params.toml` (`[adsense]` + `[metrics]`). Taxonomy/term/offline pages carry `noindex, follow`; bilingual posts emit reciprocal `hreflang` + `x-default`, `BlogPosting` + `BreadcrumbList` JSON-LD. Historical GSC view baselines live in `data/gsc_hits.json` (updated via `scripts/import_gsc_hits.py` or GSC API).
 
+### External Services & Integrations
+
+Keep `content/privacy/index.*.md` in sync whenever adding or changing external services below (never commit secrets or API keys):
+
+| Service | Purpose | Config / Code Location |
+|---|---|---|
+| **Cloudflare Workers + D1** | Cookie-free cross-visitor article hit & heart counters | `cloudflare-worker/` (`metrics-worker.js`, `schema.sql`, `wrangler.toml`) + `config/_default/params.toml` (`[metrics]`) |
+| **Kit** (`kit.com`) | Bilingual email newsletter subscription (separate `zh-TW` and `en` forms, double opt-in, AJAX submit with native fallback) | `config/_default/params.zh-tw.toml` & `params.en.toml` (`[newsletter]`), `layouts/_partials/newsletter-card.html`, `assets/js/site.js` |
+| **Google AdSense** | Display ads | `config/_default/params.toml` (`[adsense]`), `static/ads.txt`, `layouts/baseof.html` |
+| **Google Search Console (GSC)** | SEO performance tracking & historical view baselines | `.agents/plugins/gsc/mcp_config.json`, `seo/`, `data/gsc_hits.json` |
+| **Buy Me a Coffee** | Optional article-bottom sponsor link | `config/_default/params.zh-tw.toml` & `params.en.toml` (`[sponsor]`), `layouts/posts/single.html` |
+
 ### The three buckets, and which one you want
 
 Topic directories live **two** levels down under `done/`, one under
