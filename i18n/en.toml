@@ -143,7 +143,7 @@ other = "Subscribe"
 other = "Subscribing..."
 
 [newsletterSuccess]
-other = "Almost done! Check your inbox to confirm your subscription."
+other = "Got it! If this is your first time subscribing, check your inbox to confirm."
 
 [newsletterError]
 other = "Something went wrong. Please try again in a moment."
