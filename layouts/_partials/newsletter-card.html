@@ -3,7 +3,9 @@
 <section class="newsletter-card" id="newsletter" aria-label="{{ T "newsletterTitle" }}">
   <div class="newsletter-copy">
     <div class="newsletter-heading">
-      <svg class="newsletter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      <span class="newsletter-badge-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      </span>
       <h3>{{ T "newsletterTitle" }}</h3>
     </div>
     <p class="newsletter-desc">{{ T "newsletterDesc" }}</p>
@@ -20,22 +22,28 @@
     data-msg-success="{{ T "newsletterSuccess" }}"
     data-msg-error="{{ T "newsletterError" }}"
   >
-    <div class="newsletter-input-row">
-      <input
-        class="newsletter-input"
-        type="email"
-        name="email_address"
-        autocomplete="email"
-        placeholder="{{ T "newsletterPlaceholder" }}"
-        aria-label="{{ T "newsletterPlaceholder" }}"
-        required
-      >
+    <div class="newsletter-input-group">
+      <label class="newsletter-field">
+        <svg class="newsletter-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <input
+          class="newsletter-input"
+          type="email"
+          name="email_address"
+          autocomplete="email"
+          inputmode="email"
+          placeholder="{{ T "newsletterPlaceholder" }}"
+          aria-label="{{ T "newsletterPlaceholder" }}"
+          required
+        >
+      </label>
       <button type="submit" class="newsletter-submit" data-newsletter-btn>
         <span>{{ T "newsletterButton" }}</span>
+        <svg class="newsletter-submit-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </button>
     </div>
     <p class="newsletter-status" data-newsletter-status role="status" aria-live="polite" hidden></p>
     <div class="newsletter-meta">
+      <svg class="newsletter-rss-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.2" fill="currentColor"/></svg>
       <span>{{ T "newsletterRssHint" }}</span>
       <a href="{{ "index.xml" | relLangURL }}" target="_blank" rel="noopener noreferrer">{{ T "newsletterRssLink" }}</a>
     </div>
