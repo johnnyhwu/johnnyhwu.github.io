@@ -186,5 +186,11 @@
   </section>
   {{- end }}
   {{- end }}
+
+  {{- if eq $paginator.PageNumber 1 }}
+  <div class="home-newsletter-wrap">
+    {{- partial "newsletter-card.html" . -}}
+  </div>
+  {{- end }}
 </div>
 {{ end }}

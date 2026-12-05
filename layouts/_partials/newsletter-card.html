@@ -1,0 +1,44 @@
+{{- $nl := .Site.Params.newsletter -}}
+{{- if and $nl.enable $nl.formId }}
+<section class="newsletter-card" id="newsletter" aria-label="{{ T "newsletterTitle" }}">
+  <div class="newsletter-copy">
+    <div class="newsletter-heading">
+      <svg class="newsletter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      <h3>{{ T "newsletterTitle" }}</h3>
+    </div>
+    <p class="newsletter-desc">{{ T "newsletterDesc" }}</p>
+  </div>
+
+  <form
+    class="newsletter-form"
+    action="https://app.kit.com/forms/{{ $nl.formId }}/subscriptions"
+    method="post"
+    data-newsletter-form
+    data-sv-form="{{ $nl.formId }}"
+    {{- with $nl.uid }} data-uid="{{ . }}"{{- end }}
+    data-msg-submitting="{{ T "newsletterSubmitting" }}"
+    data-msg-success="{{ T "newsletterSuccess" }}"
+    data-msg-error="{{ T "newsletterError" }}"
+  >
+    <div class="newsletter-input-row">
+      <input
+        class="newsletter-input"
+        type="email"
+        name="email_address"
+        autocomplete="email"
+        placeholder="{{ T "newsletterPlaceholder" }}"
+        aria-label="{{ T "newsletterPlaceholder" }}"
+        required
+      >
+      <button type="submit" class="newsletter-submit" data-newsletter-btn>
+        <span>{{ T "newsletterButton" }}</span>
+      </button>
+    </div>
+    <p class="newsletter-status" data-newsletter-status role="status" aria-live="polite" hidden></p>
+    <div class="newsletter-meta">
+      <span>{{ T "newsletterRssHint" }}</span>
+      <a href="{{ "index.xml" | relLangURL }}" target="_blank" rel="noopener noreferrer">{{ T "newsletterRssLink" }}</a>
+    </div>
+  </form>
+</section>
+{{- end }}

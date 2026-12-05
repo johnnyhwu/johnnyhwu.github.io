@@ -192,6 +192,8 @@
         </div>
       </div>
 
+      {{- partial "newsletter-card.html" . -}}
+
       {{- if and .Site.Params.sponsor.enable .Site.Params.sponsor.link }}
       <div class="sponsor-card">
         <p>{{ .Site.Params.sponsor.bio }}</p>
