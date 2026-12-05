@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS metrics (
+  slug TEXT PRIMARY KEY,
+  hits INTEGER NOT NULL DEFAULT 0,
+  likes INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

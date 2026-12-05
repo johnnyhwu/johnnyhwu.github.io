@@ -1,0 +1,11 @@
+name = "datasciocean-metrics"
+main = "metrics-worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://datasciocean.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "datasciocean-metrics-db"
+database_id = "a436af68-5df7-4cbe-a7d0-611f6b1200e4"
