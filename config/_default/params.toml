@@ -567,10 +567,10 @@ bundle = false
   [caches.images]
     dir = ':cacheDir/images'
 
-# Pluggable Cloudflare Workers + KV endpoint for cross-visitor hit & heart counters.
+# Cloudflare Workers + D1 endpoint for cross-visitor hit & heart counters.
 # See cloudflare-worker/metrics-worker.js. Leave empty to run locally via localStorage.
 [metrics]
-  endpoint = ""
+  endpoint = "https://datasciocean-metrics.datasciocean.workers.dev"
 
 # Google AdSense publisher ID (matches static/ads.txt). Leave empty to disable.
 [adsense]

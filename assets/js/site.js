@@ -397,7 +397,7 @@
     lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
   }
 
-  // 10. Sparkle Heart + Hit Counter (supports historical GSC base hits + live KV)
+  // 10. Sparkle Heart + Hit Counter (supports historical GSC base hits + live D1 Worker)
   const metricsSlug = document.body.getAttribute('data-metrics-slug');
   const baseHits = parseInt(document.body.getAttribute('data-base-hits') || '0', 10) || 0;
   const metricsApi = (window.DSO_CONFIG && window.DSO_CONFIG.metricsEndpoint) || '';
@@ -407,16 +407,21 @@
   if (metricsSlug && (heartBtns.length > 0 || hitEls.length > 0)) {
     const likeKey = 'dso-likes:' + metricsSlug;
     const hitKey = 'dso-hits:' + metricsSlug;
+    const sessionHitKey = 'dso-hit-sent:' + metricsSlug;
     let userLikes = 0;
     let totalLikes = 0;
-    let totalHits = baseHits + 1;
+    let totalHits = baseHits;
 
     try {
       userLikes = parseInt(localStorage.getItem(likeKey) || '0', 10) || 0;
       totalLikes = userLikes;
-      const localHits = (parseInt(localStorage.getItem(hitKey) || '0', 10) || 0) + 1;
-      localStorage.setItem(hitKey, String(localHits));
-      totalHits = baseHits + localHits;
+      if (!metricsApi) {
+        const localHits = (parseInt(localStorage.getItem(hitKey) || '0', 10) || 0) + 1;
+        localStorage.setItem(hitKey, String(localHits));
+        totalHits = baseHits + localHits;
+      } else {
+        totalHits = baseHits + 1;
+      }
     } catch (e) {}
 
     const renderMetrics = () => {
@@ -438,15 +443,60 @@
     renderMetrics();
 
     if (metricsApi) {
-      fetch(`${metricsApi.replace(/\/$/, '')}/hit?slug=${encodeURIComponent(metricsSlug)}`, { method: 'POST' })
+      const apiBase = metricsApi.replace(/\/$/, '');
+      let alreadyCounted = false;
+      try { alreadyCounted = sessionStorage.getItem(sessionHitKey) === '1'; } catch (e) {}
+
+      const hitUrl = alreadyCounted
+        ? `${apiBase}/metrics?slug=${encodeURIComponent(metricsSlug)}`
+        : `${apiBase}/hit?slug=${encodeURIComponent(metricsSlug)}`;
+      const hitOpts = alreadyCounted ? { method: 'GET' } : { method: 'POST' };
+
+      fetch(hitUrl, hitOpts)
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (!data) return;
+          if (!alreadyCounted) {
+            try { sessionStorage.setItem(sessionHitKey, '1'); } catch (e) {}
+          }
           if (typeof data.hits === 'number') totalHits = baseHits + data.hits;
           if (typeof data.likes === 'number') totalLikes = Math.max(data.likes, userLikes);
           renderMetrics();
         })
         .catch(() => {});
+    }
+
+    let pendingLikes = 0;
+    let likeFlushTimer = null;
+
+    const flushLikes = (useKeepalive = false) => {
+      if (!metricsApi || pendingLikes <= 0) return;
+      const delta = pendingLikes;
+      pendingLikes = 0;
+      if (likeFlushTimer) {
+        clearTimeout(likeFlushTimer);
+        likeFlushTimer = null;
+      }
+      const apiBase = metricsApi.replace(/\/$/, '');
+      const url = `${apiBase}/like?slug=${encodeURIComponent(metricsSlug)}&delta=${delta}`;
+      fetch(url, { method: 'POST', keepalive: useKeepalive })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && typeof data.likes === 'number') {
+            totalLikes = Math.max(totalLikes, data.likes);
+            renderMetrics();
+          }
+        })
+        .catch(() => {
+          pendingLikes += delta;
+        });
+    };
+
+    if (metricsApi) {
+      window.addEventListener('pagehide', () => flushLikes(true));
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushLikes(true);
+      });
     }
 
     const spawnParticles = (btn, count) => {
@@ -486,15 +536,13 @@
         setTimeout(() => btn.classList.remove('pop'), 180);
 
         if (metricsApi) {
-          fetch(`${metricsApi.replace(/\/$/, '')}/like?slug=${encodeURIComponent(metricsSlug)}`, { method: 'POST' })
-            .then((r) => (r.ok ? r.json() : null))
-            .then((data) => {
-              if (data && typeof data.likes === 'number') {
-                totalLikes = Math.max(totalLikes, data.likes);
-                renderMetrics();
-              }
-            })
-            .catch(() => {});
+          pendingLikes += 1;
+          if (likeFlushTimer) clearTimeout(likeFlushTimer);
+          if (userLikes >= MAX_USER_LIKES) {
+            flushLikes(false);
+          } else {
+            likeFlushTimer = setTimeout(() => flushLikes(false), 600);
+          }
         }
       });
     });
