@@ -6,9 +6,9 @@ verify_post.py sees the markdown, so it can tell that a link is there but not th
 This script reads the hugo build output instead and resolves every same-site <a href> and
 <img src> inside each post's article body against the files that were actually built.
 
-Usage (after `hugo.sh ... -d .tools/public`):
-  python3 .agents/skills/hugo-publisher/scripts/check_links.py .tools/public            # whole site
-  python3 .agents/skills/hugo-publisher/scripts/check_links.py .tools/public <section>/<slug>
+Usage (after `scripts/hugo.sh ... -d public`):
+  python3 scripts/check_links.py public            # whole site
+  python3 scripts/check_links.py public <section>/<slug>
 
 Exit 0: no broken links. Exit 1: broken links listed. Exit 2: the build directory is missing.
 """
