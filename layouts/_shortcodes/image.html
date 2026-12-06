@@ -17,11 +17,31 @@
   {{- $caption = .Get 2 | default "" -}}
 {{- end -}}
 {{- $resolved := $src -}}
-{{- with .Page.Resources.GetMatch $src -}}
+{{- $res := .Page.Resources.GetMatch $src -}}
+{{- $webp := "" -}}
+{{- $natW := 0 -}}
+{{- $natH := 0 -}}
+{{- with $res -}}
   {{- $resolved = .RelPermalink -}}
+  {{- $sub := .MediaType.SubType -}}
+  {{- if or (eq $sub "png") (eq $sub "jpeg") (eq $sub "jpg") -}}
+    {{- $webp = .Process "webp q85" -}}
+    {{- $natW = .Width -}}
+    {{- $natH = .Height -}}
+  {{- else if or (eq $sub "webp") (eq $sub "gif") -}}
+    {{- $natW = .Width -}}
+    {{- $natH = .Height -}}
+  {{- end -}}
 {{- end -}}
 <figure class="dso-figure">
-  <img src="{{ $resolved }}" alt="{{ $alt | default ($caption | plainify) }}"{{ with $title }} title="{{ . }}"{{ end }}{{ with $width }} style="max-width: {{ . }}; width: 100%;"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} loading="lazy" decoding="async">
+  {{- if $webp }}
+  <picture>
+    <source srcset="{{ $webp.RelPermalink }}" type="image/webp">
+    <img src="{{ $resolved }}" alt="{{ $alt | default ($caption | plainify) }}"{{ with $title }} title="{{ . }}"{{ end }}{{ if gt $natW 0 }} width="{{ $natW }}"{{ end }}{{ if $height }} height="{{ $height }}"{{ else if gt $natH 0 }} height="{{ $natH }}"{{ end }}{{ with $width }} style="max-width: {{ . }}; width: 100%;"{{ end }} loading="lazy" decoding="async">
+  </picture>
+  {{- else }}
+  <img src="{{ $resolved }}" alt="{{ $alt | default ($caption | plainify) }}"{{ with $title }} title="{{ . }}"{{ end }}{{ if gt $natW 0 }} width="{{ $natW }}"{{ end }}{{ if $height }} height="{{ $height }}"{{ else if gt $natH 0 }} height="{{ $natH }}"{{ end }}{{ with $width }} style="max-width: {{ . }}; width: 100%;"{{ end }} loading="lazy" decoding="async">
+  {{- end }}
   {{- with $caption }}
   <figcaption>{{ . | $.Page.RenderString }}</figcaption>
   {{- end }}

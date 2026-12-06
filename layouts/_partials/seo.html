@@ -1,12 +1,29 @@
 {{- $title := cond .IsHome .Site.Title (printf "%s | %s" .Title .Site.Title) -}}
 {{- $desc := .Description | default .Summary | default .Site.Params.description | plainify | truncate 160 -}}
 {{- $ogImg := "" -}}
+{{- $ogImgW := 0 -}}
+{{- $ogImgH := 0 -}}
+{{- $langCode := lower .Site.Language.Lang -}}
+{{- $ogCandidates := slice -}}
+{{- with .Params.ogImage -}}
+  {{- $ogCandidates = $ogCandidates | append . -}}
+{{- end -}}
+{{- $ogCandidates = $ogCandidates | append (printf "og-%s.png" $langCode) "og.png" -}}
 {{- with .Params.featuredImage -}}
-  {{- with $.Resources.GetMatch . -}}
-    {{- $ogImg = .Permalink -}}
-  {{- else -}}
-    {{- if or (strings.HasPrefix . "/") (strings.HasPrefix . "http") -}}
-      {{- $ogImg = . | absURL -}}
+  {{- $ogCandidates = $ogCandidates | append . -}}
+{{- end -}}
+{{- range $cand := $ogCandidates -}}
+  {{- if not $ogImg -}}
+    {{- with $.Resources.GetMatch $cand -}}
+      {{- $ogImg = .Permalink -}}
+      {{- if or (eq .MediaType.SubType "png") (eq .MediaType.SubType "jpeg") (eq .MediaType.SubType "jpg") (eq .MediaType.SubType "webp") -}}
+        {{- $ogImgW = .Width -}}
+        {{- $ogImgH = .Height -}}
+      {{- end -}}
+    {{- else -}}
+      {{- if or (strings.HasPrefix $cand "/") (strings.HasPrefix $cand "http") -}}
+        {{- $ogImg = $cand | absURL -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -52,6 +69,10 @@
 <meta property="og:site_name" content="{{ .Site.Title }}">
 <meta property="og:locale" content="{{ .Site.Language.Params.locale | default .Site.Language.Lang }}">
 <meta property="og:image" content="{{ $ogImg }}">
+{{- if and (gt $ogImgW 0) (gt $ogImgH 0) }}
+<meta property="og:image:width" content="{{ $ogImgW }}">
+<meta property="og:image:height" content="{{ $ogImgH }}">
+{{- end }}
 {{- if .IsPage }}
   {{- with .PublishDate }}<meta property="article:published_time" content="{{ .Format "2006-01-02T15:04:05Z07:00" }}">{{ end }}
   {{- with .Lastmod }}<meta property="article:modified_time" content="{{ .Format "2006-01-02T15:04:05Z07:00" }}">{{ end }}
