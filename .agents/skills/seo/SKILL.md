@@ -103,6 +103,8 @@ opened only when the user asks. Rules:
 
 ## Site-wide analysis (monthly `site` rows, or when asked)
 
+> Scope boundary: this section maintains single-site `seo/plan.md` queues (G1/G2) and movers checks. Cross-platform funnel reporting (Blog + YouTube + Social + UTM) and 70/30 topic/refresh dispatching are owned by the root `analytics` skill.
+
 A monthly row is not finished with a report. It ends with **actions**, because measuring without acting
 is what this process did in its first month (`seo/reports/2026-11-21-process-reflection.md`):
 
@@ -128,6 +130,33 @@ vs the 28 before, on `sc-domain:datasciocean.com`. List pages whose clicks fell 
 whether the position moved too (same position with fewer clicks is a SERP or demand change, not
 ours). Add a `post` row for any mover not already in `followups.md`; do not change a page from this
 check alone.
+
+## Blog Refresher (refreshing high-potential existing posts)
+
+Use this workflow for the **30% refresh quota** (dispatched by root `analytics` skill or triggered when a post shows strong impressions with room to climb). Pushing a post from position #10 to #2 often beats writing 5 new posts.
+
+### 1. Candidate selection & exclusion
+- **Eligible**: last 28–90 days in GSC with **position 5–15** OR (**impressions > 100** and **CTR < 2%**), prioritizing Taiwan (`zh-tw`) high-demand queries first.
+- **Exclude**: head queries already diagnosed as SERP-structure-bound (e.g. `seo/plan.md` A2 such as generic `dpo` / `computer architecture` where AI Overview or video packs cap CTR regardless of title) and posts already refreshed within the last 56 days.
+
+### 2. SERP & content gap analysis
+- Pull the post's top GSC queries (last 90 days) and run `scripts/suggest.py --expand` on its core concept (both `zh` and `--lang en`).
+- Identify concrete gaps readers are searching for that the current post misses or under-covers:
+  - Missing comparisons (`X vs Y`, e.g., `DPO vs PPO`, `GRPO vs DPO`)
+  - Missing plain-language FAQ / troubleshooting questions
+  - Outdated year references, benchmarks, or tooling examples (e.g., TRL / framework snippets)
+  - Weak or buried direct answer for definitional queries
+
+### 3. Targeted structural & CTR upgrade (both `index.zh-tw.md` and `index.en.md`)
+- **Title & description**: front-load the primary search term and distinguishing comparison/benefit; keep English titles ≤ 52 chars (`seo-title-optimization` discipline). Avoid clickbait; keep caveats on the first screen.
+- **GEO / AI Overview readiness**: under every major definitional or comparison H2, open with a self-contained **40–60 word BLUF direct answer**, and use native HTML/Markdown `<table>` for multi-option comparisons so both Google and AI search engines can extract cleanly.
+- **Internal links & cluster sync**: run `scripts/link_graph.py`, ensure the post is registered in `data/clusters.yaml`, and add contextual links to newer related posts.
+- **Freshness signal**: bump `lastmod` in both `index.zh-tw.md` and `index.en.md` (merging to `main` automatically triggers `scripts/notify_indexnow.py`). Keep URL (`url:`) unchanged to preserve existing backlinks and rankings.
+
+### 4. Verify, PR & measurement window
+- Run `scripts/check_post_quality.py`, `scripts/check_links.py`, and local Hugo build (`-d public` in worktree) before opening a dedicated PR (`feat/refresh-<slug>`).
+- Record the exact before/after changes and hypothesis in `seo/log.md`, and add a `+21d` and `+56d` row to `seo/followups.md`.
+- Do not judge the refresh on fewer than ~60 cumulative clicks; extend the measurement window instead.
 
 ## Technical SEO & AdSense Invariants (Custom Theme)
 

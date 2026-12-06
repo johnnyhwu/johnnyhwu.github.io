@@ -1,14 +1,19 @@
 /**
- * DataSci Ocean — Lightweight Hit & Heart Counter (Cloudflare Workers + D1)
+ * DataSci Ocean — Lightweight Hit, Heart & UTM Attribution Counter (Cloudflare Workers + D1)
  * Free tier: 100,000 D1 row writes/day, 5,000,000 reads/day. Zero cookies, zero PII.
  *
  * Routes:
  *   GET  /metrics?slug=<slug>           -> Read current { slug, hits, likes } without incrementing
- *   POST /hit?slug=<slug>               -> Atomically increment hits by 1
+ *   GET  /utm-summary?days=28           -> Read aggregated UTM referral counts (1..365 days)
+ *   POST /hit?slug=<slug>[&utm_*=...]   -> Atomically increment hits by 1 (+ utm_hits when utm_source present)
  *   POST /like?slug=<slug>&delta=<1-16> -> Atomically increment likes by delta (default 1, max 16)
  */
 
 const MAX_LIKE_DELTA = 16;
+
+function sanitizeUtm(value, maxLen = 64) {
+  return (value || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, maxLen);
+}
 
 function isAllowedOrigin(origin, allowedOrigin) {
   if (!origin) return false;
@@ -44,6 +49,62 @@ export default {
       return new Response(JSON.stringify({ error: 'forbidden origin' }), { status: 403, headers });
     }
 
+    if (request.method === 'GET' && url.pathname.endsWith('/utm-summary')) {
+      const parsedDays = parseInt(url.searchParams.get('days') || '28', 10);
+      const days = Number.isFinite(parsedDays) ? Math.min(365, Math.max(1, parsedDays)) : 28;
+      const sinceExpr = `-${days} days`;
+      try {
+        const [totalRow, bySource, byCampaign, bySlug] = await Promise.all([
+          env.DB.prepare(
+            `SELECT COALESCE(SUM(hits), 0) AS total_hits
+             FROM utm_hits
+             WHERE day >= date('now', ?1)`
+          ).bind(sinceExpr).first(),
+          env.DB.prepare(
+            `SELECT utm_source, utm_medium, SUM(hits) AS hits
+             FROM utm_hits
+             WHERE day >= date('now', ?1)
+             GROUP BY utm_source, utm_medium
+             ORDER BY hits DESC
+             LIMIT 50`
+          ).bind(sinceExpr).all(),
+          env.DB.prepare(
+            `SELECT utm_source, utm_medium, utm_campaign, SUM(hits) AS hits
+             FROM utm_hits
+             WHERE day >= date('now', ?1)
+             GROUP BY utm_source, utm_medium, utm_campaign
+             ORDER BY hits DESC
+             LIMIT 50`
+          ).bind(sinceExpr).all(),
+          env.DB.prepare(
+            `SELECT slug, utm_source, SUM(hits) AS hits
+             FROM utm_hits
+             WHERE day >= date('now', ?1)
+             GROUP BY slug, utm_source
+             ORDER BY hits DESC
+             LIMIT 50`
+          ).bind(sinceExpr).all(),
+        ]);
+
+        return new Response(
+          JSON.stringify({
+            window_days: days,
+            generated_at: new Date().toISOString(),
+            total_utm_hits: totalRow?.total_hits ?? 0,
+            by_source: bySource?.results ?? [],
+            by_campaign: byCampaign?.results ?? [],
+            by_slug: bySlug?.results ?? [],
+          }),
+          { status: 200, headers }
+        );
+      } catch (err) {
+        return new Response(
+          JSON.stringify({ error: 'database error' }),
+          { status: 500, headers }
+        );
+      }
+    }
+
     const slug = (url.searchParams.get('slug') || '').replace(/[^a-zA-Z0-9/_-]/g, '').slice(0, 140);
     if (!slug) {
       return new Response(JSON.stringify({ error: 'missing slug' }), { status: 400, headers });
@@ -61,6 +122,26 @@ export default {
         )
           .bind(slug)
           .first();
+
+        const utmSource = sanitizeUtm(url.searchParams.get('utm_source'), 48);
+        if (utmSource) {
+          const utmMedium = sanitizeUtm(url.searchParams.get('utm_medium'), 48);
+          const utmCampaign = sanitizeUtm(url.searchParams.get('utm_campaign'), 80);
+          const utmContent = sanitizeUtm(url.searchParams.get('utm_content'), 64);
+          try {
+            await env.DB.prepare(
+              `INSERT INTO utm_hits (day, slug, utm_source, utm_medium, utm_campaign, utm_content, hits, updated_at)
+               VALUES (date('now'), ?1, ?2, ?3, ?4, ?5, 1, datetime('now'))
+               ON CONFLICT(day, slug, utm_source, utm_medium, utm_campaign, utm_content) DO UPDATE SET
+                 hits = hits + 1,
+                 updated_at = datetime('now')`
+            )
+              .bind(slug, utmSource, utmMedium, utmCampaign, utmContent)
+              .run();
+          } catch (_) {
+            // Keep /hit resilient even if utm_hits migration has not run yet
+          }
+        }
 
         return new Response(
           JSON.stringify({ slug, hits: row?.hits ?? 1, likes: row?.likes ?? 0 }),
