@@ -1,0 +1,26 @@
+{{- $dest := .Destination -}}
+{{- $alt := .Text | plainify -}}
+{{- $title := .Title -}}
+{{- $res := "" -}}
+{{- if not (or (strings.HasPrefix $dest "http://") (strings.HasPrefix $dest "https://") (strings.HasPrefix $dest "/")) -}}
+  {{- $res = .Page.Resources.GetMatch $dest -}}
+{{- end -}}
+
+{{- if $res -}}
+  {{- $sub := $res.MediaType.SubType -}}
+  {{- $isRaster := or (eq $sub "png") (eq $sub "jpeg") (eq $sub "jpg") -}}
+  {{- $hasDims := or $isRaster (eq $sub "webp") (eq $sub "gif") -}}
+  {{- if $isRaster -}}
+    {{- $webp := $res.Process "webp q85" -}}
+<picture>
+  <source srcset="{{ $webp.RelPermalink }}" type="image/webp">
+  <img src="{{ $res.RelPermalink }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} width="{{ $res.Width }}" height="{{ $res.Height }}" loading="lazy" decoding="async">
+</picture>
+  {{- else if $hasDims -}}
+<img src="{{ $res.RelPermalink }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} width="{{ $res.Width }}" height="{{ $res.Height }}" loading="lazy" decoding="async">
+  {{- else -}}
+<img src="{{ $res.RelPermalink }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+  {{- end -}}
+{{- else -}}
+<img src="{{ $dest | safeURL }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+{{- end -}}

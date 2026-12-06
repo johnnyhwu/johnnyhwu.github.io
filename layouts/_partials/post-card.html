@@ -1,7 +1,9 @@
 {{- $cover := "" -}}
+{{- $coverRes := "" -}}
 {{- with .Params.featuredImagePreview | default .Params.featuredImage -}}
   {{- with $.Resources.GetMatch . -}}
     {{- $cover = .RelPermalink -}}
+    {{- $coverRes = . -}}
   {{- else -}}
     {{- if or (strings.HasPrefix . "/") (strings.HasPrefix . "http") -}}
       {{- $cover = . -}}
@@ -11,12 +13,26 @@
 {{- if not $cover -}}
   {{- with .Resources.GetMatch "featured-image*" -}}
     {{- $cover = .RelPermalink -}}
+    {{- $coverRes = . -}}
   {{- end -}}
 {{- end -}}
 
 <article class="post-card">
   <a class="post-card-cover" href="{{ .RelPermalink }}">
-    {{- if $cover }}
+    {{- if and $coverRes (or (eq $coverRes.MediaType.SubType "png") (eq $coverRes.MediaType.SubType "jpeg") (eq $coverRes.MediaType.SubType "jpg")) }}
+      {{- $thumb := $coverRes -}}
+      {{- if gt $coverRes.Width 800 -}}
+        {{- $thumb = $coverRes.Resize "800x webp q82" -}}
+      {{- else -}}
+        {{- $thumb = $coverRes.Process "webp q82" -}}
+      {{- end -}}
+      <picture>
+        <source srcset="{{ $thumb.RelPermalink }}" type="image/webp">
+        <img src="{{ $cover }}" alt="{{ .Title }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" loading="lazy" decoding="async">
+      </picture>
+    {{- else if and $coverRes (or (eq $coverRes.MediaType.SubType "webp") (eq $coverRes.MediaType.SubType "gif")) }}
+      <img src="{{ $cover }}" alt="{{ .Title }}" width="{{ $coverRes.Width }}" height="{{ $coverRes.Height }}" loading="lazy" decoding="async">
+    {{- else if $cover }}
       <img src="{{ $cover }}" alt="{{ .Title }}" loading="lazy" decoding="async">
     {{- else }}
       <div class="post-card-cover-placeholder">{{ .Title }}</div>

@@ -6,9 +6,11 @@
 {{- end -}}
 {{- $showHits := or (gt $baseHits 0) (ne (.Site.Params.metrics.endpoint | default "") "") -}}
 {{- $cover := "" -}}
+{{- $coverRes := "" -}}
 {{- with .Params.featuredImage -}}
   {{- with $.Resources.GetMatch . -}}
     {{- $cover = .RelPermalink -}}
+    {{- $coverRes = . -}}
   {{- else -}}
     {{- if or (strings.HasPrefix . "/") (strings.HasPrefix . "http") -}}
       {{- $cover = . -}}
@@ -128,7 +130,17 @@
 
     {{- if $cover }}
     <div class="article-featured-img">
-      <img src="{{ $cover }}" alt="{{ .Title }}" decoding="async">
+      {{- if and $coverRes (or (eq $coverRes.MediaType.SubType "png") (eq $coverRes.MediaType.SubType "jpeg") (eq $coverRes.MediaType.SubType "jpg")) }}
+        {{- $coverWebp := $coverRes.Process "webp q85" -}}
+        <picture>
+          <source srcset="{{ $coverWebp.RelPermalink }}" type="image/webp">
+          <img src="{{ $cover }}" alt="{{ .Title }}" width="{{ $coverRes.Width }}" height="{{ $coverRes.Height }}" fetchpriority="high" decoding="async">
+        </picture>
+      {{- else if and $coverRes (or (eq $coverRes.MediaType.SubType "webp") (eq $coverRes.MediaType.SubType "gif")) }}
+        <img src="{{ $cover }}" alt="{{ .Title }}" width="{{ $coverRes.Width }}" height="{{ $coverRes.Height }}" fetchpriority="high" decoding="async">
+      {{- else }}
+        <img src="{{ $cover }}" alt="{{ .Title }}" fetchpriority="high" decoding="async">
+      {{- end }}
     </div>
     {{- end }}
   </div>
