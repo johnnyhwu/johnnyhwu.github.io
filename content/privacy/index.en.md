@@ -1,7 +1,7 @@
 ---
 title: "Privacy Policy"
 date: 2026-12-03
-lastmod: 2026-12-05
+lastmod: 2026-12-06
 draft: false
 description: "Privacy and Cookie policy for DataSci Ocean, including Kit newsletter subscriptions and Google AdSense disclosures."
 ---
@@ -10,7 +10,7 @@ This Privacy Policy explains how **DataSci Ocean** (`https://datasciocean.com`) 
 
 ## 1. Information We Collect
 
-DataSci Ocean is a static technical blog. We do not offer user accounts and do not ask for your name, phone number, or postal address. Local browser storage (`localStorage`) is used only to remember your interface preferences such as light/dark theme, sound toggle, and article likes, alongside a cookie-free counter for aggregate article views and likes.
+DataSci Ocean is a static technical blog. We do not offer user accounts and do not ask for your name, phone number, or postal address. Local browser storage (`localStorage`) is used only to remember your interface preferences such as light/dark theme, sound toggle, and article likes, alongside a cookie-free, PII-free counter for aggregate article views, likes, and anonymous referral parameter (UTM) counts.
 
 ## 2. Newsletter Subscriptions (Kit)
 

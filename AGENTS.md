@@ -17,7 +17,7 @@
 | 路徑 | 職責 |
 |---|---|
 | `.agents/skills/publish-post/` | **唯一官方發文 Skill**：統一處理論文互動文、AI 觀念文、跨論文綜述文（`synthesis: true`）、Python 教學與時事文 |
-| `.agents/skills/seo/` | 發文前關鍵字／slug 檢查、發文後 `seo/followups.md` 追蹤、`scripts/suggest.py` 與 `scripts/link_graph.py` |
+| `.agents/skills/seo/` | 發文前關鍵字／slug 檢查、發文後 `seo/followups.md` 追蹤、潛力舊文翻新（Blog Refresher）流程、`scripts/suggest.py` 與 `scripts/link_graph.py` |
 | `.agents/plugins/gsc/` | Google Search Console MCP（Service Account 或 OAuth） |
 | `.agents/hooks.json` | `SessionStart` 執行 `due.py` 提示到期 SEO 追蹤項目 |
 | `scripts/hugo.sh` & `scripts/node.sh` | 專案本地 Hugo (`0.164.0`) 與 Node 22 + Playwright/Chromium 啟動器（全安裝於 `.tools/`） |
@@ -54,7 +54,7 @@
 ### 外部服務（變更時同步更新 `content/privacy/index.*.md`）
 | 服務 | 用途 | 設定位置 |
 |---|---|---|
-| Cloudflare Workers + D1 | 無 Cookie 瀏覽與愛心計數器 | `cloudflare-worker/`、`config/_default/params.toml` (`[metrics]`) |
+| Cloudflare Workers + D1 | 無 Cookie 瀏覽、愛心與 UTM 跨管道導流彙整計數（`POST /hit`、`GET /utm-summary`） | `cloudflare-worker/`、`config/_default/params.toml` (`[metrics]`) |
 | Kit (`kit.com`) | 中英雙語電子報訂閱 | `config/_default/params.*.toml` (`[newsletter]`) |
 | Google AdSense | 廣告聯播 | `config/_default/params.toml` (`[adsense]`)、`static/ads.txt` |
 | Google Search Console | SEO 追蹤與點擊基準 | `.agents/plugins/gsc/`、`seo/`、`data/gsc_hits.json` |
@@ -72,7 +72,7 @@
 
 ## 4. 上下游交接契約
 
-所有跨 Repo 契約（`publish-receipt.json`、`synthesis: true`、`AI-Research` bucket move、GSC 快照）統一以根目錄 `docs/contracts.md` 為唯一真相來源（SSOT）。
+所有跨 Repo 契約（`publish-receipt.json`、`synthesis: true`、`AI-Research` bucket move、GSC / UTM 快照與 UTM 歸因規範）統一以根目錄 `docs/contracts.md` 為唯一真相來源（SSOT）。
 
 ---
 

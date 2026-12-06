@@ -447,9 +447,21 @@
       let alreadyCounted = false;
       try { alreadyCounted = sessionStorage.getItem(sessionHitKey) === '1'; } catch (e) {}
 
+      const hitParams = new URLSearchParams({ slug: metricsSlug });
+      if (!alreadyCounted) {
+        try {
+          const pageParams = new URLSearchParams(window.location.search);
+          const utmLimits = { utm_source: 48, utm_medium: 48, utm_campaign: 80, utm_content: 64 };
+          Object.entries(utmLimits).forEach(([key, maxLen]) => {
+            const val = (pageParams.get(key) || '').trim();
+            if (val) hitParams.set(key, val.slice(0, maxLen));
+          });
+        } catch (e) {}
+      }
+
       const hitUrl = alreadyCounted
         ? `${apiBase}/metrics?slug=${encodeURIComponent(metricsSlug)}`
-        : `${apiBase}/hit?slug=${encodeURIComponent(metricsSlug)}`;
+        : `${apiBase}/hit?${hitParams.toString()}`;
       const hitOpts = alreadyCounted ? { method: 'GET' } : { method: 'POST' };
 
       fetch(hitUrl, hitOpts)

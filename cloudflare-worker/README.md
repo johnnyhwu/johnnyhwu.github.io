@@ -5,7 +5,8 @@ Lightweight, cookie-free, PII-free hit & heart counter for `https://datasciocean
 ## Endpoints
 
 - `GET /metrics?slug=<slug>` — Read current `{ slug, hits, likes }` without incrementing.
-- `POST /hit?slug=<slug>` — Atomically increment `hits` by 1.
+- `GET /utm-summary?days=28` — Read aggregated UTM referral breakdown (`by_source`, `by_campaign`, `by_slug`) over the last `days` (`1..365`, default `28`). Used read-only by the root `analytics` skill.
+- `POST /hit?slug=<slug>[&utm_source=...&utm_medium=...&utm_campaign=...&utm_content=...]` — Atomically increment `hits` by 1; when `utm_source` is present, also upsert daily aggregate in `utm_hits`.
 - `POST /like?slug=<slug>&delta=<1-16>` — Atomically increment `likes` by `delta` (clamped to `1..16`).
 
 ## Redeploy
