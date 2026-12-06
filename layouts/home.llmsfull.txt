@@ -1,0 +1,33 @@
+# {{ .Site.Title }} — Full Content Index
+
+> {{ .Site.Params.description }}
+
+Generated automatically by Hugo for AI search engines and developer agents.
+Index: {{ "llms.txt" | absLangURL }}
+{{- $posts := where .Site.RegularPages "Section" "posts" -}}
+{{- range $posts.ByDate.Reverse }}
+
+---
+
+# {{ .Title }}
+
+- URL: {{ .Permalink }}
+{{- with .OutputFormats.Get "MarkDown" }}
+- Markdown: {{ .Permalink }}
+{{- end }}
+- Date: {{ .Date.Format "2006-01-02" }}
+{{- if ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02") }}
+- Updated: {{ .Lastmod.Format "2006-01-02" }}
+{{- end }}
+{{- with .Params.categories }}
+- Categories: {{ delimit . ", " }}
+{{- end }}
+{{- with .Params.tags }}
+- Tags: {{ delimit . ", " }}
+{{- end }}
+{{- with .Description }}
+- Summary: {{ . | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}
+{{- end }}
+
+{{ .RawContent | strings.TrimSpace }}
+{{- end }}

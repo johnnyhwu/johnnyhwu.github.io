@@ -65,6 +65,17 @@
 
 <!-- JSON-LD -->
 {{- $logoObj := dict "@type" "ImageObject" "url" ("/images/brand-mark.png" | absURL) -}}
+{{- $sameAs := .Site.Params.author.sameAs | default (slice) -}}
+{{- $authorObj := dict "@type" "Person" "name" (.Site.Params.author.name | default "Johnny Wu") "url" .Site.Home.Permalink -}}
+{{- $publisherObj := dict "@type" "Organization" "name" .Site.Title "url" .Site.Home.Permalink "logo" $logoObj -}}
+{{- if gt (len $sameAs) 0 -}}
+  {{- $authorObj = merge $authorObj (dict "sameAs" $sameAs) -}}
+  {{- $publisherObj = merge $publisherObj (dict "sameAs" $sameAs) -}}
+{{- end -}}
+{{- $inLang := .Site.Language.Params.locale | default .Site.Language.Lang -}}
+{{- $pubDateISO := .PublishDate.Format "2006-01-02T15:04:05Z07:00" -}}
+{{- $modDateISO := .Lastmod.Format "2006-01-02T15:04:05Z07:00" -}}
+
 {{- if and .IsPage (eq .Section "posts") }}
 {{- $ld := dict
   "@context" "https://schema.org"
@@ -72,13 +83,20 @@
   "headline" .Title
   "description" $desc
   "image" $ogImg
-  "datePublished" (.PublishDate.Format "2006-01-02T15:04:05Z07:00")
-  "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
-  "inLanguage" (.Site.Language.Params.locale | default .Site.Language.Lang)
-  "author" (dict "@type" "Person" "name" (.Site.Params.author.name | default "Johnny Wu") "url" (.Site.Home.Permalink))
-  "publisher" (dict "@type" "Organization" "name" .Site.Title "logo" $logoObj)
+  "datePublished" $pubDateISO
+  "dateModified" $modDateISO
+  "inLanguage" $inLang
+  "wordCount" .WordCount
+  "author" $authorObj
+  "publisher" $publisherObj
   "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
 -}}
+{{- with .Params.categories -}}
+  {{- $ld = merge $ld (dict "articleSection" (index . 0)) -}}
+{{- end -}}
+{{- with .Params.tags -}}
+  {{- $ld = merge $ld (dict "keywords" (delimit . ", ")) -}}
+{{- end -}}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 
 {{- $bcItems := slice (dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" .Site.Home.Permalink) -}}
@@ -93,6 +111,121 @@
 {{- $bcItems = $bcItems | append (dict "@type" "ListItem" "position" $pos "name" .Title "item" .Permalink) -}}
 {{- $bc := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $bcItems -}}
 <script type="application/ld+json">{{ $bc | jsonify | safeJS }}</script>
+
+{{- /* Companion YouTube VideoObject JSON-LD */ -}}
+{{- $ytList := slice -}}
+{{- with .Params.youtubeVideos -}}
+  {{- range . -}}
+    {{- if .url -}}
+      {{- $ytList = $ytList | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- with .Params.youtubeUrl -}}
+    {{- $ytList = $ytList | append (dict "url" . "title" ($.Params.youtubeLabel | default $.Title) "duration" ($.Params.youtubeDuration | default "")) -}}
+  {{- end -}}
+{{- end -}}
+{{- range $ytList }}
+  {{- $vUrl := .url -}}
+  {{- $ytId := "" -}}
+  {{- $mShort := findRESubmatch `youtu\.be/([A-Za-z0-9_-]{6,})` $vUrl -}}
+  {{- $mWatch := findRESubmatch `[?&]v=([A-Za-z0-9_-]{6,})` $vUrl -}}
+  {{- $mShorts := findRESubmatch `youtube\.com/shorts/([A-Za-z0-9_-]{6,})` $vUrl -}}
+  {{- if gt (len $mShort) 0 -}}
+    {{- $ytId = index (index $mShort 0) 1 -}}
+  {{- else if gt (len $mWatch) 0 -}}
+    {{- $ytId = index (index $mWatch 0) 1 -}}
+  {{- else if gt (len $mShorts) 0 -}}
+    {{- $ytId = index (index $mShorts 0) 1 -}}
+  {{- end -}}
+  {{- $vidLd := dict
+    "@context" "https://schema.org"
+    "@type" "VideoObject"
+    "name" (.title | default $.Title)
+    "description" $desc
+    "url" $vUrl
+    "uploadDate" $pubDateISO
+    "inLanguage" $inLang
+    "publisher" $publisherObj
+  -}}
+  {{- if $ytId -}}
+    {{- $vidLd = merge $vidLd (dict
+      "embedUrl" (printf "https://www.youtube.com/embed/%s" $ytId)
+      "thumbnailUrl" (slice (printf "https://i.ytimg.com/vi/%s/maxresdefault.jpg" $ytId) (printf "https://i.ytimg.com/vi/%s/hqdefault.jpg" $ytId))
+    ) -}}
+  {{- else -}}
+    {{- $vidLd = merge $vidLd (dict "thumbnailUrl" $ogImg) -}}
+  {{- end -}}
+  {{- with .duration -}}
+    {{- $dur := strings.TrimSpace . -}}
+    {{- $hms := findRESubmatch `^(\d+):(\d{2}):(\d{2})$` $dur -}}
+    {{- $ms := findRESubmatch `^(\d+):(\d{2})$` $dur -}}
+    {{- $mins := findRESubmatch `^(\d+)\s*min` $dur -}}
+    {{- if gt (len $hms) 0 -}}
+      {{- $h := strings.TrimLeft "0" (index (index $hms 0) 1) | default "0" -}}
+      {{- $m := strings.TrimLeft "0" (index (index $hms 0) 2) | default "0" -}}
+      {{- $s := strings.TrimLeft "0" (index (index $hms 0) 3) | default "0" -}}
+      {{- $vidLd = merge $vidLd (dict "duration" (printf "PT%sH%sM%sS" $h $m $s)) -}}
+    {{- else if gt (len $ms) 0 -}}
+      {{- $m := strings.TrimLeft "0" (index (index $ms 0) 1) | default "0" -}}
+      {{- $s := strings.TrimLeft "0" (index (index $ms 0) 2) | default "0" -}}
+      {{- $vidLd = merge $vidLd (dict "duration" (printf "PT%sM%sS" $m $s)) -}}
+    {{- else if gt (len $mins) 0 -}}
+      {{- $m := strings.TrimLeft "0" (index (index $mins 0) 1) | default "0" -}}
+      {{- $vidLd = merge $vidLd (dict "duration" (printf "PT%sM" $m)) -}}
+    {{- end -}}
+  {{- end -}}
+<script type="application/ld+json">{{ $vidLd | jsonify | safeJS }}</script>
+{{- end }}
+
+{{- /* Companion PodcastEpisode JSON-LD */ -}}
+{{- $podList := slice -}}
+{{- with .Params.podcastEpisodes -}}
+  {{- range . -}}
+    {{- if .url -}}
+      {{- $podList = $podList | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- $podUrl := .Params.podcastUrl | default (.Params.spotifyUrl | default (.Params.applePodcastUrl | default "")) -}}
+  {{- if $podUrl -}}
+    {{- $podList = $podList | append (dict "url" $podUrl "title" (.Params.podcastLabel | default .Title) "duration" (.Params.podcastDuration | default "")) -}}
+  {{- end -}}
+{{- end -}}
+{{- range $podList }}
+  {{- $podLd := dict
+    "@context" "https://schema.org"
+    "@type" "PodcastEpisode"
+    "name" (.title | default $.Title)
+    "description" $desc
+    "url" .url
+    "datePublished" $pubDateISO
+    "inLanguage" $inLang
+    "partOfSeries" (dict "@type" "PodcastSeries" "name" $.Site.Title "url" $.Site.Home.Permalink)
+    "associatedMedia" (dict "@type" "MediaObject" "contentUrl" .url)
+  -}}
+  {{- with .duration -}}
+    {{- $dur := strings.TrimSpace . -}}
+    {{- $hms := findRESubmatch `^(\d+):(\d{2}):(\d{2})$` $dur -}}
+    {{- $ms := findRESubmatch `^(\d+):(\d{2})$` $dur -}}
+    {{- $mins := findRESubmatch `^(\d+)\s*min` $dur -}}
+    {{- if gt (len $hms) 0 -}}
+      {{- $h := strings.TrimLeft "0" (index (index $hms 0) 1) | default "0" -}}
+      {{- $m := strings.TrimLeft "0" (index (index $hms 0) 2) | default "0" -}}
+      {{- $s := strings.TrimLeft "0" (index (index $hms 0) 3) | default "0" -}}
+      {{- $podLd = merge $podLd (dict "timeRequired" (printf "PT%sH%sM%sS" $h $m $s)) -}}
+    {{- else if gt (len $ms) 0 -}}
+      {{- $m := strings.TrimLeft "0" (index (index $ms 0) 1) | default "0" -}}
+      {{- $s := strings.TrimLeft "0" (index (index $ms 0) 2) | default "0" -}}
+      {{- $podLd = merge $podLd (dict "timeRequired" (printf "PT%sM%sS" $m $s)) -}}
+    {{- else if gt (len $mins) 0 -}}
+      {{- $m := strings.TrimLeft "0" (index (index $mins 0) 1) | default "0" -}}
+      {{- $podLd = merge $podLd (dict "timeRequired" (printf "PT%sM" $m)) -}}
+    {{- end -}}
+  {{- end -}}
+<script type="application/ld+json">{{ $podLd | jsonify | safeJS }}</script>
+{{- end }}
+
 {{- else if .IsHome }}
 {{- $ld := dict
   "@context" "https://schema.org"
@@ -100,7 +233,8 @@
   "name" .Site.Title
   "url" .Permalink
   "description" $desc
-  "publisher" (dict "@type" "Organization" "name" .Site.Title "logo" $logoObj)
+  "author" $authorObj
+  "publisher" $publisherObj
 -}}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 {{- end }}

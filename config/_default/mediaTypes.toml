@@ -3,5 +3,8 @@
 ["text/plain"]
   suffixes = ["md"]
 
+["text/llms"]
+  suffixes = ["txt"]
+
 ["application/feed+json"]
   suffixes = ["feed"]

@@ -1,6 +1,9 @@
+# Allow all search engines and AI search crawlers (OAI-SearchBot, PerplexityBot, Claude-SearchBot, Google-Extended)
 User-agent: *
 Allow: /
 Disallow: /offline/
 Disallow: /en/offline/
 
 Sitemap: {{ "sitemap.xml" | absURL }}
+# LLM-friendly index: {{ "llms.txt" | absURL }}
+

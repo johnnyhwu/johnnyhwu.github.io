@@ -5,6 +5,20 @@
   isPlainText = true
   isHTML = false
 
+[LLMS]
+  mediaType = "text/llms"
+  baseName = "llms"
+  isPlainText = true
+  isHTML = false
+  notAlternative = true
+
+[LLMSFull]
+  mediaType = "text/llms"
+  baseName = "llms-full"
+  isPlainText = true
+  isHTML = false
+  notAlternative = true
+
 [JsonFeed]
   mediaType = "application/feed+json"
   isPlainText = true
