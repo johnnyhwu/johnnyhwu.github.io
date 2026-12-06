@@ -32,6 +32,7 @@
     - paper-intro/rrsi
     - paper-intro/harness2
     - paper-intro/skillorchestra
+    - paper-intro/coding-agents-spend-your-money
 
 - id: agent-execution-and-eval
   title_zh: "Agent 執行架構、工具使用與評估"
@@ -89,6 +90,7 @@
     - paper-intro/deepconf
     - paper-intro/cer
     - paper-intro/agentopt
+    - paper-intro/coding-agents-spend-your-money
 
 - id: llm-alignment
   title_zh: "LLM 對齊與微調（RLHF / DPO）"

@@ -239,7 +239,8 @@ link-backs below remain optional for high-priority pages during monthly batches.
 
 | From (source post) | To | Listed in |
 |---|---|---|
-| `paper-intro/is-bash-all-you-need` (Unix tools for agents), `paper-intro/sketchvlm` (VLM drawing on images), `ai-concept/harness-engineering` | `paper-intro/vision-as-a-tool` | this PR |
+| `ai-concept/claude-code` (cost / context section), `ai-concept/context-management`, `paper-intro/agentopt` (cost-aware model choice) | `paper-intro/coding-agents-spend-your-money` | this PR |
+| `paper-intro/is-bash-all-you-need` (Unix tools for agents), `paper-intro/sketchvlm` (VLM drawing on images), `ai-concept/harness-engineering` | `paper-intro/vision-as-a-tool` | PR #113 |
 | `paper-intro/video-deep-research`, `ai-concept/vllm-agentic-serving`, `paper-intro/sparse-upcycling` | `paper-intro/videojev` | PR #111 |
 | `paper-intro/memgpt`, `ai-concept/context-engineering`, `paper-intro/plan-and-act` | `paper-intro/skill-state` | PR #107 |
 | `ai-concept/claude-code`, `ai-concept/context-engineering` | `paper-intro/is-bash-all-you-need` | PR #103 |
