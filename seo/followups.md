@@ -36,6 +36,8 @@ Recurring: `site` baseline monthly, never-crawled pages monthly.
 | 2026-12-22 | post | `paper-intro/vision-as-a-tool`: impressions, position, CTR | post check; pre-publish GSC checks skipped (`suggest.py` ran: 'vision as a tool' completes to the paper's full title, 'VHarness' only collides with generic 'harness'); under about 30 impressions means record it and do not tweak the title |
 | 2026-12-27 | experiment | Blog Refresher Batch 1 (`paper-intro/dpo`, `ai-concept/dropout`, `other/fastapi-race-condition`): +21d readout | compare clicks, CTR, position on `dpo`/`dpo ppo`/`grpo vs dpo`, `dropout`, and `is fastapi single threaded` vs 2026-11-24 baseline; do not judge under ~60 cumulative clicks |
 | 2027-01-31 | experiment | Blog Refresher Batch 1 (`dpo`, `dropout`, `fastapi-race-condition`): +56d final readout | full 56-day verdict on A5, B4, and `dropout` refresh; record outcome in `seo/plan.md` |
+| 2026-12-13 | post | `paper-intro/coding-agents-spend-your-money` (PR opened 2026-12-06): is it indexed and crawled? | `batch_url_inspection` on the zh and en URLs; pre-publish GSC checks were skipped (no gsc MCP tools in the session) |
+| 2026-12-27 | post | `paper-intro/coding-agents-spend-your-money`: impressions, position, CTR | post check; pre-publish GSC checks skipped (`suggest.py` ran: no demand for the paper title; concept demand on 'coding agent token usage/efficiency', 'agent token cost' (claude code / cursor / copilot variants), 'swe-bench verified 是什麼'); under about 30 impressions means record it and do not tweak the title |
 
 ## Done
 
