@@ -16,6 +16,10 @@ lightgallery: true
 url: "paper-intro/:contentbasename"
 podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/Is-Bash-All-You-Need-AI-e3spk6n"
 podcastDuration: "20 min"
+youtubeVideos:
+  - title: "別再狂寫 AI 工具了！只給一個 Bash 更準又省 72% Token"
+    url: "https://youtu.be/oA8rohE9e4E"
+    duration: "07:22"
 ---
 
 <!--more-->

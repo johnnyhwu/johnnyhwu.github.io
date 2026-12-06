@@ -15,6 +15,10 @@ categories: ["ai-concept"]
 url: "ai-concept/:contentbasename"
 podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/Claude-CodeAI-e3qv9se"
 podcastDuration: "25 min"
+youtubeVideos:
+  - title: "Claude Code 沒有規劃器？它怎麼自己修 bug"
+    url: "https://youtu.be/h4YlnTnbUuI"
+    duration: "08:52"
 ---
 
 <!--more-->

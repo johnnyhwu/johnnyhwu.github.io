@@ -14,6 +14,10 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+youtubeVideos:
+  - title: "AI 評審：做對和偷吃步，為什麼同分？｜LLM-as-a-Verifier"
+    url: "https://youtu.be/LU0D7S_APe4"
+    duration: "08:47"
 ---
 
 <!--more-->
