@@ -2,9 +2,9 @@
 # weight: 1
 title: "[論文介紹] DPO：Direct Preference Optimization"
 date: 2024-02-27
-lastmod: 2025-09-02
+lastmod: 2026-12-06
 draft: false
-description: "探索 DPO (Direct Preference Optimization)，一種比 RLHF 更高效、更穩定的大型語言模型 (LLM) 訓練方法。本文將解釋 DPO 如何捨棄複雜的獎勵模型，透過簡單的監督式學習直接優化模型，大幅提升微調效率與穩定性。"
+description: "DPO（Direct Preference Optimization）是什麼？本文完整解析 DPO 原理、Loss 函數直覺、DPO vs PPO（RLHF）vs GRPO 差異比較表，並附上 Hugging Face TRL DPOTrainer 實戰範例與常見 FAQ。"
 featuredImage: "featured-image.jpg"
 
 tags: ["Large Language Model", "Fine-Tuning", "LLM Alignment"]
@@ -19,6 +19,8 @@ url: "paper-intro/:contentbasename"
 <!--more-->
 
 ## 前言
+
+**DPO（Direct Preference Optimization，直接偏好優化）** 是一種用來對齊大型語言模型（LLM）人類偏好的微調演算法。它把傳統 RLHF 拆解成單一的二元交叉熵（Binary Cross-Entropy）風格損失函數，**無需獨立訓練 Reward Model、也不需執行不穩定的 PPO 強化學習**，即可直接用 `(prompt, chosen, rejected)` 偏好資料對完成對齊訓練。
 
 在 [LLM Fine-Tuning: Reinforcement Learning from Human Feedback](../../ai-concept/llm-fine-tuning-rlhf/) 一文中，我們介紹了大型語言模型 (Large Language Model, LLM) 訓練的三個步驟： Self-Supervised Pre-Training、Supervised Fine-Tuning 和 Reinforcement Learning from Human Feedback (RLHF)。
 
@@ -65,6 +67,66 @@ url: "paper-intro/:contentbasename"
 最後，也可以發現在 DPO 的訓練過程，模型做的是 Supervised Learning 而非 Reinforcement Learning，也不需要 Reward Model 的輔助，這不僅能夠提升模型訓練時的穩定性，也能夠降低訓練過程所需要的算力。
 
 在 DPO 的原始論文中，作者有清楚的說明如何從原來的 RLHF 最佳化過程推導出 DPO 的最佳化方式，有興趣的讀者務必讀一讀這篇論文。此外，從論文的實驗上以及 [Hugging Face](https://huggingface.co/blog/alvarobartt/notus-7b-v1) 中都可以看到 DPO 方法的有效性，這邊也就不再贅述。
+
+## DPO vs PPO（RLHF）vs GRPO 比較
+
+**簡短結論**：如果手上已有靜態的人類／LLM 偏好資料對 `(chosen, rejected)` 且算力有限，優先選 **DPO**；若需要線上互動探索或複雜獎勵函數，選 **PPO**；若任務有可自動驗證的客觀對錯（如數學、程式碼推理），**GRPO** 以群組相對優勢省去 Critic 模型，是 2025–2026 推理模型的主流選擇。
+
+| 比較維度 | PPO（傳統 RLHF） | DPO（Direct Preference Optimization） | GRPO（Group Relative Policy Optimization） |
+|---|---|---|---|
+| **是否需要 Reward Model** | 需要（獨立訓練與推論） | **不需要**（隱式獎勵直接內嵌於策略機率比） | 可選（多搭配規則／可驗證獎勵 Verifier） |
+| **是否需要 Critic / Value Model** | 需要（記憶體額外負擔大） | **不需要** | **不需要**（改用同 Prompt 多組輸出的平均當基線） |
+| **訓練範式** | Online RL（需即時取樣生成） | **Offline Supervised-style**（直接吃靜態偏好資料） | Online RL（每個 Prompt 取樣一組回應比較） |
+| **GPU 記憶體需求** | 最高（Policy + Ref + Reward + Critic） | **最低**（僅 Policy + Ref，搭配 LoRA 可更省） | 中等（Policy + Ref + 輕量 Verifier） |
+| **訓練穩定度與調參難度** | 較不穩定、超參數敏感 | **高**，收斂曲線類似監督式微調 | 中高，依賴取樣群組大小與獎勵設計 |
+| **主要適用場景** | 開放式對話、需線上探索的複雜對齊 | 風格調整、安全對齊、算力受限的偏好微調 | 數學推導、程式生成等有客觀驗證標準的推理訓練 |
+
+## DPO 實戰：使用 TRL `DPOTrainer` 與 \(\beta\) 調參重點
+
+在實務上，透過 Hugging Face 的 `trl` 套件即可用不到 20 行程式碼啟動 DPO 訓練。資料集只需包含 `prompt`、`chosen`（較佳回應）與 `rejected`（較差回應）三個欄位：
+
+```python
+from datasets import load_dataset
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from trl import DPOConfig, DPOTrainer
+
+model_id = "your-sft-checkpoint"
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+model = AutoModelForCausalLM.from_pretrained(model_id)
+train_dataset = load_dataset("json", data_files="preferences.jsonl", split="train")
+
+training_args = DPOConfig(
+    output_dir="./dpo-out",
+    beta=0.1,                   # 控制偏離 Reference Model 的懲罰強度，常見範圍 0.1 ~ 0.5
+    learning_rate=5e-7,         # DPO 學習率通常比 SFT 小 1~2 個數量級
+    per_device_train_batch_size=4,
+    gradient_accumulation_steps=4,
+    num_train_epochs=1,
+    bf16=True,
+)
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=None,             # 搭配 LoRA 或未指定時，TRL 會自動以初始權重作為參考模型
+    args=training_args,
+    processing_class=tokenizer,
+    train_dataset=train_dataset,
+)
+trainer.train()
+```
+
+實作時有三個最常影響效果的細節：
+1. **先做 SFT 再做 DPO**：原始論文假設參考模型 \(\pi_{\text{ref}}\) 已在目標任務分佈內，直接對 Base Model 跑 DPO 容易因分佈落差導致輸出退化。
+2. **\(\beta\) 的直覺意義**：\(\beta\) 越大，模型被綁在 \(\pi_{\text{ref}}\) 附近的約束越強（較保守、不易亂講話但風格改變較小）；\(\beta\) 越小，模型會更激進拉開 \(y_w\) 與 \(y_l\) 的差距，過小時容易過擬合偏好資料。實務多從 `0.1` 開始測試。
+3. **監控 `rewards/margins` 與 `chosen` log-prob**：DPO 常見陷阱是 `chosen` 和 `rejected` 的機率**同時下降**（只是 `rejected` 掉得更快，margin 看似上升但生成品質崩壞）；若遇到此現象，應降低學習率或檢查資料品質。
+
+## 常見問題（FAQ）
+
+### 1. DPO 和 SFT（監督式微調）可以互相取代嗎？
+不行，兩者互補。SFT 教模型「學會任務格式與領域知識」（正向示範），DPO 則透過「好回應 vs 壞回應」的對比訊號抑制幻覺、冗長或不符合偏好的回答。標準管線通常是 **Pre-training → SFT → DPO**。
+
+### 2. 什麼情況下 DPO 會輸給 PPO 或 GRPO？
+DPO 屬於 **Offline** 方法，只能從預先準備好的固定資料對學習，無法在訓練中「自己生成新解法並即時拿到環境回饋」。因此遇到需要多步試錯與驗證的任務（如數學競賽題、單元測試驅動的寫程式），Online RL（PPO／GRPO）通常能達到更高的上限；此外若偏好資料集分佈與 SFT 模型差異過大（Out-of-Distribution），DPO 也容易過擬合。
 
 ## 結語
 
