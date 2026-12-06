@@ -1,0 +1,61 @@
+{{- $isEn := eq .Site.Language.Lang "en" -}}
+# {{ .Site.Title }}
+
+> {{ .Site.Params.description }}
+
+{{- if $isEn }}
+
+DataSci Ocean is a bilingual (Traditional Chinese & English) technical blog by {{ .Site.Params.author.name | default "Johnny Wu" }} covering AI research paper walkthroughs, LLM & agent engineering concepts, and practical Python/software tutorials. Every article is available in clean Markdown (`.md`) for AI agents and search crawlers.
+
+- Full-text bundle: [llms-full.txt]({{ "llms-full.txt" | absLangURL }})
+- Traditional Chinese index: [llms.txt]({{ "llms.txt" | absURL }})
+- Sitemap: [sitemap.xml]({{ "sitemap.xml" | absURL }})
+{{- else }}
+
+DataSci Ocean 是由 {{ .Site.Params.author.name | default "Hong-Wei Wu (Johnny Wu)" }} 撰寫的中英雙語 AI 技術部落格，涵蓋大型語言模型（LLM）論文深度解讀、AI Agent 工程實戰、機器學習核心觀念與 Python／軟體工程教學。全站每篇文章皆提供純淨 Markdown（`.md`）版本供 AI 搜尋引擎與程式代理直接閱讀。
+
+- 全站純文字完整版：[llms-full.txt]({{ "llms-full.txt" | absLangURL }})
+- English Index：[en/llms.txt]({{ "en/llms.txt" | absURL }})
+- Sitemap：[sitemap.xml]({{ "sitemap.xml" | absURL }})
+{{- end }}
+{{- $posts := where .Site.RegularPages "Section" "posts" -}}
+{{- $catOrder := slice "paper-intro" "ai-concept" "python-tutorial" "other" -}}
+{{- range $cat := $catOrder }}
+  {{- $catPages := where $posts "Params.categories" "intersect" (slice $cat) -}}
+  {{- if gt (len $catPages) 0 }}
+
+## {{ T (printf "cat_%s" $cat) | default $cat }}
+    {{- range $catPages.ByDate.Reverse }}
+      {{- $mdUrl := .Permalink -}}
+      {{- with .OutputFormats.Get "MarkDown" -}}
+        {{- $mdUrl = .Permalink -}}
+      {{- end -}}
+      {{- $desc := .Description | default .Summary | plainify | replaceRE `\s+` " " | strings.TrimSpace | truncate 180 | htmlUnescape }}
+- [{{ .Title }}]({{ $mdUrl }}){{ with $desc }}: {{ . }}{{ end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- $uncategorized := slice -}}
+{{- range $posts.ByDate.Reverse -}}
+  {{- $cats := .Params.categories | default (slice) -}}
+  {{- if eq (len (intersect $cats $catOrder)) 0 -}}
+    {{- $uncategorized = $uncategorized | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- if gt (len $uncategorized) 0 }}
+
+## {{ cond $isEn "More Articles" "其他文章" }}
+  {{- range $uncategorized }}
+    {{- $mdUrl := .Permalink -}}
+    {{- with .OutputFormats.Get "MarkDown" -}}
+      {{- $mdUrl = .Permalink -}}
+    {{- end -}}
+    {{- $desc := .Description | default .Summary | plainify | replaceRE `\s+` " " | strings.TrimSpace | truncate 180 | htmlUnescape }}
+- [{{ .Title }}]({{ $mdUrl }}){{ with $desc }}: {{ . }}{{ end }}
+  {{- end }}
+{{- end }}
+
+## {{ cond $isEn "Official Channels" "官方頻道與連結" }}
+{{- range .Site.Params.author.sameAs }}
+- {{ . }}
+{{- end }}
