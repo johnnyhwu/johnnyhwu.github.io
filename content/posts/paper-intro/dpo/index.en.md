@@ -2,9 +2,9 @@
 # weight: 1
 title: "DPO：Direct Preference Optimization"
 date: 2024-02-27
-lastmod: 2025-09-02
+lastmod: 2026-12-06
 draft: false
-description: "Discover Direct Preference Optimization (DPO), a simpler and more efficient method for fine-tuning LLMs. Learn how DPO improves upon complex RLHF by eliminating the need for a reward model and using direct supervised learning for more stable and effective results."
+description: "What is Direct Preference Optimization (DPO)? Learn how the DPO loss replaces RLHF reward models, compare DPO vs PPO vs GRPO, and see a practical Hugging Face TRL DPOTrainer example."
 featuredImage: "featured-image.jpg"
 
 tags: ["Large Language Model", "Fine-Tuning", "LLM Alignment"]
@@ -20,6 +20,8 @@ url: "paper-intro/:contentbasename"
 <!--more-->
 
 ## Introduction
+
+**Direct Preference Optimization (DPO)** is an LLM alignment algorithm that replaces the multi-stage RLHF pipeline with a single binary cross-entropy-style loss. Instead of training a separate reward model and running unstable PPO reinforcement learning, DPO optimizes the policy directly on `(prompt, chosen, rejected)` preference pairs—cutting memory usage and stabilizing training.
 
 In the article [LLM Fine-Tuning: Reinforcement Learning from Human Feedback](../../ai-concept/llm-fine-tuning-rlhf/), we introduced the three steps of Large Language Model (LLM) training: Self-Supervised Pre-Training, Supervised Fine-Tuning, and Reinforcement Learning from Human Feedback (RLHF).
 
@@ -66,6 +68,66 @@ Furthermore, you can see that both the first and second terms of the subtraction
 Finally, we can also see that in the DPO training process, the model undergoes Supervised Learning rather than Reinforcement Learning, and it doesn't require the assistance of a Reward Model. This not only enhances the stability of model training but also reduces the required computational resources.
 
 In the original DPO paper, the authors clearly explain how to derive the DPO optimization method from the original RLHF optimization process. Interested readers should definitely read the paper. Additionally, the effectiveness of the DPO method can be seen in the paper's experiments as well as on [Hugging Face](https://huggingface.co/blog/alvarobartt/notus-7b-v1), so we won't elaborate further here.
+
+## DPO vs PPO (RLHF) vs GRPO
+
+**Quick answer**: choose **DPO** when you already have static `(chosen, rejected)` preference pairs and want low-overhead alignment; choose **PPO** when online exploration with a learned reward model is required; choose **GRPO** for verifiable reasoning tasks (math, code) where group-relative rewards remove the need for a separate critic model.
+
+| Dimension | PPO (Classic RLHF) | DPO (Direct Preference Optimization) | GRPO (Group Relative Policy Optimization) |
+|---|---|---|---|
+| **Separate Reward Model** | Required | **Not required** (implicit reward via log-probability ratio) | Optional (often rule/verifier-based rewards) |
+| **Critic / Value Model** | Required (high VRAM overhead) | **Not required** | **Not required** (uses group mean reward as baseline) |
+| **Training Paradigm** | Online RL (generates rollouts) | **Offline supervised-style** (fixed preference pairs) | Online RL (samples a group of completions per prompt) |
+| **GPU Memory Footprint** | Highest (Policy + Ref + Reward + Critic) | **Lowest** (Policy + Ref only; even lighter with LoRA) | Medium (Policy + Ref + lightweight verifier) |
+| **Training Stability** | Sensitive to hyperparameters | **High**, converges smoothly like SFT | Medium–High, depends on group size & reward design |
+| **Best Use Cases** | Open-ended dialogue with online exploration | Tone/style alignment, safety tuning under tight compute | Math, coding, and verifiable multi-step reasoning |
+
+## Practical Example: Hugging Face TRL `DPOTrainer` & Tuning \(\beta\)
+
+In practice, Hugging Face `trl` runs DPO directly on any dataset with `prompt`, `chosen`, and `rejected` columns:
+
+```python
+from datasets import load_dataset
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from trl import DPOConfig, DPOTrainer
+
+model_id = "your-sft-checkpoint"
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+model = AutoModelForCausalLM.from_pretrained(model_id)
+train_dataset = load_dataset("json", data_files="preferences.jsonl", split="train")
+
+training_args = DPOConfig(
+    output_dir="./dpo-out",
+    beta=0.1,                   # KL penalty strength relative to reference model (typical: 0.1–0.5)
+    learning_rate=5e-7,         # Usually 1–2 orders of magnitude lower than SFT
+    per_device_train_batch_size=4,
+    gradient_accumulation_steps=4,
+    num_train_epochs=1,
+    bf16=True,
+)
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=None,             # With LoRA or None, TRL uses the initial weights as reference
+    args=training_args,
+    processing_class=tokenizer,
+    train_dataset=train_dataset,
+)
+trainer.train()
+```
+
+Three practical tips that prevent most DPO failures:
+1. **Run SFT before DPO**: DPO assumes the reference policy \(\pi_{\text{ref}}\) is already in-distribution for the target task; running DPO directly on a raw base model often degrades fluency.
+2. **How to pick \(\beta\)**: larger \(\beta\) keeps \(\pi_{\theta}\) closer to \(\pi_{\text{ref}}\) (safer, smaller behavioral shift); smaller \(\beta\) pushes harder to separate \(y_w\) from \(y_l\) but risks overfitting. Start with `0.1`.
+3. **Watch `chosen` log-probabilities, not just `rewards/margins`**: a classic DPO failure mode is both `chosen` and `rejected` log-probs dropping simultaneously while the margin rises. Lower the learning rate or inspect data quality if `chosen` probability steadily falls.
+
+## FAQ
+
+### 1. Does DPO replace Supervised Fine-Tuning (SFT)?
+No—they solve different problems. SFT teaches task format and domain knowledge via positive demonstrations, while DPO uses contrastive `(chosen, rejected)` pairs to suppress unwanted behaviors. The standard pipeline remains **Pre-training → SFT → DPO**.
+
+### 2. When does PPO or GRPO outperform DPO?
+Because DPO is **offline**, it cannot generate new candidate solutions and learn from live verifier feedback during training. For tasks with objective verification (unit-tested code, math proofs) or significant distribution shift between the SFT model and preference dataset, online RL methods like PPO and GRPO typically reach a higher performance ceiling.
 
 ## Conclusion
 

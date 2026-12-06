@@ -2,9 +2,9 @@
 # weight: 1
 title: "FastAPI 的並行陷阱：從 Race Condition 到 Deadlock，徹底搞懂全域變數的正確用法"
 date: 2025-08-31
-lastmod: 2025-09-04
+lastmod: 2026-12-06
 draft: False
-description: "FastAPI 中共用全域變數會導致 Race Condition 嗎？本文深入探討 FastAPI 的多執行緒與 Async 機制，解析 Thread-Safe 與 Async-Safe 的關鍵差異，並教你如何避免死鎖、寫出真正安全的並行程式碼。"
+description: "FastAPI 是單執行緒還是多執行緒？共用全域變數會導致 Race Condition 嗎？本文解析 FastAPI 的 Event Loop（async def）與 Thread Pool（def）執行模型、Thread-Safe 與 Async-Safe 差異，以及避免 Deadlock 的實戰黃金守則。"
 featuredImage: "featured-image.jpg"
 
 tags: ["Operating System", "Python Tip"]
@@ -27,6 +27,16 @@ url: "other/:contentbasename"
 > 然而，這時候所衍伸的問題是: 當所有 Request 同時存取相同的全域變數時，會因為 Race Condition 而造成非預期的結果嗎?
 
 本篇文章以此情境作為出發點，透過多個問題來探討 FastAPI 的運作方式、Multi-Threading 與 Async 的差異以及撰寫出 Thread-Safe 與 Async-Safe Function 的黃金法則。
+
+## FastAPI 是單執行緒還是多執行緒？（一分鐘先看結論）
+
+**FastAPI 不是純單執行緒，而是「單一主 Event Loop ＋ 執行緒池（Thread Pool）」的混合模型**：每個 Uvicorn Worker 內，`async def` Endpoint 會跑在**同一個主執行緒**的 Event Loop 上協作排程；而普通的同步 `def` Endpoint 則會被 Starlette 自動派發到**多執行緒的 AnyIO Thread Pool**（預設上限 40 個執行緒）並行處理，搭配 `--workers N` 還能擴展成多行程（Multi-Process）。
+
+| 定義／部署方式 | 執行模型 | 預設並行單位 | 適合任務類型 | 全域可變狀態風險 |
+|---|---|---|---|---|
+| **`async def` Endpoint** | 單執行緒 Event Loop（Cooperative） | 單一主執行緒交錯切換 | 非同步 I/O（`httpx`、`asyncpg`、LLM API） | 跨 `await` 點仍可能發生 Race Condition |
+| **`def` Endpoint** | AnyIO Thread Pool（Preemptive） | 預設最多 40 個 Worker Threads | 同步阻塞套件（`requests`、一般 ORM、輕量計算） | 多執行緒同時讀寫共享狀態必發生 Race Condition |
+| **Uvicorn / Gunicorn `--workers N`** | 多行程（Multi-Process） | \(N\) 個獨立 Python Process | 吃滿多核 CPU、生產環境高吞吐部署 | 各 Process 記憶體隔離，**`threading.Lock` 無法跨 Process 生效** |
 
 ## FastAPI 如何處理同步 (def) 與非同步 (async def) Endpoint?
 
@@ -326,7 +336,7 @@ class Retriever:
 
 **原本 Stack 中的內容怎麼辦？**
 
-在 `await` 發生時，當前 Coroutine 的狀態會被完整地「序列化」並儲存回它在 Heap 上的物件裡，然後它的 Stack Frame 會被**清出 (Popped)**出 Stack。Stack 接著就可以被下一個 Coroutine 安全地使用。
+在 `await` 發生時，當前 Coroutine 的狀態會被完整地「序列化」並儲存回它在 Heap 上的物件裡，然後它的 Stack Frame 會被**清出 (Popped)** 出 Stack。Stack 接著就可以被下一個 Coroutine 安全地使用。
 
 **這樣不同的 Request 的區域變數都會存在同一個 Stack 中, 而發生 Race Condition 嗎？**
 
@@ -686,11 +696,11 @@ retriever = Retriever()
 
 ```python
 # endpoint_a.py
-from srcencies import retriever # 直接匯入實例！
+from src.dependencies import retriever # 直接匯入實例！
 
 def A(query):
     a = retriever(query)
-    return a.depend
+    return a
 ```
 
 ```python
@@ -703,6 +713,14 @@ def B(query):
 ```
 
 這樣一來，所有 Request，無論是到 A 還是 B，都會共享 `dependencies.py` 中建立的**唯一實例**。這不僅節省了資源，也讓狀態管理變得清晰可控。
+
+## 常見問題（FAQ）
+
+### 1. 什麼時候該用 `async def`，什麼時候該用 `def`？
+只有當 Endpoint 內部呼叫的 I/O 套件真正支援 `await`（如 `httpx.AsyncClient`、`motor`、`asyncpg`）時才用 `async def`。如果你在 `async def` 裡呼叫同步阻塞函式（如 `time.sleep()` 或 `requests.get()`），會直接卡死整個主 Event Loop，讓所有請求一起停擺；此時改用 `def` 交給 FastAPI 的 Thread Pool 反而更安全。
+
+### 2. 開啟多 Worker（`--workers 4`）後，`threading.Lock` 或記憶體快取還有效嗎？
+無效。多 Worker 代表 4 個獨立的 OS Process，記憶體彼此完全隔離——每個 Process 都會各自初始化一份全域變數與 `Lock`。若需要跨 Worker 共享快取、計數器或分散式鎖，請改用外部儲存（如 Redis 或資料庫交易）。
 
 ## 結語
 

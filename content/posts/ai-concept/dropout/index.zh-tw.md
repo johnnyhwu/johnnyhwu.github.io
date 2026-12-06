@@ -2,12 +2,12 @@
 # weight: 1
 title: "一篇文搞懂 Dropout：為何它能有效解決神經網路的 Overfitting？"
 date: 2026-07-20
-lastmod: 2026-07-20
+lastmod: 2026-12-06
 draft: false
-description: "訓練神經網路時遇到 Overfitting？本文將帶你深入了解 Dropout 原理，從 Ensemble 和 Co-Adaptation 的角度，解釋為何這個簡單的技巧能有效解決模型過擬合問題"
+description: "深度學習的 Dropout 是什麼、Dropout Rate 該設多少？本文從 Ensemble 與 Co-Adaptation 解析 Dropout 原理，比較 Dropout vs BatchNorm vs Weight Decay，並說明現代 LLM 與 PyTorch eval() 實戰重點。"
 featuredImage: "featured-image.png"
 
-tags: []
+tags: ["Deep Learning", "Regularization", "Neural Network"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1
@@ -19,6 +19,8 @@ url: "ai-concept/:contentbasename"
 <!--more-->
 
 ## 前言
+
+**Dropout** 是深度學習中最經典的正則化（Regularization）技術：它在**訓練階段**的每個 Batch 隨機將比例 \(p\)（Dropout Rate）的神經元輸出歸零，迫使網路不依賴單一特徵、等效於訓練多個子網路的 Ensemble；而在**推論階段**則關閉隨機丟棄並透過 Inverted Dropout 維持期望值一致，藉此有效抑制過擬合（Overfitting）。
 
 在訓練 Neural Network 時，如果 Network 過於複雜（參數量很多），但是擁有的訓練資料又很少，就容易發生 **Overfitting** 的問題。如果你對於 Overfitting 的觀念不太了解，可以參考這篇關於 [Bias-Variance Tradeoff 觀念](../bias-variance-tradeoff/)的介紹。
 
@@ -112,6 +114,30 @@ Co-Adaption 的中文為「共同適應」，指的就是 Neuron 之間的依賴
 因為我們不希望 Neuron 只對**單一特徵**過度敏感，透過 Dropout 機制，使得「第一層第一個」 Neuron 與「第二層第一個」 Neuron 不一定會同時出現，迫使「第二層第一個」 Neuron 要學習從「第一層」其他 Neuron 的特徵學習。
 
 如果 Neural Network 中每一個 Neuron 都是考慮了前一層所有 Neuron 的特徵，而不依賴於單一特徵，即使輸入的所有特徵中包含了一些瑕疵，也不會受到太大的影響，當然會使得整個模型的 Generalization 能力更棒。
+
+## Dropout vs BatchNorm vs Weight Decay 比較
+
+**簡短結論**：三者皆能提升泛化能力，但作用機制完全不同——**Dropout** 靠隨機遮蔽神經元打破共適應、**Weight Decay（L2）** 靠懲罰過大權重平滑決策邊界、**BatchNorm / LayerNorm** 則靠正規化層間分佈加速收斂並附帶輕微正則化效果。
+
+| 方法 | 核心機制 | 訓練 vs 推論行為差異 | 常見預設／建議值 | 現代架構實務定位 |
+|---|---|---|---|---|
+| **Dropout** | 隨機將比例 \(p\) 的 Activation 歸零 | 訓練開（Inverted Dropout 乘 \(\frac{1}{1-p}\)）、推論關 | 隱藏層 `0.1–0.5`；輸入層 `0.1–0.2` | MLP、分類頭、小資料集微調（LoRA/SFT）常用 |
+| **Weight Decay（L2 / AdamW）** | 每次更新等比例衰減權重大小 | 無差異（僅作用於訓練更新） | `1e-4` ～ `0.1`（LLM 常用 `0.01–0.1`） | 幾乎所有現代深度學習與 LLM 的標配 |
+| **BatchNorm / LayerNorm** | 對 Batch 或單樣本特徵做均值／變異數正規化 | BatchNorm 推論改用移動平均；LayerNorm 一致 | 無需額外 rate | CNN 主用 BatchNorm；Transformer/LLM 主用 LayerNorm / RMSNorm |
+
+## 實戰重點：Dropout Rate 怎麼設？現代 LLM 還用 Dropout 嗎？
+
+1. **Dropout Rate 經驗區間**：傳統全連接層（MLP）常設 `0.2–0.5`，輸入層若加 Dropout 建議不超過 `0.1–0.2`；卷積網路（CNN）中直接對單一像素做 Dropout 效果有限，通常改用 `SpatialDropout`（`nn.Dropout2d`）或直接依賴 BatchNorm + Data Augmentation。
+2. **現代大型語言模型（LLM）的趨勢**：在兆級 Token 的大規模預訓練（單 Epoch 為主、幾乎不重複看同一筆資料）下，過擬合不再是主要瓶頸，因此 Llama 3、DeepSeek 等現代 LLM 在預訓練常把 **Dropout 設為 `0.0`**，改由 Weight Decay（AdamW）與大規模多樣資料控制泛化；但當你在**小資料集做 SFT 或 LoRA 微調**時，開啟 `0.05–0.1` 的 Dropout 依然能明顯減少過擬合。
+3. **PyTorch / TensorFlow 必避踩坑**：主流框架皆預設採用 **Inverted Dropout**（訓練時自動除以 \(1-p\)，推論時完全不做縮放）。但在 PyTorch 推論或驗證時**務必呼叫 `model.eval()`**，否則 Dropout 會繼續隨機丟棄神經元，導致同一筆輸入每次預測結果都在飄移。
+
+## 常見問題（FAQ）
+
+### 1. Dropout 應該放在 Activation 之前還是之後？
+對於 ReLU 這類滿足 \(f(0) = 0\) 且正半軸線性的激活函數，放在 ReLU 前後在數學上等價；實務上多放在 **Linear → Normalization → Activation → Dropout** 的最後，語意最直覺且相容非零中心的激活函數（如 GELU、SiLU）。
+
+### 2. 為什麼加了 Dropout 之後，Validation Loss 反而比 Training Loss 還低？
+這是正常現象！訓練時有一部分神經元被隨機關閉（網路處於「殘血」狀態），加上 Training Loss 通常是整個 Epoch 的移動平均；而在驗證階段呼叫 `model.eval()` 後，整個完整網路全力運作，因此早期常看到 Validation Loss 低於 Training Loss。
 
 ## 結語
 

@@ -2,9 +2,9 @@
 # weight: 1
 title: "FastAPI Race Conditions: Thread-Safe vs Async-Safe"
 date: 2025-08-31
-lastmod: 2026-10-23
+lastmod: 2026-12-06
 draft: False
-description: "Avoid race conditions in FastAPI. This guide explains how FastAPI handles multi-threading vs. async, why thread-safe code isn't always async-safe, and the golden rules for writing robust, concurrent Python applications by eliminating shared mutable state."
+description: "Is FastAPI single-threaded or multi-threaded? Learn how FastAPI combines a single event loop (async def) with a thread pool (def), why thread-safe code isn't always async-safe, and how to prevent race conditions."
 featuredImage: "featured-image.jpg"
 
 tags: ["Operating System", "Python Tip"]
@@ -28,6 +28,16 @@ Sometimes, the initialization of the AI service (instantiating the service objec
 > However, a problem arises from this approach: When all requests access the same global variable simultaneously, could it lead to unexpected results due to a Race Condition?
 
 This article uses this scenario as a starting point to explore several key questions: how FastAPI works, the differences between Multi-Threading and Async, and the golden rules for writing Thread-Safe and Async-Safe functions.
+
+## Is FastAPI Single-Threaded or Multi-Threaded? (Quick Answer)
+
+**FastAPI is hybrid—neither purely single-threaded nor purely multi-threaded.** Within a single Uvicorn worker, `async def` endpoints run cooperatively on **one main event-loop thread**, while plain synchronous `def` endpoints are automatically offloaded by Starlette to a **multi-threaded AnyIO thread pool** (40 threads by default). Running with `--workers N` adds multi-process parallelism across CPU cores.
+
+| Definition / Deployment | Execution Model | Default Concurrency Unit | Best Suited For | Shared Mutable State Risk |
+|---|---|---|---|---|
+| **`async def` Endpoint** | Single-threaded Event Loop (Cooperative) | 1 main thread switching at `await` | Async I/O (`httpx`, `asyncpg`, LLM APIs) | Race conditions still happen across `await` boundaries |
+| **`def` Endpoint** | AnyIO Thread Pool (Preemptive) | Up to 40 worker threads by default | Blocking sync libraries (`requests`, sync ORMs) | Concurrent threads mutating shared state cause race conditions |
+| **Uvicorn / Gunicorn `--workers N`** | Multi-Process | \(N\) isolated Python processes | Multi-core CPU scaling in production | Memory is isolated per process; **`threading.Lock` does not synchronize across workers** |
 
 ## How Does FastAPI Handle Synchronous (def) vs. Asynchronous (async def) Endpoints?
 
@@ -705,6 +715,14 @@ def B(query):
 ```
 
 This way, all requests, whether to A or B, will share the **single instance** created in `dependencies.py`. This not only saves resources but also makes state management clear and controllable.
+
+## FAQ
+
+### 1. When should I use `async def` vs `def` in FastAPI?
+Use `async def` only when the I/O libraries inside the endpoint are genuinely asynchronous (`await`-able, such as `httpx.AsyncClient` or `asyncpg`). Calling blocking code like `time.sleep()` or `requests.get()` inside `async def` stalls the single event loop for every incoming request—use plain `def` instead so FastAPI runs it in the thread pool.
+
+### 2. Does `threading.Lock` or an in-memory cache still work with `--workers 4`?
+No. Multiple workers run as separate OS processes with isolated memory spaces—each worker instantiates its own global objects and locks. If you need shared caches, counters, or coordination across workers, move state to an external store like Redis or a database.
 
 ## Conclusion
 

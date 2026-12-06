@@ -56,7 +56,7 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
   sitelinks) look healthy. **Do not rewrite titles for these head queries.**
 - The one concrete copy defect found is A6. The winnable targets are long-tail queries: A5, A7.
 
-### A5. Extend the DPO article to cover what Google's related searches ask. `todo` (needs author's call)
+### A5. Extend the DPO article to cover what Google's related searches ask. `doing` (2026-12-06 Blog Refresher Batch 1: added DPO vs PPO vs GRPO table, TRL `DPOTrainer` example, FAQ; readout due 2026-12-27 & 2027-01-31)
 - Evidence: we are #2 for `dpo` and `dpo 是什麼` with a short article (~3,800 characters, five sections;
   PPO mentioned once, GRPO and TRL never). Google's related searches: `dpo ppo 區別`, `grpo vs dpo`,
   `dpo 算法`, `dpo rlhf`, `dpo trainer`. Taiwan `dpo` demand is the largest of any query we hold
@@ -136,7 +136,7 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
   (discovered), zh `python-loop`, en `define-problem`, en `house-price-prediction`, en `chateval` (unknown to
   Google, though in the sitemap). Next lever: consolidate the function series; Request indexing for the four unknown.
 
-### B4. Check `fastapi-race-condition` for a direct answer to "is FastAPI single threaded". `todo`
+### B4. Check `fastapi-race-condition` for a direct answer to "is FastAPI single threaded". `doing` (2026-12-06 Blog Refresher Batch 1: added BLUF answer + execution model comparison table & FAQ in zh/en; readout due 2026-12-27 & 2027-01-31)
 - 297 impressions at pos 7.6, 0 clicks. Unverified whether the article answers it up front.
 
 ## C. Decisions and lower-priority items

@@ -3,6 +3,8 @@
 One line per change made because of `plan.md`. Newest first. Format:
 `YYYY-MM-DD | plan item | what changed | URLs/files | PR`
 
+2026-12-06 | A5, B4, refresher | Blog Refresher Batch 1 (bilingual): (1) `paper-intro/dpo` added BLUF intro, DPO vs PPO vs GRPO table, TRL `DPOTrainer` + beta tuning guide, FAQ; (2) `ai-concept/dropout` shortened en title (76 -> 50 chars), added tags, BLUF intro, Dropout vs BatchNorm vs Weight Decay table, modern LLM/PyTorch eval guide, FAQ; (3) `other/fastapi-race-condition` added BLUF "Is FastAPI Single-Threaded?" section + execution model table, FAQ, fixed zh code typo. Bumped `lastmod` on all 6 files; URLs unchanged | `content/posts/{paper-intro/dpo,ai-concept/dropout,other/fastapi-race-condition}/index.*.md` | this PR
+
 2026-11-30 | F3, G2, process | Added bilingual `/about/` pages + `Person` JSON-LD `sameAs`; automated bidirectional topic-cluster internal links via `data/clusters.yaml` + `layouts/_partials/related.html` + `link_graph.py`; added GSC Service Account guide, cognitive-load checks in `validate_plan.py`, 3-axis titles, Reader bounce points, cluster cover system + 300px/WebP `check_cover.py`, and Cloudflare Web Analytics config comment | `content/about/`, `data/clusters.yaml`, `layouts/`, `.agents/skills/`, `AGENTS.md`, `config/_default/` | this PR
 
 2026-11-21 | process | Results-page check moved from Chrome to `seo/scripts/suggest.py` (autocomplete, no key; Chrome optional). Added G1 concept-page candidates, G2 link-back queue (11 rows from PRs #85-#103), G3 monthly decisions. Reason: `reports/2026-11-21-process-reflection.md` | `.claude/skills/seo/`, `seo/plan.md`, `seo/followups.md` | this PR
