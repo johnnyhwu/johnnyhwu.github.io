@@ -5,8 +5,9 @@
 # system-wide and ~/.npm, ~/Library/Caches/ms-playwright are not touched.
 #
 # Usage (from anywhere inside the repo); arguments go straight to node:
-#   .agents/skills/hugo-publisher/scripts/node.sh .agents/skills/hugo-publisher/scripts/check_layout.js <section>/<slug>
-#   .agents/skills/hugo-publisher/scripts/node.sh --version
+#   scripts/node.sh scripts/check_layout.js <section>/<slug>
+#   scripts/node.sh scripts/generate_og_images.js --post <section>/<slug>
+#   scripts/node.sh --version
 # The first run downloads about 40MB of Node, then Playwright and Chromium (a few hundred MB); later runs reuse them.
 # Prefer a Node you already have? Any `node` on PATH works for the scripts too, but then Playwright must be
 # resolvable from it (see loadPlaywright in check_layout.js).
@@ -35,7 +36,7 @@ fetch() { # fetch <url> <file>; resumable, retried
   return 1
 }
 
-NODE_DIR="$(ls -d "$TOOLS"/node/v${NODE_MAJOR}.*-"$PLATFORM" 2>/dev/null | sort -V | tail -1 || true)"
+NODE_DIR="$(ls -d "$TOOLS"/node/*v${NODE_MAJOR}.*-"$PLATFORM" 2>/dev/null | sort -V | tail -1 || true)"
 if [ -z "$NODE_DIR" ] || [ ! -x "$NODE_DIR/bin/node" ]; then
   INDEX="https://nodejs.org/dist/latest-v${NODE_MAJOR}.x"
   FILE="$(curl -fsSL "$INDEX/SHASUMS256.txt" | awk '{print $2}' | grep "^node-v.*-$PLATFORM.tar.gz$" | head -1)"

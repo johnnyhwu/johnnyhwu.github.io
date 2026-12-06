@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "python3 ./skills/seo/scripts/due.py"
+        "command": "python3 \"$(git rev-parse --show-toplevel)/.agents/skills/seo/scripts/due.py\""
       }
     ]
   }

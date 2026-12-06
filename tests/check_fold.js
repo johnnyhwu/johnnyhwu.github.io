@@ -5,7 +5,7 @@
  * click, in both languages at a desktop and a phone width.
  *
  * Usage (after a build into .tools/public, see hugo-build.md):
- *   .agents/skills/hugo-publisher/scripts/node.sh tests/check_fold.js <section>/<slug> [--root .tools/public]
+ *   scripts/node.sh tests/check_fold.js <section>/<slug> [--root public]
  * Exit 0 = pass, 1 = fail, 2 = Playwright missing (fold NOT checked).
  */
 const http = require('http');
@@ -30,7 +30,7 @@ const pw = loadPlaywright();
 if (!pw) { console.error('SKIPPED: playwright is not installed; fold NOT checked.'); process.exit(2); }
 
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
 const server = http.createServer((req, res) => {
   let p = path.join(root, decodeURIComponent(req.url.split('?')[0]));
   if (p.endsWith(path.sep) || (fs.existsSync(p) && fs.statSync(p).isDirectory())) p = path.join(p, 'index.html');

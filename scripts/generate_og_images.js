@@ -4,9 +4,9 @@
  * using the project-local Playwright + Chromium runtime.
  *
  * Usage:
- *   .agents/skills/hugo-publisher/scripts/node.sh scripts/generate_og_images.js --post paper-intro/skillorchestra
- *   .agents/skills/hugo-publisher/scripts/node.sh scripts/generate_og_images.js --recent 5
- *   .agents/skills/hugo-publisher/scripts/node.sh scripts/generate_og_images.js --all
+ *   scripts/node.sh scripts/generate_og_images.js --post paper-intro/skillorchestra
+ *   scripts/node.sh scripts/generate_og_images.js --recent 5
+ *   scripts/node.sh scripts/generate_og_images.js --all
  *
  * Options:
  *   --post <section>/<slug>   Generate for a single post bundle (repeatable)
@@ -35,7 +35,7 @@ function loadPlaywright(repoRoot) {
     }
   }
   throw new Error(
-    'Playwright not found. Run via .agents/skills/hugo-publisher/scripts/node.sh scripts/generate_og_images.js ...'
+    'Playwright not found. Run via scripts/node.sh scripts/generate_og_images.js ...'
   );
 }
 

@@ -12,9 +12,9 @@
  *     (math with no operators has no break points, which is how a stray
  *     "$ ... $" pair turns a sentence into one unbroken run)
  *
- * Usage (after a build into .tools/public, see hugo-build.md):
- *   node .agents/skills/hugo-publisher/scripts/check_layout.js <section>/<slug> [--root .tools/public]
- * e.g. node .agents/skills/hugo-publisher/scripts/check_layout.js paper-intro/jev-as-a-judge
+ * Usage (after a build into public):
+ *   scripts/node.sh scripts/check_layout.js <section>/<slug> [--root public]
+ * e.g. scripts/node.sh scripts/check_layout.js paper-intro/jev-as-a-judge
  *
  * Needs Playwright + a Chromium. It is NOT a project dependency: it is looked
  * up from the global node_modules (cloud sessions ship both, with
@@ -44,7 +44,7 @@ const pw = loadPlaywright();
 if (!pw) { console.error('SKIPPED: playwright is not installed (npm i -g playwright); layout NOT checked.'); process.exit(2); }
 
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
 const server = http.createServer((req, res) => {
   let p = path.join(root, decodeURIComponent(req.url.split('?')[0]));
   if (p.endsWith(path.sep) || (fs.existsSync(p) && fs.statSync(p).isDirectory())) p = path.join(p, 'index.html');

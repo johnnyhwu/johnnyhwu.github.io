@@ -30,14 +30,14 @@ telling the user which SEO steps you did not do and why**. Ignore `.agents/plugi
 cannot start without the credentials) and ignore the due-rows prompt except to report it. Never call `mcp__gsc__*` in that case: an
 unauthenticated call waits for a browser and hangs.
 
-## Before publishing a post (Step 3, phase P1 of `blog-planner`)
+## Before publishing a post (`publish-post` pre-flight)
 
 These checks run **before** the skeleton is written, because their results feed the title, the H2s, the first
 paragraph and the description in the Planner's plan. Record the outcome in `meta.seo` of the plan
 (`queries`, `notes`) and in `plans/<slug>/work/seo.md`; the PR description (Step 4) repeats it.
 
 Tool-free, always:
-- Title and description per `hugo-publisher/references/hugo-conventions.md` ("SEO checklist for front matter";
+- Title and description: English title ≤ 52 chars with primary search terms front-loaded; description concise and specific.
   English title 52 characters or fewer, the searchable name inside those 52; keep caveats on the first screen rather
   than deflating the title).
 - **Asymmetric bilingual strategy**: `zh-tw` plays to rank #1–#3 on Taiwan concept/comparison/paper-explainer
@@ -80,7 +80,7 @@ Write the outcome as a short "SEO" block in the PR description: name variants us
 showed (collisions, question forms, concept demand), the title decision, links added, concept-page
 candidates added, anything skipped.
 
-## After publishing (Step 4 of `hugo-publisher`)
+## After publishing (`publish-post` final step)
 
 Add two `post` rows to **Open** in `seo/followups.md` with absolute dates: +7 days (indexed and
 crawled?) and +21 days (impressions, position, CTR), counted from the day the PR is opened (the author
