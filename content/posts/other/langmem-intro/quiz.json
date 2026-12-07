@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "memory-types",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "memory-的類型以及運作時機",
+        "en": "types-of-memory-and-when-they-operate"
+      },
+      "question": {
+        "zh-tw": "在 Email Agent 中，放進 Prompt 的 Few-Shot Examples（用來判斷信件要不要回）屬於哪一種 Memory？",
+        "en": "In the email agent, the few-shot examples placed in the prompt to decide whether an email needs a reply are which kind of memory?"
+      },
+      "options": {
+        "zh-tw": [
+          "Semantic Memory",
+          "Procedural Memory",
+          "Working Memory",
+          "Episodic Memory"
+        ],
+        "en": [
+          "Semantic memory",
+          "Procedural memory",
+          "Working memory",
+          "Episodic memory"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "Semantic Memory 存「事實」（例如回信偏好），Episodic Memory 存「經驗」（Few-Shot Examples），Procedural Memory 存「指令」（System Prompt）。",
+        "en": "Semantic memory stores facts (such as reply preferences), episodic memory stores experiences (few-shot examples), and procedural memory stores instructions (the system prompt)."
+      }
+    },
+    {
+      "id": "hot-path",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "memory-的類型以及運作時機",
+        "en": "types-of-memory-and-when-they-operate"
+      },
+      "question": {
+        "zh-tw": "「In the hot path」指的是 Agent 在背景定期讀寫 Memory。",
+        "en": "\"In the hot path\" means the agent reads and writes memory periodically in the background."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。In the hot path 是每次收到 User Query 時都讀寫 Memory；在 Agent 運作期間定期讀寫的，才是 In the background。",
+        "en": "False. In the hot path means memory is read and written on every user query; periodic reads and writes during operation are \"in the background\"."
+      }
+    },
+    {
+      "id": "triage",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "triage-的實做",
+        "en": "triage-implementation"
+      },
+      "question": {
+        "zh-tw": "Triage 會把收到的信件分成哪三類？",
+        "en": "Which three categories does triage sort incoming emails into?"
+      },
+      "options": {
+        "zh-tw": [
+          "ignore、notify、respond",
+          "spam、inbox、archive",
+          "urgent、normal、low",
+          "reply、forward、delete"
+        ],
+        "en": [
+          "ignore, notify, respond",
+          "spam, inbox, archive",
+          "urgent, normal, low",
+          "reply, forward, delete"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "ignore 是直接忽略；notify 是有重要資訊但不用回；respond 才需要回覆。作者用 `pydantic` 定義 Router 的結構化輸出，方便後續處理。",
+        "en": "ignore means skip it, notify means important but no reply needed, and respond means reply. The author defines the router's structured output with `pydantic` to make downstream handling easier."
+      }
+    },
+    {
+      "id": "namespace",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "sematic-memory-的實做",
+        "en": "semantic-memory-implementation"
+      },
+      "question": {
+        "zh-tw": "呼叫 `create_manage_memory_tool` 時傳入 namespace，並帶入 `langgraph_user_id`，目的是什麼？",
+        "en": "Why pass a namespace containing `langgraph_user_id` to `create_manage_memory_tool`?"
+      },
+      "options": {
+        "zh-tw": [
+          "讓 Embedding 計算更快",
+          "把不同使用者的 Memory Collection 分開，各自獨立",
+          "指定要用哪個 LLM",
+          "限制 search 回傳的筆數"
+        ],
+        "en": [
+          "To speed up embedding",
+          "To keep each user's memory collection separate and independent",
+          "To choose which LLM to use",
+          "To cap how many results search returns"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "例如 User A 的 Collection 是 `(\"email_assistant\", \"user_a\", \"collection\")`，User B 則是 `(\"email_assistant\", \"user_b\", \"collection\")`。限制回傳筆數的是 `limit` 參數。",
+        "en": "User A's collection is `(\"email_assistant\", \"user_a\", \"collection\")` and User B's is `(\"email_assistant\", \"user_b\", \"collection\")`. Capping results is the `limit` parameter's job."
+      }
+    },
+    {
+      "id": "prompt-optimizer",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "procedural-memory-的實做",
+        "en": "procedural-memory-implementation"
+      },
+      "question": {
+        "zh-tw": "使用者回饋「Always sign your emails `John Doe`」之後，`create_multi_prompt_optimizer` 做了什麼？",
+        "en": "After the user's feedback \"Always sign your emails `John Doe`\", what did `create_multi_prompt_optimizer` do?"
+      },
+      "options": {
+        "zh-tw": [
+          "新增一筆 Semantic Memory 記錄 John Doe 是誰",
+          "重新訓練 LLM 的權重",
+          "依據回饋與 `when_to_update` 判斷要改哪個 Prompt，再依 `update_instruction` 更新：`main_agent` 的指令加上了簽名要求",
+          "把這封信加進 Episodic Memory 的 Few-Shot Examples"
+        ],
+        "en": [
+          "Added a semantic memory recording who John Doe is",
+          "Retrained the LLM's weights",
+          "Used the feedback and `when_to_update` to choose which prompt to change, then updated it per `update_instruction`: `main_agent` gained the signature rule",
+          "Added the email to episodic memory as a few-shot example"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Procedural Memory 存的是 System Prompt，所以 Agent 可以根據使用者回饋調整自己的指令。之後回信時，就會自動以 `John Doe` 署名。",
+        "en": "Procedural memory holds the system prompts, so the agent can revise its own instructions from user feedback. From then on, replies are signed `John Doe` automatically."
+      }
+    }
+  ]
+}

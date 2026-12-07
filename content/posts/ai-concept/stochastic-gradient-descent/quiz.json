@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "gd-bottleneck",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "gradient-descent-的缺點",
+        "en": "the-drawback-of-gradient-descent"
+      },
+      "question": {
+        "zh-tw": "把 Gradient Descent 直接用在 Neural Network 上，最主要的瓶頸是什麼？",
+        "en": "What is the main bottleneck of applying plain gradient descent to a neural network?"
+      },
+      "options": {
+        "zh-tw": [
+          "Gradient 的方向經常算錯",
+          "必須看完整個訓練資料集，才算得出一個 Gradient、更新一次參數",
+          "它無法處理超過兩個變數的 Cost Function"
+        ],
+        "en": [
+          "The gradient direction is often wrong",
+          "It has to see the entire training set before it can compute one gradient and make one update",
+          "It cannot handle a cost function with more than two variables"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Cost 與 Gradient 都是全體資料的平均，所以要跑完一整輪（MNIST 是 60000 張）才換來一次更新，訓練當然快不起來。Gradient Descent 的方向是精確的，也能處理任意多個變數。",
+        "en": "Both the cost and its gradient average over every example, so one full pass (60,000 MNIST images) buys a single update. The direction is exact, and plain gradient descent handles any number of variables."
+      }
+    },
+    {
+      "id": "updates-per-100",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "stochastic-gradient-descent-是什麼",
+        "en": "what-is-stochastic-gradient-descent"
+      },
+      "question": {
+        "zh-tw": "訓練資料有 100 筆，Mini-Batch 大小為 10。模型看過這 100 筆資料後，Gradient Descent 與 Stochastic Gradient Descent 各更新幾次參數？",
+        "en": "With 100 training examples and a mini-batch size of 10, how many parameter updates do gradient descent and stochastic gradient descent each make after seeing all 100 examples?"
+      },
+      "options": {
+        "zh-tw": [
+          "兩者都是 10 次",
+          "10 次與 1 次",
+          "1 次與 10 次"
+        ],
+        "en": [
+          "10 each",
+          "10 and 1",
+          "1 and 10"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Gradient Descent 要看完 100 筆才算出一個平均 Gradient，只能更新一次；SGD 每 10 筆就更新一次，所以能更新十次。這正是 SGD 加速訓練的方式。",
+        "en": "Gradient descent needs all 100 examples for one averaged gradient, so it updates once; SGD updates after every 10, so it updates ten times. That is how SGD speeds up training."
+      }
+    },
+    {
+      "id": "small-batch-risk",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "stochastic-gradient-descent-是什麼",
+        "en": "what-is-stochastic-gradient-descent"
+      },
+      "question": {
+        "zh-tw": "Batch Size 愈小，參數更新次數愈多，因此設得愈小一定愈好。",
+        "en": "A smaller batch size means more updates, so the smaller it is, the better."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。Mini-Batch 是用一小份抽樣去估計全體的平均 Gradient；抽得太少，估出來的方向會偏掉，更新再多次模型也收斂不了。這是更新頻率與梯度準確度之間的取捨。",
+        "en": "False. A mini-batch estimates the full-data average gradient from a small sample; too small a sample skews the direction, and no number of updates will make the model converge. It is a trade-off between update frequency and gradient accuracy."
+      }
+    },
+    {
+      "id": "epoch-def",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "利用-stochastic-gradient-descent-更新-neural-network-中的參數",
+        "en": "updating-a-neural-networks-parameters-with-stochastic-gradient-descent"
+      },
+      "question": {
+        "zh-tw": "什麼時候算是完成一個 Epoch？",
+        "en": "When does the model complete one epoch?"
+      },
+      "options": {
+        "zh-tw": [
+          "整個訓練資料集的所有資料都被模型看過一遍",
+          "完成一次 Mini-Batch 的參數更新",
+          "Cost Function 降到 0"
+        ],
+        "en": [
+          "When every example in the training set has been seen once",
+          "After a single mini-batch update",
+          "When the cost function reaches 0"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "每次隨機抓一個 Mini-Batch 更新參數，直到所有資料都看過一遍，就是一個 Epoch；一個 Epoch 裡的更新次數是 n 除以 Batch Size m。單次 Mini-Batch 更新只是其中一步。",
+        "en": "You keep drawing random mini-batches and updating until every example has been seen once: that is one epoch, containing n divided by the batch size m updates. A single mini-batch update is just one step inside it."
+      }
+    }
+  ]
+}

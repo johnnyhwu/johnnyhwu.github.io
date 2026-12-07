@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "eighty-percent",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "建立資料集的意義",
+        "en": "why-building-a-dataset-matters"
+      },
+      "question": {
+        "zh-tw": "根據文中引用的統計，用機器學習解決任務時，「資料準備」大約佔了多少時間？",
+        "en": "According to the statistic cited in the post, roughly how much of a machine learning project goes into data preparation?"
+      },
+      "options": {
+        "zh-tw": [
+          "約 20%",
+          "約 50%",
+          "約 80%"
+        ],
+        "en": [
+          "About 20%",
+          "About 50%",
+          "About 80%"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "資料準備花了將近 80% 的時間，其他步驟加起來只有 20%。這也是文中想打破的迷思：機器學習的重頭戲常常不是演算法，而是把資料弄到堪用。",
+        "en": "Data preparation takes close to 80% of the time, with every other step sharing the remaining 20%. That is the myth the post wants to break: the heavy lifting is usually getting the data usable, not the algorithm."
+      }
+    },
+    {
+      "id": "inspection-outlier",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "data-inspection",
+        "en": "data-inspection"
+      },
+      "question": {
+        "zh-tw": "使用者資料中出現一筆「年齡 = 999」的紀錄。這最可能在哪個階段被發現，又屬於什麼問題？",
+        "en": "A user record shows \"age = 999\". At which stage should this be caught, and what kind of problem is it?"
+      },
+      "options": {
+        "zh-tw": [
+          "Data Collection，屬於資料與任務不符",
+          "Data Inspection，屬於離群值 (Outlier)",
+          "Summary Statistics，屬於缺失數據 (Missing Value)"
+        ],
+        "en": [
+          "Data Collection; the data does not fit the task",
+          "Data Inspection; it is an outlier",
+          "Summary Statistics; it is a missing value"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Data Inspection 要檢查離群值、缺失數據與是否需要預處理，999 歲明顯是離群值。缺失數據指的是欄位根本是空的，和這筆紀錄的狀況不同。",
+        "en": "Data Inspection checks for outliers, missing values and whether preprocessing is needed, and an age of 999 is a clear outlier. A missing value means the field is empty, which is not the case here."
+      }
+    },
+    {
+      "id": "mean-median-gap",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "summary-statistics",
+        "en": "summary-statistics"
+      },
+      "question": {
+        "zh-tw": "如果資料的平均值和中位數差很多，通常代表分佈被少數極端值拉歪了。",
+        "en": "When the mean and the median of the data are far apart, it usually means a few extreme values are skewing the distribution."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。文中提到即使只是幾個基本統計指標也常能看出端倪：平均值容易被極端值拉動，中位數則不會，兩者落差大就值得回頭檢查資料。",
+        "en": "True. The post notes that even a few basic statistics can reveal problems: the mean gets pulled by extreme values while the median does not, so a big gap is worth a second look at the data."
+      }
+    },
+    {
+      "id": "visualization-vs-stats",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "data-visualization",
+        "en": "data-visualization"
+      },
+      "question": {
+        "zh-tw": "Data Visualization 和 Summary Statistics 互補的地方在哪裡？",
+        "en": "How does Data Visualization complement Summary Statistics?"
+      },
+      "options": {
+        "zh-tw": [
+          "統計指標把資料壓成幾個數字，圖表則把分佈的形狀攤開，有些問題用看的更快",
+          "視覺化可以取代資料收集，不必再另外找資料",
+          "視覺化會自動補齊缺失數據"
+        ],
+        "en": [
+          "Statistics compress the data into a few numbers, while charts lay out the shape of the distribution, so some problems are faster to spot by eye",
+          "Visualization replaces data collection, so you no longer need to find data",
+          "Visualization fills in missing values automatically"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "兩者看的是同一份資料，但角度不同：統計指標給摘要，圖表把分佈攤開，讓離群值與趨勢一眼就看得出來。視覺化不會替你收資料，也不會補缺值。",
+        "en": "Both look at the same data from different angles: statistics give a summary, charts show the distribution so outliers and trends jump out. Visualization neither collects data nor fills in missing values."
+      }
+    }
+  ]
+}

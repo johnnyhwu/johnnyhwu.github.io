@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "while-check-count",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-中的-while-loop",
+        "en": "while-loops-in-python"
+      },
+      "question": {
+        "zh-tw": "`num = 0`、`while num < 3:` 裡面印出 num 並把 num 加 1。迴圈條件總共被判斷幾次？",
+        "en": "With `num = 0` and `while num < 3:` printing num and adding 1 each time, how many times is the loop condition evaluated?"
+      },
+      "options": {
+        "zh-tw": [
+          "3 次",
+          "2 次",
+          "4 次",
+          "無限多次"
+        ],
+        "en": [
+          "3",
+          "2",
+          "4",
+          "Infinitely many"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "迴圈內的程式碼跑 3 次，但條件會判斷 4 次：第 4 次 num 已經是 3，條件不成立才離開迴圈。多出來的那一次判斷就是決定要不要離開的關鍵。",
+        "en": "The body runs 3 times, but the condition is checked 4 times: on the 4th check num is 3, the condition fails, and the loop exits. That extra check is what ends the loop."
+      }
+    },
+    {
+      "id": "break-vs-continue",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "break-與-continue",
+        "en": "break-and-continue"
+      },
+      "question": {
+        "zh-tw": "`break` 和 `continue` 的差別是什麼？",
+        "en": "What's the difference between `break` and `continue`?"
+      },
+      "options": {
+        "zh-tw": [
+          "`break` 跳過這一輪，`continue` 直接離開迴圈",
+          "`break` 立刻離開整個迴圈，`continue` 跳過這一輪剩下的程式碼、回到條件判斷",
+          "兩者一樣，只是寫法不同",
+          "`continue` 只能用在 for loop"
+        ],
+        "en": [
+          "`break` skips this round; `continue` leaves the loop",
+          "`break` leaves the loop immediately; `continue` skips the rest of this round and goes back to the condition",
+          "They're the same thing with different spellings",
+          "`continue` only works in for loops"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "兩者都會打斷迴圈的正常節奏：`break` 是整個走出去，`continue` 只跳過這一輪。它們都只能寫在 while loop 或 for loop 裡面。",
+        "en": "Both break the loop's normal rhythm: `break` walks out entirely, `continue` skips just this round. Both can only appear inside a while or for loop."
+      }
+    },
+    {
+      "id": "forget-increment",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "python-中的-while-loop",
+        "en": "while-loops-in-python"
+      },
+      "question": {
+        "zh-tw": "在 `while num < 3:` 的迴圈裡忘了寫 `num = num + 1`，程式會陷入停不下來的無窮迴圈。",
+        "en": "Forgetting `num = num + 1` inside a `while num < 3:` loop leaves the program stuck in an infinite loop."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。num 永遠是 0，條件永遠成立，迴圈就永遠不會結束。",
+        "en": "True. num stays 0 forever, the condition always holds, and the loop never ends."
+      }
+    },
+    {
+      "id": "range-stop",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "range-的進階用法",
+        "en": "advanced-usage-of-range"
+      },
+      "question": {
+        "zh-tw": "`range(10, 20, 2)` 等同於下列哪個序列？",
+        "en": "Which sequence is `range(10, 20, 2)` equivalent to?"
+      },
+      "options": {
+        "zh-tw": [
+          "[10, 12, 14, 16, 18, 20]",
+          "[2, 4, 6, 8, 10]",
+          "[10, 11, 12, …, 20]",
+          "[10, 12, 14, 16, 18]"
+        ],
+        "en": [
+          "[10, 12, 14, 16, 18, 20]",
+          "[2, 4, 6, 8, 10]",
+          "[10, 11, 12, …, 20]",
+          "[10, 12, 14, 16, 18]"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "三個參數分別是 start、stop、step，而且 stop 本身不包含在內。這也是為什麼 1 加到 100 要寫 `range(101)`。",
+        "en": "The three arguments are start, stop and step, and stop itself is excluded. That's also why summing 1 to 100 uses `range(101)`."
+      }
+    },
+    {
+      "id": "for-vs-while",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-中的-for-loop",
+        "en": "for-loops-in-python"
+      },
+      "question": {
+        "zh-tw": "for loop 和 while loop 最主要的差別是什麼？",
+        "en": "What's the main difference between a for loop and a while loop?"
+      },
+      "options": {
+        "zh-tw": [
+          "while loop 由「條件」決定要不要繼續；for loop 事先用「次數」（例如 `range()`）決定總共跑幾輪",
+          "for loop 不能搭配 `break`",
+          "while loop 不能用來加總數字",
+          "for loop 一定比 while loop 快"
+        ],
+        "en": [
+          "A while loop uses a condition to decide whether to continue; a for loop decides the number of rounds up front, e.g. with `range()`",
+          "A for loop can't use `break`",
+          "A while loop can't sum numbers",
+          "A for loop is always faster"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "這也是為什麼用 for loop 寫 1 加到 100 短得多：「要跑幾次」已經交給 `range()` 處理了。",
+        "en": "That's why the for-loop version of summing 1 to 100 is much shorter: `range()` already handles how many times to run."
+      }
+    }
+  ]
+}

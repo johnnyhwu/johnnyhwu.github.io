@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "function-class-map",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "訓練一個模型",
+        "en": "training-a-model"
+      },
+      "question": {
+        "zh-tw": "決定好模型架構、參數還有無限多種可能時，這一整片可能性對應到圖中的哪個元素？",
+        "en": "Once you pick an architecture and its parameters can still take infinitely many values, which element of the figure is that whole space?"
+      },
+      "options": {
+        "zh-tw": [
+          "Best Function",
+          "Function Class",
+          "Learned Function"
+        ],
+        "en": [
+          "Best Function",
+          "Function Class",
+          "Learned Function"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "決定架構等於先在所有函數裡圈出一塊範圍，也就是 Function Class；訓練則是在範圍裡挑出一個點，得到 Learned Function。Best Function 是我們想要的完美模型。",
+        "en": "Choosing an architecture fences off a region of all possible functions: the Function Class. Training then picks one point inside it, the Learned Function. The Best Function is the perfect model we wish we had."
+      }
+    },
+    {
+      "id": "approx-error-def",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "估計誤差-estimation-error-與近似誤差-approximation-error",
+        "en": "estimation-error-and-approximation-error"
+      },
+      "question": {
+        "zh-tw": "近似誤差 (Approximation Error) 指的是哪一段距離？",
+        "en": "Which distance is the approximation error?"
+      },
+      "options": {
+        "zh-tw": [
+          "綠色點到 Learned Function 的距離",
+          "Learned Function 到資料集的距離",
+          "綠色點（Function Class 中最接近 Best Function 的函數）到 Best Function 的距離"
+        ],
+        "en": [
+          "From the green point to the Learned Function",
+          "From the Learned Function to the dataset",
+          "From the green point (the function in the class closest to the Best Function) to the Best Function"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "近似誤差是架構本身的極限，和訓練好不好無關，所以量的是綠色點到 Best Function。綠色點到 Learned Function 則是估計誤差，代表訓練沒把模型帶到位。",
+        "en": "Approximation error is the architecture's own limit, independent of training, so it is the distance from the green point to the Best Function. Green point to Learned Function is the estimation error, the part training failed to close."
+      }
+    },
+    {
+      "id": "huge-function-set",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "估計誤差-estimation-error-與近似誤差-approximation-error",
+        "en": "estimation-error-and-approximation-error"
+      },
+      "question": {
+        "zh-tw": "如果 Function Set 大到把 Best Function 都包進去，Approximation Error 會是零，但 Estimation Error 可能變得更大。",
+        "en": "If the function set is big enough to contain the Best Function, approximation error drops to zero, but estimation error may grow."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。範圍大到包住答案，架構上就沒有落差；但範圍太大，訓練時要在裡面找到最好的點也更難，所以估計誤差可能變大。",
+        "en": "True. A space large enough to contain the answer leaves no architectural gap, but the bigger the space, the harder it is for training to find the best point in it, so estimation error can rise."
+      }
+    },
+    {
+      "id": "link-to-bias-variance",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "估計誤差-estimation-error-與近似誤差-approximation-error",
+        "en": "estimation-error-and-approximation-error"
+      },
+      "question": {
+        "zh-tw": "模型變得愈來愈複雜時，兩種誤差通常怎麼變化？",
+        "en": "As a model gets more and more complex, how do the two errors usually move?"
+      },
+      "options": {
+        "zh-tw": [
+          "近似誤差下降、估計誤差上升",
+          "兩者都下降",
+          "近似誤差上升、估計誤差下降"
+        ],
+        "en": [
+          "Approximation error falls and estimation error rises",
+          "Both fall",
+          "Approximation error rises and estimation error falls"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "模型愈複雜，架構搆得到的範圍愈大，近似誤差變小；但要在更大範圍中找到好點更難，估計誤差變大。兩邊往相反方向跑，和 Bias-Variance Tradeoff 是同一個取捨。",
+        "en": "More complexity widens what the architecture can reach, shrinking approximation error, but makes it harder to find a good point, raising estimation error. They move in opposite directions: the same trade-off as bias versus variance."
+      }
+    }
+  ]
+}

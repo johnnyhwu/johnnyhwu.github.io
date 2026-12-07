@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "why-unsupervised",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "步驟-1定義問題",
+        "en": "step-1-define-the-problem"
+      },
+      "question": {
+        "zh-tw": "「探索書籍風格」為什麼屬於非監督式學習？",
+        "en": "Why is \"exploring book styles\" an unsupervised learning problem?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為書本數量超過 1000 本",
+          "因為只輸入摘要，沒有事先替每本書標好風格（沒有標籤）",
+          "因為書店本來就有英文證照、程式語言等既定分類"
+        ],
+        "en": [
+          "Because there are more than 1,000 books",
+          "Because only the summaries go in, with no style labelled in advance",
+          "Because the store already has fixed categories like language tests and programming"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "判斷依據是有沒有標籤：我們只給摘要，沒有告訴模型「這本是硬派技術書」，風格要靠模型自己摸索。書的數量只說明為什麼需要機器學習；既定分類太粗，正是店長想超越的東西。",
+        "en": "The test is whether there are labels: we only provide summaries and never tell the model \"this one is hardcore tech,\" so it must discover styles itself. The book count only explains why ML is needed, and the store's coarse categories are what the manager wants to go beyond."
+      }
+    },
+    {
+      "id": "vectorization",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "步驟-2建立資料集",
+        "en": "step-2-prepare-dataset"
+      },
+      "question": {
+        "zh-tw": "摘要清理完之後，為什麼還需要做 Data Vectorization？",
+        "en": "Once the summaries are cleaned, why is Data Vectorization still needed?"
+      },
+      "options": {
+        "zh-tw": [
+          "為了刪除標點符號與 a、an、the 這類字詞",
+          "為了把動詞時態統一成現在式",
+          "因為模型吃不下文字，必須把字串轉成數值"
+        ],
+        "en": [
+          "To strip punctuation and words like a, an and the",
+          "To normalize every verb to present tense",
+          "Because the model cannot take text, so strings must become numbers"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "刪標點、去冠詞、統一大小寫與時態都屬於資料清理；清理完之後，模型仍然只能處理數值，所以最後一道手續是把字串轉成數值向量，也就是 Data Vectorization。",
+        "en": "Removing punctuation and articles and normalizing case and tense are all cleaning steps. Even after cleaning, the model only handles numbers, so the final step turns strings into numeric vectors: Data Vectorization."
+      }
+    },
+    {
+      "id": "k-is-chosen",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "步驟-3模型訓練",
+        "en": "step-3-model-training"
+      },
+      "question": {
+        "zh-tw": "K-Means 中的 k 代表要分成幾群，這個數字由模型在訓練中自己學出來。",
+        "en": "In K-Means, k is the number of clusters, and the model learns that number on its own during training."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。k 是我們要自己決定的設定，分群結果好不好很大程度取決於 k 選得對不對，所以才需要在評估階段比較不同的 k。",
+        "en": "False. k is something we choose ourselves, and the quality of the clustering depends heavily on picking it well, which is why the evaluation step compares different values of k."
+      }
+    },
+    {
+      "id": "silhouette",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "步驟-4模型評估",
+        "en": "step-4-model-evaluate"
+      },
+      "question": {
+        "zh-tw": "文中用 silhouette coefficient 挑選 k 值。這個指標衡量的是什麼？",
+        "en": "The post uses the silhouette coefficient to pick k. What does it measure?"
+      },
+      "options": {
+        "zh-tw": [
+          "每個點和自己群組內其他點有多接近，相對於和隔壁群組有多接近",
+          "預測值和正確答案之間的平均絕對差距",
+          "模型分類正確的比例"
+        ],
+        "en": [
+          "How close each point is to the rest of its own cluster, relative to the neighbouring cluster",
+          "The average absolute gap between predictions and correct answers",
+          "The share of examples classified correctly"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "silhouette coefficient 越高，代表群內越緊密、群間越分明，分得越乾淨。平均絕對差距是 MAE、分對比例是 Accuracy，兩者都需要標籤，不適用於沒有正確答案的分群。",
+        "en": "A higher silhouette coefficient means tight clusters that are well separated. Average absolute gap is MAE and share-correct is accuracy; both need labels, which clustering does not have."
+      }
+    }
+  ]
+}

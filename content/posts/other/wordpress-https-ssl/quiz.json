@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "two-firewalls",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "確保-firewall-允許-https-流量通過",
+        "en": "ensure-the-firewall-allows-https-traffic"
+      },
+      "question": {
+        "zh-tw": "要讓使用者能透過 HTTPS 連到網站，哪些防火牆需要允許 HTTPS 流量？",
+        "en": "Which firewalls must allow HTTPS traffic for users to reach the site over HTTPS?"
+      },
+      "options": {
+        "zh-tw": [
+          "只有 Ubuntu 的 ufw",
+          "只有 Lightsail 的 Networking 設定",
+          "Ubuntu 的防火牆與 Lightsail 的防火牆都要",
+          "都不用，Certbot 會自動處理"
+        ],
+        "en": [
+          "Only Ubuntu's ufw",
+          "Only Lightsail's Networking settings",
+          "Both Ubuntu's firewall and Lightsail's",
+          "Neither; Certbot handles it"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Ubuntu 上用 `sudo ufw allow 'Nginx Full'` 開放，Lightsail 則要在 instance 的 Networking 頁面新增 HTTPS 規則，兩邊缺一不可。",
+        "en": "Open Ubuntu with `sudo ufw allow 'Nginx Full'` and add an HTTPS rule on the instance's Networking page in Lightsail. You need both."
+      }
+    },
+    {
+      "id": "certbot-renew",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "透過-certbot-設定-ssl-certificate",
+        "en": "set-up-the-ssl-certificate-with-certbot"
+      },
+      "question": {
+        "zh-tw": "`sudo certbot renew --dry-run` 的用途是什麼？",
+        "en": "What is `sudo certbot renew --dry-run` for?"
+      },
+      "options": {
+        "zh-tw": [
+          "測試憑證的自動更新流程是否正常",
+          "立刻撤銷目前的憑證",
+          "把網站從 HTTPS 改回 HTTP",
+          "安裝 Nginx"
+        ],
+        "en": [
+          "Testing that automatic certificate renewal works",
+          "Revoking the current certificate immediately",
+          "Switching the site back from HTTPS to HTTP",
+          "Installing Nginx"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "申請完憑證後，要確保它能自動更新。`--dry-run` 只是模擬更新流程，看到 Congratulations 就代表沒問題。",
+        "en": "After issuing the certificate you want it to renew on its own. `--dry-run` simulates renewal; a Congratulations message means you're set."
+      }
+    },
+    {
+      "id": "cant-login",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "從-wordpress-後台將網站位置改成-https",
+        "en": "change-the-site-address-to-https-in-the-wordpress-dashboard"
+      },
+      "question": {
+        "zh-tw": "設定好 SSL 之後，連 `http://your-domain.com/wp-admin` 都進不去，原因是？",
+        "en": "After setting up SSL, you can't even get into `http://your-domain.com/wp-admin`. Why?"
+      },
+      "options": {
+        "zh-tw": [
+          "SSL 憑證申請失敗",
+          "Certbot 在 Nginx 設定加入了 HTTP 自動轉 HTTPS，但 WordPress 的網站位址還是 http，所以 HTTPS 連不進去",
+          "WordPress 的密碼被重設了",
+          "網域過期了"
+        ],
+        "en": [
+          "The SSL certificate failed",
+          "Certbot added an HTTP-to-HTTPS redirect in Nginx, but WordPress's site address is still http, so HTTPS doesn't work",
+          "The WordPress password was reset",
+          "The domain expired"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "「WordPress 位址」與「網站位址」還是 http。解法有二：直接進 MySQL 把 `home` 與 `siteurl` 改成 https，或暫時註解掉 Nginx 的 HTTPS 設定，進後台改完再取消註解。",
+        "en": "The WordPress Address and Site Address are still http. Either update `home` and `siteurl` to https in MySQL, or temporarily comment out the Nginx HTTPS lines, fix it in the dashboard, then restore them."
+      }
+    },
+    {
+      "id": "server-name",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "在-nginx-中設定-domain",
+        "en": "configure-the-domain-in-nginx"
+      },
+      "question": {
+        "zh-tw": "執行 Certbot 之前，要先在 Nginx 設定檔的 `server_name` 加上自己的網域。",
+        "en": "Before running Certbot, you add your domain to `server_name` in the Nginx config file."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。打開 `/etc/nginx/sites-available/wordpress`，把網域加到 `server_name`，接著才用 `sudo certbot --nginx -d 你的網域` 申請憑證。",
+        "en": "True. Open `/etc/nginx/sites-available/wordpress`, add the domain to `server_name`, then request the certificate with `sudo certbot --nginx -d your-domain`."
+      }
+    }
+  ]
+}

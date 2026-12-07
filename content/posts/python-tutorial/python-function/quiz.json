@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "param-vs-arg",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-中帶有參數的函式",
+        "en": "functions-with-parameters-in-python"
+      },
+      "question": {
+        "zh-tw": "在 `def second_function(name):` 和 `second_function('Johnny')` 中，`name` 與 `'Johnny'` 分別叫什麼？",
+        "en": "In `def second_function(name):` and `second_function('Johnny')`, what are `name` and `'Johnny'` called?"
+      },
+      "options": {
+        "zh-tw": [
+          "兩個都叫 Argument",
+          "`name` 是 Argument，`'Johnny'` 是 Parameter",
+          "`name` 是 Parameter，`'Johnny'` 是 Argument",
+          "兩個都叫 Parameter"
+        ],
+        "en": [
+          "Both are arguments",
+          "`name` is an argument; `'Johnny'` is a parameter",
+          "`name` is a parameter; `'Johnny'` is an argument",
+          "Both are parameters"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Parameter 屬於「定義函式」階段，規定函式能接收什麼；Argument 屬於「呼叫函式」階段，是實際傳進去的值。",
+        "en": "A parameter belongs to the definition and says what the function accepts; an argument belongs to the call and is the value actually passed in."
+      }
+    },
+    {
+      "id": "param-scope",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "python-中帶有參數的函式",
+        "en": "functions-with-parameters-in-python"
+      },
+      "question": {
+        "zh-tw": "呼叫 `second_function('Johnny')` 之後，在函式外面 `print(name)` 會印出 `Johnny`。",
+        "en": "After calling `second_function('Johnny')`, running `print(name)` outside the function prints `Johnny`."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。參數只在函式裡能用，函式執行完就被銷毀，在外面使用會得到 `NameError: name 'name' is not defined`。",
+        "en": "False. A parameter only exists inside the function and is destroyed when it finishes, so using it outside gives `NameError: name 'name' is not defined`."
+      }
+    },
+    {
+      "id": "after-return",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-中帶有回傳值的函式",
+        "en": "functions-with-return-values-in-python"
+      },
+      "question": {
+        "zh-tw": "`fourth_function` 在 `return` 之後還寫了一行 `print('under return keyword')`，這行會怎樣？",
+        "en": "`fourth_function` has a `print('under return keyword')` line after its `return`. What happens to that line?"
+      },
+      "options": {
+        "zh-tw": [
+          "永遠不會被執行，因為函式執行到 `return` 就結束了",
+          "會在回傳之前先執行",
+          "會在呼叫端印出",
+          "會造成 SyntaxError"
+        ],
+        "en": [
+          "It never runs, because the function ends as soon as it hits `return`",
+          "It runs just before the value is returned",
+          "It prints at the call site",
+          "It causes a SyntaxError"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "函式執行到 `return` 就結束並把值交回呼叫的地方，寫在後面的程式碼不會被執行。",
+        "en": "A function stops at `return` and hands the value back to the caller, so nothing after it runs."
+      }
+    },
+    {
+      "id": "implicit-none",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-中的-nonetype-與-none",
+        "en": "nonetype-and-none-in-python"
+      },
+      "question": {
+        "zh-tw": "沒有寫 `return` 的 `first_function()`，把它的執行結果存進 `output`，`output` 會是什麼？",
+        "en": "`first_function()` has no `return`. If you store its result in `output`, what is `output`?"
+      },
+      "options": {
+        "zh-tw": [
+          "字串 `'Hello World'`",
+          "`None`",
+          "0",
+          "會報錯，因為沒有回傳值"
+        ],
+        "en": [
+          "The string `'Hello World'`",
+          "`None`",
+          "0",
+          "An error, since nothing was returned"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Python 的每個函式都有回傳值。沒寫 `return ...` 時，Python 會自動補上 `return None`。這也是為什麼把 `print()` 的結果存起來印出，看到的是 `None`。",
+        "en": "Every Python function returns something. Without `return ...`, Python adds `return None` for you, which is also why storing and printing the result of `print()` shows `None`."
+      }
+    }
+  ]
+}

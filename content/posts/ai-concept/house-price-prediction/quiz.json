@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "regression-supervised",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "步驟-1定義問題",
+        "en": "step-1-define-the-problem"
+      },
+      "question": {
+        "zh-tw": "房價預測為什麼被定調為「監督式學習中的回歸問題」？",
+        "en": "Why is house price prediction framed as a supervised regression problem?"
+      },
+      "options": {
+        "zh-tw": [
+          "每筆資料都附有價格（正確答案），而且價格是連續數值",
+          "房子可以依屬性分成好幾群",
+          "價格只會是「貴」或「便宜」兩種"
+        ],
+        "en": [
+          "Every record comes with a price (the correct answer), and price is a continuous number",
+          "Houses can be grouped into clusters by their attributes",
+          "Price only ever takes two values, expensive or cheap"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "手上每間房子都有價格，代表資料附帶標籤，所以是監督式學習；價格是 1,280 萬、1,283 萬這類連續數值，所以是回歸而不是分類。分群則沒有標籤。",
+        "en": "Every house has a known price, so the data is labelled: supervised learning. Price is a continuous number rather than a category like \"expensive or cheap,\" so it is regression, not classification. Clustering has no labels at all."
+      }
+    },
+    {
+      "id": "data-cleaning",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "步驟-2建立資料集",
+        "en": "step-2-prepare-dataset"
+      },
+      "question": {
+        "zh-tw": "探索資料時發現第 103 個樣本缺少「坪數」。依文中說法可以怎麼處理？",
+        "en": "While exploring the data you find sample 103 is missing its floor area. What does the post suggest?"
+      },
+      "options": {
+        "zh-tw": [
+          "把該欄位轉成字串",
+          "用統計方法補上缺失值，或直接把該樣本刪掉",
+          "把它移到測試資料集，留給評估使用"
+        ],
+        "en": [
+          "Convert that field to a string",
+          "Fill the gap with a statistical method, or drop the sample",
+          "Move it into the test set for evaluation"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "這屬於資料清理：可以用統計方法補值，也可以刪掉該樣本。轉換型態是處理字串欄位（例如「信義區」）的作法，方向剛好相反，是把字串轉成數字。",
+        "en": "That is data cleaning: impute the value with a statistical method or drop the sample. Type conversion is for string fields such as a district name, and it goes the other way, turning strings into numbers."
+      }
+    },
+    {
+      "id": "split-80-20",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "步驟-3模型訓練",
+        "en": "step-3-model-training"
+      },
+      "question": {
+        "zh-tw": "文中建議把全部資料都拿去訓練，這樣模型看過的資料最多、評估分數也最可信。",
+        "en": "The post recommends training on all the data, since the model then sees the most data and its evaluation score is most trustworthy."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。文中會先切成訓練 80%、測試 20%，留一批模型沒看過的資料。全部拿去訓練就像考自己讀過的考古題，分數再高也不代表什麼。",
+        "en": "False. The post splits the data 80% training and 20% test to keep some unseen data in reserve. Training on everything is like being graded on past papers you already studied: a high score means nothing."
+      }
+    },
+    {
+      "id": "regression-metrics",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "步驟-4模型評估",
+        "en": "step-4-model-evaluate"
+      },
+      "question": {
+        "zh-tw": "MAE、MSE、RMSE 這三個回歸指標，共同要衡量的是什麼？",
+        "en": "What do MAE, MSE and RMSE all measure?"
+      },
+      "options": {
+        "zh-tw": [
+          "模型分類正確的比例",
+          "模型參數的數量",
+          "預測值和實際數值差得有多遠，差距越小越準"
+        ],
+        "en": [
+          "The share of examples the model classifies correctly",
+          "How many parameters the model has",
+          "How far the predictions are from the true values: smaller means more accurate"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "三者算法不同，但都在量化預測值和正確數值的落差。「分類正確的比例」是 Accuracy，屬於分類任務的指標，不適用於房價這種連續數值。",
+        "en": "They are computed differently but all quantify the gap between prediction and truth. \"Share classified correctly\" is accuracy, a classification metric that does not fit a continuous target like price."
+      }
+    }
+  ]
+}

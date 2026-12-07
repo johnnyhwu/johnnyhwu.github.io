@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "training-goal",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "模型訓練的意義",
+        "en": "what-model-training-actually-means"
+      },
+      "question": {
+        "zh-tw": "用一句話描述模型訓練，下列哪一個最貼近文中的定義？",
+        "en": "Which sentence best matches the post's one-line definition of model training?"
+      },
+      "options": {
+        "zh-tw": [
+          "不停調整模型參數，讓損失函數的數值愈來愈低",
+          "把訓練資料完整背下來，讓模型在測試時能直接查表",
+          "由工程師手動設定所有參數的數值"
+        ],
+        "en": [
+          "Keep adjusting the model's parameters so the loss function keeps going down",
+          "Memorize the training data so the model can look answers up at test time",
+          "Have an engineer set every parameter value by hand"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "訓練就是透過某種方式反覆調整參數，讓輸出愈來愈準，也就是最小化損失函數。把資料背下來正是 Overfitting 的症狀；由人手動設定的是超參數，不是參數。",
+        "en": "Training means repeatedly adjusting parameters so the output gets more accurate, i.e. minimizing the loss. Memorizing the data is the symptom of overfitting, and values set by hand are hyperparameters, not parameters."
+      }
+    },
+    {
+      "id": "param-of-function",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "模型訓練的意義",
+        "en": "what-model-training-actually-means"
+      },
+      "question": {
+        "zh-tw": "對函式 F2(x) = 3x² + 2x − 10 而言，下列哪一組是它的「參數」？",
+        "en": "For the function F2(x) = 3x² + 2x − 10, which of these are its parameters?"
+      },
+      "options": {
+        "zh-tw": [
+          "x 與 F2(x)",
+          "3、2 與 −10",
+          "訓練次數與停止條件"
+        ],
+        "en": [
+          "x and F2(x)",
+          "3, 2 and −10",
+          "The number of training rounds and the stopping condition"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "函式裡和輸入一起運算的係數 3、2、−10 才是參數，訓練時要調的就是它們。x 是輸入、F2(x) 是輸出；訓練次數與停止條件則屬於超參數。",
+        "en": "The coefficients 3, 2 and −10 combine with the input, so they are the parameters that training adjusts. x is the input, F2(x) the output, and training rounds or stopping conditions are hyperparameters."
+      }
+    },
+    {
+      "id": "hyperparameter-learned",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "模型訓練時的超參數-hyperparameter",
+        "en": "hyperparameters-during-training"
+      },
+      "question": {
+        "zh-tw": "超參數 (Hyperparameter) 跟一般參數一樣，會在訓練過程中被模型自動調整。",
+        "en": "Like ordinary parameters, hyperparameters are adjusted automatically by the model during training."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。分界就在這裡：參數會在訓練中自動調整，超參數則要在訓練開始前由我們先設定好，例如要跑幾輪，訓練中不會自己變動。",
+        "en": "False. That is exactly the dividing line: parameters change automatically during training, while hyperparameters, such as how many rounds to run, are set by us before training starts and do not change on their own."
+      }
+    },
+    {
+      "id": "logistic-regression",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "常見的模型種類",
+        "en": "common-model-types"
+      },
+      "question": {
+        "zh-tw": "把線性回歸模型的輸出再通過一個函式，讓結果一定落在 0 到 1 之間並當成類別機率，這樣得到的是什麼模型？",
+        "en": "If you pass a linear regression model's output through a function that squeezes it into 0 to 1 and read it as a class probability, what model do you get?"
+      },
+      "options": {
+        "zh-tw": [
+          "卷積神經網路 (CNN)",
+          "樹狀模型 (Tree-Based Model)",
+          "羅吉斯回歸模型 (Logistic Regression Model)"
+        ],
+        "en": [
+          "A convolutional neural network (CNN)",
+          "A tree-based model",
+          "A logistic regression model"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "線性回歸加上這層 0 到 1 的轉換，就能處理二元分類，這就是羅吉斯回歸。樹狀模型是用一層層的判斷規則分類；CNN 則是擅長處理圖像的深度學習模型。",
+        "en": "Adding that 0-to-1 transform to linear regression lets it handle binary classification: that is logistic regression. Tree-based models classify with layered decision rules, and a CNN is a deep learning model built for images."
+      }
+    }
+  ]
+}

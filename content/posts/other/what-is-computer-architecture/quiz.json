@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "bridge",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "computer-architecture-所扮演的角色",
+        "en": "the-role-of-computer-architecture"
+      },
+      "question": {
+        "zh-tw": "Computer Architecture 在整個電腦系統中扮演什麼角色？",
+        "en": "What role does computer architecture play in a computer system?"
+      },
+      "options": {
+        "zh-tw": [
+          "只負責作業系統的設計",
+          "連接上層應用 (Application) 與底層技術 (Technology) 的橋樑，同時影響軟體與硬體的發展",
+          "只負責電晶體的物理製程",
+          "只和編譯器有關"
+        ],
+        "en": [
+          "It only covers operating system design",
+          "It's the bridge between applications above and technology below, shaping both software and hardware",
+          "It only covers transistor fabrication",
+          "It only concerns compilers"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "它負責 Instruction Set Architecture、Microarchitecture 與 Register-Transfer Level。硬體進步需要更好的架構來發揮效能，軟體想加速特定運算也需要架構設計對應的指令。",
+        "en": "It covers the ISA, microarchitecture and register-transfer level. Hardware advances need better architecture to pay off, and software that wants faster workloads needs matching instructions."
+      }
+    },
+    {
+      "id": "isa-vs-micro",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "computer-architecture-vs-computer-organization",
+        "en": "computer-architecture-vs-computer-organization"
+      },
+      "question": {
+        "zh-tw": "Instruction Pipelining、Branch Prediction、Out-of-Order Execution 屬於哪一層的設計？",
+        "en": "Which layer do instruction pipelining, branch prediction and out-of-order execution belong to?"
+      },
+      "options": {
+        "zh-tw": [
+          "Instruction Set Architecture",
+          "應用程式層",
+          "Microarchitecture（Computer Organization）"
+        ],
+        "en": [
+          "Instruction set architecture",
+          "The application layer",
+          "Microarchitecture (computer organization)"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "ISA 從軟體工程師的角度規定處理器支援哪些運算；Microarchitecture 從硬體工程師的角度處理實作細節，例如管線化與分支預測。",
+        "en": "The ISA defines, from a software engineer's view, which operations the processor supports. Microarchitecture handles implementation details like pipelining and branch prediction from a hardware engineer's view."
+      }
+    },
+    {
+      "id": "one-isa-many",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "computer-architecture-vs-computer-organization",
+        "en": "computer-architecture-vs-computer-organization"
+      },
+      "question": {
+        "zh-tw": "同一個 Instruction Set Architecture 可以有多種 Microarchitecture。",
+        "en": "One instruction set architecture can have several microarchitectures."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。Intel 每年推出的新處理器都用 x86 ISA，但 Microarchitecture 不同，所以越來越快；編譯成 x86 機器碼的程式也能在這些處理器上執行。",
+        "en": "True. Intel's yearly processors all use the x86 ISA with different microarchitectures, which is how they keep getting faster, and x86 machine code runs on all of them."
+      }
+    },
+    {
+      "id": "fixed-variable",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "instruction-set-architecture-中的基本資訊",
+        "en": "basic-information-in-an-instruction-set-architecture"
+      },
+      "question": {
+        "zh-tw": "關於指令長度，下列哪個說法正確？",
+        "en": "Which statement about instruction length is correct?"
+      },
+      "options": {
+        "zh-tw": [
+          "MIPS（RISC）指令一律 32 bits；x86（CISC）指令長度可從 1 byte 到 17 bytes",
+          "所有 ISA 的指令都是 64 bits",
+          "x86 是固定長度，MIPS 是可變長度",
+          "指令長度由作業系統決定"
+        ],
+        "en": [
+          "MIPS (RISC) instructions are all 32 bits; x86 (CISC) instructions range from 1 to 17 bytes",
+          "Every ISA uses 64-bit instructions",
+          "x86 is fixed-width and MIPS is variable-length",
+          "The operating system decides instruction length"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "RISC 家族的 ISA 通常是 Fixed Width，CISC 家族通常是 Variable Length。指令編碼 (Instruction Encoding) 本身就是 ISA 要定義的基本資訊之一。",
+        "en": "RISC ISAs are typically fixed-width and CISC ISAs variable-length. Instruction encoding is one of the basic things an ISA defines."
+      }
+    }
+  ]
+}

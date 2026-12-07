@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "secret-vs-token",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-2取得-line-channel-secret-與-access-token",
+        "en": "step-2-get-the-line-channel-secret-and-access-token"
+      },
+      "question": {
+        "zh-tw": "Channel Secret 與 Channel access token 分別負責什麼？",
+        "en": "What are the Channel Secret and the Channel access token each for?"
+      },
+      "options": {
+        "zh-tw": [
+          "兩個都是用來登入 LINE Developers Console",
+          "Channel Secret 用來驗證請求真的來自 LINE；access token 是我們主動呼叫 LINE API（例如回覆訊息）時的憑證",
+          "Channel Secret 用來回覆訊息；access token 用來驗證簽章",
+          "兩個都只在 Heroku 部署時用到"
+        ],
+        "en": [
+          "Both are for logging in to the LINE Developers Console",
+          "The Channel Secret verifies a request really came from LINE; the access token is our credential when calling the LINE API, e.g. to reply",
+          "The Channel Secret is for replying; the access token verifies signatures",
+          "Both are only used when deploying to Heroku"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "這兩個值等於 Bot 的帳號密碼。實務上建議放在環境變數，不要直接寫死在 `settings.py`，尤其專案要推到公開 repo 的時候。",
+        "en": "These two values are effectively the bot's username and password. Keep them in environment variables rather than hardcoding them in `settings.py`, especially for a public repo."
+      }
+    },
+    {
+      "id": "webhook-push",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "step-3指定-webhook-url",
+        "en": "step-3-set-the-webhook-url"
+      },
+      "question": {
+        "zh-tw": "Echo Bot 需要定時主動去問 LINE「有沒有新訊息」。",
+        "en": "The Echo Bot has to keep polling LINE to ask whether there are new messages."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。是 LINE 主動把事件 POST 到我們設定的 Webhook URL（部署網址後面加上 `callback`），我們只要讓這個 URL 對應到處理資料的 Function。",
+        "en": "False. LINE pushes events by POSTing to our Webhook URL (the deployed URL plus `callback`); we just map that URL to a function that handles the data."
+      }
+    },
+    {
+      "id": "csrf-exempt",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-5新增-callback-function",
+        "en": "step-5-add-the-callback-function"
+      },
+      "question": {
+        "zh-tw": "`callback` Function 為什麼要加上 `@csrf_exempt`？",
+        "en": "Why does the `callback` function need `@csrf_exempt`?"
+      },
+      "options": {
+        "zh-tw": [
+          "讓 Bot 回覆得更快",
+          "讓 reply token 可以重複使用",
+          "請求來自 LINE 自己的伺服器，不會帶 Django 的 CSRF token，不加的話會直接被擋下",
+          "用來驗證 LINE 的簽章"
+        ],
+        "en": [
+          "To make replies faster",
+          "So the reply token can be reused",
+          "The request comes from LINE's servers and carries no Django CSRF token, so without it the request gets blocked",
+          "To verify LINE's signature"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "驗證簽章是另一件事：LINE 用 Channel Secret 對 request body 簽章，`parser.parse()` 驗證失敗會拋出 `InvalidSignatureError`，我們回 403，防止有人偽造請求。",
+        "en": "Signature checking is separate: LINE signs the body with the Channel Secret, `parser.parse()` raises `InvalidSignatureError` on failure, and we answer 403 to block forged requests."
+      }
+    },
+    {
+      "id": "reply-token",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-5新增-callback-function",
+        "en": "step-5-add-the-callback-function"
+      },
+      "question": {
+        "zh-tw": "關於 `event.reply_token`，下列哪個說法正確？",
+        "en": "Which statement about `event.reply_token` is correct?"
+      },
+      "options": {
+        "zh-tw": [
+          "是一次性的，只能用一次，而且很快就會過期，收到事件後要盡快回覆",
+          "可以無限次使用，用來主動推播訊息",
+          "就是 Channel access token 的別名"
+        ],
+        "en": [
+          "It's single-use and expires quickly, so reply as soon as you receive the event",
+          "It can be reused indefinitely to push messages",
+          "It's just another name for the Channel access token"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Reply token 綁定這一則事件，用一次就失效。主動推播訊息不是靠 reply token。",
+        "en": "A reply token is tied to that one event and is spent after a single use. Proactive push messages don't use it."
+      }
+    },
+    {
+      "id": "no-reply-debug",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-6將-django-重新部署到-heroku-上",
+        "en": "step-6-redeploy-django-to-heroku"
+      },
+      "question": {
+        "zh-tw": "部署後傳訊息給 Bot 卻沒有回應，下列哪一個「不是」文章提到的常見原因？",
+        "en": "After deploying, the bot doesn't reply. Which of these is NOT one of the common causes the article lists?"
+      },
+      "options": {
+        "zh-tw": [
+          "Webhook 的「Use webhook」開關沒有打開",
+          "Webhook URL 結尾少了 `callback`",
+          "Channel Secret 或 access token 貼錯",
+          "手機的 LINE 版本太舊"
+        ],
+        "en": [
+          "The \"Use webhook\" toggle wasn't switched on",
+          "The Webhook URL is missing `callback` at the end",
+          "The Channel Secret or access token was pasted wrong",
+          "The phone's LINE app is too old"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "文章列出的三個常見原因是：沒開 Use webhook、URL 少了 `callback`、金鑰貼錯。建議先看 Heroku logs，確認請求到底有沒有進到 Django。",
+        "en": "The three causes listed are the Use webhook toggle, a missing `callback`, and wrong credentials. Check the Heroku logs first to see whether requests reach Django at all."
+      }
+    }
+  ]
+}

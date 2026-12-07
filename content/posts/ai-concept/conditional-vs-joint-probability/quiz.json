@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "red-and-4",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "條件機率-vs-聯合機率",
+        "en": "conditional-vs-joint-probability"
+      },
+      "question": {
+        "zh-tw": "「52 張牌全部蓋著，抽出一張剛好是紅色的 4」與「紅色牌已經先被挑出來，從中抽到 4」，兩者的機率分別是多少？",
+        "en": "All 52 cards face down, you draw a red 4; versus the red cards already pulled out, you draw a 4 from them. What are the two probabilities?"
+      },
+      "options": {
+        "zh-tw": [
+          "2/52 與 2/26",
+          "2/26 與 2/52",
+          "1/13 與 1/13"
+        ],
+        "en": [
+          "2/52 and 2/26",
+          "2/26 and 2/52",
+          "1/13 and 1/13"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "第一種是聯合機率，站在完整的 52 張上算，紅色又是 4 的有 2 張；第二種是條件機率，前提把範圍縮成 26 張紅色牌，答案 2/26 = 1/13。前提會換掉分母。",
+        "en": "The first is a joint probability over all 52 cards, with 2 red 4s. The second is conditional: the premise narrows the pool to 26 red cards, giving 2/26 = 1/13. A condition swaps out the denominator."
+      }
+    },
+    {
+      "id": "independent-dice",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "and機率相乘",
+        "en": "and-multiply-the-probabilities"
+      },
+      "question": {
+        "zh-tw": "兩顆骰子，A =「第一顆為 6」、B =「第二顆為 1」。為什麼 \\( P(A \\cap B) \\) 可以直接寫成 \\( P(A) \\times P(B) = 1/36 \\)？",
+        "en": "Two dice, A = \"first die shows 6\", B = \"second die shows 1\". Why can \\( P(A \\cap B) \\) be written directly as \\( P(A) \\times P(B) = 1/36 \\)?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 AND 的機率永遠是相加",
+          "因為兩顆骰子互不影響，A 與 B 是獨立事件，\\( P(A \\mid B) = P(A) \\)",
+          "因為 \\( P(B) = 1/2 \\)"
+        ],
+        "en": [
+          "Because AND probabilities are always added",
+          "Because the dice do not affect each other, so A and B are independent and \\( P(A \\mid B) = P(A) \\)",
+          "Because \\( P(B) = 1/2 \\)"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "乘法法則是 \\( P(A \\cap B) = P(A \\mid B) \\times P(B) \\)。兩顆骰子毫無關係，所以 \\( P(A \\mid B) = P(A) \\)，代回就是 1/6 × 1/6。AND 是相乘不是相加；\\( P = 1/2 \\) 是撲克牌抽到紅色的機率。",
+        "en": "The rule is \\( P(A \\cap B) = P(A \\mid B) \\times P(B) \\). The dice are unrelated, so \\( P(A \\mid B) = P(A) \\), giving 1/6 × 1/6. AND multiplies rather than adds, and 1/2 is the chance of drawing a red card."
+      }
+    },
+    {
+      "id": "or-subtract",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "or機率相加",
+        "en": "or-add-the-probabilities"
+      },
+      "question": {
+        "zh-tw": "用同一組骰子事件計算 \\( P(A \\cup B) \\)，答案是多少？",
+        "en": "Using the same dice events, what is \\( P(A \\cup B) \\)?"
+      },
+      "options": {
+        "zh-tw": [
+          "1/36",
+          "12/36",
+          "11/36"
+        ],
+        "en": [
+          "1/36",
+          "12/36",
+          "11/36"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "\\( P(A \\cup B) = 1/6 + 1/6 - 1/36 = 11/36 \\)。直接相加得到 12/36 會把「兩件事同時發生」的 1/36 算兩次，所以要扣掉一次交集；1/36 則是 AND 的答案。",
+        "en": "\\( P(A \\cup B) = 1/6 + 1/6 - 1/36 = 11/36 \\). Simply adding to 12/36 counts the both-happen case twice, so the intersection is subtracted once; 1/36 is the AND answer."
+      }
+    },
+    {
+      "id": "joint-full-space",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "聯合機率-joint-probability",
+        "en": "joint-probability"
+      },
+      "question": {
+        "zh-tw": "聯合機率永遠站在完整的樣本空間上計算，不會因為其中一個事件而縮小分母。",
+        "en": "A joint probability is always computed over the full sample space; neither event shrinks the denominator."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。聯合機率問的是兩件事同時發生，分母是全部 52 張牌；只有條件機率的「前提」會把考慮範圍縮小。",
+        "en": "True. A joint probability asks whether both things happen, so the denominator is all 52 cards; only the premise in a conditional probability narrows the pool."
+      }
+    }
+  ]
+}

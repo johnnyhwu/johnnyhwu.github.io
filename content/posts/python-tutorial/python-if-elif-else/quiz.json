@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "condition-parts",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "流程控制的組成",
+        "en": "what-flow-control-is-made-of"
+      },
+      "question": {
+        "zh-tw": "一段流程控制通常由哪兩個部分組成？",
+        "en": "What two parts usually make up a piece of flow control?"
+      },
+      "options": {
+        "zh-tw": [
+          "變數與函式",
+          "條件，以及條件成立時要執行的任務",
+          "迴圈與計數器",
+          "輸入與輸出"
+        ],
+        "en": [
+          "A variable and a function",
+          "A condition, and the task to run when it holds",
+          "A loop and a counter",
+          "An input and an output"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "例如 `if 2+3 == 5:` 裡的 `2+3 == 5` 是條件，下方縮排的 `print('YES')` 是條件成立時要做的事。條件必須是最後會算出布林值的 Expression。",
+        "en": "In `if 2+3 == 5:`, `2+3 == 5` is the condition and the indented `print('YES')` is the task. The condition must be an expression that evaluates to a boolean."
+      }
+    },
+    {
+      "id": "if-elif-first-match",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "elif-語法",
+        "en": "the-elif-statement"
+      },
+      "question": {
+        "zh-tw": "`name = 'Alice'`，接著是 `if name == 'Alice':` 印 `Hi`、`elif name == 'Alice':` 印 `How are you`。會印出什麼？",
+        "en": "With `name = 'Alice'`, an `if name == 'Alice':` branch prints `Hi` and an `elif name == 'Alice':` branch prints `How are you`. What's printed?"
+      },
+      "options": {
+        "zh-tw": [
+          "只印出 Hi",
+          "Hi 和 How are you 都印",
+          "只印出 How are you",
+          "什麼都不印"
+        ],
+        "en": [
+          "Only Hi",
+          "Both Hi and How are you",
+          "Only How are you",
+          "Nothing"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "`if`／`elif` 是一題選擇題：電腦從第一個條件依序檢查，遇到第一個成立的就執行，後面的 `elif` 連看都不看。",
+        "en": "An `if`/`elif` chain is one multiple-choice question: Python checks the conditions in order, runs the first one that holds, and never looks at the remaining `elif`s."
+      }
+    },
+    {
+      "id": "if-if-independent",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "elif-語法",
+        "en": "the-elif-statement"
+      },
+      "question": {
+        "zh-tw": "把上一題的 `elif` 改成第二個 `if`，結果不變，一樣只會印出一行。",
+        "en": "If you change that `elif` to a second `if`, nothing changes: still only one line is printed."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。兩個 `if` 彼此完全獨立，第一個成立後電腦仍會檢查第二個，所以兩行都會印出來。",
+        "en": "False. Two `if`s are completely independent: even after the first holds, Python still checks the second, so both lines print."
+      }
+    },
+    {
+      "id": "else-no-condition",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "else-語法",
+        "en": "the-else-statement"
+      },
+      "question": {
+        "zh-tw": "關於 `else`，下列哪個說法正確？",
+        "en": "Which statement about `else` is correct?"
+      },
+      "options": {
+        "zh-tw": [
+          "`else` 後面要接一個條件",
+          "`else` 一定會執行",
+          "`else` 不需要縮排",
+          "`else` 沒有自己的條件，在前面所有 `if`／`elif` 都不成立時才執行，冒號直接接在關鍵字後面"
+        ],
+        "en": [
+          "`else` takes its own condition",
+          "`else` always runs",
+          "The body of `else` doesn't need indenting",
+          "`else` has no condition; it runs only when every `if`/`elif` above fails, and the colon goes right after the keyword"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "`else` 就是「以上皆非」的那條路，所以不寫條件。跟 `if`、`elif` 一樣，要加冒號，底下的程式碼也要縮排。",
+        "en": "`else` is the \"none of the above\" path, so it has no condition. Like `if` and `elif`, it needs a colon and an indented body."
+      }
+    }
+  ]
+}

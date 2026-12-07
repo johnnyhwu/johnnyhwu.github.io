@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "boolean-keyword",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "布林資料類型",
+        "en": "the-boolean-data-type"
+      },
+      "question": {
+        "zh-tw": "在 Python 中寫 `x = true` 也能建立一個布林變數。",
+        "en": "In Python, `x = true` also creates a boolean variable."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。`True` 與 `False` 是 Python 關鍵字，第一個字母必須大寫；寫成 `true` 會被當成一個未定義的名稱而報錯。",
+        "en": "False. `True` and `False` are Python keywords and must be capitalised; `true` is treated as an undefined name and raises an error."
+      }
+    },
+    {
+      "id": "eq-vs-assign",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "vs-",
+        "en": "-vs-"
+      },
+      "question": {
+        "zh-tw": "關於 `x = 3` 與 `x == 3`，下列哪一個說法正確？",
+        "en": "Which statement about `x = 3` and `x == 3` is correct?"
+      },
+      "options": {
+        "zh-tw": [
+          "兩者完全一樣，只是寫法習慣不同",
+          "`x = 3` 是把 3 存進 x；`x == 3` 是在問 x 是不是 3，結果是布林值",
+          "`x = 3` 會回傳 True",
+          "`x == 3` 會把 3 存進 x"
+        ],
+        "en": [
+          "They're identical; it's just a style preference",
+          "`x = 3` stores 3 in x; `x == 3` asks whether x is 3 and returns a boolean",
+          "`x = 3` returns True",
+          "`x == 3` stores 3 in x"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "`=` 是賦值，執行完不會得到 True 或 False；`==` 是比較運算子，問的是兩個值是否相同。記法：只要是在「問問題」，符號就是兩個字元（`==`、`!=`）。",
+        "en": "`=` is assignment and produces no True or False; `==` is a comparison operator that asks whether two values are equal. Rule of thumb: if you're asking a question, the operator is two characters (`==`, `!=`)."
+      }
+    },
+    {
+      "id": "or-truth",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "布林運算子",
+        "en": "boolean-operators"
+      },
+      "question": {
+        "zh-tw": "`False or True` 的結果是什麼？",
+        "en": "What does `False or True` evaluate to?"
+      },
+      "options": {
+        "zh-tw": [
+          "True",
+          "False",
+          "報錯，因為兩邊的值不同",
+          "None"
+        ],
+        "en": [
+          "True",
+          "False",
+          "An error, because the two sides differ",
+          "None"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "`or` 只要其中一個是 True 就回傳 True，只有兩邊都是 False 時才回傳 False。",
+        "en": "`or` returns True if either side is True, and False only when both sides are False."
+      }
+    },
+    {
+      "id": "nested-eval",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "比較運算子與布林運算子混合使用",
+        "en": "combining-comparison-and-boolean-operators"
+      },
+      "question": {
+        "zh-tw": "`not ((2 != 3) or (10 <= 6))` 的結果是什麼？",
+        "en": "What does `not ((2 != 3) or (10 <= 6))` evaluate to?"
+      },
+      "options": {
+        "zh-tw": [
+          "True",
+          "報錯，比較運算子不能跟布林運算子混用",
+          "False"
+        ],
+        "en": [
+          "True",
+          "An error, since comparison and boolean operators can't be mixed",
+          "False"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "由內而外：`(2 != 3)` 是 True、`(10 <= 6)` 是 False，`True or False` 得到 True，最外層的 `not` 再把它翻成 False。",
+        "en": "Work inside out: `(2 != 3)` is True, `(10 <= 6)` is False, `True or False` is True, and the outer `not` flips it to False."
+      }
+    }
+  ]
+}

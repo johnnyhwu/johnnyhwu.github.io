@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "why-self-host",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "前言",
+        "en": "introduction"
+      },
+      "question": {
+        "zh-tw": "相較於一鍵建立 WordPress 的服務，自己租伺服器架站最大的好處是什麼？",
+        "en": "Compared with one-click WordPress hosting, what's the main benefit of renting your own server?"
+      },
+      "options": {
+        "zh-tw": [
+          "完全不用管資安",
+          "一定比較便宜",
+          "掌控度高：能 SSH 進伺服器改程式碼、直接 dump 整個 MySQL 資料庫備份，不必依賴外掛",
+          "不需要網域"
+        ],
+        "en": [
+          "You never have to think about security",
+          "It's always cheaper",
+          "Full control: SSH in to change code and dump the whole MySQL database without plugins",
+          "You don't need a domain"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "一鍵服務通常不讓你 SSH 或直接備份資料庫。代價是資安要自己顧，對網路安全完全陌生的人要先想清楚。",
+        "en": "One-click services usually block SSH and direct database dumps. The trade-off is that security is on you, so newcomers should think it through first."
+      }
+    },
+    {
+      "id": "lamp-roles",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "安裝-php",
+        "en": "install-php"
+      },
+      "question": {
+        "zh-tw": "為什麼伺服器上一定要安裝 PHP？",
+        "en": "Why must PHP be installed on the server?"
+      },
+      "options": {
+        "zh-tw": [
+          "WordPress 主要是用 PHP 寫的，機器必須能執行 PHP 程式碼",
+          "Nginx 是用 PHP 寫的",
+          "MySQL 需要 PHP 才能啟動",
+          "PHP 是防火牆"
+        ],
+        "en": [
+          "WordPress is mostly written in PHP, so the machine must run PHP code",
+          "Nginx is written in PHP",
+          "MySQL needs PHP to start",
+          "PHP is the firewall"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Nginx 負責處理 HTTP/HTTPS 請求，MySQL 負責存文章與頁面，PHP 則負責執行 WordPress 本身。裝好後要依版本重啟 PHP-FPM（例如 `php8.1-fpm`）。",
+        "en": "Nginx handles HTTP/HTTPS requests, MySQL stores posts and pages, and PHP runs WordPress itself. Afterwards, restart PHP-FPM for your version, e.g. `php8.1-fpm`."
+      }
+    },
+    {
+      "id": "nginx-enable",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "設定-nginx",
+        "en": "configure-nginx"
+      },
+      "question": {
+        "zh-tw": "在 `/etc/nginx/sites-available/` 寫好 wordpress 設定檔後，Nginx 就會自動套用，不需要其他步驟。",
+        "en": "Writing the wordpress config in `/etc/nginx/sites-available/` is enough for Nginx to use it; no other steps needed."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。要在 `sites-enabled` 建立指向它的軟連結 (`ln -s`) 才會啟用，同時 `unlink` 預設設定檔，最後用 `sudo nginx -t` 檢查語法。",
+        "en": "False. You enable it with a symlink (`ln -s`) in `sites-enabled`, `unlink` the default config, and check syntax with `sudo nginx -t`."
+      }
+    },
+    {
+      "id": "db-user",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "在-mysql-中建立-wordpress-專屬的-database",
+        "en": "create-a-dedicated-database-for-wordpress-in-mysql"
+      },
+      "question": {
+        "zh-tw": "建立 MySQL 使用者時出現 `ERROR 1819 (HY000): Your password does not satisfy the current policy requirements`，代表什麼？",
+        "en": "Creating a MySQL user fails with `ERROR 1819 (HY000): Your password does not satisfy the current policy requirements`. What does it mean?"
+      },
+      "options": {
+        "zh-tw": [
+          "資料庫名稱重複",
+          "MySQL 沒有安裝成功",
+          "使用者名稱太長",
+          "密碼強度不夠，可以用 `SHOW VARIABLES LIKE 'validate_password%';` 查看要求"
+        ],
+        "en": [
+          "The database name is taken",
+          "MySQL didn't install",
+          "The username is too long",
+          "The password isn't strong enough; check the rules with `SHOW VARIABLES LIKE 'validate_password%';`"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "前面跑 `mysql_secure_installation` 時把密碼驗證等級設成 STRONG (2)，所以新使用者的密碼也必須符合這個強度。",
+        "en": "Running `mysql_secure_installation` earlier set password validation to STRONG (2), so new users' passwords must meet that bar."
+      }
+    },
+    {
+      "id": "static-ip",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "補充",
+        "en": "appendix"
+      },
+      "question": {
+        "zh-tw": "在 Lightsail 為 instance 綁定 Static IP 的目的是什麼？",
+        "en": "Why attach a static IP to the Lightsail instance?"
+      },
+      "options": {
+        "zh-tw": [
+          "讓網站自動支援 HTTPS",
+          "避免 instance 重開機後 Public IP 改變",
+          "讓 MySQL 跑得更快",
+          "省下每月的租金"
+        ],
+        "en": [
+          "So the site supports HTTPS automatically",
+          "So the public IP doesn't change when the instance reboots",
+          "To make MySQL faster",
+          "To save on the monthly fee"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "IP 固定後，就能用下載的 `.pem` 金鑰（權限改成 400）從自己電腦的 Terminal 直接 `ssh` 進去，不必每次開瀏覽器登入 AWS。",
+        "en": "With a fixed IP you can `ssh` in from your own Terminal using the downloaded `.pem` key (chmod 400), instead of going through the browser each time."
+      }
+    }
+  ]
+}

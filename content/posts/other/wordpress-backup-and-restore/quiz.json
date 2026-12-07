@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "backup-what",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "wordpress-網站備份",
+        "en": "backing-up-a-wordpress-site"
+      },
+      "question": {
+        "zh-tw": "備份 WordPress 網站，主要需要備份哪兩樣東西？",
+        "en": "What two things do you need to back up for a WordPress site?"
+      },
+      "options": {
+        "zh-tw": [
+          "網站根目錄（`/var/www/wordpress`）與資料庫",
+          "Nginx 與 MySQL 的安裝檔",
+          "SSH 金鑰與 Lightsail 帳號",
+          "只要資料庫就夠了"
+        ],
+        "en": [
+          "The site root directory (`/var/www/wordpress`) and the database",
+          "The Nginx and MySQL installers",
+          "The SSH key and the Lightsail account",
+          "Just the database"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "根目錄壓成 `wordpress.zip`，資料庫用 `mysqldump` 匯出成 `wordpress.sql`，再用 `scp` 傳回自己的電腦。",
+        "en": "Zip the root into `wordpress.zip`, dump the database with `mysqldump` into `wordpress.sql`, then `scp` both back to your machine."
+      }
+    },
+    {
+      "id": "chown-restore",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "wordpress-網站回復",
+        "en": "restoring-a-wordpress-site"
+      },
+      "question": {
+        "zh-tw": "把解壓縮的 wordpress 資料夾搬回 `/var/www/` 之後，還要做什麼？",
+        "en": "After moving the unzipped wordpress folder back into `/var/www/`, what else must you do?"
+      },
+      "options": {
+        "zh-tw": [
+          "重新安裝 WordPress",
+          "用 `sudo chown -R www-data:www-data /var/www/wordpress` 修改擁有者權限",
+          "把資料夾改名成 html",
+          "重新申請網域"
+        ],
+        "en": [
+          "Reinstall WordPress",
+          "Fix ownership with `sudo chown -R www-data:www-data /var/www/wordpress`",
+          "Rename the folder to html",
+          "Register the domain again"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "除了搬到正確位置，網站根目錄的權限也要改回給 Web Server 使用的 `www-data`，接著再把 `wordpress.sql` 匯入空的 wordpress 資料庫。",
+        "en": "Besides putting it in the right place, hand ownership back to the web server's `www-data`, then import `wordpress.sql` into an empty wordpress database."
+      }
+    },
+    {
+      "id": "new-server-url",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "wordpress-網站回復",
+        "en": "restoring-a-wordpress-site"
+      },
+      "question": {
+        "zh-tw": "從 Server A 備份、回復到 Server B 時，只要匯入 `wordpress.sql` 網站就一定能正常顯示，不用改任何設定。",
+        "en": "When restoring a backup from Server A onto Server B, importing `wordpress.sql` is always enough for the site to display correctly."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。`wordpress.sql` 裡記錄的還是舊伺服器的網址。要進 MySQL 檢查 `wp_options` 的 `home` 與 `siteurl`，再用 UPDATE 把 `wp_options`、`wp_posts`、`wp_postmeta` 裡的舊網址換成新的。",
+        "en": "False. `wordpress.sql` still points at the old server's address. Check `home` and `siteurl` in `wp_options`, then UPDATE the old URL to the new one across `wp_options`, `wp_posts` and `wp_postmeta`."
+      }
+    }
+  ]
+}

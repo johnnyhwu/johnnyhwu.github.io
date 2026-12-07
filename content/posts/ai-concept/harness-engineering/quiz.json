@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "frozen-model",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "model-模型層凍結的大腦與推理引擎",
+        "en": "model-layer-the-frozen-brain-and-reasoning-engine"
+      },
+      "question": {
+        "zh-tw": "文中說生產環境裡通常把 Model「凍結」，不靠微調學新規則。主要原因是什麼？",
+        "en": "The post says production systems usually keep the model frozen instead of fine-tuning it on new rules. Why?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為凍結的模型推理速度比較快",
+          "微調容易引發災難性遺忘，破壞原本的推理能力，而且頻繁微調讓 MLOps 成本飆升",
+          "因為大模型的權重無法被修改"
+        ],
+        "en": [
+          "Because a frozen model infers faster",
+          "Fine-tuning tends to cause catastrophic forgetting of core reasoning, and frequent fine-tuning sends MLOps costs soaring",
+          "Because large models' weights cannot be changed"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "凍結是工程取捨：微調學新規則可能毀掉原本的基礎推理，代價和風險都太高，所以持續學習改放在 Context 層（例如 MemRL）。權重當然可以改，只是不划算。",
+        "en": "Freezing is an engineering trade-off: fine-tuning on new rules can wreck core reasoning, and the cost and risk are too high, so continual learning moves to the context layer, for example MemRL. The weights can be changed; it just is not worth it."
+      }
+    },
+    {
+      "id": "memrl-triple",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "核心哲學從相似性轉向實用性-utility-driven",
+        "en": "core-philosophy-shifting-from-similarity-to-utility-utility-driven"
+      },
+      "question": {
+        "zh-tw": "傳統 RAG 記憶最根本的缺陷是什麼？MemRL 怎麼補上？",
+        "en": "What is the fundamental flaw of traditional RAG memory, and how does MemRL fix it?"
+      },
+      "options": {
+        "zh-tw": [
+          "語義相似不等於解題效用，錯誤經驗也會因為長得像被撈出來；MemRL 為每條經驗加上 Utility/Q-value",
+          "向量維度太低；MemRL 改用更大的 Embedding 模型",
+          "檢索速度太慢；MemRL 改用 BM25 取代向量搜尋"
+        ],
+        "en": [
+          "Semantic similarity is not functional utility, so a failed approach gets retrieved just because it looks similar; MemRL attaches a utility/Q-value to each experience",
+          "The vectors have too few dimensions; MemRL switches to a bigger embedding model",
+          "Retrieval is too slow; MemRL replaces vector search with BM25"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "MemRL 把記憶建模為 (Intent, Experience, Utility) 三元組，讓「過去成不成功」也能參與排序，濾掉長得像卻會失敗的語義噪音。它仍使用向量召回，只是在第二階段加入 Q-value 精排。",
+        "en": "MemRL stores each memory as an (intent, experience, utility) triple so past success also drives ranking, filtering out look-alike experiences that fail. It still uses vector recall; Q-values are added in the second, re-ranking phase."
+      }
+    },
+    {
+      "id": "q-update",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "q-value-動態更新規則-non-parametric-learning",
+        "en": "q-value-dynamic-update-rule-non-parametric-learning"
+      },
+      "question": {
+        "zh-tw": "某條記憶的 \\(Q_{old} = 0.5\\)，\\(\\alpha = 0.3\\)，這次任務失敗 (\\(R = -1\\))。依 \\(Q_{new} = Q_{old} + \\alpha(R - Q_{old})\\)，新的 Q-value 是多少？",
+        "en": "A memory has \\(Q_{old} = 0.5\\), \\(\\alpha = 0.3\\), and the task fails (\\(R = -1\\)). Using \\(Q_{new} = Q_{old} + \\alpha(R - Q_{old})\\), what is the new Q-value?"
+      },
+      "options": {
+        "zh-tw": [
+          "−0.45",
+          "0.05",
+          "−1"
+        ],
+        "en": [
+          "−0.45",
+          "0.05",
+          "−1"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "0.5 + 0.3 × (−1 − 0.5) = 0.5 − 0.45 = 0.05。−0.45 只是增量，忘了加回原本的 0.5；−1 則是把 Q 直接設成 Reward。這個更新只改 Vector DB 的 Metadata，不動模型權重。",
+        "en": "0.5 + 0.3 × (−1 − 0.5) = 0.5 − 0.45 = 0.05. −0.45 is just the increment without the original 0.5 added back, and −1 would set Q straight to the reward. The update only touches vector DB metadata, never model weights."
+      }
+    },
+    {
+      "id": "near-miss-value",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "學習失敗高價值失敗經驗-near-misses",
+        "en": "learning-from-failure-high-utility-near-misses"
+      },
+      "question": {
+        "zh-tw": "在 MemRL 的設計中，失敗反思的 Q-value 有可能比成功經驗更高，因此被優先檢索。",
+        "en": "In MemRL, a failure reflection can end up with a higher Q-value than a success and be retrieved first."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。文中的例子是：成功經驗「直接用 sed 替換 config」Q = 0.8，失敗反思「sed 會略過註釋行，先取消註釋」Q = 0.95，Agent 會優先讀到後者，避開潛在的 Bug。",
+        "en": "True. In the post's example, the success \"just use sed to replace the config\" has Q = 0.8, while the reflection \"sed skips commented lines, uncomment first\" has Q = 0.95, so the agent reads the latter first and avoids the bug."
+      }
+    },
+    {
+      "id": "head-tail",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "tool-call-offloading",
+        "en": "tool-call-offloading"
+      },
+      "question": {
+        "zh-tw": "Agent 執行 `cat log.txt` 回傳了 5 萬字，Harness 的 Head/Tail Truncation 會怎麼處理？為什麼？",
+        "en": "An agent runs `cat log.txt` and gets 50,000 words back. What does the harness's head/tail truncation do, and why?"
+      },
+      "options": {
+        "zh-tw": [
+          "全部丟掉，避免 Context 爆炸",
+          "請 LLM 把整份 Log 摘要成一段話",
+          "只把前 500 字與後 500 字放進 Prompt，其餘存到硬碟，因為關鍵資訊通常在開頭的指令狀態與結尾的 Stacktrace"
+        ],
+        "en": [
+          "Throw it all away to avoid blowing up the context",
+          "Ask the LLM to summarize the whole log into a paragraph",
+          "Keep only the first and last 500 words in the prompt and save the rest to disk, since the key information is usually the command status at the top and the stack trace at the bottom"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "錯誤訊息的核心通常在頭尾，中間的冗長內容只會分散模型注意力；其餘內容存檔而不是丟掉，需要時還能讀回來。這是對抗 Context Rot 的 Tool Call Offloading。",
+        "en": "The heart of an error usually sits at the start and end, and the middle only distracts the model; the rest is saved to disk rather than discarded, so it can be read back. This is tool call offloading against context rot."
+      }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "module-def",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-中的-module-是什麼",
+        "en": "what-is-a-module-in-python"
+      },
+      "question": {
+        "zh-tw": "在 Python 中，什麼東西可以被視為一個 Module？",
+        "en": "In Python, what counts as a module?"
+      },
+      "options": {
+        "zh-tw": [
+          "只有官方標準函式庫裡的檔案",
+          "只有放在 `site-packages` 資料夾的檔案",
+          "任何一個包含 Python 程式碼的檔案，例如 `tool.py`",
+          "一定要包含 `if __name__ == \"__main__\":` 的檔案"
+        ],
+        "en": [
+          "Only files in the official standard library",
+          "Only files inside `site-packages`",
+          "Any file containing Python code, such as `tool.py`",
+          "Only files containing `if __name__ == \"__main__\":`"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Module 就是一個包含 Python 程式碼的檔案，Module 名稱就是檔名（`tool.py` 就是 tool）。通常裡面放的是可以重複使用的程式碼。",
+        "en": "A module is just a file of Python code, named after the file (`tool.py` is tool). It usually holds reusable code."
+      }
+    },
+    {
+      "id": "import-alias",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "四種引入-module-的方法",
+        "en": "four-ways-to-import-a-module"
+      },
+      "question": {
+        "zh-tw": "想用簡短的名字 `t` 來呼叫 `tool` 裡的 `sum_mul`，應該怎麼寫？",
+        "en": "You want to call `sum_mul` from `tool` using the short name `t`. How do you write it?"
+      },
+      "options": {
+        "zh-tw": [
+          "`import tool as t`，然後 `t.sum_mul(1, 2, 3)`",
+          "`from tool import t`",
+          "`import t from tool`",
+          "`from t import tool`"
+        ],
+        "en": [
+          "`import tool as t`, then `t.sum_mul(1, 2, 3)`",
+          "`from tool import t`",
+          "`import t from tool`",
+          "`from t import tool`"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "`as` 關鍵字可以替 Module 取別名，之後打字比較省事。這也是文章最推薦的兩種引入方式之一。",
+        "en": "The `as` keyword gives a module an alias and saves typing later. It's one of the two import styles the article recommends most."
+      }
+    },
+    {
+      "id": "star-import-risk",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "四種引入-module-的方法",
+        "en": "four-ways-to-import-a-module"
+      },
+      "question": {
+        "zh-tw": "自己先定義了四個參數的 `sum_mul`，接著 `from tool import *`，再呼叫 `sum_mul(1, 2, 3, 4)` 會怎樣？",
+        "en": "You define your own four-parameter `sum_mul`, then run `from tool import *` and call `sum_mul(1, 2, 3, 4)`. What happens?"
+      },
+      "options": {
+        "zh-tw": [
+          "正常執行你自己寫的版本",
+          "Python 會自動挑參數數量對的那個版本",
+          "`TypeError`：tool 的 `sum_mul` 覆蓋了你的版本，它只接受 3 個參數"
+        ],
+        "en": [
+          "Your version runs normally",
+          "Python picks whichever version matches the argument count",
+          "A `TypeError`: tool's `sum_mul` overwrote yours, and it only takes 3 arguments"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "`import *` 會把 Module 所有名稱直接倒進目前程式，同名的東西就被蓋掉。所以一般建議直接 `import tool` 或用 `as` 取別名。",
+        "en": "`import *` dumps every name from the module into your program, overwriting anything with the same name. That's why plain `import tool` or an alias is the safer choice."
+      }
+    },
+    {
+      "id": "standard-module",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "python-中的-standard-module",
+        "en": "standard-modules-in-python"
+      },
+      "question": {
+        "zh-tw": "像 `os` 這種標準 Module，要另外下載安裝才能 `import`。",
+        "en": "Standard modules like `os` must be downloaded and installed separately before you can import them."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。Python Module Index 列出的標準 Module 在安裝 Python 時就已經一起裝好了，直接 `import` 即可。",
+        "en": "False. The standard modules in the Python Module Index come with every Python install; just import them."
+      }
+    }
+  ]
+}
