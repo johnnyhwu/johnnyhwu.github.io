@@ -2,35 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "random-variable",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "機率的表示法-notation",
-        "en": "probability-notation"
-      },
-      "question": {
-        "zh-tw": "在擲骰子的例子中，\\( X = \\{1, 2, 3, 4, 5, 6\\} \\) 與 \\( P(X=1) \\) 分別代表什麼？",
-        "en": "In the dice example, what do \\( X = \\{1, 2, 3, 4, 5, 6\\} \\) and \\( P(X=1) \\) each represent?"
-      },
-      "options": {
-        "zh-tw": [
-          "\\( X \\) 是擲出 1 的機率，\\( P(X=1) \\) 是所有可能結果",
-          "\\( X \\) 是描述所有可能結果的隨機變數，\\( P(X=1) \\) 是擲出 1 的機率",
-          "兩者都是隨機變數，只是寫法不同"
-        ],
-        "en": [
-          "\\( X \\) is the probability of rolling a 1, and \\( P(X=1) \\) is the set of outcomes",
-          "\\( X \\) is the random variable describing every possible outcome, and \\( P(X=1) \\) is the probability of rolling a 1",
-          "Both are random variables, just written differently"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "隨機變數 \\( X \\) 負責描述事件的所有可能結果，\\( P(\\ldots) \\) 則描述其中某個結果發生的機率。先把這兩個符號讀順，後面的公式才看得懂。",
-        "en": "The random variable \\( X \\) lists every possible outcome, while \\( P(\\ldots) \\) gives the probability of one of them. Reading these two symbols fluently is what makes the later formulas easy."
-      }
-    },
-    {
       "id": "marginal-six",
       "type": "mc",
       "sectionAnchor": {
@@ -94,8 +65,8 @@
         "en": "tying-the-three-together-the-multiplication-rule"
       },
       "question": {
-        "zh-tw": "乘法法則把三種機率串在一起。下列哪一條是文中的式子？",
-        "en": "The multiplication rule ties the three types together. Which formula does the post give?"
+        "zh-tw": "下列哪一條式子正確描述了 Conditional、Joint 與 Marginal Probability 之間的關係？",
+        "en": "Which equation correctly links conditional, joint and marginal probability?"
       },
       "options": {
         "zh-tw": [

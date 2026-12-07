@@ -31,33 +31,6 @@
       }
     },
     {
-      "id": "vector-both-1d-and-5d",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "維度-dimension軸的個數-or-向量中元素的個數",
-        "en": "dimension-axis-count-or-element-count"
-      },
-      "question": {
-        "zh-tw": "說 `[1, 2, 3, 4, 5]` 是「1 維」或「5 維」，兩種說法都對。",
-        "en": "Calling `[1, 2, 3, 4, 5]` \"1-dimensional\" and calling it \"5-dimensional\" are both correct."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。兩種說法數的東西不一樣：它只有一個軸，所以是 Rank-1、1 維的 Tensor；同時它有 5 個元素，落在 5 維的向量空間裡，所以也是 5 維向量。",
-        "en": "True. The two claims count different things: it has one axis, so it is a rank-1, 1-dimensional tensor; it also has five elements and lives in a 5-dimensional vector space, so it is a 5-dimensional vector too."
-      }
-    },
-    {
       "id": "mnist-784",
       "type": "mc",
       "sectionAnchor": {
@@ -65,8 +38,8 @@
         "en": "dimension-axis-count-or-element-count"
       },
       "question": {
-        "zh-tw": "一張 28 × 28 的 MNIST 圖片攤平成向量後，文中說它是「784 維向量」。這裡的 784 維指的是什麼？",
-        "en": "Once a 28 × 28 MNIST image is flattened, the post calls it a \"784-dimensional vector.\" What does 784 count here?"
+        "zh-tw": "一張 28 × 28 的 MNIST 圖片攤平成向量後，常被稱為「784 維向量」。這裡的 784 維指的是什麼？",
+        "en": "A flattened 28 × 28 MNIST image is often called a \"784-dimensional vector.\" What does 784 count here?"
       },
       "options": {
         "zh-tw": [
@@ -83,7 +56,7 @@
       "answer": 1,
       "explanation": {
         "zh-tw": "攤平後只剩一個軸（Rank-1），784 是元素的數量，也就是它所在向量空間的維度。把 784 當成軸數或 Rank，正是把 Dimension 的兩種意義搞混了。",
-        "en": "After flattening there is only one axis (rank-1); 784 is the element count, i.e. the dimension of the vector space it lives in. Treating 784 as an axis count or rank is exactly the mix-up the post warns about."
+        "en": "After flattening there is only one axis (rank-1); 784 is the element count, i.e. the dimension of the vector space it lives in. Treating 784 as an axis count or rank is exactly the mix-up between the two meanings of dimension."
       }
     },
     {

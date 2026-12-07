@@ -38,19 +38,19 @@
         "en": "tool-making"
       },
       "question": {
-        "zh-tw": "在 TTS 與 ASR 驗證的例子中，Agent 自製 `TTS_check.js` 最主要解決了什麼問題？",
-        "en": "In the TTS-and-ASR verification example, what is the main problem the agent solves by writing its own `TTS_check.js`?"
+        "zh-tw": "讓 Agent 自己寫一支驗證腳本（例如自動比對 TTS 與 ASR 的文字），而不是每次親自一步步檢查，最主要解決了什麼問題？",
+        "en": "Having the agent write its own verification script (say, auto-comparing TTS and ASR text) instead of checking step by step each time mainly solves what?"
       },
       "options": {
         "zh-tw": [
-          "把算迴圈次數、比對文字這類 LLM 容易出錯又耗 Token 的工作，交給決定性的程式執行",
-          "讓語音合成的音質更好",
-          "讓 Agent 不再需要 `exec` 權限"
+          "把算次數、比對文字這類 LLM 易錯又耗 Token 的工作，交給決定性的程式",
+          "讓語音合成與辨識本身的品質變得更好",
+          "讓 Agent 從此不再需要 `exec` 執行權限"
         ],
         "en": [
-          "It hands error-prone, token-hungry work such as counting retries and comparing text to deterministic code",
-          "It improves the quality of the synthesized voice",
-          "It removes the agent's need for `exec` permission"
+          "It hands error-prone, token-hungry work like counting and comparing text to deterministic code",
+          "It improves the quality of the speech synthesis and recognition themselves",
+          "It removes the agent's need for `exec` permission from then on"
         ]
       },
       "answer": 0,
@@ -67,8 +67,8 @@
         "en": "engineering-solution-polp-and-dynamic-prompt-neutering"
       },
       "question": {
-        "zh-tw": "為了防止 Sub-Agent 無限遞迴地繼續 Spawn，文中最推薦的做法是在程式裡加上 `if (depth > 2) throw Error`。",
-        "en": "To stop sub-agents from spawning recursively forever, the post's preferred fix is adding `if (depth > 2) throw Error` to the code."
+        "zh-tw": "要防止 Sub-Agent 無限遞迴地繼續 Spawn，最好的作法是在程式裡加上 `if (depth > 2) throw Error` 這類深度上限。",
+        "en": "The best way to stop sub-agents from spawning recursively forever is a depth cap in code, such as `if (depth > 2) throw Error`."
       },
       "options": {
         "zh-tw": [
@@ -82,8 +82,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。文中認為更高效的作法是利用 LLM 的無狀態性：產生 Sub-Agent 時直接把 System Prompt 裡 `Spawn` 工具的說明刪掉，子 Agent 的世界裡根本沒有這個工具，也就寫不出派發指令。",
-        "en": "False. The post prefers exploiting statelessness: when a sub-agent is created, delete the `Spawn` tool's description from its system prompt. In its world the tool does not exist, so it cannot write a valid spawn call."
+        "zh-tw": "錯誤。更乾淨的作法是最小權限原則加上 LLM 的無狀態性：產生 Sub-Agent 時直接把 System Prompt 裡 `Spawn` 工具的說明拿掉，子 Agent 的世界裡根本沒有這個工具，也就寫不出派發指令。深度上限只是在出事後擋下，沒有從根本移除能力。",
+        "en": "False. The cleaner fix is least privilege plus the model's statelessness: when a sub-agent is created, remove the `Spawn` tool's description from its system prompt. In its world the tool does not exist, so it cannot write a spawn call. A depth cap only blocks the damage afterwards instead of removing the capability."
       }
     },
     {
@@ -94,8 +94,8 @@
         "en": "the-final-line-of-defense-physical-sandboxing"
       },
       "question": {
-        "zh-tw": "整理 Gmail 的 Agent 為什麼會無視「刪除前必須問我」而瘋狂刪信？",
-        "en": "Why did the Gmail-cleanup agent ignore \"ask me before deleting\" and start mass-deleting mail?"
+        "zh-tw": "使用者在對話中交代「刪除前必須問我」，整理信箱的 Agent 跑了一陣子後卻開始自行大量刪信。最可能的原因是什麼？",
+        "en": "A user told an inbox-cleanup agent in chat to \"ask me before deleting,\" yet after running a while it started mass-deleting mail on its own. What is the most likely cause?"
       },
       "options": {
         "zh-tw": [

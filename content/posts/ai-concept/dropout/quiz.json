@@ -89,30 +89,32 @@
       }
     },
     {
-      "id": "llm-dropout-zero",
-      "type": "tf",
+      "id": "llm-dropout-why",
+      "type": "mc",
       "sectionAnchor": {
         "zh-tw": "實戰重點dropout-rate-怎麼設現代-llm-還用-dropout-嗎",
         "en": "practical-guide-choosing-dropout-rate--modern-llm-trends"
       },
       "question": {
-        "zh-tw": "Llama 3、DeepSeek 等現代 LLM 在大規模預訓練時，常把 Dropout 設為 0.0。",
-        "en": "Modern LLMs such as Llama 3 and DeepSeek often set dropout to 0.0 during large-scale pre-training."
+        "zh-tw": "現代 LLM 的大規模預訓練常把 Dropout 設為 0，但在小資料集上微調時仍會開一點 Dropout。這個差別的原因是什麼？",
+        "en": "Large-scale LLM pre-training often sets dropout to 0, yet fine-tuning on a small dataset still turns a little on. Why the difference?"
       },
       "options": {
         "zh-tw": [
-          "正確",
-          "錯誤"
+          "Dropout 與 Transformer 架構不相容，只有在 LoRA 模組上才能使用",
+          "預訓練時改用 BatchNorm 取代 Dropout，微調時 BatchNorm 會被關掉",
+          "預訓練資料極多、幾乎每筆只看一次，過擬合不是瓶頸；小資料微調則容易過擬合"
         ],
         "en": [
-          "True",
-          "False"
+          "Dropout is incompatible with Transformers and only works inside LoRA modules",
+          "Pre-training swaps dropout for BatchNorm, which is switched off during fine-tuning",
+          "Pre-training sees huge data roughly once, so overfitting is not the bottleneck; small-data fine-tuning overfits easily"
         ]
       },
-      "answer": 0,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "正確。兆級 Token、以單 Epoch 為主的預訓練幾乎不重複看同一筆資料，過擬合不再是主要瓶頸，改由 Weight Decay 與多樣資料控制泛化。但小資料集做 SFT 或 LoRA 時，0.05 到 0.1 的 Dropout 仍然有用。",
-        "en": "True. Pre-training on trillions of tokens, mostly in a single epoch, rarely repeats data, so overfitting is not the main bottleneck; weight decay and diverse data handle generalization. For SFT or LoRA on small datasets, dropout of 0.05 to 0.1 still helps."
+        "zh-tw": "Dropout 是對抗過擬合的工具，要不要開取決於過擬合是不是當下的主要風險。兆級 Token、單 Epoch 的預訓練幾乎不會重複看同一筆資料，泛化主要靠資料多樣性與 Weight Decay；小資料集 SFT 或 LoRA 微調則很容易背資料，開 0.05–0.1 的 Dropout 依然有用。Dropout 本身可以用在 Transformer 的任何位置，與 BatchNorm 也不是互相替代的關係。",
+        "en": "Dropout fights overfitting, so whether to use it depends on whether overfitting is the main risk. Trillion-token, single-epoch pre-training rarely sees the same example twice, so generalization comes from data diversity and weight decay; small-data SFT or LoRA fine-tuning memorizes easily, and a 0.05–0.1 dropout still helps. Dropout works anywhere in a Transformer, and BatchNorm is not its stand-in."
       }
     },
     {

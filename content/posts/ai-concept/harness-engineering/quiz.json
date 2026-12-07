@@ -9,8 +9,8 @@
         "en": "model-layer-the-frozen-brain-and-reasoning-engine"
       },
       "question": {
-        "zh-tw": "文中說生產環境裡通常把 Model「凍結」，不靠微調學新規則。主要原因是什麼？",
-        "en": "The post says production systems usually keep the model frozen instead of fine-tuning it on new rules. Why?"
+        "zh-tw": "生產環境裡通常把 Model「凍結」，不靠微調讓它學新規則。主要原因是什麼？",
+        "en": "In production the model is usually kept frozen rather than fine-tuned to learn new rules. What is the main reason?"
       },
       "options": {
         "zh-tw": [
@@ -60,32 +60,32 @@
       }
     },
     {
-      "id": "q-update",
+      "id": "ralph-loop",
       "type": "mc",
       "sectionAnchor": {
-        "zh-tw": "q-value-動態更新規則-non-parametric-learning",
-        "en": "q-value-dynamic-update-rule-non-parametric-learning"
+        "zh-tw": "ralph-loopthe-orchestrator",
+        "en": "ralph-loop-the-orchestrator"
       },
       "question": {
-        "zh-tw": "某條記憶的 \\(Q_{old} = 0.5\\)，\\(\\alpha = 0.3\\)，這次任務失敗 (\\(R = -1\\))。依 \\(Q_{new} = Q_{old} + \\alpha(R - Q_{old})\\)，新的 Q-value 是多少？",
-        "en": "A memory has \\(Q_{old} = 0.5\\), \\(\\alpha = 0.3\\), and the task fails (\\(R = -1\\)). Using \\(Q_{new} = Q_{old} + \\alpha(R - Q_{old})\\), what is the new Q-value?"
+        "zh-tw": "Ralph Loop 主張「與其過早拆成多個互相對話的 Agent，不如一個強健的迴圈」。Agent 在迴圈中出錯時，Harness 應該怎麼處理？",
+        "en": "Ralph Loop argues that one robust loop beats prematurely splitting into agents that talk to each other. When the agent errors inside the loop, what should the harness do?"
       },
       "options": {
         "zh-tw": [
-          "−0.45",
-          "0.05",
-          "−1"
+          "立刻中止整個任務，把錯誤交給人類工程師接手除錯",
+          "捕獲錯誤、重新組裝上下文後丟回迴圈，反覆修整直到通過驗證",
+          "另外派出專門處理錯誤的 Sub-Agent，與主 Agent 協商修正方案"
         ],
         "en": [
-          "−0.45",
-          "0.05",
-          "−1"
+          "Abort the whole task immediately and hand the error to a human engineer",
+          "Catch the error, rebuild the context and throw it back into the loop until it passes validation",
+          "Spawn a dedicated error-handling sub-agent to negotiate a fix with the main agent"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "0.5 + 0.3 × (−1 − 0.5) = 0.5 − 0.45 = 0.05。−0.45 只是增量，忘了加回原本的 0.5；−1 則是把 Q 直接設成 Reward。這個更新只改 Vector DB 的 Metadata，不動模型權重。",
-        "en": "0.5 + 0.3 × (−1 − 0.5) = 0.5 − 0.45 = 0.05. −0.45 is just the increment without the original 0.5 added back, and −1 would set Q straight to the reward. The update only touches vector DB metadata, never model weights."
+        "zh-tw": "錯誤在 Ralph Loop 裡是下一輪的輸入，不是終點：Harness 不崩潰，而是把錯誤當成反饋重新組裝上下文，讓結果像陶土一樣被反覆修整到符合驗證標準。另外拆出 Sub-Agent 協商，正是它想避免的多智能體複雜度，會增加隨機性與除錯難度。",
+        "en": "In Ralph Loop an error is the next round's input, not the end: the harness does not crash, it feeds the error back as context and the work gets reshaped, like clay on a wheel, until it passes validation. Spinning up a sub-agent to negotiate is exactly the multi-agent complexity it avoids, adding randomness and making debugging harder."
       }
     },
     {
@@ -123,19 +123,19 @@
         "en": "tool-call-offloading"
       },
       "question": {
-        "zh-tw": "Agent 執行 `cat log.txt` 回傳了 5 萬字，Harness 的 Head/Tail Truncation 會怎麼處理？為什麼？",
-        "en": "An agent runs `cat log.txt` and gets 50,000 words back. What does the harness's head/tail truncation do, and why?"
+        "zh-tw": "Agent 執行 `cat log.txt` 回傳了一份極長的 Log，Harness 的 Head/Tail Truncation 會怎麼處理？為什麼？",
+        "en": "An agent runs `cat log.txt` and gets back an extremely long log. What does the harness's head/tail truncation do, and why?"
       },
       "options": {
         "zh-tw": [
           "全部丟掉，避免 Context 爆炸",
           "請 LLM 把整份 Log 摘要成一段話",
-          "只把前 500 字與後 500 字放進 Prompt，其餘存到硬碟，因為關鍵資訊通常在開頭的指令狀態與結尾的 Stacktrace"
+          "只留開頭與結尾一小段放進 Prompt、其餘存到硬碟，因為關鍵多在開頭狀態與結尾 Stacktrace"
         ],
         "en": [
           "Throw it all away to avoid blowing up the context",
           "Ask the LLM to summarize the whole log into a paragraph",
-          "Keep only the first and last 500 words in the prompt and save the rest to disk, since the key information is usually the command status at the top and the stack trace at the bottom"
+          "Keep a short head and tail in the prompt and save the rest to disk, since the key parts are usually the status at the top and the stack trace at the end"
         ]
       },
       "answer": 2,

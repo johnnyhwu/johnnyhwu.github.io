@@ -38,8 +38,8 @@
         "en": "stage-2-supervised-fine-tuning"
       },
       "question": {
-        "zh-tw": "依文中的觀點，Supervised Fine-Tuning 的初衷比較接近什麼？",
-        "en": "In the post's view, what is supervised fine-tuning mainly for?"
+        "zh-tw": "Supervised Fine-Tuning 的初衷比較接近下列哪一種？",
+        "en": "What is supervised fine-tuning mainly for?"
       },
       "options": {
         "zh-tw": [
@@ -67,8 +67,8 @@
         "en": "stage-3-reinforcement-learning-from-human-feedback"
       },
       "question": {
-        "zh-tw": "訓練 Reward Model 時，Minimize 文中的 Loss Function 實際上是在做什麼？",
-        "en": "When training the reward model, what does minimizing the post's loss function actually do?"
+        "zh-tw": "用「贏家／輸家」成對回答訓練 Reward Model 時，Minimize 它的 Loss Function 實際上是在做什麼？",
+        "en": "When training a reward model on winning/losing response pairs, what does minimizing its loss actually do?"
       },
       "options": {
         "zh-tw": [
@@ -123,8 +123,8 @@
         "en": "why-can-reinforcement-learning-from-human-feedback-improve-the-performance-of-a-supervised-fine-tuned-llm"
       },
       "question": {
-        "zh-tw": "文中如何直觀解釋 RLHF 比只做 SFT 更好？",
-        "en": "How does the post intuitively explain why RLHF beats SFT alone?"
+        "zh-tw": "為什麼 RLHF 通常能把回答品質推得比只做 SFT 更好？",
+        "en": "Why can RLHF usually push response quality beyond SFT alone?"
       },
       "options": {
         "zh-tw": [
@@ -140,8 +140,8 @@
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "SFT 只示範正確答案；RLHF 讓模型有機會輸出較差的回答、拿到較低的 Reward，從而學會分辨好壞。文中沒有說 RLHF 資料量更大，也不會重做預訓練。",
-        "en": "SFT only demonstrates correct answers; RLHF lets the model produce weaker answers, receive lower rewards and learn the difference. The post never claims RLHF uses more data, and it does not redo pre-training."
+        "zh-tw": "SFT 只示範正確答案；RLHF 讓模型有機會輸出較差的回答、拿到較低的 Reward，從而學會分辨好壞。RLHF 的優勢不在資料量更大，也不會重做預訓練。",
+        "en": "SFT only demonstrates correct answers; RLHF lets the model produce weaker answers, receive lower rewards and learn the difference. Its edge is not more data, and it does not redo pre-training."
       }
     }
   ]

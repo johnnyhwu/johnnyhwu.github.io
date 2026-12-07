@@ -123,8 +123,8 @@
         "en": "one-question-before-you-split-off-another-agent"
       },
       "question": {
-        "zh-tw": "想多切一個 agent 之前，文章建議先問哪一句話？",
-        "en": "Before splitting off another agent, what question does the post suggest asking?"
+        "zh-tw": "想多切一個 agent 之前，最值得先問自己哪一句話？",
+        "en": "Before splitting off another agent, which question is most worth asking first?"
       },
       "options": {
         "zh-tw": [

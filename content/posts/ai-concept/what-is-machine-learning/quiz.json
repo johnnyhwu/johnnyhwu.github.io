@@ -85,35 +85,6 @@
         "zh-tw": "錯誤。品種、體型、光線、視角都會影響外觀，特徵多到「一輩子也寫不完」。這正是機器學習的強項：用大量資料加上訓練方法，訓練出能輸出貓狗機率的模型。",
         "en": "False. Breeds, body shapes, lighting and camera angle all change how the animal looks, so you would never finish writing the rules. That is where machine learning shines: lots of data plus a training method produce a model that outputs cat-versus-dog probabilities."
       }
-    },
-    {
-      "id": "ml-three-elements",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "machine-learning-vs-traditional-programming",
-        "en": "machine-learning-vs-traditional-programming"
-      },
-      "question": {
-        "zh-tw": "依文中說法，機器學習的演算法通常會準備哪三個元素？",
-        "en": "According to the post, which three elements does a machine learning approach usually involve?"
-      },
-      "options": {
-        "zh-tw": [
-          "大量資料、模型、訓練模型的方法",
-          "爬蟲程式、Line Bot API、天氣預報",
-          "監督者、標籤、獎勵"
-        ],
-        "en": [
-          "Lots of data, a model, and a method for training the model",
-          "A web scraper, the Line Bot API and a weather forecast",
-          "A supervisor, labels and rewards"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "透過大量資料與訓練方法，訓練出一個模型。爬蟲與 Line Bot 是文中「下雨提醒」的傳統程式設計例子，由人想好解法再寫成程式，和機器學習的做法相反。",
-        "en": "Lots of data plus a training method produce a model. The scraper and Line Bot belong to the post's rain-alert example of traditional programming, where a human designs the solution and codes it up: the opposite approach."
-      }
     }
   ]
 }

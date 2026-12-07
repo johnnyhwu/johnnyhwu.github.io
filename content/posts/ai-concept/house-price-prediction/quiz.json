@@ -31,35 +31,6 @@
       }
     },
     {
-      "id": "data-cleaning",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "步驟-2建立資料集",
-        "en": "step-2-prepare-dataset"
-      },
-      "question": {
-        "zh-tw": "探索資料時發現第 103 個樣本缺少「坪數」。依文中說法可以怎麼處理？",
-        "en": "While exploring the data you find sample 103 is missing its floor area. What does the post suggest?"
-      },
-      "options": {
-        "zh-tw": [
-          "把該欄位轉成字串",
-          "用統計方法補上缺失值，或直接把該樣本刪掉",
-          "把它移到測試資料集，留給評估使用"
-        ],
-        "en": [
-          "Convert that field to a string",
-          "Fill the gap with a statistical method, or drop the sample",
-          "Move it into the test set for evaluation"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "這屬於資料清理：可以用統計方法補值，也可以刪掉該樣本。轉換型態是處理字串欄位（例如「信義區」）的作法，方向剛好相反，是把字串轉成數字。",
-        "en": "That is data cleaning: impute the value with a statistical method or drop the sample. Type conversion is for string fields such as a district name, and it goes the other way, turning strings into numbers."
-      }
-    },
-    {
       "id": "split-80-20",
       "type": "tf",
       "sectionAnchor": {
@@ -67,8 +38,8 @@
         "en": "step-3-model-training"
       },
       "question": {
-        "zh-tw": "文中建議把全部資料都拿去訓練，這樣模型看過的資料最多、評估分數也最可信。",
-        "en": "The post recommends training on all the data, since the model then sees the most data and its evaluation score is most trustworthy."
+        "zh-tw": "把全部資料都拿去訓練，模型看過的資料最多，評估分數也最可信。",
+        "en": "Training on all of the data is best: the model sees the most examples and the evaluation score is the most trustworthy."
       },
       "options": {
         "zh-tw": [
@@ -82,8 +53,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。文中會先切成訓練 80%、測試 20%，留一批模型沒看過的資料。全部拿去訓練就像考自己讀過的考古題，分數再高也不代表什麼。",
-        "en": "False. The post splits the data 80% training and 20% test to keep some unseen data in reserve. Training on everything is like being graded on past papers you already studied: a high score means nothing."
+        "zh-tw": "錯誤。常見作法是先切出一部分（例如訓練 80%、測試 20%），留一批模型沒看過的資料做評估。全部拿去訓練就像考自己讀過的考古題，分數再高也不代表模型真的學會。",
+        "en": "False. The usual practice is to hold some data back (say 80% training, 20% test) so evaluation uses examples the model has never seen. Training on everything is like being graded on past papers you already studied: a high score proves nothing."
       }
     },
     {

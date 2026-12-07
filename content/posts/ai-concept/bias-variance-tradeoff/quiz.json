@@ -9,8 +9,8 @@
         "en": "a-models-bias"
       },
       "question": {
-        "zh-tw": "依文中定義，模型的 Bias 指的是什麼？",
-        "en": "How does the post define a model's bias?"
+        "zh-tw": "模型的 Bias 指的是什麼？",
+        "en": "What does a model's bias refer to?"
       },
       "options": {
         "zh-tw": [
@@ -28,35 +28,6 @@
       "explanation": {
         "zh-tw": "Bias 是輸出與正確答案（Label）之間的落差；Bias 大代表模型沒學到輸入與輸出的關係，屬於 Underfitting。「輸出的變異程度」是 Variance 的定義。",
         "en": "Bias is the gap between output and label; high bias means the model has not learned how inputs map to outputs, which is underfitting. \"How much the output varies\" is the definition of variance."
-      }
-    },
-    {
-      "id": "noise-sample",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "model-的-variance",
-        "en": "a-models-variance"
-      },
-      "question": {
-        "zh-tw": "在身高預測體重的例子中，那條命中每一筆訓練資料的曲線得出「超過 168 公分體重就暴跌」。問題出在哪裡？",
-        "en": "In the height-to-weight example, the curve that hits every training point concludes that weight crashes above 168 cm. What went wrong?"
-      },
-      "options": {
-        "zh-tw": [
-          "模型太簡單，屬於 Underfitting",
-          "模型把 (170, 70) 這筆雜訊也學了進去，Variance 過高，屬於 Overfitting",
-          "訓練資料的樣本太多"
-        ],
-        "en": [
-          "The model is too simple: underfitting",
-          "The model also learned the noisy point (170, 70); variance is too high: overfitting",
-          "There were too many training samples"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "一般來說身高愈高體重愈重，(170, 70) 相對趨勢就是雜訊。複雜模型把它也背下來，結果輸入差幾公分輸出就劇烈跳動，這正是高 Variance 的 Overfitting。",
-        "en": "Weight usually rises with height, so (170, 70) is noise against the trend. The complex model memorized it too, and its output swings wildly for a few centimetres of change: high-variance overfitting."
       }
     },
     {
@@ -94,18 +65,18 @@
         "en": "conclusion"
       },
       "question": {
-        "zh-tw": "模型在訓練資料上表現很好，在測試資料上卻很差，依文中的判斷方式這比較像哪一端的問題？",
-        "en": "A model does well on the training data but poorly on the test data. Following the post's rule of thumb, which side is the problem on?"
+        "zh-tw": "模型在訓練資料上表現很好，在測試資料上卻很差。這比較像哪一端的問題？",
+        "en": "A model does well on the training data but poorly on the test data. Which side is the problem on?"
       },
       "options": {
         "zh-tw": [
           "Bias 太高，應該讓模型更簡單",
-          "資料量太少，應該降低模型複雜度以外別無他法",
+          "資料標籤有誤，換一組標籤就會解決",
           "Variance 太高，模型把訓練資料連雜訊一起背了起來"
         ],
         "en": [
           "Bias is too high, so the model should be simpler",
-          "The dataset is too small, and nothing but lowering complexity helps",
+          "The labels are wrong, and relabelling will fix it",
           "Variance is too high: the model memorized the training data, noise included"
         ]
       },

@@ -2,35 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "pottery-analogy",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "模型訓練與推論的概念",
-        "en": "how-model-training-and-inference-relate"
-      },
-      "question": {
-        "zh-tw": "在手拉坯的比喻裡，「推論」對應到哪一個環節？",
-        "en": "In the pottery analogy, which part corresponds to inference?"
-      },
-      "options": {
-        "zh-tw": [
-          "一塊還沒雕塑的黏土",
-          "用雙手雕塑黏土的過程",
-          "容器燒好後裝液體進去，測試它能不能用"
-        ],
-        "en": [
-          "An unshaped lump of clay",
-          "Shaping the clay with your hands",
-          "Pouring liquid into the fired vessel to check that it works"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "黏土是模型、雕塑是訓練、燒好後拿去測試使用才是推論。文中強調三者不是獨立的東西，而是同一個模型在不同階段的樣子。",
-        "en": "The clay is the model, shaping it is training, and testing the finished vessel is inference. The post stresses these are not three separate things but one model at different stages."
-      }
-    },
-    {
       "id": "what-model-learns",
       "type": "mc",
       "sectionAnchor": {
@@ -38,8 +9,8 @@
         "en": "what-a-machine-learning-model-actually-is"
       },
       "question": {
-        "zh-tw": "文中說模型就是一個函式。模型真正「學到的東西」是什麼？",
-        "en": "The post says a model is a function. What does the model actually learn?"
+        "zh-tw": "如果把模型看成一個函式，模型真正「學到的東西」是什麼？",
+        "en": "If you think of a model as a function, what does it actually learn?"
       },
       "options": {
         "zh-tw": [
@@ -94,25 +65,25 @@
         "en": "what-inference-on-a-model-actually-is"
       },
       "question": {
-        "zh-tw": "為什麼文中說推論是模型「真正產生價值」的階段？",
-        "en": "Why does the post call inference the stage where a model actually creates value?"
+        "zh-tw": "為什麼說推論才是模型「真正產生價值」的階段？",
+        "en": "Why is inference the stage where a model actually creates value?"
       },
       "options": {
         "zh-tw": [
           "因為推論時模型的參數還會繼續變好",
           "因為訓練只做一次，推論則會被拿來預測沒看過的資料無數次",
-          "因為推論時才會用到訓練資料中的藍色樣本"
+          "因為推論時才會第一次用到訓練資料"
         ],
         "en": [
           "Because the parameters keep improving during inference",
           "Because training happens once, while inference predicts unseen data countless times",
-          "Because inference is when the blue training samples finally get used"
+          "Because inference is the first time the training data gets used"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "推論就是正式使用模型：拿只有坪數、沒有價格的新樣本，丟進訓練好的模型得到預測。推論時參數不再調整，藍色樣本則是訓練階段才用到的資料。",
-        "en": "Inference means actually using the model: feed a new sample with only the floor area into the trained model and get a price. Parameters no longer change at this point, and the blue samples were used during training."
+        "zh-tw": "推論就是正式使用模型：把只有輸入、沒有答案的新樣本丟進訓練好的模型得到預測，而且會反覆發生無數次。推論時參數不再調整；訓練資料則是在訓練階段就用掉了。",
+        "en": "Inference means actually using the model: feed a new input with no known answer into the trained model and get a prediction, over and over. Parameters no longer change at this point, and the training data was already used during training."
       }
     }
   ]

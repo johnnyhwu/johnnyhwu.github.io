@@ -38,25 +38,25 @@
         "en": "problem-1-head-of-line-blocking"
       },
       "question": {
-        "zh-tw": "設定 `--long-prefill-token-threshold`（例如 512）解決了什麼問題？代價是什麼？",
-        "en": "What does setting `--long-prefill-token-threshold` (for example to 512) fix, and what does it cost?"
+        "zh-tw": "Agentic workload 混雜大量短請求與偶發的長 prefill。限制單一請求每個排程步驟最多能佔用的 token 數，解決了什麼問題？代價是什麼？",
+        "en": "Agentic workloads mix many short requests with occasional long prefills. Capping how many tokens one request may take per scheduling step fixes what, and at what cost?"
       },
       "options": {
         "zh-tw": [
-          "解決隊首阻塞，讓短請求能和長 prefill 同批處理；代價是長請求自己的 TTFT 變長",
-          "解決 KV cache 碎片化；代價是多用 10% 記憶體",
-          "解決 lockstep；代價是 decode 變慢"
+          "解決隊首阻塞，短請求能和長 prefill 同批處理；代價是長請求自己的 TTFT 變長",
+          "解決 KV cache 碎片化，記憶體更集中；代價是每個請求都要多佔一些記憶體",
+          "解決多張 GPU 的 lockstep 等待問題；代價是 decode 階段的速度變慢"
         ],
         "en": [
-          "It fixes head-of-line blocking so short requests can share steps with a long prefill; the long request's own TTFT gets longer",
-          "It fixes KV cache fragmentation at the cost of 10% more memory",
-          "It fixes lockstep at the cost of slower decode"
+          "Fixes head-of-line blocking so short requests share steps with a long prefill; the long request's own TTFT grows",
+          "Fixes KV cache fragmentation so memory is denser; each request takes a bit more memory",
+          "Fixes lockstep waiting across GPUs; the cost is slower decoding"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "長 prefill 每步最多只佔 512 token，剩餘額度留給短請求，在 DeepSeek V4 Pro 上 TPGS 最多提升 93%。代價是長請求要花更多步驟。Lockstep 問題是用 `--prefill-schedule-interval` 對齊節奏來解。",
-        "en": "A long prefill can take at most 512 tokens per step, leaving room for short requests; on DeepSeek V4 Pro TPGS rose by up to 93%. The long request needs more steps. Lockstep is handled separately by aligning cadence with `--prefill-schedule-interval`."
+        "zh-tw": "FIFO 排程下，排在最前面的長 prefill 會佔滿整個步驟的 token 額度，後面的短請求只能乾等。限制單一請求每步的額度後，長 prefill 被切成小塊，剩下的額度留給短請求一起處理。代價是長請求要花更多步驟才完成，所以特別在意長請求反應速度時，上限要設大一點。Lockstep 是另一個問題，靠對齊 prefill 的排程節奏來解。",
+        "en": "Under FIFO scheduling, a long prefill at the head of the queue fills the whole step's token budget and short requests just wait. Capping each request's per-step budget slices the long prefill, leaving room for short requests in the same step. The cost is that the long request needs more steps, so raise the cap if long-request latency matters. Lockstep is a separate problem, solved by aligning the prefill schedule."
       }
     },
     {
@@ -67,25 +67,25 @@
         "en": "a-two-phase-methodology"
       },
       "question": {
-        "zh-tw": "Prefill 單組飽和點是每秒 28 個請求，decode 單組是每秒 65 個請求。依 rate-matching，哪邊需要配置更多組？",
-        "en": "One prefill group saturates at 28 requests per second and one decode group at 65. Under rate-matching, which side needs more groups?"
+        "zh-tw": "Prefill 與 decode 分開部署時，若 decode 單組產能明顯高於 prefill 單組產能，依 rate-matching 應該怎麼配置？",
+        "en": "With prefill and decode deployed separately, if one decode group has clearly higher capacity than one prefill group, how should rate-matching allocate them?"
       },
       "options": {
         "zh-tw": [
-          "Decode，因為產能高的一邊要更多機器配合",
-          "兩邊一樣多",
-          "Prefill，約為 decode 的 2.3 倍，因為單組產能低的一邊要用數量補上"
+          "多配幾組 decode，因為產能高的一邊需要更多機器去配合它",
+          "兩邊配置一樣多組，這樣最容易維持整體平衡",
+          "多配幾組 prefill，讓 P × prefill_rate 約等於 D × decode_rate"
         ],
         "en": [
-          "Decode, since the higher-capacity side needs more machines to keep up",
-          "The same number on each side",
-          "Prefill, about 2.3 times as many as decode, because the lower-capacity side has to make up for it in numbers"
+          "More decode groups, since the higher-capacity side needs more machines to keep up",
+          "Equal numbers on both sides, which is the easiest way to stay balanced",
+          "More prefill groups, so that P × prefill_rate ≈ D × decode_rate"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "由 \\( P \\times \\text{prefill\\_rate} = D \\times \\text{decode\\_rate} \\) 得到 \\( P/D = 65/28 \\approx 2.3 \\)。產能越高的一邊反而需要越少機器，這個方向很容易被直覺搞反。算出配比後還要用 Phase 2 實測驗證。",
-        "en": "From \\( P \\times \\text{prefill\\_rate} = D \\times \\text{decode\\_rate} \\), \\( P/D = 65/28 \\approx 2.3 \\). The higher-capacity side needs fewer machines, which is easy to get backwards. The ratio still has to be validated with Phase 2 measurements."
+        "zh-tw": "Rate-matching 要讓兩邊的總速率相等：\\( P \\times \\text{prefill\\_rate} = D \\times \\text{decode\\_rate} \\)。單組產能低的一邊要靠數量補上，所以產能越高的那一邊，反而需要越少的機器。直覺上容易弄反，把「產能高」誤解成「需要更多機器配合」；算出比例後，仍要把整個系統接起來實測驗證。",
+        "en": "Rate-matching equalizes total throughput: \\( P \\times \\text{prefill\\_rate} = D \\times \\text{decode\\_rate} \\). The side with lower per-group capacity makes up for it in numbers, so the higher-capacity side needs fewer machines. It is easy to flip this intuition and read \"high capacity\" as \"needs more machines\"; and once you have the ratio, still validate it on the assembled system."
       }
     },
     {
