@@ -254,14 +254,9 @@ other = "可挑戰的測驗"
 [roadmapSyncText]
 other = "目前進度暫存於本機瀏覽器，登入 Google / GitHub 可跨裝置永久保存。"
 
-[roadmapSyncGoogle]
-other = "以 Google 登入"
+[roadmapSyncCta]
+other = "登入以跨裝置保存"
 
-[roadmapSyncGithub]
-other = "以 GitHub 登入"
-
-[roadmapSyncSoon]
-other = "跨裝置同步將在 v2 開放，謝謝你的期待！目前進度仍安全地保存在這台裝置上。"
 
 [roadmapTracks]
 other = "主題學習路線"
@@ -292,3 +287,70 @@ other = "已精讀"
 
 [roadmapLegendAced]
 other = "Quiz 全對"
+
+[roadmapSyncedText]
+other = "已登入 {name}，學習進度已雲端同步，換台裝置登入也能接著讀。"
+
+# --- Optional sign-in (v2: Google / GitHub SSO + progress sync) ---
+[authSignIn]
+other = "登入"
+
+[authAccountMenu]
+other = "帳號選單"
+
+[authMyRoadmap]
+other = "我的學習地圖"
+
+[authSignOut]
+other = "登出"
+
+[authSyncIdle]
+other = "已登入，進度會自動同步"
+
+[authSyncing]
+other = "同步中…"
+
+[authSynced]
+other = "已雲端同步 · {time}"
+
+[authSyncError]
+other = "暫時無法同步，進度仍安全保存在這台裝置"
+
+[authSignedInAs]
+other = "{name}"
+
+[authProviderGoogle]
+other = "透過 Google 登入"
+
+[authProviderGithub]
+other = "透過 GitHub 登入"
+
+[authUnavailable]
+other = "登入服務暫時無法使用，你的進度仍安全保存在這台裝置上。"
+
+[authClose]
+other = "關閉"
+
+[authModalTitle]
+other = "登入，讓學習進度跟著你走"
+
+[authModalLead]
+other = "不登入也能完整閱讀所有文章。登入只是把「已精讀」與測驗成績同步到雲端，換手機或電腦都能接著讀。"
+
+[authContinueGoogle]
+other = "使用 Google 繼續"
+
+[authContinueGithub]
+other = "使用 GitHub 繼續"
+
+[authNoteOptional]
+other = "完全選用，隨時可以登出。"
+
+[authNoteMinimal]
+other = "只保存名稱與頭像，不保存 Email，也不會寄信給你。"
+
+[authNoteMerge]
+other = "這台裝置上已有的進度會自動合併，不會遺失。"
+
+[authPrivacyLink]
+other = "隱私權政策"

@@ -62,6 +62,9 @@
     window.DSO_CONFIG = {
       searchIndex: {{ "index.json" | relLangURL }},
       metricsEndpoint: {{ .Site.Params.metrics.endpoint | default "" }},
+      authEndpoint: {{ .Site.Params.auth.authEndpoint | default "" }},
+      apiEndpoint: {{ .Site.Params.auth.apiEndpoint | default "" }},
+      roadmapUrl: {{ "roadmap/" | relLangURL }},
       lang: {{ cond (eq .Site.Language.Lang "en") "en" "zh-tw" }},
       i18n: {
         quizAnswered: {{ T "quizAnswered" }},
@@ -80,7 +83,15 @@
         roadmapContinue: {{ T "roadmapContinue" }},
         roadmapStart: {{ T "roadmapStart" }},
         roadmapTrackDone: {{ T "roadmapTrackDone" }},
-        roadmapSyncSoon: {{ T "roadmapSyncSoon" }}
+        roadmapSyncedText: {{ T "roadmapSyncedText" }},
+        authUnavailable: {{ T "authUnavailable" }},
+        authSyncIdle: {{ T "authSyncIdle" }},
+        authSyncing: {{ T "authSyncing" }},
+        authSynced: {{ T "authSynced" }},
+        authSyncError: {{ T "authSyncError" }},
+        authSignedInAs: {{ T "authSignedInAs" }},
+        authProviderGoogle: {{ T "authProviderGoogle" }},
+        authProviderGithub: {{ T "authProviderGithub" }}
       }
     };
   </script>
@@ -122,6 +133,34 @@
     </div>
     <div class="search-foot">{{ T "searchKbdHint" }}</div>
   </dialog>
+
+  {{- if .Site.Params.auth.authEndpoint }}
+  <!-- Optional sign-in (v2): Google / GitHub SSO for cross-device progress sync -->
+  <dialog id="dso-auth-modal" class="auth-modal" aria-labelledby="dso-auth-title">
+    <button type="button" class="auth-modal-close" data-auth-close aria-label="{{ T "authClose" }}">✕</button>
+    <div class="auth-modal-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9.5 14 2 2 3.5-4"/></svg>
+    </div>
+    <h2 id="dso-auth-title" class="auth-modal-title">{{ T "authModalTitle" }}</h2>
+    <p class="auth-modal-lead">{{ T "authModalLead" }}</p>
+    <div class="auth-providers">
+      <a class="auth-provider-btn" data-auth-provider="google" href="{{ .Site.Params.auth.authEndpoint }}/auth/google?returnTo=%2F" rel="nofollow">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.77.43 3.45 1.18 4.94l3.66-2.84Z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.6 10.6 0 0 0 12 1 11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z"/></svg>
+        <span>{{ T "authContinueGoogle" }}</span>
+      </a>
+      <a class="auth-provider-btn" data-auth-provider="github" href="{{ .Site.Params.auth.authEndpoint }}/auth/github?returnTo=%2F" rel="nofollow">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        <span>{{ T "authContinueGithub" }}</span>
+      </a>
+    </div>
+    <ul class="auth-modal-notes">
+      <li>{{ T "authNoteOptional" }}</li>
+      <li>{{ T "authNoteMinimal" }}</li>
+      <li>{{ T "authNoteMerge" }}</li>
+    </ul>
+    <p class="auth-modal-foot"><a href="{{ "privacy/" | relLangURL }}">{{ T "authPrivacyLink" }}</a></p>
+  </dialog>
+  {{- end }}
 
   <!-- Image & SVG Diagram Lightbox -->
   <dialog id="dso-lightbox" class="lightbox-dialog" aria-label="Diagram and image preview">

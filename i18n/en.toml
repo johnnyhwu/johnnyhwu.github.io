@@ -254,14 +254,9 @@ other = "Quizzes available"
 [roadmapSyncText]
 other = "Your progress is stored in this browser for now. Sign in with Google or GitHub to keep it across devices."
 
-[roadmapSyncGoogle]
-other = "Sign in with Google"
+[roadmapSyncCta]
+other = "Sign in to sync"
 
-[roadmapSyncGithub]
-other = "Sign in with GitHub"
-
-[roadmapSyncSoon]
-other = "Cross-device sync arrives in v2. Thanks for your interest! Your progress is still saved safely on this device."
 
 [roadmapTracks]
 other = "Topic Tracks"
@@ -292,3 +287,70 @@ other = "Done"
 
 [roadmapLegendAced]
 other = "Quiz aced"
+
+[roadmapSyncedText]
+other = "Signed in as {name}. Your progress is synced to the cloud, so you can pick up on any device."
+
+# --- Optional sign-in (v2: Google / GitHub SSO + progress sync) ---
+[authSignIn]
+other = "Sign in"
+
+[authAccountMenu]
+other = "Account menu"
+
+[authMyRoadmap]
+other = "My learning roadmap"
+
+[authSignOut]
+other = "Sign out"
+
+[authSyncIdle]
+other = "Signed in. Progress syncs automatically"
+
+[authSyncing]
+other = "Syncing…"
+
+[authSynced]
+other = "Synced to the cloud · {time}"
+
+[authSyncError]
+other = "Can't sync right now. Your progress is still saved on this device"
+
+[authSignedInAs]
+other = "{name}"
+
+[authProviderGoogle]
+other = "Signed in with Google"
+
+[authProviderGithub]
+other = "Signed in with GitHub"
+
+[authUnavailable]
+other = "Sign-in is unavailable right now. Your progress is still saved safely on this device."
+
+[authClose]
+other = "Close"
+
+[authModalTitle]
+other = "Sign in to keep your progress"
+
+[authModalLead]
+other = "Every post is fully readable without an account. Signing in only syncs your \"done\" marks and quiz scores, so you can continue on your phone or another computer."
+
+[authContinueGoogle]
+other = "Continue with Google"
+
+[authContinueGithub]
+other = "Continue with GitHub"
+
+[authNoteOptional]
+other = "Completely optional. Sign out any time."
+
+[authNoteMinimal]
+other = "We keep only your name and avatar. No email address, and we never email you."
+
+[authNoteMerge]
+other = "Progress already on this device is merged in automatically, nothing is lost."
+
+[authPrivacyLink]
+other = "Privacy policy"
