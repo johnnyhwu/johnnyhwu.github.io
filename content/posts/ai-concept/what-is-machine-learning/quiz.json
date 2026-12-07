@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "three-categories",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "機器學習中包含什麼演算法",
+        "en": "what-algorithms-does-machine-learning-contain"
+      },
+      "question": {
+        "zh-tw": "小嬰兒把豆子依顏色分成「綠的一堆、紅的一堆」，卻不知道哪個叫綠豆、哪個叫紅豆。這最像哪一類學習方式？",
+        "en": "A baby sorts beans into a green pile and a red pile without knowing which ones are called mung beans or red beans. Which kind of learning is this most like?"
+      },
+      "options": {
+        "zh-tw": [
+          "Supervised Learning",
+          "Unsupervised Learning",
+          "Reinforcement Learning"
+        ],
+        "en": [
+          "Supervised learning",
+          "Unsupervised learning",
+          "Reinforcement learning"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "沒有人告訴嬰兒正確答案（沒有標籤），他是自己觀察資料的異同找出規律，這就是非監督式學習。監督式學習需要標籤；強化學習則靠環境給的獎勵學習。",
+        "en": "Nobody tells the baby the right answer (no labels); it finds the pattern by noticing similarities and differences, which is unsupervised learning. Supervised learning needs labels, and reinforcement learning learns from rewards."
+      }
+    },
+    {
+      "id": "rl-elements",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "reinforcement-learning",
+        "en": "reinforcement-learning"
+      },
+      "question": {
+        "zh-tw": "Reinforcement Learning 中，代理人 (Agent) 的最終目的是什麼？",
+        "en": "In reinforcement learning, what is the agent's ultimate goal?"
+      },
+      "options": {
+        "zh-tw": [
+          "預測每筆資料的標籤",
+          "把資料分成相似的群集",
+          "透過與環境互動，拿到最多的獎勵"
+        ],
+        "en": [
+          "Predict the label of every example",
+          "Group the data into similar clusters",
+          "Collect as much reward as possible by interacting with the environment"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "代理人觀察環境、做出行為，環境依行為好壞給獎勵，代理人為了拿到最多獎勵而學著表現得更好。預測標籤是監督式學習、分群則是非監督式學習的任務。",
+        "en": "The agent observes the environment and acts, the environment rewards good actions, and the agent learns to do better in order to maximize reward. Predicting labels is supervised learning; clustering is unsupervised."
+      }
+    },
+    {
+      "id": "cat-dog-rules",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "machine-learning-vs-traditional-programming",
+        "en": "machine-learning-vs-traditional-programming"
+      },
+      "question": {
+        "zh-tw": "辨識照片裡是貓還是狗，最適合用傳統程式設計把所有特徵規則寫進程式。",
+        "en": "Telling cats from dogs in photos is best solved by writing every distinguishing rule into a traditional program."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。品種、體型、光線、視角都會影響外觀，特徵多到「一輩子也寫不完」。這正是機器學習的強項：用大量資料加上訓練方法，訓練出能輸出貓狗機率的模型。",
+        "en": "False. Breeds, body shapes, lighting and camera angle all change how the animal looks, so you would never finish writing the rules. That is where machine learning shines: lots of data plus a training method produce a model that outputs cat-versus-dog probabilities."
+      }
+    },
+    {
+      "id": "ml-three-elements",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "machine-learning-vs-traditional-programming",
+        "en": "machine-learning-vs-traditional-programming"
+      },
+      "question": {
+        "zh-tw": "依文中說法，機器學習的演算法通常會準備哪三個元素？",
+        "en": "According to the post, which three elements does a machine learning approach usually involve?"
+      },
+      "options": {
+        "zh-tw": [
+          "大量資料、模型、訓練模型的方法",
+          "爬蟲程式、Line Bot API、天氣預報",
+          "監督者、標籤、獎勵"
+        ],
+        "en": [
+          "Lots of data, a model, and a method for training the model",
+          "A web scraper, the Line Bot API and a weather forecast",
+          "A supervisor, labels and rewards"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "透過大量資料與訓練方法，訓練出一個模型。爬蟲與 Line Bot 是文中「下雨提醒」的傳統程式設計例子，由人想好解法再寫成程式，和機器學習的做法相反。",
+        "en": "Lots of data plus a training method produce a model. The scraper and Line Bot belong to the post's rain-alert example of traditional programming, where a human designs the solution and codes it up: the opposite approach."
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "mnist-writers",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "mnist-資料集介紹",
+        "en": "an-introduction-to-the-mnist-dataset"
+      },
+      "question": {
+        "zh-tw": "MNIST 的測試資料刻意來自和訓練資料「不同的 250 個人」。這樣設計的用意是什麼？",
+        "en": "MNIST's test images deliberately come from 250 people who are not in the training set. Why?"
+      },
+      "options": {
+        "zh-tw": [
+          "為了讓測試資料比訓練資料多",
+          "確認模型能辨識沒見過的筆跡，而不是只因為看過類似字跡才考得好",
+          "因為訓練資料只收高中生的字跡"
+        ],
+        "en": [
+          "To make the test set bigger than the training set",
+          "To check the model handles handwriting it has never seen, rather than scoring well on familiar styles",
+          "Because the training set only contains high school students' writing"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "若測試字跡和訓練出自同一批人，考得好可能只是看過類似筆跡；換成沒見過的人，才能判斷網路真的會分類。測試資料只有 10000 張，比訓練的 60000 張少；訓練資料則是高中生與人口普查局員工各半。",
+        "en": "If the same people wrote both sets, good scores might just reflect familiar handwriting; unseen writers prove the network really classifies. The test set (10,000) is smaller than training (60,000), and training data is half students, half Census Bureau staff."
+      }
+    },
+    {
+      "id": "one-hot-three",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "mnist-資料集介紹",
+        "en": "an-introduction-to-the-mnist-dataset"
+      },
+      "question": {
+        "zh-tw": "用 One-Hot Encoding 表示數字 3 的標籤 y(x)，會是什麼樣子？",
+        "en": "With one-hot encoding, what does the label y(x) for the digit 3 look like?"
+      },
+      "options": {
+        "zh-tw": [
+          "數字 3 本身",
+          "一個 784 維的向量",
+          "一個 10 維向量，第 4 個位置是 1、其餘都是 0"
+        ],
+        "en": [
+          "Just the number 3",
+          "A 784-dimensional vector",
+          "A 10-dimensional vector with a 1 in the fourth position and 0 everywhere else"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "數字 0 對應第 1 個位置、數字 1 對應第 2 個，以此類推，所以 3 在第 4 個位置。10 維剛好對上 Output Layer 的 10 個 Neuron；784 維是輸入圖像 x 攤平後的向量。",
+        "en": "Digit 0 maps to position 1, digit 1 to position 2, and so on, so 3 sits in position 4. Ten dimensions line up with the 10 output neurons; 784 dimensions is the flattened input image x."
+      }
+    },
+    {
+      "id": "cost-lower-better",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "neural-network-的目標最小化損失函數-cost-function",
+        "en": "the-neural-networks-goal-minimising-the-cost-function"
+      },
+      "question": {
+        "zh-tw": "Cost Function 的輸出愈高，代表目前這組 weight 與 bias 愈好。",
+        "en": "The higher the cost function's output, the better the current weights and biases."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。剛好相反：好的參數會讓大多數輸入的輸出 a 接近 y(x)，使 ‖ y(x) − a ‖ 變小，Cost 愈低代表參數愈好，所以 Optimizer 的目標是最小化 Cost Function。",
+        "en": "False. It is the opposite: good parameters bring the output a close to y(x) for most inputs, shrinking ‖ y(x) − a ‖. A lower cost means better parameters, which is why the optimizer minimizes it."
+      }
+    },
+    {
+      "id": "three-elements",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "前言",
+        "en": "introduction"
+      },
+      "question": {
+        "zh-tw": "要讓隨機初始化的網路輸出愈來愈準，文中列出三個元素。其中負責「根據好壞判斷去調整參數」的是哪一個？",
+        "en": "The post lists three ingredients for turning a randomly initialized network into an accurate one. Which one actually adjusts the parameters based on how good they are?"
+      },
+      "options": {
+        "zh-tw": [
+          "最佳化演算法 (Optimizer)，例如 Gradient Descent",
+          "損失函數 (Cost Function)",
+          "訓練資料集 (Training Dataset)"
+        ],
+        "en": [
+          "The optimizer, such as gradient descent",
+          "The cost function",
+          "The training dataset"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "訓練資料提供學習的素材，Cost Function 負責判斷目前參數好不好，真正動手調整參數的是 Optimizer。Cost Function 只打分數，不會自己改參數。",
+        "en": "The training data supplies material to learn from, the cost function scores the current parameters, and the optimizer is what actually changes them. The cost function only scores; it never updates anything."
+      }
+    }
+  ]
+}

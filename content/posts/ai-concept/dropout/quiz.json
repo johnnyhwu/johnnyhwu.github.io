@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "dropout-gradient",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "dropout-原理簡易版",
+        "en": "how-dropout-works-the-simple-version"
+      },
+      "question": {
+        "zh-tw": "被 Dropout 停止運作的 Neuron，連接它的 Weight 在這個 Iteration 會怎樣？",
+        "en": "When dropout switches a neuron off, what happens to the weights attached to it during that iteration?"
+      },
+      "options": {
+        "zh-tw": [
+          "Weight 會被永久刪除",
+          "Weight 會被乘以 1 / (1 − p) 後照常更新",
+          "因為輸入的 Activation 是 0，Gradient 也是 0，這些 Weight 不會被更新"
+        ],
+        "en": [
+          "They are deleted permanently",
+          "They are multiplied by 1 / (1 − p) and updated as usual",
+          "Because the incoming activation is 0, their gradient is 0 too, so they are not updated"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Neuron 輸出為 0 時，不管 Weight 多大，相乘都是 0；Backpropagation 中輸入為 0 也讓 Gradient 為 0。下一個 Batch 這些 Neuron 會恢復，再隨機選一批新的關掉，所以不是永久刪除。",
+        "en": "With a zero output, any weight times it is zero, and in backpropagation a zero input makes the gradient zero. On the next batch the neurons come back and a fresh random set is dropped, so nothing is deleted permanently."
+      }
+    },
+    {
+      "id": "expected-value",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "dropout-原理詳細版",
+        "en": "how-dropout-works-the-detailed-version"
+      },
+      "question": {
+        "zh-tw": "Dropout 機率為 p 時，某個 Neuron 在訓練階段的輸出期望值是多少？要怎麼讓訓練與測試一致？",
+        "en": "With dropout probability p, what is a neuron's expected output during training, and how do you keep training and testing consistent?"
+      },
+      "options": {
+        "zh-tw": [
+          "(1 − p) × y；訓練時把輸出乘以 1 / (1 − p)，或測試時乘以 (1 − p)",
+          "p × y；訓練時把輸出乘以 p",
+          "y；期望值不受影響，所以不需要處理"
+        ],
+        "en": [
+          "(1 − p) × y; multiply by 1 / (1 − p) during training, or by (1 − p) at test time",
+          "p × y; multiply the output by p during training",
+          "y; the expectation is unaffected, so nothing is needed"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "輸出有 p 的機率變 0、(1 − p) 的機率維持 y，期望值是 (1 − p) × y。主流框架採 Inverted Dropout，在訓練時除以 (1 − p)，推論時就完全不必縮放。",
+        "en": "The output is 0 with probability p and y with probability 1 − p, so its expectation is (1 − p) × y. Mainstream frameworks use inverted dropout, dividing by (1 − p) during training so inference needs no scaling."
+      }
+    },
+    {
+      "id": "co-adaptation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "dropout-為什麼可以解決-overfitting",
+        "en": "why-does-dropout-mitigate-overfitting"
+      },
+      "question": {
+        "zh-tw": "從 Co-Adaptation 的角度看，Dropout 為什麼能減緩 Overfitting？",
+        "en": "From the co-adaptation angle, why does dropout reduce overfitting?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為它讓每一層的 Neuron 數量永久減半",
+          "因為依賴的 Neuron 不一定會同時出現，迫使 Neuron 學會利用前一層其他 Neuron 的特徵，不過度依賴單一特徵",
+          "因為它把所有 Weight 拉近 0，讓決策邊界更平滑"
+        ],
+        "en": [
+          "Because it permanently halves the number of neurons in each layer",
+          "Because the neurons it relies on are not always present, forcing it to use features from the rest of the previous layer instead of leaning on one",
+          "Because it pulls every weight toward 0, smoothing the decision boundary"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Co-Adaptation 是 Neuron 之間的依賴關係；Dropout 打散這種依賴，讓每個 Neuron 都考慮整層的特徵，輸入有瑕疵時也比較穩。把權重拉近 0 是 Weight Decay 的機制。",
+        "en": "Co-adaptation is neurons depending on each other; dropout breaks that dependence so each neuron draws on the whole layer, which holds up better when some inputs are flawed. Pulling weights toward 0 is how weight decay works."
+      }
+    },
+    {
+      "id": "llm-dropout-zero",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "實戰重點dropout-rate-怎麼設現代-llm-還用-dropout-嗎",
+        "en": "practical-guide-choosing-dropout-rate--modern-llm-trends"
+      },
+      "question": {
+        "zh-tw": "Llama 3、DeepSeek 等現代 LLM 在大規模預訓練時，常把 Dropout 設為 0.0。",
+        "en": "Modern LLMs such as Llama 3 and DeepSeek often set dropout to 0.0 during large-scale pre-training."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。兆級 Token、以單 Epoch 為主的預訓練幾乎不重複看同一筆資料，過擬合不再是主要瓶頸，改由 Weight Decay 與多樣資料控制泛化。但小資料集做 SFT 或 LoRA 時，0.05 到 0.1 的 Dropout 仍然有用。",
+        "en": "True. Pre-training on trillions of tokens, mostly in a single epoch, rarely repeats data, so overfitting is not the main bottleneck; weight decay and diverse data handle generalization. For SFT or LoRA on small datasets, dropout of 0.05 to 0.1 still helps."
+      }
+    },
+    {
+      "id": "model-eval",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實戰重點dropout-rate-怎麼設現代-llm-還用-dropout-嗎",
+        "en": "practical-guide-choosing-dropout-rate--modern-llm-trends"
+      },
+      "question": {
+        "zh-tw": "在 PyTorch 做推論時忘了呼叫 `model.eval()`，最可能發生什麼事？",
+        "en": "If you forget to call `model.eval()` before running inference in PyTorch, what is most likely to happen?"
+      },
+      "options": {
+        "zh-tw": [
+          "模型會自動切換成 BatchNorm 的移動平均，沒有任何影響",
+          "Weight Decay 會在推論時繼續衰減權重",
+          "Dropout 仍在隨機丟棄神經元，同一筆輸入每次預測都會飄移"
+        ],
+        "en": [
+          "The model switches to BatchNorm running averages on its own, so nothing changes",
+          "Weight decay keeps shrinking the weights during inference",
+          "Dropout keeps randomly dropping neurons, so the same input gives a different prediction each time"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "沒有切到 eval 模式，Dropout 會照訓練時的方式隨機丟棄神經元，預測就不穩定。Weight Decay 只作用在訓練更新，推論時本來就不會發生。",
+        "en": "Without eval mode, dropout keeps dropping neurons as in training, so predictions wobble. Weight decay only acts on training updates and never runs at inference anyway."
+      }
+    }
+  ]
+}

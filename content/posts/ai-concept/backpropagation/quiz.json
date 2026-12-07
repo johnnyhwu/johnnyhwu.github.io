@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "bp-purpose",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "backpropagation-是什麼",
+        "en": "what-is-backpropagation"
+      },
+      "question": {
+        "zh-tw": "Backpropagation 演算法最根本的目的是什麼？",
+        "en": "What is the fundamental purpose of the backpropagation algorithm?"
+      },
+      "options": {
+        "zh-tw": [
+          "決定 Learning Rate 該設多大",
+          "快速算出 \\( \\partial C / \\partial w \\) 與 \\( \\partial C / \\partial b \\)，也就是所有參數的 Gradient",
+          "直接更新 Weight 與 Bias，取代 Gradient Descent"
+        ],
+        "en": [
+          "Deciding how large the learning rate should be",
+          "Quickly computing \\( \\partial C / \\partial w \\) and \\( \\partial C / \\partial b \\), the gradient of every parameter",
+          "Updating weights and biases directly, replacing gradient descent"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "網路動輒上千萬個參數，每次更新都要先有每個參數的 Gradient，Backpropagation 負責把它們有效率地算出來，再交給 Gradient Descent 去更新。它不取代 Gradient Descent，也不決定 Learning Rate。",
+        "en": "Networks have tens of millions of parameters and every update needs each one's gradient; backpropagation computes them efficiently and hands them to gradient descent. It neither replaces gradient descent nor sets the learning rate."
+      }
+    },
+    {
+      "id": "delta-near-zero",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "δ-是什麼住在-neuron-裡的小精靈",
+        "en": "what-δ-means-the-little-sprite-living-inside-a-neuron"
+      },
+      "question": {
+        "zh-tw": "某個 Neuron 的 \\( \\delta = \\partial C / \\partial z \\) 趨近於 0，代表什麼？",
+        "en": "A neuron's \\( \\delta = \\partial C / \\partial z \\) is close to 0. What does that tell you?"
+      },
+      "options": {
+        "zh-tw": [
+          "這個 Neuron 的 Weight 與 Bias 已經不太需要再調整",
+          "這個 Neuron 的 Error 最大，應該優先調整",
+          "這個 Neuron 已經被 Dropout 關閉"
+        ],
+        "en": [
+          "Its weights and bias barely need further adjustment",
+          "Its error is the largest, so it should be adjusted first",
+          "It has been switched off by dropout"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "\\( \\delta \\) 是 Neuron 目前的 Error：不論正負，絕對值大就代表參數還要調；趨近於 0 表示「小精靈」不需要再替它加料，參數已經很好了。",
+        "en": "\\( \\delta \\) is the neuron's current error: a large magnitude, positive or negative, means the parameters still need work; near 0 means the \"sprite\" has nothing left to add, so the parameters are already good."
+      }
+    },
+    {
+      "id": "bp-groups",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "先用直覺觀察這四個公式",
+        "en": "an-intuitive-first-look-at-the-four-equations"
+      },
+      "question": {
+        "zh-tw": "四個 Backpropagation 公式如何分工？",
+        "en": "How do the four backpropagation equations split the work?"
+      },
+      "options": {
+        "zh-tw": [
+          "BP(1)、BP(2) 算 Weight 的 Gradient，BP(3)、BP(4) 算 Bias 的 Gradient",
+          "四條各自獨立，任選一條即可算出所有 Gradient",
+          "BP(1)、BP(2) 算出每個 Neuron 的 Error \\( \\delta \\)，BP(3)、BP(4) 把 \\( \\delta \\) 轉成 Weight 與 Bias 的 Gradient"
+        ],
+        "en": [
+          "BP(1) and BP(2) give weight gradients, BP(3) and BP(4) give bias gradients",
+          "All four are independent; any one of them yields every gradient",
+          "BP(1) and BP(2) compute each neuron's error \\( \\delta \\); BP(3) and BP(4) turn \\( \\delta \\) into weight and bias gradients"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "BP(1) 算 Output Layer 的 Error、BP(2) 把 Error 一層層往回傳；有了每個 Neuron 的 \\( \\delta \\)，BP(3) 給出 Bias 的 Gradient、BP(4) 給出 Weight 的 Gradient。",
+        "en": "BP(1) gets the output layer's error and BP(2) passes it back layer by layer; with every neuron's \\( \\delta \\) in hand, BP(3) gives the bias gradients and BP(4) the weight gradients."
+      }
+    },
+    {
+      "id": "bp3-equals-delta",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "backpropagation-公式-3bp-3",
+        "en": "backpropagation-equation-3-bp-3"
+      },
+      "question": {
+        "zh-tw": "BP(3) 說明 Cost 對某個 Bias 的偏微分，剛好就等於該 Neuron 的 Error \\( \\delta \\)。",
+        "en": "BP(3) says the cost's partial derivative with respect to a bias is exactly that neuron's error \\( \\delta \\)."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。用 Chain Rule 展開後，z 對 b 的偏微分剛好是 1，所以 \\( \\partial C / \\partial b = \\delta \\)。BP(4) 的推導幾乎相同，只是最後微分出來的是前一層的 Activation。",
+        "en": "True. Expanding with the chain rule, the derivative of z with respect to b is exactly 1, so \\( \\partial C / \\partial b = \\delta \\). BP(4) is almost the same derivation, except the last factor is the previous layer's activation."
+      }
+    },
+    {
+      "id": "why-fast",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "backpropagation-公式-2bp-2",
+        "en": "backpropagation-equation-2-bp-2"
+      },
+      "question": {
+        "zh-tw": "文中認為 Backpropagation 之所以「快」，關鍵在哪裡？",
+        "en": "According to the post, what is the key to why backpropagation is fast?"
+      },
+      "options": {
+        "zh-tw": [
+          "它只計算 Output Layer 的 Gradient，其餘層直接略過",
+          "往回推前一層的 Error 時，直接沿用後一層已經算好的結果，不必重算",
+          "它用隨機抽樣的 Mini-Batch 估計 Gradient"
+        ],
+        "en": [
+          "It only computes output-layer gradients and skips the rest",
+          "When pushing the error back a layer, it reuses results already computed for the later layer instead of recomputing them",
+          "It estimates the gradient from a random mini-batch"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "BP(2) 推導時，③ × ④ 在 BP(1) 已經算過，可以直接代入；像骨牌一樣從最後一層往回推，每一層都重用後面的結果。Mini-Batch 抽樣是 SGD 的加速方式，和 Backpropagation 是兩回事。",
+        "en": "In deriving BP(2), the product ③ × ④ was already computed in BP(1) and is simply plugged in; working back like dominoes, each layer reuses what came after it. Mini-batch sampling is how SGD speeds things up, a separate idea."
+      }
+    }
+  ]
+}

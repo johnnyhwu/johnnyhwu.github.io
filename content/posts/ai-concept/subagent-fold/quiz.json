@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "lossy-handoff",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "最根本的問題每次交接都是一次有損摘要",
+        "en": "the-root-problem-every-handoff-is-a-lossy-summary"
+      },
+      "question": {
+        "zh-tw": "退貨 subagent 回報「可退貨」完全正確，主 agent 卻不知道發票需要先作廢。根本原因是什麼？",
+        "en": "The returns subagent correctly reports \"returnable,\" yet the main agent never learns the invoice must be voided first. What is the root cause?"
+      },
+      "options": {
+        "zh-tw": [
+          "退貨 subagent 判斷錯誤",
+          "主 agent 只拿到 subagent 自己寫的摘要，任務範圍外的發票狀態沒被寫進去",
+          "發票 skill 沒有被載入"
+        ],
+        "en": [
+          "The returns subagent made a wrong call",
+          "The main agent only gets the subagent's own summary, and the out-of-scope invoice status was left out",
+          "The invoice skill was never loaded"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "沒有人做錯事，資訊是在交接時掉的：subagent 回傳摘要而不是原始資料，摘要省略了什麼主 agent 完全看不到。單一 loop 裡主 agent 自己讀訂單原文，就看得見發票狀態。",
+        "en": "Nobody erred; the information fell out at the hand-off. A subagent returns a summary, not the raw data, and the main agent cannot see what was omitted. In a single loop the main agent reads the order itself and sees the invoice status."
+      }
+    },
+    {
+      "id": "planner-is-executor",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "loop-怎麼運作寫計畫的就是執行的",
+        "en": "how-the-loop-runs-the-planner-is-the-executor"
+      },
+      "question": {
+        "zh-tw": "和 orchestrator 架構相比，單一 loop 最大的差別是什麼？",
+        "en": "Compared with an orchestrator architecture, what is the biggest difference in a single loop?"
+      },
+      "options": {
+        "zh-tw": [
+          "寫計畫的模型就是執行計畫的模型，看到新結果就能當場改計畫",
+          "harness 負責所有決策，模型只負責執行",
+          "計畫一旦寫好就不能修改，以確保穩定"
+        ],
+        "en": [
+          "The model that writes the plan is the one that executes it, so it can revise the plan as soon as new results arrive",
+          "The harness makes every decision and the model only executes",
+          "Once written, the plan is locked to keep things stable"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "在 orchestrator 架構裡，planner 寫好計畫交給 specialist，中途發現不對很難改。單一 loop 的決策都由模型做，harness 只負責執行工具與設上限（回合、成本預算、寫入閘門）。",
+        "en": "In an orchestrator setup the planner hands a plan to specialists, and mid-course corrections are hard. In a single loop the model makes every decision, and the harness only runs tools and enforces limits such as turn and cost budgets and write gates."
+      }
+    },
+    {
+      "id": "hard-limits-in-tools",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "原本的元件搬去哪",
+        "en": "where-the-old-components-go"
+      },
+      "question": {
+        "zh-tw": "折成單一 loop 後，「退款前必須先驗證身分」這種硬限制應該放在哪裡？",
+        "en": "After folding into a single loop, where should a hard rule like \"verify identity before any refund\" live?"
+      },
+      "options": {
+        "zh-tw": [
+          "寫進 system prompt，請模型記得遵守",
+          "寫成一個 skill，按需載入",
+          "寫進 tool 的程式碼：條件不符就擋下，並回傳模型看得懂的指示"
+        ],
+        "en": [
+          "In the system prompt, asking the model to remember it",
+          "In a skill loaded on demand",
+          "In the tool's code: block the call when the condition fails and return an instruction the model can follow"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "必須百分之百遵守的規則不能靠模型記得。寫在 prompt 只是「請」模型遵守；寫在 tool 裡則是 refund 直接回覆「尚未驗證身分，請先呼叫 verify_identity」。Skill 適合放需要判斷的做事方式。",
+        "en": "A rule that must hold 100% of the time cannot depend on the model's memory. In a prompt it is only a request; in the tool, refund simply replies \"identity not verified, call verify_identity first.\" Skills are for procedures that involve judgment."
+      }
+    },
+    {
+      "id": "same-total-score",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "總分一樣也可能藏著退步",
+        "en": "the-same-total-score-can-hide-a-regression"
+      },
+      "question": {
+        "zh-tw": "折疊 subagent 前後，eval 總通過題數一樣，就可以確定沒有退步。",
+        "en": "If the total number of passing eval questions is the same before and after folding a subagent, there is definitely no regression."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。要逐題比對翻轉：可能有兩題從通過變失敗、另兩題從失敗變通過，總分不變卻壞了關鍵流程。文中的客服例子還顯示，失誤在兩次執行中只出現一次，所以每題要多跑幾次。",
+        "en": "False. Compare question by question: two passes may turn into failures while two failures turn into passes, leaving the total unchanged but breaking a critical flow. The post's support example also failed in only one of two runs, so each question needs several runs."
+      }
+    },
+    {
+      "id": "conways-question",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "多切一個-agent-之前先問一句",
+        "en": "one-question-before-you-split-off-another-agent"
+      },
+      "question": {
+        "zh-tw": "想多切一個 agent 之前，文章建議先問哪一句話？",
+        "en": "Before splitting off another agent, what question does the post suggest asking?"
+      },
+      "options": {
+        "zh-tw": [
+          "這個 agent 能不能平行執行？",
+          "如果整個系統只由一個團隊負責，這條邊界還會存在嗎？",
+          "這個 agent 的 prompt 是否超過 50 個 tool 定義？"
+        ],
+        "en": [
+          "Can this agent run in parallel?",
+          "If a single team owned the whole system, would this boundary still exist?",
+          "Does this agent's prompt have more than 50 tool definitions?"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "會存在，代表有技術理由（可量測的 context 膨脹、需要平行乾淨的 context、選不準工具），可以留；不會存在，代表它只是組織圖的投影，也就是 Conway's law 在 agent 上的表現。",
+        "en": "If yes, there is a technical reason (measurable context bloat, a need for parallel clean contexts, unreliable tool choice) and the split can stay. If no, the boundary is just a projection of the org chart: Conway's law showing up in agents."
+      }
+    }
+  ]
+}

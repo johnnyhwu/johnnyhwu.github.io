@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "narrow-the-problem",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "定義更具體的問題",
+        "en": "narrow-the-problem-down-to-something-concrete"
+      },
+      "question": {
+        "zh-tw": "文中把「怎樣才能在房地產投資中獲利？」收斂成哪一個更具體的問題？",
+        "en": "The post narrows \"How can I profit from real estate investment?\" down to which more concrete question?"
+      },
+      "options": {
+        "zh-tw": [
+          "如何挑選最好的裝潢風格？",
+          "如何預測房屋的價值？",
+          "如何把房子分成幾種類型？"
+        ],
+        "en": [
+          "How do I pick the best renovation style?",
+          "How do I predict a house's value?",
+          "How do I group houses into types?"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "獲利說白了就是用低於實際價值的價格買進，所以問題收斂成「預測房屋價值」，這樣才知道該用哪種演算法。裝潢只是原本太廣的眾多答案之一；分群則是另一種任務。",
+        "en": "Profit boils down to buying below the true value, so the question becomes \"predict a house's value,\" which tells you which algorithm to use. Renovation is one of many answers to the overly broad question, and grouping is a different task."
+      }
+    },
+    {
+      "id": "label-is-the-key",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "監督式-vs-非監督式",
+        "en": "supervised-vs-unsupervised"
+      },
+      "question": {
+        "zh-tw": "監督式與非監督式學習的關鍵差別，在於資料有沒有對應的標籤 (Label)。",
+        "en": "The key difference between supervised and unsupervised learning is whether the data comes with labels."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。標籤就是每筆資料的正確答案，像是有個監督者在旁邊告訴模型答對沒有。每筆都有標籤的是監督式學習；沒有標籤、讓模型自己找規律的是非監督式學習。",
+        "en": "True. A label is the correct answer for each example, like a supervisor telling the model whether it got it right. Labelled data means supervised learning; no labels, with the model finding structure on its own, means unsupervised learning."
+      }
+    },
+    {
+      "id": "regression-vs-classification",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "監督式學習的任務",
+        "en": "tasks-in-supervised-learning"
+      },
+      "question": {
+        "zh-tw": "用身高、體重、年齡等基本資訊預測一個人的「性別」，屬於哪一種任務？",
+        "en": "Predicting a person's gender from height, weight, age and other basic information is which kind of task?"
+      },
+      "options": {
+        "zh-tw": [
+          "回歸 (Regression)，因為輸入是數值",
+          "分群 (Clustering)，因為要把人分組",
+          "分類 (Classification)，因為標籤是類別型"
+        ],
+        "en": [
+          "Regression, because the inputs are numbers",
+          "Clustering, because people get grouped",
+          "Classification, because the label is categorical"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "任務類型看的是標籤（輸出）的型態，不是輸入。性別是類別型標籤，所以是分類。輸入雖然是數值，但要預測一個數值才是回歸；分群則根本沒有標籤。",
+        "en": "The task type depends on the label (the output), not the input. Gender is a categorical label, so this is classification. Numeric inputs do not make it regression, which predicts a number, and clustering has no labels at all."
+      }
+    },
+    {
+      "id": "clustering-meaning",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "非監督式學習的任務",
+        "en": "tasks-in-unsupervised-learning"
+      },
+      "question": {
+        "zh-tw": "模型把一大堆房子分成好幾群後，每一群代表什麼意義由誰決定？",
+        "en": "After a model groups a pile of houses into clusters, who decides what each cluster means?"
+      },
+      "options": {
+        "zh-tw": [
+          "由人來解讀，因為訓練時沒有提供任何標籤",
+          "由標籤決定，因為每筆資料都附有群集名稱",
+          "由損失函數自動命名"
+        ],
+        "en": [
+          "People interpret them, because no labels were provided during training",
+          "The labels decide, since each record comes with a cluster name",
+          "The loss function names them automatically"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "分群屬於非監督式學習，整個過程沒有標籤，分出幾群、長什麼樣都是模型從資料結構中學出來的，所以群集的意義得由人解讀，例如「市中心的小坪數老屋」。",
+        "en": "Clustering is unsupervised, so there are no labels; the number and shape of clusters come from the data's structure. People have to interpret what each cluster means, such as \"small, older homes downtown.\""
+      }
+    }
+  ]
+}

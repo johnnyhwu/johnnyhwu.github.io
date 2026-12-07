@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "failure-as-observation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "agentic-loop",
+        "en": "the-agentic-loop"
+      },
+      "question": {
+        "zh-tw": "在 Claude Code 的 Agentic Loop 中，測試失敗或權限請求被拒絕時會發生什麼？",
+        "en": "In Claude Code's agentic loop, what happens when a test fails or a permission request is denied?"
+      },
+      "options": {
+        "zh-tw": [
+          "迴圈立即中止，等待人類重新下指令",
+          "失敗變成下一輪的觀察結果，模型據此重新規劃",
+          "交給另一個專門的「執行模組」處理錯誤"
+        ],
+        "en": [
+          "The loop stops immediately and waits for a human",
+          "The failure becomes the next observation and the model re-plans from it",
+          "A dedicated execution module takes over to handle the error"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "失敗只是另一種觀察結果，會成為下一輪的輸入，和 Ralph Loop「丟回轉盤上」的概念相同。Claude Code 沒有另掛規劃或執行模組，規劃與執行都在同一個迴圈裡。",
+        "en": "A failure is just another observation that feeds the next turn, like the Ralph Loop's \"throw it back on the wheel.\" There is no separate planning or execution module; both happen in the same loop."
+      }
+    },
+    {
+      "id": "narrow-tools",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "工具系統",
+        "en": "the-tool-system"
+      },
+      "question": {
+        "zh-tw": "為什麼 Claude Code 在可以用 `Read`、`Edit`、`Grep` 時，會優先於透過 `Bash` 呼叫 `sed` 或 `cat`？",
+        "en": "Why does Claude Code prefer `Read`, `Edit` and `Grep` over shelling out to `sed` or `cat` through `Bash` when it can?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 Bash 在 Claude Code 中已經被移除",
+          "因為窄用途工具執行得比 shell 指令快",
+          "因為窄用途工具的失敗面小，結構化輸出也更容易讓模型與 harness 推理"
+        ],
+        "en": [
+          "Because Bash has been removed from Claude Code",
+          "Because narrow tools run faster than shell commands",
+          "Because narrow tools have a smaller failure surface and structured output that both the model and the harness can reason about"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "`Bash` 仍是專用工具涵蓋不到時的通用逃生門；選擇窄用途工具的理由是更小的失敗面與結構化輸出，而不是速度。",
+        "en": "`Bash` is still the general escape hatch when no dedicated tool fits; the reason to prefer narrow tools is a smaller failure surface and structured output, not speed."
+      }
+    },
+    {
+      "id": "hooks-role",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "hooks在生命週期節點上的確定性控制",
+        "en": "hooks--deterministic-control-at-lifecycle-events"
+      },
+      "question": {
+        "zh-tw": "想確保「Agent 絕不能寫入某個受保護路徑」，文中認為最適合放在哪一層？",
+        "en": "To guarantee the agent never writes to a protected path, which mechanism does the post say is the right place?"
+      },
+      "options": {
+        "zh-tw": [
+          "Hook：在固定生命週期節點執行的一般程式碼，能真正強制規則",
+          "在系統提示裡寫一句「請不要修改這個路徑」",
+          "一個 Skill，等需要時才載入完整指示"
+        ],
+        "en": [
+          "A hook: ordinary code run at fixed lifecycle points that actually enforces the rule",
+          "A line in the system prompt asking it not to touch that path",
+          "A skill whose full instructions load only when needed"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Hook 是程式碼而不是模型呼叫，所以適合實作「模型本身無法被信任會可靠遵守」的保證，把系統提示裡的寄望變成強制規則。Skill 是漸進式揭露的操作程序，不負責強制。",
+        "en": "A hook is code, not a model call, so it is where you put guarantees the model cannot be trusted to keep, turning a hope in the system prompt into an enforced rule. Skills are progressively disclosed procedures; they do not enforce anything."
+      }
+    },
+    {
+      "id": "subagent-isolation",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "context-工程的實務應用",
+        "en": "context-engineering-in-practice"
+      },
+      "question": {
+        "zh-tw": "把範圍廣的探索性搜尋交給 Subagent，主迴圈只會收到最終摘要，搜尋過程的雜訊不會留在主對話的 context 裡。",
+        "en": "When a broad exploratory search goes to a subagent, the main loop only receives the final summary, and the noisy intermediate output stays out of the main context."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。這正是 Context Engineering 中的 Folding：子任務讓 context 長度呈鋸齒狀起伏，而不是在主對話中永久累積。",
+        "en": "True. This is the folding pattern from context engineering: subtasks make context length rise and fall in a sawtooth instead of piling up permanently in the main conversation."
+      }
+    },
+    {
+      "id": "reversibility",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "權限機制與影響範圍blast-radius",
+        "en": "the-permission-model-and-blast-radius"
+      },
+      "question": {
+        "zh-tw": "在 Claude Code 的權限機制中，決定一個動作是否需要確認提示的主要依據是什麼？",
+        "en": "In Claude Code's permission model, what mainly decides whether an action needs a confirmation prompt?"
+      },
+      "options": {
+        "zh-tw": [
+          "模型自己對這個動作有多大把握",
+          "動作的可逆性：讀檔、跑測試多半自動核准，force-push、`rm -rf` 預設要明確確認",
+          "指令字數的長短"
+        ],
+        "en": [
+          "How confident the model is about the action",
+          "How reversible it is: reading files and running tests are usually auto-approved, while force-push and `rm -rf` need explicit confirmation by default",
+          "How long the command is"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "可逆性決定摩擦力：猜錯代價低的動作自動放行，可能無法復原的動作一律要確認。權限模式由使用者選擇而非模型自己決定，沙盒則是另一道獨立的防線。",
+        "en": "Reversibility sets the friction: cheap-to-undo actions pass automatically, possibly irreversible ones always ask. The user, not the model, picks the permission mode, and the sandbox is a separate, independent line of defence."
+      }
+    }
+  ]
+}

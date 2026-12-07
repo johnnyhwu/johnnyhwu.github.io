@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "brier-honest",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "rlcd-本身reward-怎麼設計成校準而不是討好",
+        "en": "rlcd-itself-designing-the-reward-for-calibration-instead-of-pleasing"
+      },
+      "question": {
+        "zh-tw": "某筆交易真實的異常機率是 65%。用 Brier score（越低越好）計算期望分數，誠實猜 0.65 和過度自信猜 0.97 相比如何？",
+        "en": "A transaction's true chance of being anomalous is 65%. Using the Brier score (lower is better), how does an honest guess of 0.65 compare with an overconfident 0.97 in expectation?"
+      },
+      "options": {
+        "zh-tw": [
+          "兩者期望分數相同",
+          "猜 0.97 比較好，因為猜對時分數接近 0",
+          "誠實猜 0.65 比較好：期望約 0.2275，低於 0.97 的約 0.3298"
+        ],
+        "en": [
+          "They have the same expected score",
+          "0.97 is better, because when it is right the score is nearly 0",
+          "The honest 0.65 is better: about 0.2275 versus about 0.3298 for 0.97"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "0.97 在猜對時確實幾乎滿分，但猜錯時要付 (0.97 − 0)² ≈ 0.94 的重罰，加權後期望分數更差。這就是 proper scoring rule 的性質：誠實報告真實機率，期望分數最好。",
+        "en": "0.97 does score almost perfectly when right, but pays (0.97 − 0)² ≈ 0.94 when wrong, so its weighted expectation is worse. That is the defining property of a proper scoring rule: reporting your true probability gives the best expected score."
+      }
+    },
+    {
+      "id": "rlhf-overconfidence",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "llm-的-token-機率不是本來就可以當信心值嗎為什麼還需要-rlcd",
+        "en": "isnt-an-llms-token-probability-already-usable-as-a-confidence-value-why-do-we-even-need-rlcd"
+      },
+      "question": {
+        "zh-tw": "既然 LLM 生成每個 token 都有 logprob，為什麼文中說還需要 RLCD？",
+        "en": "LLMs already attach a logprob to every token. Why does the post say RLCD is still needed?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 RLHF 獎勵聽起來篤定的回答，把機率訓練得過度自信、失去校準",
+          "因為 LLM 根本不會輸出任何機率值",
+          "因為 logprob 只能用在數學題"
+        ],
+        "en": [
+          "Because RLHF rewards answers that sound sure of themselves, leaving the probabilities overconfident and poorly calibrated",
+          "Because LLMs never output probabilities at all",
+          "Because logprobs only work for math problems"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "有機率值不等於機率值可信。GPT-4 技術報告顯示預訓練模型的 logprob 校準還不錯，RLHF 之後明顯變差。RLCD 要修的是這個被訓練壞的校準，不是「沒有機率」的問題。",
+        "en": "Having a probability is not the same as having a trustworthy one. The GPT-4 technical report showed pre-trained logprobs were fairly well calibrated and got clearly worse after RLHF. RLCD targets that damaged calibration, not a lack of probabilities."
+      }
+    },
+    {
+      "id": "agreement-rate",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "一致率是什麼意思為什麼不等於對不對",
+        "en": "what-does-agreement-rate-mean-and-why-isnt-it-the-same-as-correct"
+      },
+      "question": {
+        "zh-tw": "官方 benchmark 中 Jev 的 67.8%「一致率」，參考答案是怎麼來的？這代表什麼限制？",
+        "en": "Where does the reference answer behind Jev's 67.8% \"agreement rate\" come from, and what limitation does that create?"
+      },
+      "options": {
+        "zh-tw": [
+          "人工標註的真值，所以可以直接當準確率",
+          "兩個前沿模型的平均答案，所以量的是「像不像裁判」，偵測不到共享誤差",
+          "Jev 自己前一個版本的答案"
+        ],
+        "en": [
+          "Human-labelled ground truth, so it reads directly as accuracy",
+          "The averaged answers of two frontier models, so it measures resemblance to the judges and cannot catch shared errors",
+          "Answers from an earlier version of Jev"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "參考答案是 GPT-6 Astra 與 Fable 5.1 的平均答案。如果 Jev 和裁判模型因同樣原因一起答錯，這個方法完全看不出來。看到任何一致率宣稱，第一個要問的就是參考答案是誰定的。",
+        "en": "The reference is the average of GPT-6 Astra and Fable 5.1. If Jev and the judges are wrong for the same reason, this method cannot tell. With any agreement-rate claim, the first question is who set the reference answers."
+      }
+    },
+    {
+      "id": "no-hallucination",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "不會幻覺這句話問題出在哪",
+        "en": "whats-actually-wrong-with-no-hallucinations"
+      },
+      "question": {
+        "zh-tw": "Jev 官方宣稱的 0% 錯誤率，是實測出來答案永遠正確的結果。",
+        "en": "Jev's advertised 0% error rate is a measured result showing its answers are always correct."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。官方承認這個 0% 是因為 schema 匹配被保證：型別系統設計成不可能輸出非法格式。它保證的是「格式不會錯」，不是「答案不會錯」，創辦人自己也承認 Jev 會 schema 合法但事實答錯。",
+        "en": "False. The company admits the 0% follows from guaranteed schema matching: the type system cannot emit an invalid format. It guarantees the format, not the answer, and the founder has acknowledged Jev can be schema-valid yet factually wrong."
+      }
+    },
+    {
+      "id": "narrow-and-shallow",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "拆解問題不能只拆窄還要拆淺",
+        "en": "breaking-a-question-apart-isnt-just-about-narrow--it-also-needs-to-be-shallow"
+      },
+      "question": {
+        "zh-tw": "把問題拆給 Jev 時，為什麼除了拆「窄」還要拆「淺」？",
+        "en": "When splitting a question up for Jev, why must the pieces be shallow as well as narrow?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為問題數量越多，延遲會線性增加",
+          "因為 Jev 是單次前向傳播、沒有思維鏈草稿，需要多步推理的子問題應先由程式碼算好",
+          "因為 Choice 型別最多只能有 5 個選項"
+        ],
+        "en": [
+          "Because latency grows linearly with the number of questions",
+          "Because Jev is a single forward pass with no chain-of-thought scratchpad, so any sub-question needing multi-step reasoning should be computed in code first",
+          "Because the Choice type allows at most 5 options"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "平行評估讓多問幾題幾乎不增加延遲，所以拆「窄」沒問題；但每一題仍得是不需要中間推理就能直接判斷的。例如營收穩定度，應先用程式算好變異係數，再讓 Jev 判斷算不算穩定。Choice 最多可以有 255 個選項。",
+        "en": "Parallel evaluation means extra questions barely add latency, so narrowing is cheap; but each one must still be answerable without intermediate reasoning. For revenue stability, compute the coefficient of variation in code first, then let Jev judge whether it counts as stable. Choice allows up to 255 options."
+      }
+    }
+  ]
+}

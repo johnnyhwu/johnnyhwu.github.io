@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "normalization",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "neural-network-的設計",
+        "en": "designing-the-neural-network"
+      },
+      "question": {
+        "zh-tw": "把每個 Pixel 數值除以 255、讓 Input Neuron 落在 0.0 到 1.0 之間，這個動作叫什麼？目的是什麼？",
+        "en": "Dividing every pixel value by 255 so each input neuron falls between 0.0 and 1.0 is called what, and why is it done?"
+      },
+      "options": {
+        "zh-tw": [
+          "Normalization，為了提升訓練的速度與品質",
+          "One-Hot Encoding，為了讓標籤變成 10 維向量",
+          "圖像分割，為了把每個數字切開"
+        ],
+        "en": [
+          "Normalization, to improve training speed and quality",
+          "One-hot encoding, to turn the label into a 10-dimensional vector",
+          "Image segmentation, to cut out each digit"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "原始 Pixel 是 0（全白）到 255（全黑），先壓縮到 0 到 1 的區間再輸入，能讓訓練更快、更穩，這就是 normalization。One-Hot 處理的是標籤；圖像分割則是本文刻意略過的第一步。",
+        "en": "Raw pixels run from 0 (white) to 255 (black); squeezing them into 0 to 1 first makes training faster and steadier: that is normalization. One-hot encoding deals with labels, and segmentation is the first step the post deliberately skips."
+      }
+    },
+    {
+      "id": "network-shape",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "neural-network-的設計",
+        "en": "designing-the-neural-network"
+      },
+      "question": {
+        "zh-tw": "文中設計的手寫數字分類網路，三層的 Neuron 數量依序是多少？",
+        "en": "In the post's digit-classification network, how many neurons are in each of the three layers, in order?"
+      },
+      "options": {
+        "zh-tw": [
+          "784、15、4",
+          "28、15、10",
+          "784、15、10"
+        ],
+        "en": [
+          "784, 15, 4",
+          "28, 15, 10",
+          "784, 15, 10"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Input Layer 每個 Pixel 一個 Neuron，共 28 × 28 = 784；一層 15 個 Neuron 的 Hidden Layer；Output Layer 每個數字一個 Neuron，共 10 個。4 個 Output Neuron 正是文中討論後否決的方案。",
+        "en": "One input neuron per pixel gives 28 × 28 = 784, then one hidden layer of 15, then one output neuron per digit for 10. Four output neurons is exactly the option the post argues against."
+      }
+    },
+    {
+      "id": "four-bits-better",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "output-layer-為什麼不使用-4-個-neuron-就好",
+        "en": "why-not-just-use-4-output-neurons"
+      },
+      "question": {
+        "zh-tw": "因為 4 個 Neuron 就能用 Bit 表示 16 種數字，實驗也證實 4 個 Output Neuron 的辨識效果比 10 個更好。",
+        "en": "Since 4 neurons can encode 16 values as bits, experiments also show 4 output neurons recognize digits better than 10."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。4 個 Neuron 理論上確實夠表示 10 個數字，但實驗結果是 10 個 Output Neuron 辨識得更好：每個 Output Neuron 對應一個數字，和 Hidden Layer 捕捉到的形狀特徵之間關聯很直接。",
+        "en": "False. Four neurons could in theory encode ten digits, but experiments show ten output neurons work better: each one stands for a digit, which ties directly to the shape features the hidden layer detects."
+      }
+    },
+    {
+      "id": "hidden-feature",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "neural-network-如何理解圖像資訊",
+        "en": "how-the-neural-network-understands-the-image"
+      },
+      "question": {
+        "zh-tw": "一個 Hidden Neuron「負責偵測左上角的弧線特徵」，實際上是怎麼做到的？",
+        "en": "How does a hidden neuron actually end up \"in charge of detecting the top-left curve\"?"
+      },
+      "options": {
+        "zh-tw": [
+          "在它的權重分佈中，左上角那些 Input Neuron 的權重特別大",
+          "它只接收左上角的 Pixel，其他 Pixel 完全不連接",
+          "由工程師替它寫一條判斷弧線的規則"
+        ],
+        "en": [
+          "Its weights are especially large for the input neurons in the top-left region",
+          "It only receives top-left pixels and is not connected to any others",
+          "An engineer writes it a rule for detecting curves"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "「負責某個特徵」是靠權重的分佈做到的：對該區域給大權重、其他區域給小權重，輸入含有這個特徵時輸出就會特別大。它仍然連接所有 Input Neuron，也不是人寫的規則。",
+        "en": "Being \"in charge of\" a feature comes from the weight pattern: large weights on that region, small ones elsewhere, so the neuron fires strongly when the feature is present. It is still connected to every input, and no one hand-writes the rule."
+      }
+    }
+  ]
+}

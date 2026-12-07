@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "hidden-layer-meaning",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "neural-network-的基本組成元素",
+        "en": "the-basic-building-blocks-of-a-neural-network"
+      },
+      "question": {
+        "zh-tw": "Hidden Layer 這個名字的意思，只是「這一層既不是 Input 也不是 Output」。",
+        "en": "The name \"hidden layer\" just means the layer is neither the input nor the output."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。文中特別強調這個名字沒那麼玄，只是用來指夾在 Input Layer 與 Output Layer 中間的層；堆很多層 Hidden Layer 就成了 Deep Neural Network。",
+        "en": "True. The post stresses there is nothing mysterious about it: it is any layer sandwiched between input and output. Stack many of them and you get a deep neural network."
+      }
+    },
+    {
+      "id": "why-not-mlp",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "neural-network-的基本組成元素",
+        "en": "the-basic-building-blocks-of-a-neural-network"
+      },
+      "question": {
+        "zh-tw": "本系列為什麼不用 Multilayer Perceptron (MLP) 稱呼多層的神經網路？",
+        "en": "Why does this series avoid calling a multi-layer network a \"multilayer perceptron\" (MLP)?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 MLP 只能有一層 Hidden Layer",
+          "因為現代神經網路裡的 Neuron 通常不是 Perceptron，這個名稱容易造成混淆",
+          "因為 MLP 一定包含 Feedback Loop"
+        ],
+        "en": [
+          "Because an MLP can only have one hidden layer",
+          "Because neurons in modern networks are usually not perceptrons, so the name is misleading",
+          "Because an MLP always contains a feedback loop"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "MLP 雖然是常見說法，但現代網路用的多是 Sigmoid 這類 Neuron，而不是 Perceptron。為了避免觀念混淆，系列一律稱為 Neural Network。MLP 可以有很多層，也不一定有 Feedback Loop。",
+        "en": "MLP is a common name, but modern networks mostly use neurons like the sigmoid neuron rather than perceptrons, so the series sticks to \"neural network\" to avoid confusion. An MLP can have many layers and need not have a feedback loop."
+      }
+    },
+    {
+      "id": "input-output-size",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "input-與-output-layer-的設計",
+        "en": "designing-the-input-and-output-layers"
+      },
+      "question": {
+        "zh-tw": "用 28 × 28 的灰階圖片做 0 到 9 的手寫數字分類，Input Layer 與 Output Layer 各需要幾個 Neuron？",
+        "en": "For classifying 28 × 28 grayscale digits into 0 through 9, how many neurons do the input and output layers need?"
+      },
+      "options": {
+        "zh-tw": [
+          "Input 28、Output 10",
+          "Input 784 × 3、Output 1",
+          "Input 784、Output 10"
+        ],
+        "en": [
+          "28 input, 10 output",
+          "784 × 3 input, 1 output",
+          "784 input, 10 output"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "灰階只有一個 Channel，每個像素配一個 Input Neuron，共 28 × 28 = 784；答案是 0 到 9，每個數字一個 Output Neuron，共 10 個。乘以 3 是 RGB 彩色圖的情況。",
+        "en": "Grayscale has one channel, so one input neuron per pixel gives 28 × 28 = 784; the answer is 0 to 9, one output neuron per digit, so 10. Multiplying by 3 would only apply to an RGB image."
+      }
+    },
+    {
+      "id": "recurrent-difference",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "feedforward-與-recurrent-neural-network",
+        "en": "feedforward-and-recurrent-neural-networks"
+      },
+      "question": {
+        "zh-tw": "Feedforward 與 Recurrent Neural Network 最關鍵的差別是什麼？",
+        "en": "What is the key difference between feedforward and recurrent neural networks?"
+      },
+      "options": {
+        "zh-tw": [
+          "Recurrent Network 有 Feedback Loop，某顆 Neuron 這一刻的輸出會影響它下一刻的輸出",
+          "Recurrent Network 一定使用 Perceptron，Feedforward 一定使用 Sigmoid Neuron",
+          "Recurrent Network 沒有 Hidden Layer"
+        ],
+        "en": [
+          "A recurrent network has a feedback loop, so a neuron's output now affects its output at the next step",
+          "Recurrent networks always use perceptrons and feedforward networks always use sigmoid neurons",
+          "Recurrent networks have no hidden layer"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Feedforward 的資訊只往前走；Recurrent 刻意加入 Feedback Loop，讓輸出能往回傳，下一刻與新輸入一起再度成為輸入。兩者與用哪種 Neuron 無關。",
+        "en": "In a feedforward network information only moves forward; a recurrent network adds a feedback loop so an output flows back and, at the next step, joins the new input. Neither depends on which kind of neuron is used."
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "ball-in-valley",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "先用山谷與球理解-gradient-descent",
+        "en": "understanding-gradient-descent-through-a-valley-and-a-ball"
+      },
+      "question": {
+        "zh-tw": "在「山谷與球」的比喻中，球為什麼只能一步一步往下坡走，而不是直接跳到谷底？",
+        "en": "In the valley-and-ball analogy, why can the ball only step downhill one move at a time instead of jumping straight to the bottom?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為谷底只有一個，跳過去會錯過",
+          "因為球看不到谷底，只知道目前位置附近的地勢",
+          "因為 Learning Rate 規定一次只能走一公尺"
+        ],
+        "en": [
+          "Because there is only one bottom and a jump would miss it",
+          "Because the ball cannot see the bottom and only knows the slope around where it stands",
+          "Because the learning rate caps every step at one metre"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "我們只能感受所在位置附近的坡度，所以每次朝下坡走一步、再重新感受一次。真實的網路動輒數千萬個參數，不可能像 3D 圖那樣一眼看出最低點。",
+        "en": "We can only feel the slope where we stand, so we take one downhill step and then feel again. A real network has tens of millions of parameters, so you can never see the minimum at a glance the way you can in a 3D plot."
+      }
+    },
+    {
+      "id": "why-negative-step",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "gradient-descent-的數學",
+        "en": "the-mathematics-of-gradient-descent"
+      },
+      "question": {
+        "zh-tw": "為什麼選擇 \\( \\Delta v = -\\eta \\nabla C \\) 就能保證這一步不會走上坡？",
+        "en": "Why does choosing \\( \\Delta v = -\\eta \\nabla C \\) guarantee the step never goes uphill?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 \\( \\nabla C \\) 永遠是負數",
+          "因為 \\( \\eta \\) 會在每一步自動變小",
+          "因為代入後 \\( \\Delta C \\approx -\\eta \\|\\nabla C\\|^2 \\)，而 \\( \\|\\nabla C\\|^2 \\geq 0 \\)"
+        ],
+        "en": [
+          "Because \\( \\nabla C \\) is always negative",
+          "Because \\( \\eta \\) automatically shrinks every step",
+          "Because substituting gives \\( \\Delta C \\approx -\\eta \\|\\nabla C\\|^2 \\), and \\( \\|\\nabla C\\|^2 \\geq 0 \\)"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "平方的長度一定不小於 0，乘上負號與正的 \\( \\eta \\) 之後，\\( \\Delta C \\) 一定小於等於 0。\\( \\nabla C \\) 本身可正可負；\\( \\eta \\) 是人設定的超參數，不會自己變小。",
+        "en": "A squared length is never negative, so after the minus sign and a positive \\( \\eta \\), \\( \\Delta C \\) is always at most 0. \\( \\nabla C \\) itself can be either sign, and \\( \\eta \\) is a hyperparameter we set; it does not shrink on its own."
+      }
+    },
+    {
+      "id": "lr-too-large",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "η-learning-rate-是什麼",
+        "en": "what-is-η-the-learning-rate"
+      },
+      "question": {
+        "zh-tw": "Learning Rate 設得太大，可能讓 Cost 不降反升，就像一步從這側山壁跨到了對面山壁。",
+        "en": "A learning rate that is too large can make the cost go up instead of down, like stepping from one side of the valley clear onto the opposite slope."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。太大會跨過頭，讓 \\( \\Delta C \\) 大於 0；太小則方向雖對，但要走非常多步才到谷底。Learning Rate 是要自己設定的超參數，兩頭都要避免。",
+        "en": "True. Too large overshoots and makes \\( \\Delta C \\) positive; too small keeps the right direction but needs a huge number of steps. The learning rate is a hyperparameter you set, and both extremes hurt."
+      }
+    },
+    {
+      "id": "direction-vs-size",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "η-learning-rate-是什麼",
+        "en": "what-is-η-the-learning-rate"
+      },
+      "question": {
+        "zh-tw": "在參數更新中，\\( \\nabla C \\) 與 \\( \\eta \\) 各自負責什麼？",
+        "en": "In the parameter update, what are \\( \\nabla C \\) and \\( \\eta \\) each responsible for?"
+      },
+      "options": {
+        "zh-tw": [
+          "\\( \\nabla C \\) 決定移動方向，\\( \\eta \\) 決定移動大小",
+          "\\( \\nabla C \\) 決定移動大小，\\( \\eta \\) 決定移動方向",
+          "兩者都只決定方向，大小由 Cost Function 決定"
+        ],
+        "en": [
+          "\\( \\nabla C \\) sets the direction and \\( \\eta \\) sets the step size",
+          "\\( \\nabla C \\) sets the step size and \\( \\eta \\) sets the direction",
+          "Both only set the direction; the cost function sets the size"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Gradient Vector 記錄每個參數的偏微分（斜率），告訴我們往哪個方向走；Learning Rate 則決定這一步跨多大。兩者缺一不可。",
+        "en": "The gradient vector holds each parameter's partial derivative (its slope), telling you which way to go; the learning rate decides how far. You need both."
+      }
+    }
+  ]
+}

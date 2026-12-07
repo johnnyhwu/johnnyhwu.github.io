@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "mla-vs-tp",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "mlamulti-head-latent-attention是什麼為什麼讓-tp-沒效率",
+        "en": "what-mla-multi-head-latent-attention-is-and-why-it-makes-tp-inefficient"
+      },
+      "question": {
+        "zh-tw": "對使用 MLA 的模型做 TP（照「頭」切），KV cache 會發生什麼事？",
+        "en": "What happens to the KV cache when you apply TP, which splits by head, to a model that uses MLA?"
+      },
+      "options": {
+        "zh-tw": [
+          "每張 GPU 分到 1/N 的 KV cache，記憶體大幅節省",
+          "MLA 只有一份共用的潛在表示可切，TP 只能把它複製到每張 GPU，完全省不到 KV cache 記憶體",
+          "TP 會自動改成照序列位置切"
+        ],
+        "en": [
+          "Each GPU gets 1/N of the KV cache and memory drops sharply",
+          "MLA has only one shared latent representation, so TP ends up copying it to every GPU and saves no KV cache memory",
+          "TP automatically switches to splitting by sequence position"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "MLA 把多頭壓縮成一份潛在表示 \\( c \\)，沒有好幾個頭可分，TP 只好複製。照序列位置切是 DCP 的作法，正是為了繞開這個問題才換的維度。",
+        "en": "MLA compresses all heads into a single latent \\( c \\), so there are no heads to split and TP has to duplicate it. Splitting by sequence position is what DCP does, precisely to sidestep this."
+      }
+    },
+    {
+      "id": "hol-blocking",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "問題-1head-of-line-blocking隊首阻塞",
+        "en": "problem-1-head-of-line-blocking"
+      },
+      "question": {
+        "zh-tw": "設定 `--long-prefill-token-threshold`（例如 512）解決了什麼問題？代價是什麼？",
+        "en": "What does setting `--long-prefill-token-threshold` (for example to 512) fix, and what does it cost?"
+      },
+      "options": {
+        "zh-tw": [
+          "解決隊首阻塞，讓短請求能和長 prefill 同批處理；代價是長請求自己的 TTFT 變長",
+          "解決 KV cache 碎片化；代價是多用 10% 記憶體",
+          "解決 lockstep；代價是 decode 變慢"
+        ],
+        "en": [
+          "It fixes head-of-line blocking so short requests can share steps with a long prefill; the long request's own TTFT gets longer",
+          "It fixes KV cache fragmentation at the cost of 10% more memory",
+          "It fixes lockstep at the cost of slower decode"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "長 prefill 每步最多只佔 512 token，剩餘額度留給短請求，在 DeepSeek V4 Pro 上 TPGS 最多提升 93%。代價是長請求要花更多步驟。Lockstep 問題是用 `--prefill-schedule-interval` 對齊節奏來解。",
+        "en": "A long prefill can take at most 512 tokens per step, leaving room for short requests; on DeepSeek V4 Pro TPGS rose by up to 93%. The long request needs more steps. Lockstep is handled separately by aligning cadence with `--prefill-schedule-interval`."
+      }
+    },
+    {
+      "id": "pd-ratio",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "兩階段方法論",
+        "en": "a-two-phase-methodology"
+      },
+      "question": {
+        "zh-tw": "Prefill 單組飽和點是每秒 28 個請求，decode 單組是每秒 65 個請求。依 rate-matching，哪邊需要配置更多組？",
+        "en": "One prefill group saturates at 28 requests per second and one decode group at 65. Under rate-matching, which side needs more groups?"
+      },
+      "options": {
+        "zh-tw": [
+          "Decode，因為產能高的一邊要更多機器配合",
+          "兩邊一樣多",
+          "Prefill，約為 decode 的 2.3 倍，因為單組產能低的一邊要用數量補上"
+        ],
+        "en": [
+          "Decode, since the higher-capacity side needs more machines to keep up",
+          "The same number on each side",
+          "Prefill, about 2.3 times as many as decode, because the lower-capacity side has to make up for it in numbers"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "由 \\( P \\times \\text{prefill\\_rate} = D \\times \\text{decode\\_rate} \\) 得到 \\( P/D = 65/28 \\approx 2.3 \\)。產能越高的一邊反而需要越少機器，這個方向很容易被直覺搞反。算出配比後還要用 Phase 2 實測驗證。",
+        "en": "From \\( P \\times \\text{prefill\\_rate} = D \\times \\text{decode\\_rate} \\), \\( P/D = 65/28 \\approx 2.3 \\). The higher-capacity side needs fewer machines, which is easy to get backwards. The ratio still has to be validated with Phase 2 measurements."
+      }
+    },
+    {
+      "id": "pp-warm-turns",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "案例-1pp-不適合熱的-agentic-輪次",
+        "en": "case-1-pp-doesnt-suit-warm-agentic-turns"
+      },
+      "question": {
+        "zh-tw": "只要把夠多的短請求湊成一批，Pipeline Parallelism 在「熱」的 agentic 輪次上就能和冷的長 prefill 一樣有效率。",
+        "en": "If you batch enough short requests together, pipeline parallelism becomes as efficient on warm agentic turns as on cold long prefills."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。關鍵在每份微批次的實際運算量相對 stage 間交接的固定成本夠不夠大。熱輪次大多內容已在 cache，每個請求只新增幾百到幾千 token，湊再多個，交接成本的佔比仍然很高。",
+        "en": "False. What matters is whether each micro-batch's real compute is large relative to the fixed cost of handing off between stages. Warm turns are mostly cached, each adding only hundreds to a few thousand tokens, so handoff cost stays a large share however many you batch."
+      }
+    },
+    {
+      "id": "sticky-routing",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "案例-3負載平衡不保證效能更好",
+        "en": "case-3-load-balancing-doesnt-guarantee-better-performance"
+      },
+      "question": {
+        "zh-tw": "為什麼依隊列深度把請求導向較閒 rank 的負載平衡策略，實測輸給 session-aware sticky routing？",
+        "en": "Why did load balancing that routes requests to less busy ranks lose to session-aware sticky routing in testing?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為負載平衡演算法本身有 bug",
+          "因為 sticky routing 使用了更多 GPU",
+          "因為導到新 GPU 要重新搬運 KV cache，佔用目標 rank 的容量，能同時處理的請求反而變少"
+        ],
+        "en": [
+          "Because the load-balancing algorithm had a bug",
+          "Because sticky routing used more GPUs",
+          "Because moving a session to a new GPU means re-fetching its KV cache, which eats the target rank's capacity and lowers how many requests it can run at once"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Agentic session 輪次間隔短，prefix 還留在原本的 GPU 上。硬把它導走，隊列看起來更平均，但快取局部性被破壞。教訓是路由決策要把「這台機器上已經有什麼資料」算進去。",
+        "en": "Agentic turns arrive close together while the prefix still sits on the original GPU. Moving the session evens out queues on paper but destroys cache locality. The lesson: routing must account for what data a machine already holds."
+      }
+    }
+  ]
+}

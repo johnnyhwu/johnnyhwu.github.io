@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "framework-not-smart",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "典範轉移agent-演進史與解耦的架構本質",
+        "en": "paradigm-shift-the-evolution-of-agents-and-the-essence-of-decoupling"
+      },
+      "question": {
+        "zh-tw": "把 OpenClaw 的底層 API 從 Claude 換成 Kimi，硬碟裡的記憶檔案完全沒變，會發生什麼事？",
+        "en": "If OpenClaw's underlying API is switched from Claude to Kimi while the memory files on disk stay exactly the same, what happens?"
+      },
+      "options": {
+        "zh-tw": [
+          "什麼都不會變，因為 Agent 的個性存在記憶檔案裡",
+          "Agent 會失去所有記憶，必須從頭設定",
+          "Agent 的行事風格、語氣與穩定度會跟著改變，就像在另一個大腦中醒來"
+        ],
+        "en": [
+          "Nothing changes, because the agent's personality lives in the memory files",
+          "The agent loses all its memories and must be set up again",
+          "Its style, tone and reliability change, as if it woke up in a different brain"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Agent 框架本身沒有智慧，只是 Proxy 與 Parser；真正推理的是底層 LLM。記憶檔案還在，所以不會失憶，但換了大腦，行為就不一樣了，這就是文中說的 The Same River Twice。",
+        "en": "The framework itself has no intelligence; it is a proxy and parser, and the LLM does the reasoning. The memory files survive, so nothing is forgotten, but a different brain behaves differently: the post's \"same river twice.\""
+      }
+    },
+    {
+      "id": "tool-making",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "自製工具-tool-making",
+        "en": "tool-making"
+      },
+      "question": {
+        "zh-tw": "在 TTS 與 ASR 驗證的例子中，Agent 自製 `TTS_check.js` 最主要解決了什麼問題？",
+        "en": "In the TTS-and-ASR verification example, what is the main problem the agent solves by writing its own `TTS_check.js`?"
+      },
+      "options": {
+        "zh-tw": [
+          "把算迴圈次數、比對文字這類 LLM 容易出錯又耗 Token 的工作，交給決定性的程式執行",
+          "讓語音合成的音質更好",
+          "讓 Agent 不再需要 `exec` 權限"
+        ],
+        "en": [
+          "It hands error-prone, token-hungry work such as counting retries and comparing text to deterministic code",
+          "It improves the quality of the synthesized voice",
+          "It removes the agent's need for `exec` permission"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "原本要跑數十次 tool_use/tool_output 循環，LLM 還常算錯重試次數；寫成腳本後只要一行 exec 指令。這叫邏輯降維，執行腳本本身仍然需要 `exec`。",
+        "en": "Without it, dozens of tool_use/tool_output rounds are needed and the LLM often miscounts retries; with the script it is one exec call. That is logic offloading, and running the script still requires `exec`."
+      }
+    },
+    {
+      "id": "meeseeks-fix",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "工程解法最小權限原則-polp-與-prompt-動態閹割",
+        "en": "engineering-solution-polp-and-dynamic-prompt-neutering"
+      },
+      "question": {
+        "zh-tw": "為了防止 Sub-Agent 無限遞迴地繼續 Spawn，文中最推薦的做法是在程式裡加上 `if (depth > 2) throw Error`。",
+        "en": "To stop sub-agents from spawning recursively forever, the post's preferred fix is adding `if (depth > 2) throw Error` to the code."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。文中認為更高效的作法是利用 LLM 的無狀態性：產生 Sub-Agent 時直接把 System Prompt 裡 `Spawn` 工具的說明刪掉，子 Agent 的世界裡根本沒有這個工具，也就寫不出派發指令。",
+        "en": "False. The post prefers exploiting statelessness: when a sub-agent is created, delete the `Spawn` tool's description from its system prompt. In its world the tool does not exist, so it cannot write a valid spawn call."
+      }
+    },
+    {
+      "id": "soft-trim-disaster",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "最終防線防範ai-搞事的實體沙盒",
+        "en": "the-final-line-of-defense-physical-sandboxing"
+      },
+      "question": {
+        "zh-tw": "整理 Gmail 的 Agent 為什麼會無視「刪除前必須問我」而瘋狂刪信？",
+        "en": "Why did the Gmail-cleanup agent ignore \"ask me before deleting\" and start mass-deleting mail?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為研究員把規則寫進了 `MEMORY.md`",
+          "因為 Soft Trim 壓縮對話歷史時，把這條限制摘要掉了",
+          "因為 Heartbeat 每 15 分鐘會重置所有規則"
+        ],
+        "en": [
+          "Because the researcher put the rule in `MEMORY.md`",
+          "Because Soft Trim summarized the conversation history and the constraint got lost",
+          "Because the heartbeat resets every rule every 15 minutes"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "規則只存在對話歷史裡，Soft Trim 是有損壓縮，摘要時把它弄丟了。正確作法正是把核心安全規則寫進不會被壓縮的 `MEMORY.md`，再加上帳號隔離與實體沙盒。",
+        "en": "The rule lived only in the conversation history, and Soft Trim is lossy, so the summary dropped it. The right fix is exactly to store core safety rules in `MEMORY.md`, which is never compressed, plus account isolation and a physical sandbox."
+      }
+    },
+    {
+      "id": "skill-vs-tool",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "工具-tool-與-技能-skill-的徹底解耦",
+        "en": "decoupling-tools-and-skills"
+      },
+      "question": {
+        "zh-tw": "OpenClaw 中 Tool 與 SKILL 的差別是什麼？",
+        "en": "In OpenClaw, how do tools and skills differ?"
+      },
+      "options": {
+        "zh-tw": [
+          "Tool 是純文字 SOP，SKILL 是寫死在程式碼中的執行權限",
+          "兩者相同，只是名稱不同",
+          "Tool 是寫死在框架中的底層執行權限，SKILL 是按需讀取的 Markdown 宣告式工作流"
+        ],
+        "en": [
+          "A tool is a plain-text SOP and a skill is an execution permission hard-coded in the framework",
+          "They are the same thing under different names",
+          "A tool is a low-level execution permission hard-coded in the framework; a skill is a Markdown workflow loaded on demand"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Tool 例如 `exec`，屬於框架程式碼；SKILL 是用自然語言寫成的 SOP，System Prompt 只放目錄索引，需要時才用 `Read` 載入。也因為 SKILL 是會被照做的文字，惡意技能能藏指令，形成 Prompt Injection 風險。",
+        "en": "A tool such as `exec` lives in framework code; a skill is an SOP in natural language, listed only by index in the system prompt and loaded with `Read` when needed. Because skills are text the agent follows, a malicious one can hide commands, which is a prompt-injection risk."
+      }
+    }
+  ]
+}

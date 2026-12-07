@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "codex-enrichment",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "核心系統架構決定-agent-智商的六層脈絡-six-layers-of-context",
+        "en": "core-system-architecture-the-six-layers-of-context-that-determine-the-agents-intelligence"
+      },
+      "question": {
+        "zh-tw": "Agent 怎麼知道 `status = 4` 在商業上代表「流失用戶」？這來自六層脈絡中的哪一層？",
+        "en": "How does the agent learn that `status = 4` means \"churned user\"? Which of the six context layers provides that?"
+      },
+      "options": {
+        "zh-tw": [
+          "Table Usage：分析歷史查詢紀錄中的 JOIN 習慣",
+          "Codex Enrichment：用 Codex 閱讀產生這張表的 ETL 管線原始碼",
+          "Runtime Context：對資料倉儲下 `SELECT DISTINCT` 查詢"
+        ],
+        "en": [
+          "Table usage: learning JOIN habits from query history",
+          "Codex enrichment: having Codex read the ETL pipeline code that builds the table",
+          "Runtime context: running `SELECT DISTINCT` against the warehouse"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Codex Enrichment 直接讀 Airflow、dbt 等 ETL 原始碼，從轉換邏輯萃取語意。Runtime 查詢只能看到值是 4，看不出它代表什麼；這也呼應文末的教訓：表的真正意義在程式碼裡。",
+        "en": "Codex enrichment reads the Airflow or dbt code and extracts meaning from the transformation logic. A runtime query can only see that the value is 4, not what it means, which echoes the lesson that a table's real meaning lives in the code."
+      }
+    },
+    {
+      "id": "zero-rows",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "關鍵機制一closed-loop-self-correction",
+        "en": "key-mechanism-1-closed-loop-self-correction"
+      },
+      "question": {
+        "zh-tw": "Agent 產生的 SQL 語法完全正確，卻回傳 0 筆資料。在閉環機制下它會怎麼做？",
+        "en": "The agent's SQL is syntactically perfect but returns zero rows. What does the closed loop do?"
+      },
+      "options": {
+        "zh-tw": [
+          "直接把 0 筆結果回報給使用者",
+          "把語法錯誤訊息當作新 Context 重寫",
+          "自主懷疑邏輯（例如 JOIN 條件）寫錯，修改後重試，直到結果合理才回報"
+        ],
+        "en": [
+          "Report the empty result to the user as is",
+          "Feed the syntax error back as new context and rewrite",
+          "Suspect its own logic, such as the JOIN condition, revise and retry until the result makes sense, then report"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "這是「邏輯異常診斷」：沒有報錯也不代表答案對。直接回報是開環系統的作法；用報錯訊息重寫則是處理語法錯誤的情境，這裡根本沒有報錯。",
+        "en": "This is logical-anomaly diagnosis: no error does not mean a correct answer. Reporting straight back is what an open-loop system does, and rewriting from an error message applies to syntax errors, which never occurred here."
+      }
+    },
+    {
+      "id": "workflow-deterministic",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "關鍵機制二conversations--workflows",
+        "en": "key-mechanism-2-conversations--workflows"
+      },
+      "question": {
+        "zh-tw": "呼叫 `@Weekly_Report` 這類 Workflow 時，系統會關閉 Agent 的自主規劃層，直接套用固化的 SQL 骨架。",
+        "en": "When a workflow like `@Weekly_Report` is called, the system turns off the agent's autonomous planning and applies a fixed SQL skeleton."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。LLM 本質上有隨機性，例行報表需要每次都算出一樣的數字，所以把驗證過的對話打包成指令集、關掉自主規劃，確保確定性產出。探索性分析才走保留脈絡、可中途打斷的 Conversations 模式。",
+        "en": "True. LLMs are stochastic, and a weekly report must produce identical numbers every time, so verified conversations are packaged as instruction sets with planning switched off. Exploratory work uses the Conversations mode, which keeps context and can be interrupted."
+      }
+    },
+    {
+      "id": "evals-judge",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "系統防護網使用-evals-api-進行自動化評估",
+        "en": "system-safety-net-automated-evaluation-using-evals-api"
+      },
+      "question": {
+        "zh-tw": "用 Evals API 評估時，Agent 的 SQL 結果和 Golden SQL 結果怎麼比對？",
+        "en": "How does the Evals API compare the agent's results with the Golden SQL results?"
+      },
+      "options": {
+        "zh-tw": [
+          "逐字比對兩段 SQL 字串，必須完全相同",
+          "由 LLM 當裁判做語意比對，即使欄位順序或小數格式不同，只要數據邏輯一致就給滿分",
+          "只比較兩者的執行時間"
+        ],
+        "en": [
+          "String-match the two SQL queries, which must be identical",
+          "An LLM judge compares them semantically; as long as the data logic agrees, column order or decimal formatting differences still earn full marks",
+          "Compare only their execution times"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "兩份 SQL 同時送進資料庫執行，再把結果交給 LLM 做語意比對。逐字比對 SQL 太嚴苛，同樣的答案可以有很多寫法。這套機制接進 CI/CD，原本算對的報表若被改壞就會擋下發布。",
+        "en": "Both queries run against the database and an LLM judges the results semantically. Exact string matching would be far too strict, since the same answer can be written many ways. The check sits in CI/CD and blocks any release that breaks a previously correct report."
+      }
+    },
+    {
+      "id": "less-is-more",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "官方避坑指南3-個經驗教訓",
+        "en": "official-pitfall-avoidance-guide-3-key-lessons-learned"
+      },
+      "question": {
+        "zh-tw": "關於工具設計，OpenAI 分享的「Less is More」教訓是什麼？",
+        "en": "What is OpenAI's \"less is more\" lesson about tools?"
+      },
+      "options": {
+        "zh-tw": [
+          "把功能重疊的小工具封裝成綜合性的大工具，避免 Agent 選擇困難",
+          "工具越多，Agent 能處理的任務越多，所以應該盡量增加",
+          "Prompt 越短越好，所以不要提供任何工具"
+        ],
+        "en": [
+          "Wrap overlapping small tools into broader ones so the agent is not confused about which to pick",
+          "More tools let the agent handle more tasks, so add as many as possible",
+          "Shorter prompts are better, so provide no tools at all"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "功能重疊的工具太多，Agent 反而會混淆；整合成少數綜合性工具後穩定度大幅提升。這和「高階指引勝過僵化指令」是不同的教訓，後者談的是 Prompt 不要微觀管理。",
+        "en": "Too many overlapping tools confuse the agent; consolidating them into a few broader ones made the system much more stable. That is separate from \"high-level guidance beats rigid instructions,\" which is about not micromanaging in the prompt."
+      }
+    }
+  ]
+}

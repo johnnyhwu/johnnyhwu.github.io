@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "contextualized-lie",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "1-pre-trained-language-model-學的是-contextualized-word-representation",
+        "en": "1-pre-trained-language-models-learn-contextualized-word-representations"
+      },
+      "question": {
+        "zh-tw": "「Lie」可以是「說謊」也可以是「躺著」。Pre-trained Language Model 和 Word2vec 處理這個字的差別是什麼？",
+        "en": "\"Lie\" can mean to tell a falsehood or to recline. How does a pre-trained language model handle it differently from Word2vec?"
+      },
+      "options": {
+        "zh-tw": [
+          "兩者都只給它一個固定向量",
+          "Word2vec 依上下文產生不同向量，PLM 只查表",
+          "PLM 依上下文產生不同的 Representation，Word2vec 則只有一個固定向量"
+        ],
+        "en": [
+          "Both give it one fixed vector",
+          "Word2vec produces different vectors by context, while a PLM just looks it up",
+          "A PLM produces a different representation depending on context, while Word2vec has only one fixed vector"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Word2vec 與 GloVe 學的是查表式的 Word Representation，一個字一個向量；PLM 學的是 Contextualized Word Representation，同一個字會因上下文不同得到不同的表示。",
+        "en": "Word2vec and GloVe learn lookup-table word representations, one vector per word; a PLM learns contextualized representations, so the same word gets different vectors in different contexts."
+      }
+    },
+    {
+      "id": "anisotropy",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "7-bert-flow-與-bert-whitening-幫助-bert-輸出好的-sentence-representation",
+        "en": "7-bert-flow-and-bert-whitening-improve-berts-sentence-representations"
+      },
+      "question": {
+        "zh-tw": "依 BERT-flow 論文的解釋，BERT 的 Sentence Representation 為什麼不好用？",
+        "en": "According to the BERT-flow paper, why are BERT's sentence representations hard to use?"
+      },
+      "options": {
+        "zh-tw": [
+          "BERT 把句子擠在 Embedding Space 的一小塊區域（Non-Smooth Anisotropic），Cosine Similarity 分不出遠近",
+          "BERT 的 Embedding 維度太低",
+          "BERT 沒有經過 Pre-train"
+        ],
+        "en": [
+          "BERT crams sentences into a small corner of the embedding space (non-smooth, anisotropic), so cosine similarity cannot tell them apart",
+          "BERT's embeddings have too few dimensions",
+          "BERT is never pre-trained"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "即使維度夠大，句子都擠在一起，空間的表達能力等於被浪費。BERT-flow 把分布轉成 Smooth Isotropic 的高斯分布，BERT-whitening 則在後處理用 Whitening 達到類似效果。",
+        "en": "Even with plenty of dimensions, the sentences are bunched together and most of the space goes to waste. BERT-flow maps the distribution to a smooth, isotropic Gaussian; BERT-whitening gets a similar effect with whitening as a post-processing step."
+      }
+    },
+    {
+      "id": "simcse-dropout",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "dropout-augmentations",
+        "en": "dropout-augmentations"
+      },
+      "question": {
+        "zh-tw": "SimCSE 怎麼產生 Contrastive Learning 需要的 Positive Sample？",
+        "en": "How does SimCSE create the positive samples contrastive learning needs?"
+      },
+      "options": {
+        "zh-tw": [
+          "借助 GPT-2 生成相近的句子",
+          "同一個句子輸入模型兩次，靠 Dropout 丟掉不同神經元得到兩個 Embedding",
+          "把同一份文件中相鄰的兩個 Span 當作正樣本"
+        ],
+        "en": [
+          "It uses GPT-2 to generate similar sentences",
+          "It feeds the same sentence through the model twice, and dropout drops different neurons to give two embeddings",
+          "It treats two adjacent spans from the same document as a positive pair"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "SimCSE 不對輸入做任何 Augmentation，只靠 Dropout 就勝過精心設計的方法。用 GPT-2 生成是 DINO 的作法；相鄰 Span 是 DeCLUTR 的 Designed Positives。",
+        "en": "SimCSE applies no input augmentation at all and still beats the carefully designed methods using dropout alone. Generating with GPT-2 is DINO's approach, and adjacent spans are DeCLUTR's designed positives."
+      }
+    },
+    {
+      "id": "pretrain-cross-discipline",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "4-pre-trained-language-model-具有-cross-discipline-的能力",
+        "en": "4-pre-trained-language-models-have-cross-discipline-transfer-ability"
+      },
+      "question": {
+        "zh-tw": "在人類語言上 Pre-train 過的 BERT，拿去 Fine-tune DNA 或蛋白質分類任務時，表現反而輸給隨機初始化的模型。",
+        "en": "A BERT pre-trained on human language, when fine-tuned on DNA or protein classification, does worse than a randomly initialized model."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。結果剛好相反：有 Pre-train 的 BERT 仍然勝過隨機初始化直接 Fine-tune 的模型。合理的推測是它學到了更泛化、跟「怎麼從序列中做分類」有關的能力。",
+        "en": "False. It is the opposite: the pre-trained BERT still beats the randomly initialized model. A reasonable guess is that it learned more general skills about classifying sequences that transfer across domains."
+      }
+    },
+    {
+      "id": "lora-low-rank",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "11-peft-lora-low-rank-adaptation-of-large-language-models",
+        "en": "11-peft--lora-low-rank-adaptation-of-large-language-models"
+      },
+      "question": {
+        "zh-tw": "LoRA 為什麼能用很少的參數產生 \\( \\Delta h \\)？",
+        "en": "Why can LoRA produce \\( \\Delta h \\) with so few parameters?"
+      },
+      "options": {
+        "zh-tw": [
+          "它在輸入序列前面接上可訓練的 Prefix Embedding",
+          "它在 Self-Attention 後面加一個含 Skip Connection 的 Adapter",
+          "它的旁支先把輸入投射到很小的維度，再放大回去（Low-Rank），最後與 \\( h \\) 相加"
+        ],
+        "en": [
+          "It prepends trainable prefix embeddings to the input sequence",
+          "It adds an adapter with a skip connection after self-attention",
+          "Its side branch projects the input down to a very small dimension and back up (low rank), then adds the result to \\( h \\)"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "「先壓扁再放大」就是 Low-Rank 的意思，也是參數量能壓這麼低的原因。接 Prefix Embedding 是 Soft Prompting；Self-Attention 後面加小模組與 Skip Connection 是 Adapter。",
+        "en": "Squeeze-then-expand is what \"low rank\" means, and it is why the parameter count stays so small. Prepending embeddings is soft prompting, and a small module with a skip connection after self-attention is an adapter."
+      }
+    }
+  ]
+}
