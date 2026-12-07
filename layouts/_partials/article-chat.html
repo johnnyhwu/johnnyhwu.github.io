@@ -1,0 +1,106 @@
+{{- /*
+  v3 article AI assistant: floating "Ask AI" button + side drawer (desktop) / bottom sheet (mobile).
+  Driven by assets/js/chat.js; talks to the Worker's GET /api/chat/quota and POST /api/chat (SSE).
+  Rendered only when [chat] enable = true and [auth] apiEndpoint is set (see config/_default/params.toml).
+  Chat content lives only in this tab's memory: nothing is written to localStorage or the server.
+*/ -}}
+{{- $chat := .Site.Params.chat -}}
+{{- $api := .Site.Params.auth.apiEndpoint | default "" -}}
+{{- if and $chat $chat.enable $api .File -}}
+{{- $postKey := strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .File.Dir "\\" "/")) -}}
+{{- $related := slice -}}
+{{- range hugo.Data.clusters -}}
+  {{- if in .posts $postKey -}}
+    {{- range .posts -}}
+      {{- if and (ne . $postKey) (lt (len $related) 8) -}}
+        {{- with $.Site.GetPage (printf "posts/%s" .) -}}
+          {{- $related = $related | append (dict "title" .Title "url" .RelPermalink) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $data := dict
+  "slug" $postKey
+  "lang" (cond (eq .Site.Language.Lang "en") "en" "zh-tw")
+  "title" .Title
+  "related" $related
+  "i18n" (dict
+    "quotaAnon" (T "chatQuotaAnon")
+    "quotaAuth" (T "chatQuotaAuth")
+    "quotaLoading" (T "chatQuotaLoading")
+    "thinking" (T "chatThinking")
+    "tooLong" (T "chatTooLong")
+    "offline" (T "chatOffline")
+    "disabled" (T "chatDisabled")
+    "error" (T "chatError")
+    "turnstileFailed" (T "chatTurnstileFailed")
+    "authRequired" (T "chatAuthRequired")
+    "quotaExceeded" (T "chatQuotaExceeded")
+  )
+-}}
+<button type="button" id="dso-chat-fab" class="chat-fab" aria-controls="dso-chat" aria-expanded="false" aria-label="{{ T "chatOpen" }}" title="{{ T "chatOpen" }}">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/><path d="M12 7.6 13 10l2.4 1-2.4 1-1 2.4-1-2.4-2.4-1L11 10Z" fill="currentColor" stroke="none"/></svg>
+  <span class="chat-fab-label">{{ T "chatFab" }}</span>
+</button>
+<div class="chat-backdrop" data-chat-close hidden></div>
+<aside id="dso-chat" class="chat-drawer" role="dialog" aria-modal="false" aria-labelledby="dso-chat-title" aria-hidden="true" data-chat-endpoint="{{ $api }}">
+  <header class="chat-head">
+    <div class="chat-head-main">
+      <span class="chat-head-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5-5.5-2L10 9Z"/></svg>
+      </span>
+      <div class="chat-head-text">
+        <h2 id="dso-chat-title" class="chat-title">{{ T "chatTitle" }}</h2>
+        <p class="chat-subtitle">{{ .Title }}</p>
+      </div>
+    </div>
+    <button type="button" class="chat-close" data-chat-close aria-label="{{ T "authClose" }}">✕</button>
+  </header>
+  <div class="chat-quota" data-chat-quota data-state="loading" aria-live="polite">{{ T "chatQuotaLoading" }}</div>
+
+  <div class="chat-body" data-chat-body>
+    <div class="chat-log" data-chat-log aria-live="polite">
+      <div class="chat-msg is-assistant chat-intro">
+        <div class="chat-bubble">{{ T "chatIntro" }}</div>
+      </div>
+    </div>
+    <div class="chat-suggest" data-chat-suggest>
+      <button type="button" class="chat-chip" data-chat-chip>{{ T "chatSuggest1" }}</button>
+      <button type="button" class="chat-chip" data-chat-chip>{{ T "chatSuggest2" }}</button>
+      <button type="button" class="chat-chip" data-chat-chip>{{ T "chatSuggest3" }}</button>
+    </div>
+    <div class="chat-login-card" data-chat-login hidden>
+      <p class="chat-login-title">{{ T "chatLoginTitle" }}</p>
+      <p class="chat-login-lead">{{ T "chatLoginLead" }}</p>
+      <div class="chat-login-actions">
+        <button type="button" class="chat-login-btn" data-chat-login-open="google">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.77.43 3.45 1.18 4.94l3.66-2.84Z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.6 10.6 0 0 0 12 1 11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z"/></svg>
+          <span>Google</span>
+        </button>
+        <button type="button" class="chat-login-btn" data-chat-login-open="github">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </button>
+      </div>
+    </div>
+    <p class="chat-notice" data-chat-notice hidden></p>
+  </div>
+
+  <form class="chat-form" data-chat-form autocomplete="off">
+    <div class="chat-turnstile" data-chat-turnstile hidden></div>
+    <div class="chat-input-row">
+      <label class="visually-hidden" for="dso-chat-input">{{ T "chatPlaceholder" }}</label>
+      <textarea id="dso-chat-input" class="chat-input" data-chat-input rows="1" maxlength="600" placeholder="{{ T "chatPlaceholder" }}"></textarea>
+      <button type="submit" class="chat-send" data-chat-send aria-label="{{ T "chatSend" }}" title="{{ T "chatSend" }}" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="chat-foot">
+      <span data-chat-count>0/600</span>
+      <span class="chat-foot-note">{{ T "chatDisclaimer" }} <a href="{{ "privacy/" | relLangURL }}">{{ T "authPrivacyLink" }}</a></span>
+    </div>
+  </form>
+  <script type="application/json" id="dso-chat-data">{{ $data | jsonify | safeJS }}</script>
+</aside>
+{{- end -}}

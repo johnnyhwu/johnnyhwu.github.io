@@ -581,6 +581,16 @@ bundle = false
   authEndpoint = "https://api.datasciocean.com"
   apiEndpoint = "https://api.datasciocean.com"
 
+# v3 article AI assistant (sidebar drawer, layouts/_partials/article-chat.html + assets/js/chat.js).
+# Uses [auth].apiEndpoint (GET /api/chat/quota, POST /api/chat). Anonymous readers get a small daily free
+# trial protected by Cloudflare Turnstile; signed-in readers get a larger daily quota (Worker vars
+# DAILY_QUOTA_ANON / DAILY_QUOTA_AUTH). If the Worker has no LLM configured or is unreachable, the drawer
+# only shows a soft notice. turnstileSiteKey is public (the secret lives in the Worker); leave it empty to
+# skip the Turnstile widget. Set enable = false to remove the button and drawer entirely.
+[chat]
+  enable = true
+  turnstileSiteKey = ""
+
 # Google AdSense publisher ID (matches static/ads.txt). Leave empty to disable.
 [adsense]
   client = "ca-pub-4670030831550253"

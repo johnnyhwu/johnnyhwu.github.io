@@ -1,22 +1,27 @@
 # DataSci Ocean Worker (Cloudflare Workers + D1)
 
-One Worker, two jobs:
+One Worker, three jobs:
 
 1. **v1 metrics** (cookie-free, PII-free): hit / heart counters, UTM attribution and anonymous learning events.
 2. **v2 optional sign-in + progress sync**: Google / GitHub SSO and cross-device "Mark as done" / quiz progress.
+3. **v3 article AI assistant**: an LLM proxy that answers questions about the current post, with a Turnstile-guarded
+   anonymous free trial, a larger daily quota for signed-in readers, and no stored chat content.
 
 ```
 cloudflare-worker/
 ├── metrics-worker.js   # entry: CORS + v1 routes, dispatches /auth/* and /api/*
 ├── src/auth.js         # OAuth (state cookie, returnTo guard), HS256 JWT session cookie, /auth/me, /auth/logout
 ├── src/progress.js     # GET / PUT /api/progress, POST /api/progress/merge (union merge)
+├── src/chat.js         # GET /api/chat/quota, POST /api/chat (quota, Turnstile, article context, SSE)
+├── src/llm-provider.js # streamCompletion(): openai-compatible + gemini SSE adapters
 ├── schema.sql          # idempotent (CREATE ... IF NOT EXISTS), safe to re-run
+├── migrations/0003_chat_usage_v3.sql  # one-off: re-key the v2 placeholder chat_usage table
 ├── wrangler.toml
 └── package.json        # only marks the folder as ES modules (no dependencies)
 ```
 
-Unit tests (D1 mocked with an in-memory `node:sqlite` that loads `schema.sql`; providers stubbed):
-`bash scripts/node.sh tests/check_worker_v2.js`.
+Unit tests (D1 mocked with an in-memory `node:sqlite` that loads `schema.sql`; OAuth, LLM and Turnstile stubbed):
+`bash scripts/node.sh tests/check_worker_v2.js` and `bash scripts/node.sh tests/check_worker_v3.js`.
 
 ## v1 endpoints (unchanged)
 
@@ -42,7 +47,34 @@ Unit tests (D1 mocked with an in-memory `node:sqlite` that loads `schema.sql`; p
 - Session: HS256 JWT (`sub` = random user id, 30 days) in `dso_session`: `HttpOnly; Secure; SameSite=Lax; Path=/; Domain=.datasciocean.com` (`COOKIE_DOMAIN`), host-only on `localhost`.
 - `/api/*` and `/auth/logout` need an allowed `Origin` and the session cookie; bodies must be `application/json` (forces a CORS preflight), max 500 posts / 256 KB.
 - CORS: `ALLOWED_ORIGIN` (comma-separated; the `www.` variant of an apex origin is implied) plus `http://localhost:<port>` / `http://127.0.0.1:<port>`. Allowed origins are echoed with `Access-Control-Allow-Credentials: true`; any other origin gets the site origin without credentials, and its `POST` / `PUT` get `403`.
-- Data minimisation: `users` keeps provider, provider user id, display name, avatar URL and timestamps. No email, no provider token. `chat_usage` (reserved for v3) stores daily counters only, never chat content.
+- Data minimisation: `users` keeps provider, provider user id, display name, avatar URL and timestamps. No email, no provider token.
+
+## v3 endpoints (article AI assistant)
+
+| Route | Notes |
+|---|---|
+| `GET /api/chat/quota` | `{ authenticated, limit, used, remaining, enabled }` for today (UTC). `enabled` is `false` until `LLM_MODEL` + `LLM_API_KEY` are set (or when `CHAT_ENABLED = "false"`). |
+| `POST /api/chat` | Body `{ slug: '<section>/<slug>', lang: 'zh-tw' \| 'en', messages: [{ role, content }], related: [{ title, url }], turnstileToken }`, `application/json`, max 32 KB. Answers `text/event-stream`: `event: meta` `{ limit, used, remaining, authenticated }`, then `event: delta` `{ t }` chunks, then `event: done` (or `event: error` `{ code }`). |
+
+- **Quota (plan A)**, one D1 row per subject per UTC day in `chat_usage` (`subject_key`, `day`, `requests`):
+  - signed in (valid `dso_session`): `u:<user id>`, `DAILY_QUOTA_AUTH` (default `10`), then `429 { code: 'QUOTA_EXCEEDED' }`;
+  - anonymous: `ip:<sha256(ip | day | CHAT_IP_SALT)>` (the raw IP is never stored), `DAILY_QUOTA_ANON` (default `2`), then `429 { code: 'AUTH_REQUIRED', remaining: 0, limit }`; the page then shows the sign-in card.
+  - The quota is taken atomically (`INSERT ... ON CONFLICT DO UPDATE ... WHERE requests < limit RETURNING`). A question that never reaches the model (provider down, empty answer) is refunded. Rows older than 7 days are purged.
+- **Turnstile**: when `TURNSTILE_SECRET_KEY` is set, anonymous questions need a valid token (`403 { code: 'TURNSTILE_FAILED' }`). Signed-in readers skip it. Without the secret only the IP quota applies.
+- **Order of checks**: origin, body (`TOO_LONG` over 600 characters), quota (exhausted readers get `429` before any outbound call), Turnstile, article (`404 ARTICLE_NOT_FOUND`), take quota, call the model (`502` / `503 UPSTREAM_ERROR`, refunded).
+- **Context**: `SITE_ORIGIN/<en/>section/slug/index.md` (the Hugo `MarkDown` output), cached for 1 hour with the Cache API and cut at 16 000 characters; the same-cluster posts sent by the page (site-relative URLs only, max 8) become the only links the model may suggest. At most the last 4 rounds of history are forwarded; client `system` messages are dropped.
+- **Privacy**: questions and answers are never written to D1 or logged.
+
+### LLM provider (free tiers)
+
+`src/llm-provider.js` exposes `streamCompletion({ systemPrompt, messages, env })` and switches on `LLM_PROVIDER`:
+
+| `LLM_PROVIDER` | `LLM_BASE_URL` | Request |
+|---|---|---|
+| `gemini` | optional, default `https://generativelanguage.googleapis.com/v1beta` | `POST {base}/models/{LLM_MODEL}:streamGenerateContent?alt=sse`, key in `x-goog-api-key` |
+| `openai-compatible` (default) | required, e.g. `https://api.groq.com/openai/v1`, `https://openrouter.ai/api/v1`, `https://api.cloudflare.com/client/v4/accounts/<id>/ai/v1` | `POST {base}/chat/completions` with `stream: true`, `Authorization: Bearer` |
+
+`LLM_MODEL` is any model the chosen free tier offers. Optional tuning vars: `LLM_MAX_TOKENS` (default `900`), `LLM_TEMPERATURE` (default `0.4`). Check the provider's free-tier data-use terms (some use prompts to improve their models); the privacy page tells readers not to type personal data.
 
 ## Going live (user approval required for every step below)
 
@@ -56,6 +88,11 @@ W="npx --cache .tools/npm-cache wrangler"
 1. **Apply the schema** (adds `users`, `user_progress`, `chat_usage`; existing tables untouched):
    ```bash
    $W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/schema.sql --config cloudflare-worker/wrangler.toml
+   ```
+   If the v2 schema was already applied, the old placeholder `chat_usage` (keyed by `user_id`, never written) must be
+   re-keyed once before v3 goes live (it only holds daily counters, nothing is lost):
+   ```bash
+   $W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/migrations/0003_chat_usage_v3.sql --config cloudflare-worker/wrangler.toml
    ```
 2. **Custom domain `api.datasciocean.com`**: `wrangler.toml` declares `routes = [{ pattern = "api.datasciocean.com", custom_domain = true }]`. The first deploy creates the DNS record and certificate (the `datasciocean.com` zone must be on the same Cloudflare account). `workers_dev = true` keeps `https://datasciocean-metrics.datasciocean.workers.dev` alive for the v1 metrics calls.
 3. **OAuth apps**
@@ -76,14 +113,24 @@ W="npx --cache .tools/npm-cache wrangler"
    $W secret put GITHUB_CLIENT_SECRET --config cloudflare-worker/wrangler.toml
    ```
    Rotating `JWT_SECRET` signs everyone out (their local progress stays).
+
+   v3 AI assistant:
+   ```bash
+   $W secret put LLM_API_KEY          --config cloudflare-worker/wrangler.toml   # key of the free-tier LLM provider
+   $W secret put TURNSTILE_SECRET_KEY --config cloudflare-worker/wrangler.toml   # Cloudflare dashboard -> Turnstile -> widget
+   $W secret put CHAT_IP_SALT         --config cloudflare-worker/wrangler.toml   # optional, e.g. openssl rand -base64 32 (falls back to JWT_SECRET)
+   ```
+   Then set `LLM_PROVIDER`, `LLM_MODEL` (and `LLM_BASE_URL` for openai-compatible) under `[vars]`, and adjust
+   `DAILY_QUOTA_ANON` / `DAILY_QUOTA_AUTH` if needed. Create the Turnstile widget for `datasciocean.com` (mode
+   "Managed" or "Invisible") and put its **site key** (public) in `config/_default/params.toml` `[chat] turnstileSiteKey`.
 5. **Deploy**:
    ```bash
    $W deploy --config cloudflare-worker/wrangler.toml
    ```
 
-`[vars]` in `wrangler.toml`: `ALLOWED_ORIGIN`, `SITE_ORIGIN` (where callbacks redirect back to), `AUTH_ORIGIN` (base of the OAuth `redirect_uri`), `COOKIE_DOMAIN`.
+`[vars]` in `wrangler.toml`: `ALLOWED_ORIGIN`, `SITE_ORIGIN` (where callbacks redirect back to and where `index.md` is read from), `AUTH_ORIGIN` (base of the OAuth `redirect_uri`), `COOKIE_DOMAIN`, `DAILY_QUOTA_ANON`, `DAILY_QUOTA_AUTH`, `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL` (optional `CHAT_ENABLED`, `LLM_MAX_TOKENS`, `LLM_TEMPERATURE`).
 
-Until the schema, secrets and deploy are in place the site degrades gracefully: `/auth/*` answers `503` or is unreachable, `learning.js` hides the sign-in UI and keeps progress in localStorage only, and every v1 route keeps working.
+Until the schema, secrets and deploy are in place the site degrades gracefully: `/auth/*` answers `503` or is unreachable, `learning.js` hides the sign-in UI and keeps progress in localStorage only, `chat.js` shows a soft "assistant unavailable / coming soon" notice in the drawer, and every v1 route keeps working.
 
 ## Deleting a reader's data
 
@@ -92,4 +139,5 @@ $W d1 execute datasciocean-metrics-db --remote --config cloudflare-worker/wrangl
   --command "DELETE FROM users WHERE provider = '<google|github>' AND provider_uid = '<id>'"
 ```
 
-`user_progress` and `chat_usage` rows are removed by `ON DELETE CASCADE` (D1 enforces foreign keys).
+`user_progress` rows are removed by `ON DELETE CASCADE` (D1 enforces foreign keys). `chat_usage` only holds daily counters (`u:<id>` / hashed IP) and purges itself after 7 days; to drop a reader's counters right away:
+`--command "DELETE FROM chat_usage WHERE subject_key = 'u:<users.id>'"`.

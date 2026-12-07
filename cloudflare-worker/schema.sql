@@ -68,13 +68,18 @@ CREATE TABLE IF NOT EXISTS user_progress (
 
 CREATE INDEX IF NOT EXISTS idx_user_progress_user ON user_progress(user_id);
 
--- v3 placeholder (AI study-buddy chat quota). Daily counters only; chat content is never stored.
+-- ---------------------------------------------------------------------------
+-- v3: article AI assistant daily quota. Daily counters only; chat content is never stored.
+-- subject_key = 'u:<users.id>' (signed in) or 'ip:<sha256(ip | day | salt)>' (anonymous; raw IP never stored).
+-- Rows older than 7 days are purged by the Worker. A DB that already ran the v2 schema still has the old
+-- placeholder table (keyed by user_id): run migrations/0003_chat_usage_v3.sql once (see README).
+-- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS chat_usage (
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  subject_key TEXT NOT NULL,
   day TEXT NOT NULL,
   requests INTEGER NOT NULL DEFAULT 0,
-  tokens_in INTEGER NOT NULL DEFAULT 0,
-  tokens_out INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-  PRIMARY KEY (user_id, day)
+  PRIMARY KEY (subject_key, day)
 );
+
+CREATE INDEX IF NOT EXISTS idx_chat_usage_day ON chat_usage(day);
