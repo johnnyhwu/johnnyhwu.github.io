@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "prompt-compilation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "memgpt-的核心概念",
+        "en": "core-concept-of-memgpt"
+      },
+      "question": {
+        "zh-tw": "MemGPT 所說的 Prompt Compilation 指的是什麼？",
+        "en": "What does MemGPT mean by prompt compilation?"
+      },
+      "options": {
+        "zh-tw": [
+          "依目前任務，從 Agent State 中挑出必要的資訊放進有限的 Prompt",
+          "把 Prompt 編譯成程式碼",
+          "把多個 Prompt 合併成一個",
+          "壓縮模型權重"
+        ],
+        "en": [
+          "Picking the information the current task needs from the agent state and placing it in the limited prompt",
+          "Compiling the prompt into code",
+          "Merging several prompts into one",
+          "Compressing model weights"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Agent State 包含記憶、工具與對話紀錄，無法全部放進 Context Window。MemGPT 像作業系統一樣管理自己的狀態，決定什麼資訊該進 Prompt。",
+        "en": "The agent state (memories, tools, messages) can't all fit in the context window. MemGPT manages its own state like an operating system, deciding what goes into the prompt."
+      }
+    },
+    {
+      "id": "every-output-tool",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "memgpt-的核心概念",
+        "en": "core-concept-of-memgpt"
+      },
+      "question": {
+        "zh-tw": "在 MemGPT 中，除了 Inner Thoughts 以外，Agent 的所有輸出都是 Tool Calling，連回覆使用者也要呼叫 send_message()。",
+        "en": "In MemGPT, apart from inner thoughts, every agent output is a tool call; even replying to the user goes through send_message()."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。這是 Every Output as Tool 的設計。搭配 request_heartbeat 參數，Agent 可以自己決定要不要拿工具結果再呼叫自己一次。",
+        "en": "True. That's the every-output-as-tool design. With the request_heartbeat parameter, the agent decides whether to invoke itself again with the tool result."
+      }
+    },
+    {
+      "id": "recall-memory",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "memgpt-的-recall-memory",
+        "en": "memgpts-recall-memory"
+      },
+      "question": {
+        "zh-tw": "Chat History 超出區塊限制而被摘要後，原本的對話 Chunk 會怎麼處理？",
+        "en": "When chat history exceeds its block limit and gets summarized, what happens to the original chunk?"
+      },
+      "options": {
+        "zh-tw": [
+          "直接丟棄",
+          "搬進 Core Memory",
+          "存進外部資料庫 Recall Memory，之後可用 conversation_search 查找",
+          "存進 System Prompt"
+        ],
+        "en": [
+          "It's discarded",
+          "It moves into Core Memory",
+          "It's stored in the external Recall Memory database and can be searched with conversation_search",
+          "It goes into the system prompt"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Context 裡的 Chunk 會被遞迴摘要（Recursive Summary）取代，但原文全部保留在 Recall Memory 中，所有對話紀錄都不會遺失。",
+        "en": "In context, the chunk is replaced by a recursive summary, but the original stays in Recall Memory, so no conversation is lost."
+      }
+    },
+    {
+      "id": "archival-memory",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "memgpt-的-archival-memory",
+        "en": "memgpts-archival-memory"
+      },
+      "question": {
+        "zh-tw": "Core Memory 已滿，而一則新的使用者偏好很重要時，MemGPT 會怎麼做？",
+        "en": "Core Memory is full and an important new user preference arrives. What does MemGPT do?"
+      },
+      "options": {
+        "zh-tw": [
+          "忽略這則資訊",
+          "把 Core Memory 裡的舊內容搬到 Archival Memory，再把新資訊存進 Core Memory",
+          "把新資訊存進 Recall Memory",
+          "清空整個 Core Memory"
+        ],
+        "en": [
+          "Ignore it",
+          "Move old Core Memory content to Archival Memory and put the new information in Core Memory",
+          "Store it in Recall Memory",
+          "Wipe Core Memory"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "不那麼重要的新資訊則直接存進 Archival Memory。Archival Memory 也是 RAG 外部資料（例如 PDF）存放的地方，可用 archival_memory_search 查找。",
+        "en": "Less important information goes straight to Archival Memory. That's also where RAG documents such as PDFs live, searchable with archival_memory_search."
+      }
+    },
+    {
+      "id": "ar-stats",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "memgpt-的-ar-stats",
+        "en": "memgpts-ar-stats"
+      },
+      "question": {
+        "zh-tw": "A/R Stats 區塊的作用是什麼？",
+        "en": "What is the A/R Stats block for?"
+      },
+      "options": {
+        "zh-tw": [
+          "記錄 API 呼叫費用",
+          "統計使用者的滿意度",
+          "記錄模型的準確率",
+          "在 Context 中顯示 Archival 與 Recall Memory 目前的資訊量，讓 MemGPT 判斷是否該去查找"
+        ],
+        "en": [
+          "Tracking API costs",
+          "Tracking user satisfaction",
+          "Recording model accuracy",
+          "Showing the current amount of data in Archival and Recall Memory within context, so MemGPT can decide whether to search them"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "兩個外部記憶的內容不在 Context 中，MemGPT 本來無從得知它們的狀態，A/R Stats 補上了這個資訊。",
+        "en": "The two external memories aren't in context, so MemGPT couldn't otherwise know their state; A/R Stats supplies it."
+      }
+    }
+  ]
+}

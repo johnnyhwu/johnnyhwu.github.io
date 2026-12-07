@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "dominant-interpretation",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "歧義不是二分法",
+        "en": "ambiguity-is-not-binary"
+      },
+      "question": {
+        "zh-tw": "即使「波士頓」字面上可能指麻州或喬治亞州，系統也不該每次都發問，因為多數人預設的是麻州。",
+        "en": "Even though 'Boston' could mean Massachusetts or Georgia, the system shouldn't ask every time, because most people mean Massachusetts."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。語言常有主導解釋。每次都發問會毀掉使用者體驗，系統要權衡發問帶來的準確度與打擾使用者的互動成本。",
+        "en": "True. Language usually has a dominant reading. Asking every time ruins the experience, so the system must weigh the accuracy gain against the cost of interrupting the user."
+      }
+    },
+    {
+      "id": "aleatoric-vs-epistemic",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "混在一起的不確定性",
+        "en": "mixed-uncertainty"
+      },
+      "question": {
+        "zh-tw": "哪一種不確定性才值得向使用者發問？",
+        "en": "Which kind of uncertainty is actually worth asking the user about?"
+      },
+      "options": {
+        "zh-tw": [
+          "認知不確定性（Epistemic）：模型本身缺乏相關知識",
+          "偶然／內在不確定性（Aleatoric）：輸入本身有多種合理解釋",
+          "兩種都一樣值得發問",
+          "兩種都不值得，應該直接回答"
+        ],
+        "en": [
+          "Epistemic uncertainty: the model lacks the knowledge",
+          "Aleatoric uncertainty: the input itself allows several reasonable readings",
+          "Both equally",
+          "Neither; always answer directly"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "模型自己不懂時，問使用者也沒用。直接看 Output Likelihood 分不清這兩者，所以常在知識不足時亂問、真正有歧義時卻閉嘴。INTENT-SIM 的核心貢獻就是把兩者解耦。",
+        "en": "If the model simply doesn't know, asking the user won't help. Output likelihood can't tell the two apart, so systems ask when they lack knowledge and stay silent on real ambiguity. INTENT-SIM's key contribution is separating them."
+      }
+    },
+    {
+      "id": "nli-clustering",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "意圖分群-intent-clustering-via-nli",
+        "en": "intent-clustering-via-nli"
+      },
+      "question": {
+        "zh-tw": "INTENT-SIM 把 10 個模擬回答分群時，為什麼選用 NLI 而不是 Sentence Embedding 的 Cosine Similarity？",
+        "en": "When clustering the 10 simulated answers, why does INTENT-SIM use NLI instead of cosine similarity on sentence embeddings?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 Embedding 可能把「我贏了」和「我輸了」這類結構相似、語意相反的句子拉得很近；NLI 在小樣本下更能精準判斷邏輯關係",
+          "因為 NLI 計算更快",
+          "因為 Embedding 無法處理英文",
+          "因為 NLI 不需要模型"
+        ],
+        "en": [
+          "Because embeddings can place structurally similar but opposite sentences like 'I won' and 'I lost' close together, while NLI judges logical relations more precisely on a small sample",
+          "Because NLI is faster",
+          "Because embeddings can't handle English",
+          "Because NLI needs no model"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "兩兩互相蘊含的回答視為同一意圖，再用 DFS 找連通分支。NLI 的代價是 \\(O(N^2)\\) 的比對，大規模分群時還是該用 Embedding。",
+        "en": "Answers that entail each other are treated as one intent, and DFS finds the connected components. The price is \\(O(N^2)\\) comparisons, so large-scale clustering should still use embeddings."
+      }
+    },
+    {
+      "id": "high-entropy",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "計算不確定性分數-entropy-calculation",
+        "en": "calculate-uncertainty-score-entropy-calculation"
+      },
+      "question": {
+        "zh-tw": "模擬回答分群後，什麼樣的結果代表應該發問？",
+        "en": "After clustering the simulated answers, which result means the model should ask?"
+      },
+      "options": {
+        "zh-tw": [
+          "Entropy 很低，回答高度集中",
+          "模擬回答全部相同",
+          "意圖分布的 Entropy 很高，回答很發散（例如一下象鼻、一下後車廂）",
+          "NLI 模型判斷全部矛盾就直接回答"
+        ],
+        "en": [
+          "Low entropy, with answers tightly concentrated",
+          "All simulated answers are identical",
+          "High entropy over intents, with scattered answers (an elephant's nose one moment, a car trunk the next)",
+          "If NLI says they all contradict, answer directly"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "高 Entropy 代表真的有歧義，該問；低 Entropy 代表有主導解釋，直接回答即可。",
+        "en": "High entropy means genuine ambiguity, so ask; low entropy means there's a dominant reading, so just answer."
+      }
+    },
+    {
+      "id": "clarify-beats-disambig",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "提問真的有用嗎",
+        "en": "is-asking-really-useful"
+      },
+      "question": {
+        "zh-tw": "實驗中，「一問一答」釐清（Clarify）和直接給人工改寫的無歧義指令（Disambig）相比，結果如何？",
+        "en": "In the experiments, how did clarifying through a question-and-answer exchange (Clarify) compare with giving a hand-rewritten unambiguous instruction (Disambig)?"
+      },
+      "options": {
+        "zh-tw": [
+          "Disambig 永遠比較好",
+          "Clarify 經常反而比 Disambig 好，作者推測是問答形式更貼近 Chat 模型的訓練分布",
+          "兩者完全一樣",
+          "Clarify 比直接盲猜還差"
+        ],
+        "en": [
+          "Disambig was always better",
+          "Clarify often beat Disambig, which the authors attribute to dialogue matching chat models' training distribution",
+          "They were identical",
+          "Clarify was worse than blind guessing"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "這帶來一個 Prompt 啟發：有時把 Context 放進對話歷史，比寫在 System Prompt 裡更有效。",
+        "en": "The prompting lesson: sometimes putting context into the conversation history works better than writing it into the system prompt."
+      }
+    }
+  ]
+}

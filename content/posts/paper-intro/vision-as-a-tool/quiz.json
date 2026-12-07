@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "comparison-step",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "四步迴圈裡唯一不確定的一步",
+        "en": "the-one-uncertain-step-in-a-four-step-loop"
+      },
+      "question": {
+        "zh-tw": "在「寫程式、渲染、比對、修改」的迴圈中，哪一步被視為最不確定、最容易卡住？",
+        "en": "In the write-render-compare-revise loop, which step is the uncertain one where things get stuck?"
+      },
+      "options": {
+        "zh-tw": [
+          "寫程式",
+          "渲染",
+          "比對：要真的看出渲染結果和目標哪裡不像",
+          "修改"
+        ],
+        "en": [
+          "Writing code",
+          "Rendering",
+          "Comparing: actually spotting where the render differs from the target",
+          "Revising"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "寫程式有程式語言、渲染有確定工具，只有比對得靠「眼睛」。比對做不好，迴圈只是在原地打轉，Baseline 還常常提早收工。",
+        "en": "Code has a language and rendering has deterministic tools; only comparison needs eyes. If it fails, the loop spins in place, and the baseline often quits early."
+      }
+    },
+    {
+      "id": "text-only-gap",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "純文字-agent外接的眼睛只會看單張圖",
+        "en": "text-only-agents-borrowed-eyes-that-see-one-image"
+      },
+      "question": {
+        "zh-tw": "既有的看圖答題流程（如 SeeingEye）已能拿目標圖和渲染圖互相比對，因此足以撐起純文字 Agent 的寫程式迴圈。",
+        "en": "Existing visual QA pipelines like SeeingEye can already compare a target with a render, so they're enough to drive a text-only agent's coding loop."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。它們的設計前提是看一張靜態圖、回答問題，沒有比對兩張圖的能力，迴圈的比對步驟依然空著。VHarness 的 diff 補上了這一塊。",
+        "en": "False. They're designed to answer questions about one static image and can't compare two, leaving the comparison step empty. VHarness's diff fills that gap."
+      }
+    },
+    {
+      "id": "diff-vs-align",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "渲染之後diff-找出問題align-鎖住答案",
+        "en": "after-rendering-diff-finds-problems-align-locks-answers"
+      },
+      "question": {
+        "zh-tw": "diff 與 align 的分工比較像下列哪一組工程做法？",
+        "en": "Which engineering pair best matches the split between diff and align?"
+      },
+      "options": {
+        "zh-tw": [
+          "diff 像依嚴重程度排序的 Code Review 找出問題，align 像 Assert 確認某一處真的對了",
+          "diff 負責寫程式，align 負責渲染",
+          "diff 只看文字，align 只看圖形",
+          "兩者功能相同，只是名稱不同"
+        ],
+        "en": [
+          "diff is like a severity-ranked code review that finds problems; align is like an assert that confirms one spot is right",
+          "diff writes code, align renders",
+          "diff checks text only, align checks graphics only",
+          "They do the same thing under different names"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "diff 比較目標圖與渲染圖並回傳差異清單；align 只回傳 true 或 false，判斷某區域的文字是否符合預期，忽略字型。",
+        "en": "diff compares target and render and returns a list of differences; align returns only true or false on whether a region's text matches, ignoring font."
+      }
+    },
+    {
+      "id": "tool-is-prompt",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "工具的本體是提示詞同一個-gemini五份說明書",
+        "en": "the-tool-is-the-prompt-one-gemini-five-specs"
+      },
+      "question": {
+        "zh-tw": "五個工具背後都是同一個 Gemini-3.8-Flash，那「工具」和「直接問模型」的差別在哪？",
+        "en": "All five tools run on the same Gemini-3.8-Flash. What separates a tool from just asking the model?"
+      },
+      "options": {
+        "zh-tw": [
+          "每個工具背後是不同的專門視覺模型",
+          "工具經過額外的微調訓練",
+          "每個工具有專屬提示詞，限定 JSON 結構、用詞、順序與座標格式，把 LLM 包成有型別的函式",
+          "工具會直接修改寫碼者的程式碼"
+        ],
+        "en": [
+          "Each tool runs a different specialized vision model",
+          "The tools are extra fine-tuned",
+          "Each tool has its own prompt fixing JSON structure, vocabulary, ordering and coordinates, wrapping the LLM as a typed function",
+          "The tools edit the coder's code directly"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "例如所有位置框都縮放到 0 到 1000、transcribe 不准給座標顏色、diff 先列大問題。固定格式讓寫碼者能直接串接輸出。",
+        "en": "For example, every box is scaled to 0–1000, transcribe may not give coordinates or colors, and diff lists big issues first. Fixed formats let the coder chain outputs directly."
+      }
+    },
+    {
+      "id": "freestyle",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "freestyle-消融同一雙眼睛自由提問只拿到一部分",
+        "en": "freestyle-ablation-same-eyes-free-form-questions"
+      },
+      "question": {
+        "zh-tw": "Freestyle 消融實驗（同一個 Gemini，但只給一個自由提問工具）在 3D 任務的 DINOv2 上顯示什麼？",
+        "en": "What did the Freestyle ablation (same Gemini, one free-form question tool) show on 3D DINOv2?"
+      },
+      "options": {
+        "zh-tw": [
+          "自由提問比五個工具更好",
+          "自由提問完全沒有幫助",
+          "兩者結果完全相同",
+          "自由提問只拿到約四成的提升，剩下約六成來自「包成五個固定工具」"
+        ],
+        "en": [
+          "Free-form beat the five tools",
+          "Free-form didn't help at all",
+          "They tied exactly",
+          "Free-form captured only about 40% of the gain; the remaining ~60% came from packaging vision as five fixed tools"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "DINOv2 總提升 0.107，Freestyle 拿到 0.043。不過這個結論只在 GPT-5.6-sol、3D 任務一組實驗上驗證過；代價則是寫碼者輸出 Token 變成 2.0 到 6.4 倍。",
+        "en": "Total DINOv2 gain was 0.107, of which Freestyle got 0.043. But this rests on one model (GPT-5.6-sol) and one task (3D), and the coder's output tokens grew 2.0 to 6.4 times."
+      }
+    }
+  ]
+}

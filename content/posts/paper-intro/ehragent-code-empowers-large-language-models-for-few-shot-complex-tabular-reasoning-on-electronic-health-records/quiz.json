@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "ehr-challenges",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "ehragent-所遇到的挑戰",
+        "en": "challenges-faced-by-ehragent"
+      },
+      "question": {
+        "zh-tw": "下列哪一項「不是」文中列出 EHR TableQA 任務的挑戰？",
+        "en": "Which of these is NOT one of the EHR TableQA challenges the post lists?"
+      },
+      "options": {
+        "zh-tw": [
+          "LLM 缺乏醫療領域知識，難以找到正確的 Table 或 Record",
+          "資料庫規模龐大，例如 26 個 Table、46K 位病人",
+          "EHR 資料只能以 PDF 形式儲存，無法用程式讀取",
+          "Multi-Hop 問題需要對 Table 做多步操作"
+        ],
+        "en": [
+          "LLMs lack medical knowledge, so finding the right tables or records is hard",
+          "The database is huge, such as 26 tables covering 46K patients",
+          "EHR data is stored only as PDFs and can't be read by code",
+          "Multi-hop questions require multi-step table operations"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "文中的三個挑戰是：缺乏領域知識、資料量龐大，以及 Multi-Hop 需要多步操作。EHR 實際上存放在醫院的 Relational Database 中。",
+        "en": "The three challenges are missing domain knowledge, massive data volume, and multi-step operations for multi-hop questions. EHRs actually live in the hospital's relational database."
+      }
+    },
+    {
+      "id": "code-as-plan",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "ehragent-方法概觀",
+        "en": "ehragent-method-overview"
+      },
+      "question": {
+        "zh-tw": "EHRAgent 用自然語言描述 Plan，再交給 Executor 翻譯成程式碼執行。",
+        "en": "EHRAgent writes its plan in natural language and has the executor translate it into code."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。為了減少模稜兩可，EHRAgent 的 Plan 本身就是一串可執行的程式碼。Planner 產生 Code，Executor 執行後把結果回傳，讓 Planner 繼續修正。",
+        "en": "False. To avoid ambiguity, EHRAgent's plan is itself a sequence of executable code. The planner writes code, the executor runs it and returns the results, and the planner keeps refining."
+      }
+    },
+    {
+      "id": "long-term-memory",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "ehragent-2-step-demonstration-optimization-through-long-term-memory",
+        "en": "ehragent-2-step-demonstration-optimization-through-long-term-memory"
+      },
+      "question": {
+        "zh-tw": "EHRAgent 的 Long-Term Memory 裡存的是什麼？",
+        "en": "What does EHRAgent's long-term memory store?"
+      },
+      "options": {
+        "zh-tw": [
+          "每個 Table 的欄位描述",
+          "過去成功處理的 Query 及其對應的 Code Plan，用來檢索成 K-shot 範例",
+          "所有病人的完整病歷",
+          "每次執行失敗的錯誤訊息"
+        ],
+        "en": [
+          "Column descriptions for each table",
+          "Previously solved queries and their code plans, retrieved as K-shot demonstrations",
+          "Every patient's full medical record",
+          "Error messages from every failed run"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "面對新 Query 時，系統會取出最相似的 K 個成功案例當作 Demonstration。Table 與欄位描述則屬於第一步 Information Integration。",
+        "en": "For a new query, the system retrieves the K most similar successful cases as demonstrations. Table and column descriptions belong to step 1, information integration."
+      }
+    },
+    {
+      "id": "rubber-duck",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "ehragent-4-step-rubber-duck-debugging-via-error-tracing",
+        "en": "ehragent-4-step-rubber-duck-debugging-via-error-tracing"
+      },
+      "question": {
+        "zh-tw": "作者為什麼要設計 Rubber Duck Debugging via Error Tracing？",
+        "en": "Why did the authors add rubber duck debugging via error tracing?"
+      },
+      "options": {
+        "zh-tw": [
+          "為了讓 Executor 執行得更快",
+          "為了減少 API 呼叫次數",
+          "為了讓人類工程師介入除錯",
+          "因為只給簡短的 Error Message 時，LLM 只會小修小改、解決不了問題；提供詳細的 Trace、錯誤類型與位置，並先讓 LLM 分析原因，才能有效修正"
+        ],
+        "en": [
+          "To make the executor run faster",
+          "To reduce API calls",
+          "To bring a human engineer into debugging",
+          "Because with only a short error message the LLM makes tiny edits that don't fix anything; giving detailed traces, error types, and locations and having it analyze the cause first leads to real fixes"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "作者實作時發現簡短錯誤訊息不夠用。把執行結果解析成更詳細的錯誤資訊，讓 LLM 先分析原 Code Plan 哪裡出錯，再根據分析去改。",
+        "en": "The authors found short error messages weren't enough. Parsing execution results into detailed error information lets the LLM first analyze what went wrong with the plan, then revise based on that analysis."
+      }
+    },
+    {
+      "id": "react-weakness",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "ehragent-實驗結果",
+        "en": "ehragent-experimental-results"
+      },
+      "question": {
+        "zh-tw": "根據實驗結果，CoT、Self-Consistency 與 Chameleon 表現不佳的主要原因是什麼？",
+        "en": "According to the results, why did CoT, Self-Consistency, and Chameleon perform poorly?"
+      },
+      "options": {
+        "zh-tw": [
+          "它們沒有根據環境給的 Feedback 修正自己的 Plan",
+          "它們使用的模型太小",
+          "它們只能處理單一 Table",
+          "它們沒有使用 Python"
+        ],
+        "en": [
+          "They don't revise their plans based on feedback from the environment",
+          "Their models are too small",
+          "They can only handle a single table",
+          "They don't use Python"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "這三種方法缺乏根據環境回饋修正的機制。ReAct 與 Reflexion 雖有考慮回饋，但過度著重 Tool 的錯誤訊息，沒有顧及整體規劃。",
+        "en": "These three lack any way to revise based on environment feedback. ReAct and Reflexion do use feedback, but focus too narrowly on tool error messages rather than the overall plan."
+      }
+    }
+  ]
+}

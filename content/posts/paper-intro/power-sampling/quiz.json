@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "rl-hypothesis",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "本篇論文對-rl-的假設",
+        "en": "the-papers-hypothesis-on-rl"
+      },
+      "question": {
+        "zh-tw": "這篇論文對 RL 後訓練抱持什麼看法？",
+        "en": "What view does the paper take on RL post-training?"
+      },
+      "options": {
+        "zh-tw": [
+          "RL 教會了模型原本完全不會的新邏輯",
+          "RL 主要是把 Base Model 本來就有的正確推理路徑機率銳化，而不是教新東西",
+          "RL 只影響輸出格式，與推理無關",
+          "RL 會讓模型忘記預訓練知識"
+        ],
+        "en": [
+          "RL teaches the model entirely new logic it never had",
+          "RL mostly sharpens the probability of correct reasoning paths the base model already has, rather than teaching new things",
+          "RL only affects output format and has nothing to do with reasoning",
+          "RL makes the model forget its pretraining knowledge"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "論文支持「觀點 B」：RL 把 Base Model 已存在的正確推理路徑挖出來並提高其機率，所以 RL Model 的行為近似一個 Sharpened Base Model。",
+        "en": "The paper backs view B: RL surfaces correct reasoning paths the base model already contains and boosts their probability, so an RL model behaves roughly like a sharpened base model."
+      }
+    },
+    {
+      "id": "sharpening-limit",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "本篇論文對-rl-的假設",
+        "en": "the-papers-hypothesis-on-rl"
+      },
+      "question": {
+        "zh-tw": "只要 \\( \\alpha \\) 夠大，Distribution Sharpening 就能讓原本機率比錯誤路徑低的正確推理路徑反超。",
+        "en": "With a large enough \\( \\alpha \\), sharpening can lift a correct reasoning path above a wrong one that the base model rated higher."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。Sharpening 是單調的：若 \\( p(x_{wrong}) > p(x_{correct}) \\)，取 \\( \\alpha \\) 次方後順序不變。這也是方法的邊界，它沒辦法無中生有。",
+        "en": "False. Sharpening is monotonic: if \\( p(x_{wrong}) > p(x_{correct}) \\), raising both to the power \\( \\alpha \\) keeps that order. That's the method's limit; it can't create knowledge from nothing."
+      }
+    },
+    {
+      "id": "not-low-temperature",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "本篇論文提出的方法",
+        "en": "the-method-proposed-in-this-paper"
+      },
+      "question": {
+        "zh-tw": "從 \\( p(x)^\\alpha \\) 採樣和一般的 Low-temperature Sampling 有什麼關鍵差別？",
+        "en": "What is the key difference between sampling from \\( p(x)^\\alpha \\) and ordinary low-temperature sampling?"
+      },
+      "options": {
+        "zh-tw": [
+          "兩者完全等價，只是名字不同",
+          "\\( p(x)^\\alpha \\) 只作用在第一個 Token",
+          "\\( p(x)^\\alpha \\) 銳化的是整條推理路徑的 Joint Probability，可能為了後續的高機率路徑選一個當下機率較低的 Pivot Token",
+          "Low-temperature Sampling 需要 MCMC 才能執行"
+        ],
+        "en": [
+          "They are equivalent under different names",
+          "\\( p(x)^\\alpha \\) only applies to the first token",
+          "\\( p(x)^\\alpha \\) sharpens the joint probability of the whole trace, so it may pick a low-probability pivot token that opens up a high-probability path later",
+          "Low-temperature sampling requires MCMC"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Low-temperature 是逐 Token 銳化，看的是當下；\\( p(x)^\\alpha \\) 看的是整條序列，所以能為了後面一連串正確推理，先選一個當下不起眼的 Pivot Token。",
+        "en": "Low temperature sharpens token by token and only sees the present step. \\( p(x)^\\alpha \\) scores the whole sequence, so it can accept an unremarkable pivot token now for a strong path later."
+      }
+    },
+    {
+      "id": "why-mcmc",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "為什麼要用-markov-chain-monte-carlo",
+        "en": "why-use-markov-chain-monte-carlo"
+      },
+      "question": {
+        "zh-tw": "為什麼要用 MCMC 來從 \\( p(x)^\\alpha \\) 採樣？",
+        "en": "Why use MCMC to sample from \\( p(x)^\\alpha \\)?"
+      },
+      "options": {
+        "zh-tw": [
+          "正規化常數 \\( Z \\) 要加總 \\( V^T \\) 條路徑，根本算不出來；MCMC 只需要兩條路徑的機率比值",
+          "MCMC 保證每次都找到全域最佳解",
+          "MCMC 不需要 Base Model 做任何 Forward Pass",
+          "MCMC 可以直接修改模型權重"
+        ],
+        "en": [
+          "The normalizer \\( Z \\) would sum over \\( V^T \\) traces and can't be computed; MCMC only needs the probability ratio between two traces",
+          "MCMC always finds the global optimum",
+          "MCMC needs no forward pass from the base model",
+          "MCMC edits the model weights directly"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "分子 \\( p(x)^\\alpha \\) 一次 Forward Pass 就算得出來，難的是分母 \\( Z \\)。MCMC 只看 \\( p(x_{new})^\\alpha / p(x_{old})^\\alpha \\)，\\( Z \\) 會被消掉。",
+        "en": "The numerator \\( p(x)^\\alpha \\) takes one forward pass; the hard part is \\( Z \\). MCMC only needs \\( p(x_{new})^\\alpha / p(x_{old})^\\alpha \\), where \\( Z \\) cancels."
+      }
+    },
+    {
+      "id": "proposal-correction",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "metropolis-hastings-中的-proposal-correction-是什麼",
+        "en": "what-is-proposal-correction-in-metropolis-hastings"
+      },
+      "question": {
+        "zh-tw": "因為 Proposal 直接用 Base Model 重新生成後半段，加入 Proposal Correction 後，接受率會化簡成什麼？",
+        "en": "Since proposals come from the base model resampling the suffix, what does the acceptance ratio simplify to after the proposal correction?"
+      },
+      "options": {
+        "zh-tw": [
+          "\\( \\left( p(x_{new}) / p(x_{old}) \\right)^{\\alpha} \\)",
+          "\\( \\left( p(x_{new}) / p(x_{old}) \\right)^{\\alpha + 1} \\)",
+          "永遠等於 1",
+          "\\( \\left( p(x_{new}) / p(x_{old}) \\right)^{\\alpha - 1} \\)"
+        ],
+        "en": [
+          "\\( \\left( p(x_{new}) / p(x_{old}) \\right)^{\\alpha} \\)",
+          "\\( \\left( p(x_{new}) / p(x_{old}) \\right)^{\\alpha + 1} \\)",
+          "Always 1",
+          "\\( \\left( p(x_{new}) / p(x_{old}) \\right)^{\\alpha - 1} \\)"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "修正項是 \\( p(x_{old}) / p(x_{new}) \\)，乘上目標比值後指數減 1。意思是把 Base Model 這個 Proposal 本身的偏好抵消掉一次，避免一直接受它愛推銷的句子。",
+        "en": "The correction term is \\( p(x_{old}) / p(x_{new}) \\), which knocks one off the exponent. It cancels the base model's own bias as a proposer once, so the chain doesn't just accept whatever it keeps suggesting."
+      }
+    }
+  ]
+}

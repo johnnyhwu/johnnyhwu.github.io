@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "verifiable-dataset",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "huatuogpt-o1-1-step-medical-question-answer-pair-collection",
+        "en": "huatuogpt-o1-1-step-medical-question-answer-pair-collection"
+      },
+      "question": {
+        "zh-tw": "作者從 192k 道醫學選擇題篩選出 40k 道時，下列哪一個「不是」篩選步驟？",
+        "en": "When filtering 192k medical multiple-choice questions down to 40k, which of these was NOT a filtering step?"
+      },
+      "options": {
+        "zh-tw": [
+          "拿掉 3 個小型 LM 都能答對的簡單題",
+          "只保留附有醫學影像的題目",
+          "刪除有多個答案的題目",
+          "把選擇題改寫成開放式問答"
+        ],
+        "en": [
+          "Drop easy questions that three small LMs could answer",
+          "Keep only questions that include medical images",
+          "Remove questions with multiple answers",
+          "Rewrite multiple-choice questions as open-ended ones"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "三個步驟是：只留有挑戰性的題目、刪除多答案題、把選擇題改成開放式。目的是建立每題都有標準答案、可以驗證的 Verifiable Dataset。",
+        "en": "The three steps are: keep only challenging questions, drop multi-answer ones, and turn multiple-choice into open-ended questions. The goal is a verifiable dataset where every question has a checkable reference answer."
+      }
+    },
+    {
+      "id": "search-strategies",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "huatuogpt-o1-2-step-long-chain-of-thought-style-rationale-generation",
+        "en": "huatuogpt-o1-2-step-long-chain-of-thought-style-rationale-generation"
+      },
+      "question": {
+        "zh-tw": "為什麼作者不直接把問題和答案交給 LLM，請它補出中間推理過程？",
+        "en": "Why didn't the authors just give the LLM a question and its answer and ask it to fill in the reasoning?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為這樣成本太高",
+          "因為 LLM 看到答案就會拒絕回答",
+          "因為醫學題目沒有標準答案",
+          "因為這樣產生的推理只像一條單純的路徑，學不到 o1 那種探索、自我驗證與回溯的複雜思考"
+        ],
+        "en": [
+          "Because it's too expensive",
+          "Because the LLM refuses once it sees the answer",
+          "Because medical questions have no reference answers",
+          "Because it yields a single straight reasoning path, missing the exploration, self-verification, and backtracking that o1-style thinking shows"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "作者改用 Verifier 檢查答案，答錯時隨機選一種 Search Strategy（Exploring New Paths、Backtracking、Verification、Correction）繼續推理，最後把整段軌跡改寫成一條自然的 Complex CoT。",
+        "en": "Instead, a verifier checks each answer, and when it's wrong the LLM picks a random search strategy (exploring new paths, backtracking, verification, correction) and continues. The whole trajectory is then rewritten into one natural complex CoT."
+      }
+    },
+    {
+      "id": "search-budget",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "huatuogpt-o1-2-step-long-chain-of-thought-style-rationale-generation",
+        "en": "huatuogpt-o1-2-step-long-chain-of-thought-style-rationale-generation"
+      },
+      "question": {
+        "zh-tw": "如果 LLM 一直找不到正確答案，系統會無限次重試，直到每一題都有正確的推理過程為止。",
+        "en": "If the LLM keeps failing to reach the right answer, the system retries indefinitely until every question has a correct reasoning trace."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。每次最多搜尋 3 輪，不成功就從頭產生新的 Initial CoT 重來；最多嘗試 3 次仍失敗，這道題就會被丟棄。",
+        "en": "False. Each attempt allows at most 3 search iterations; if that fails it restarts with a fresh initial CoT, and after 3 attempts the question is discarded."
+      }
+    },
+    {
+      "id": "rl-reward",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "huatuogpt-o1-4-step-reinforcement-learning",
+        "en": "huatuogpt-o1-4-step-reinforcement-learning"
+      },
+      "question": {
+        "zh-tw": "在 RL 階段的 Reward 設計中，什麼情況下模型完全拿不到 Reward？",
+        "en": "In the RL stage's reward design, when does the model get no reward at all?"
+      },
+      "options": {
+        "zh-tw": [
+          "輸出沒有遵守「先思考、再回答」的格式時",
+          "答案錯誤時",
+          "回答太長時",
+          "推理過程用了英文時"
+        ],
+        "en": [
+          "When the output doesn't follow the think-before-answering format",
+          "When the answer is wrong",
+          "When the answer is too long",
+          "When the reasoning is in English"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "答錯仍有較少的正 Reward，但不遵守 Think-before-Answering 就沒有 Reward。另外加入 KL Divergence，避免策略偏離初始模型太多，讓 Sparse Reward 下的學習更穩定。",
+        "en": "A wrong answer still earns a smaller positive reward, but skipping think-before-answering earns nothing. A KL divergence term keeps the policy close to the initial model so learning stays stable under sparse rewards."
+      }
+    }
+  ]
+}

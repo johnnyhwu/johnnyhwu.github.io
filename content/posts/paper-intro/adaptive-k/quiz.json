@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "topk-dilemma",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "adaptive-k-方法想解決的問題",
+        "en": "the-problem-adaptive-k-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "在 RAG 中，Top-k 的 k 設得越大，LLM 拿到的資訊越完整，回答品質也一定越好。",
+        "en": "In RAG, a larger k in top-k retrieval always gives the LLM more complete information and therefore always produces better answers."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。k 太大會塞進不相關的內容，反而讓 LLM 產生幻覺或表現變差；k 太小又可能資訊不足。k 該設多少正是 RAG 長期的難題。",
+        "en": "False. Too large a k drags in irrelevant passages that can cause hallucinations or worse answers, while too small a k leaves the model short on information. Choosing k is a long-standing RAG headache."
+      }
+    },
+    {
+      "id": "adaptive-rag-cost",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "adaptive-k-方法想解決的問題",
+        "en": "the-problem-adaptive-k-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "作者認為 Self-RAG、Adaptive-RAG、CRAG 這類方法共同的缺點是什麼？",
+        "en": "What drawback do the authors see in common across methods like Self-RAG, Adaptive-RAG, and CRAG?"
+      },
+      "options": {
+        "zh-tw": [
+          "需要重新訓練 Embedding 模型",
+          "多輪迭代或額外的精煉步驟拉長了推論延遲",
+          "只適用於英文資料",
+          "無法處理超過 4K tokens 的文件"
+        ],
+        "en": [
+          "They require retraining the embedding model",
+          "Their iterative retrieval or extra refinement steps increase inference latency",
+          "They only work on English data",
+          "They cannot handle documents longer than 4K tokens"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "不論是讓 LLM 自行決定何時檢索、多次迭代，還是對檢索結果做修正，都會增加推論時間、影響使用者體驗。Adaptive-k 的目標就是動態決定 k，同時不犧牲延遲。",
+        "en": "Whether the LLM decides when to retrieve, iterates over several rounds, or corrects the retrieved documents, the extra work adds inference time and hurts the user experience. Adaptive-k aims to pick k dynamically without paying that latency cost."
+      }
+    },
+    {
+      "id": "largest-gap",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "adaptive-k-方法介紹",
+        "en": "introducing-the-adaptive-k-method"
+      },
+      "question": {
+        "zh-tw": "Adaptive-k 是怎麼決定要保留幾個 Document Chunks 的？",
+        "en": "How does Adaptive-k decide how many document chunks to keep?"
+      },
+      "options": {
+        "zh-tw": [
+          "把相似度分數由高到低排序，找出下降幅度最大的 Gap，只保留 Gap 之前的 chunks",
+          "讓 LLM 讀過每個 chunk 後逐一判斷是否相關",
+          "設定固定的相似度門檻，例如 0.8 以上才保留",
+          "依照問題長度線性換算出 k"
+        ],
+        "en": [
+          "Sort similarity scores in descending order, find the largest drop, and keep only the chunks before that gap",
+          "Have the LLM read each chunk and judge its relevance one by one",
+          "Apply a fixed similarity threshold, such as keeping only scores above 0.8",
+          "Compute k linearly from the length of the question"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Adaptive-k 只看相似度分數的分布：降序排列後找最大的落差，保留落差前面分數較高的 chunks。不需要調參，也不需要迭代。",
+        "en": "Adaptive-k looks only at the distribution of similarity scores: sort them, find the biggest drop, and keep the higher-scoring chunks before it. No tuning and no iteration."
+      }
+    },
+    {
+      "id": "buffer-size",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "adaptive-k-方法介紹",
+        "en": "introducing-the-adaptive-k-method"
+      },
+      "question": {
+        "zh-tw": "作者為什麼額外加上 Buffer Size B（論文中 B=5）？",
+        "en": "Why do the authors add an extra buffer size B (B=5 in the paper)?"
+      },
+      "options": {
+        "zh-tw": [
+          "為了讓輸入長度剛好填滿 Context Window",
+          "為了抵銷 Embedding 模型的隨機性",
+          "因為有些相關的 chunks 可能落在 Gap 之後，多取幾個可避免漏掉",
+          "讓 LLM 有多餘的空間寫下推理過程"
+        ],
+        "en": [
+          "To make the input exactly fill the context window",
+          "To offset randomness in the embedding model",
+          "Because some relevant chunks may sit just after the gap, so taking a few more avoids missing them",
+          "To leave the LLM extra room for its reasoning"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "只靠最大 Gap 切分，可能把與 Query 相關、但分數稍低的 chunks 擋在外面，所以最後取出的總數是 k+B。",
+        "en": "Cutting strictly at the largest gap can exclude relevant chunks that scored a little lower, so the final count is k+B."
+      }
+    }
+  ]
+}

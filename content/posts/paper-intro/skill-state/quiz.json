@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "merge-null",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "三樣輸入三樣輸出狀態用合併來更新",
+        "en": "three-inputs-three-outputs-and-a-merge-to-update-state"
+      },
+      "question": {
+        "zh-tw": "SKILL.state 的 \\( \\oplus \\) 合併運算中，如果 \\( \\Delta\\Sigma_t \\) 把某個 Key 設成 null，代表什麼？",
+        "en": "In SKILL.state's \\( \\oplus \\) merge, what does it mean when \\( \\Delta\\Sigma_t \\) sets a key to null?"
+      },
+      "options": {
+        "zh-tw": [
+          "保留原值不變",
+          "把該 Key 從狀態裡整個刪除",
+          "把整份狀態清空",
+          "讓模型下一步重新推理這個 Key"
+        ],
+        "en": [
+          "Keep the old value",
+          "Delete that key from the state entirely",
+          "Wipe the whole state",
+          "Make the model re-reason about that key next step"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "有出現的 Key 覆蓋舊值、設成 null 的 Key 刪除、沒提到的 Key 維持原樣。倉儲例子中出貨後把 shelf_42 設成 null，shelf_43 不受影響。",
+        "en": "Keys present overwrite old values, null keys are deleted, and unmentioned keys stay. In the warehouse example, shipping sets shelf_42 to null while shelf_43 is untouched."
+      }
+    },
+    {
+      "id": "reasoning-discarded",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "執行迴圈推理用完就丟狀態整份換掉",
+        "en": "the-loop-reasoning-is-discarded-the-state-is-replaced-whole"
+      },
+      "question": {
+        "zh-tw": "在 SKILL.state 中，模型上一步的推理過程 \\( R_t \\) 會被保留下來，放進下一步的 Prompt 作為參考。",
+        "en": "In SKILL.state, the previous step's reasoning \\( R_t \\) is kept and included in the next step's prompt."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。\\( R_t \\) 用完立刻丟棄，下一步的 Prompt 只有任務指令 \\( P \\)、最新狀態 \\( \\Sigma_{t+1} \\) 與最新觀察 \\( O_{t+1} \\)，所以 Prompt 大小與已走幾步無關。",
+        "en": "False. \\( R_t \\) is discarded immediately; the next prompt holds only the instructions \\( P \\), the updated state \\( \\Sigma_{t+1} \\) and the latest observation \\( O_{t+1} \\), so its size doesn't depend on how many steps have passed."
+      }
+    },
+    {
+      "id": "cost-scaling",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "總成本為什麼從平方降到線性",
+        "en": "why-total-cost-drops-from-quadratic-to-linear"
+      },
+      "question": {
+        "zh-tw": "任務長度從 \\( T=100 \\) 加倍到 \\( T=200 \\)，Stateful 對照組與 SKILL.state 的總 Token 各成長約幾倍？",
+        "en": "When task length doubles from \\( T=100 \\) to \\( T=200 \\), roughly how much do total tokens grow for the Stateful baseline and for SKILL.state?"
+      },
+      "options": {
+        "zh-tw": [
+          "兩者都約 2 倍",
+          "兩者都約 4 倍",
+          "Stateful 約 4.7 倍，SKILL.state 約 1.9 倍",
+          "Stateful 約 1.9 倍，SKILL.state 約 4.7 倍"
+        ],
+        "en": [
+          "About 2x for both",
+          "About 4x for both",
+          "Stateful about 4.7x, SKILL.state about 1.9x",
+          "Stateful about 1.9x, SKILL.state about 4.7x"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "保留歷史的做法每步 Prompt 隨 \\( t \\) 線性變長，總和是 \\( O(T^2) \\)，理論上加倍要 4 倍；SKILL.state 每步大小與 \\( t \\) 無關，總和是 \\( O(T) \\)，理論上 2 倍。實測 4.7 倍與 1.9 倍都接近理論。",
+        "en": "With history, each prompt grows linearly in \\( t \\), so the total is \\( O(T^2) \\) and doubling should cost 4x; SKILL.state's per-step size is independent of \\( t \\), so the total is \\( O(T) \\), about 2x. The measured 4.7x and 1.9x match."
+      }
+    },
+    {
+      "id": "budget-matched",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "預算對齊贏在結構化不只是-prompt-變短",
+        "en": "matched-budgets-structure-wins-not-just-a-shorter-prompt"
+      },
+      "question": {
+        "zh-tw": "把所有做法的 Prompt 都壓到約 1,800 Token 的預算對齊實驗，證明了什麼？",
+        "en": "What did the budget-matched experiment, with every method squeezed to about 1,800 tokens, show?"
+      },
+      "options": {
+        "zh-tw": [
+          "SKILL.state 贏只是因為 Prompt 比較短",
+          "LLMLingua 壓縮的效果最好",
+          "所有方法表現都差不多",
+          "在相同預算下，截斷與統計式壓縮會把關鍵資訊壓爛，SKILL.state 的結構化狀態仍維持 0.94，贏在結構化而不只是變短"
+        ],
+        "en": [
+          "SKILL.state only wins because its prompt is shorter",
+          "LLMLingua compression works best",
+          "All methods perform about the same",
+          "At the same budget, truncation and statistical compression destroy key information while SKILL.state's structured state holds at 0.94, so structure, not brevity, wins"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "Truncated 只剩 0.18、LLMLingua 0.22、Summary-capped 0.52，SKILL.state 0.94。文章認為這是全篇最紮實的實驗，因為它排除了「只是 Prompt 變短」這個混淆因素。",
+        "en": "Truncated fell to 0.18, LLMLingua 0.22, Summary-capped 0.52, while SKILL.state held 0.94. The post calls this the paper's most solid experiment because it rules out the shorter-prompt confound."
+      }
+    },
+    {
+      "id": "semantic-errors",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "它會在哪裡失敗小模型的錯誤與三種失效情境",
+        "en": "where-it-fails-small-model-errors-and-three-failure-situations"
+      },
+      "question": {
+        "zh-tw": "小模型（Gemma-4-31B）使用 SKILL.state 失敗時，最大宗（68%）的錯誤類型是？",
+        "en": "When a small model (Gemma-4-31B) fails with SKILL.state, what is the largest error category (68%)?"
+      },
+      "options": {
+        "zh-tw": [
+          "合併時漏掉既有 Key，造成誤刪，而且格式合法所以驗證擋不住",
+          "JSON 漏逗號或括號沒對齊",
+          "巢狀 List 和 Dict 搞混",
+          "推理能力不足、選錯動作"
+        ],
+        "en": [
+          "Dropping existing keys during a merge, effectively deleting them; the output is well-formed, so validation can't catch it",
+          "Missing commas or unbalanced brackets in JSON",
+          "Confusing nested lists and dicts",
+          "Weak reasoning leading to wrong actions"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Premature State Overwrite/Deletion 占 68%，Schema 錯誤 20%，JSON 語法錯誤只有 12%。格式驗證只擋得住後兩者，語意錯誤的 Patch 會被無聲套用，而且沒有歷史可以回頭校正。",
+        "en": "Premature state overwrite/deletion is 68%, schema errors 20%, and JSON syntax just 12%. Format checks only catch the latter two; semantically wrong patches apply silently, with no history to recover from."
+      }
+    }
+  ]
+}

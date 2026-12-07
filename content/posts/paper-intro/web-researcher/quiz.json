@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "noise-contamination",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "irreversible-noise-contamination",
+        "en": "irreversible-noise-contamination"
+      },
+      "question": {
+        "zh-tw": "在線性累積的 Agent 中，只要模型在第 10 步意識到第 3 步錯了，就能把那段錯誤紀錄從 Context 中刪掉，不再受影響。",
+        "en": "In a linearly accumulating agent, once the model realizes at step 10 that step 3 was wrong, it can delete that record from the context and stop being affected."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。傳統 Context 是 Append-only，沒有 Delete 或 Overwrite，錯誤紀錄會一直留著干擾注意力，造成 Error Propagation。",
+        "en": "False. A classic context is append-only with no delete or overwrite, so the bad record keeps distracting attention and errors propagate."
+      }
+    },
+    {
+      "id": "workspace",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "state-reconstruction-維持--的認知壓力",
+        "en": "state-reconstruction-maintaining--cognitive-pressure"
+      },
+      "question": {
+        "zh-tw": "IterResearch 每一輪重建的 Workspace 包含哪些內容？",
+        "en": "What goes into the workspace IterResearch rebuilds each round?"
+      },
+      "options": {
+        "zh-tw": [
+          "所有歷史輪次的 Think、Action 與 Observation",
+          "只有原始問題",
+          "原始問題、上一輪的最新 Report，以及最近一次工具呼叫與其回傳結果",
+          "所有網頁的原始 HTML"
+        ],
+        "en": [
+          "Every past round's Think, Action and Observation",
+          "Only the original question",
+          "The original question, the latest Report, and the most recent tool call with its result",
+          "Raw HTML from every page visited"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "過往的 Think 與更早的 Action、Observation 全部丟棄，讓 Context 長度從 \\(O(N)\\) 降到 \\(O(1)\\)，不論第 10 步還是第 200 步都維持精簡。",
+        "en": "Past Thinks and older Actions and Observations are discarded, cutting context growth from \\(O(N)\\) to \\(O(1)\\), whether at step 10 or step 200."
+      }
+    },
+    {
+      "id": "report-role",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "結構化輸出-think-report-action-協奏曲",
+        "en": "structured-output-the-think-report-action-symphony"
+      },
+      "question": {
+        "zh-tw": "在 Think-Report-Action 結構中，哪一部分是唯一會被帶進下一輪的長期記憶？",
+        "en": "In the Think-Report-Action format, which part is the only long-term memory carried into the next round?"
+      },
+      "options": {
+        "zh-tw": [
+          "Report：把新觀察與舊報告融合、去重、修正衝突後的活文件",
+          "Think：模型的內心獨白",
+          "Action：工具呼叫指令",
+          "全部三者都會保留"
+        ],
+        "en": [
+          "Report: a living document that merges new observations into the old report, deduplicating and resolving conflicts",
+          "Think: the model's inner monologue",
+          "Action: the tool call",
+          "All three are kept"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Think 本輪結束就銷毀；Report 是高信噪比的精華。文章也提醒，若摘要過於激進，重要細節可能和雜訊一起被刪掉。",
+        "en": "Think is thrown away after each round; Report holds the high-signal essentials. The post warns that overly aggressive summarizing can drop key details along with the noise."
+      }
+    },
+    {
+      "id": "quality-control",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "stage-3-quality-control",
+        "en": "stage-3-quality-control"
+      },
+      "question": {
+        "zh-tw": "WebFrontier 品質控管最後保留的「黃金樣本」是哪一種題目？",
+        "en": "Which questions does WebFrontier's quality control keep as golden samples?"
+      },
+      "options": {
+        "zh-tw": [
+          "不上網就能答對的題目",
+          "配備全套工具也解不出來的題目",
+          "任何模型都答對的題目",
+          "光靠模型本身答不出來、但配備工具就能解出來的題目"
+        ],
+        "en": [
+          "Ones answerable without the web",
+          "Ones unsolvable even with full tools",
+          "Ones every model gets right",
+          "Ones the model can't answer alone but can solve with tools"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "不上網就答對代表不需要研究能力；配了工具還解不出可能是題目有瑕疵。夾在中間的 Capability Gap 才是最好的訓練養分。",
+        "en": "Answerable offline means no research is needed; unsolvable with tools may mean a flawed question. The capability gap in between is the best training material."
+      }
+    },
+    {
+      "id": "synthesis",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "傳統-majority-vote-的崩潰",
+        "en": "the-collapse-of-traditional-majority-vote"
+      },
+      "question": {
+        "zh-tw": "為什麼 Deep Research 不適合用傳統的 Majority Vote，而改用 Research-Synthesis 框架？",
+        "en": "Why does deep research swap majority voting for the Research-Synthesis framework?"
+      },
+      "options": {
+        "zh-tw": [
+          "投票太花時間",
+          "不同 Agent 可能各找到一部分線索，分開看都推不出答案，必須整合證據；而且直接合併所有搜尋歷史會讓 Context 爆炸",
+          "Synthesis Agent 會重新上網搜尋所有資料",
+          "投票只能用在程式碼任務"
+        ],
+        "en": [
+          "Voting takes too long",
+          "Different agents may each find part of the evidence that only works when combined, and merging all raw search history would blow up the context",
+          "The synthesis agent re-searches everything online",
+          "Voting only works for code"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "每個平行 Agent 只交出精煉過的 Final Report，Synthesis Agent 不再上網，而是閱讀這些報告做證據對齊。WebResearcher-heavy 在 HLE 達到 36.7%。",
+        "en": "Each parallel agent hands in only a distilled final report, and the synthesis agent reads them to align evidence without browsing. WebResearcher-heavy reached 36.7% on HLE."
+      }
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "diagnosis-scope",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "不是對所有文件都診斷",
+        "en": "not-every-document-gets-diagnosed"
+      },
+      "question": {
+        "zh-tw": "Self-Diagnosis 每一輪都會對語料庫裡的每一篇文件各呼叫一次 LLM 診斷。",
+        "en": "Each round, Self-Diagnosis calls the LLM once for every document in the corpus."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。只有「這批查詢的 Top-K 結果裡至少出現過其一個 Key」的文件才會被診斷，其他文件連被 LLM 看一眼的機會都沒有。所以累積成本隨迭代輪數增長，而不是隨文件總數線性增長。",
+        "en": "False. Only documents with at least one key in some query's top-K results get diagnosed; the rest are never shown to the LLM. That's why cumulative cost grows with the number of rounds, not linearly with corpus size."
+      }
+    },
+    {
+      "id": "co-retrieval",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "co-retrieval-profile診斷的核心訊號",
+        "en": "the-co-retrieval-profile-the-core-diagnostic-signal"
+      },
+      "question": {
+        "zh-tw": "Co-retrieval Profile 記錄的是什麼？它暗示了什麼問題？",
+        "en": "What does a co-retrieval profile record, and what problem can it hint at?"
+      },
+      "options": {
+        "zh-tw": [
+          "一個 Key 被使用者點擊的次數，暗示熱門程度",
+          "一個 Key 與其他文件的 Key 一起被檢索到的次數；常跟很多不同文件一起出現，暗示這個 Key 可能太籠統",
+          "Key 與原文的 Embedding 距離，暗示是否忠實",
+          "Key 的字數，暗示是否太長"
+        ],
+        "en": [
+          "How often users click a key, hinting at popularity",
+          "How often a key is retrieved alongside other documents' keys; frequent co-occurrence with many documents hints the key is too generic",
+          "The embedding distance between key and source, hinting at faithfulness",
+          "The key's length, hinting it's too long"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "這借用了 Pseudo-relevance Feedback 的精神：用檢索結果的共現模式當代理訊號，跳過人工標註。不過論文也承認多篇文件同時符合一個查詢很正常，所以 Profile 只是交給 LLM 綜合判斷的參考，而非門檻規則。",
+        "en": "It borrows the spirit of pseudo-relevance feedback, using co-occurrence in results as a proxy signal instead of human labels. The paper admits several documents can legitimately match one query, so the profile is input for the LLM's judgment, not a threshold rule."
+      }
+    },
+    {
+      "id": "gate-rule",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "閘門逐一驗證整體生效",
+        "en": "the-gate-validated-one-by-one-effective-as-a-whole"
+      },
+      "question": {
+        "zh-tw": "Self-Validation 的閘門決定一輪修訂是否生效。依照文中的推論，一個驗證失敗的舊 Key 什麼時候才會真的被移出索引？",
+        "en": "Self-Validation's gate decides whether a round's revision takes effect. Following the post's reasoning, when does an old key that fails validation actually leave the index?"
+      },
+      "options": {
+        "zh-tw": [
+          "一旦驗證失敗就立刻移除",
+          "永遠不會被移除",
+          "只有在同一輪至少有一個新 Key 通過驗證、讓這輪修訂生效時",
+          "只要累積失敗三次就移除"
+        ],
+        "en": [
+          "Immediately on failing validation",
+          "Never",
+          "Only when, in the same round, at least one new key passes so the revision takes effect",
+          "After it fails three times"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "閘門看的是 Passing 裡有沒有至少一個來自 Revised 的新 Key。沒有的話整輪不生效、\\( K(d) \\) 回到原樣，連驗證不及格的舊 Key 也一起被保住。",
+        "en": "The gate checks whether any new key from the revised set passed. If none did, the round is void and \\( K(d) \\) stays as it was, so even a failing old key survives."
+      }
+    },
+    {
+      "id": "two-stage-sim",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "兩階段生成先抽象化再寫查詢",
+        "en": "two-stage-generation-abstract-first-then-write-the-queries"
+      },
+      "question": {
+        "zh-tw": "Query Simulator 為什麼要先抽象化成問題描述，再在「看不到原文」的情況下寫查詢？",
+        "en": "Why does the Query Simulator first abstract the document into a problem description and then write queries without seeing the source?"
+      },
+      "options": {
+        "zh-tw": [
+          "減少直接照抄原文用詞，讓查詢更像不懂術語的真實使用者會怎麼問",
+          "為了節省 Token",
+          "因為原文太長放不進 Context",
+          "為了讓查詢和原文完全無關"
+        ],
+        "en": [
+          "To avoid copying the source's wording, so queries sound like real users who don't know the jargon",
+          "To save tokens",
+          "Because the source is too long for the context",
+          "So the queries have nothing to do with the source"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "同一次呼叫既看原文又寫查詢，LLM 很容易照抄原文的用詞和句型。中間插一層抽象描述，像資訊瓶頸一樣逼它重新組織語言。之後還有 Answerability 檢查確保文件真的答得出來。",
+        "en": "When one call sees the source and writes queries, the LLM tends to echo its wording. An abstract description in between acts like an information bottleneck that forces rephrasing; an answerability check then confirms the document can actually answer."
+      }
+    },
+    {
+      "id": "no-validation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "元件消融",
+        "en": "component-ablation"
+      },
+      "question": {
+        "zh-tw": "元件消融中，拿掉整個 Self-Validation 會怎樣？",
+        "en": "In the component ablation, what happens when the whole Self-Validation step is removed?"
+      },
+      "options": {
+        "zh-tw": [
+          "幾乎沒影響",
+          "效果反而更好",
+          "只有數學語料受影響",
+          "傷害遠大於拿掉任何單一準則，甚至比原始索引還差"
+        ],
+        "en": [
+          "Almost no effect",
+          "Results improve",
+          "Only the math corpus is affected",
+          "The damage far exceeds removing any single criterion, and results fall below the original index"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "沒有閘門，LLM 生成的 Key 會被無條件接受，品質失控。這也是文章認為整篇最值得帶走的設計：把關不是加分項，而是整套機制成立的前提。",
+        "en": "Without the gate, every LLM-generated key is accepted and quality collapses. That's why the post calls the validation gate the most valuable takeaway: it's a precondition, not a bonus."
+      }
+    }
+  ]
+}

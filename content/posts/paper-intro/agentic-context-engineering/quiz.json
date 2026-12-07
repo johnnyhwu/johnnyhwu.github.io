@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "context-collapse",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "agentic-context-engineering-想解決的問題",
+        "en": "the-problem-agentic-context-engineering-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "文中提到 Dynamic Cheatsheet 在第 60 個 Adaption Step 時，Context 從 18,282 個 token 突然縮成 122 個，系統表現也隨之下滑。這個現象叫做什麼？",
+        "en": "The post describes Dynamic Cheatsheet suddenly shrinking its context from 18,282 tokens to 122 at adaptation step 60, with performance dropping along with it. What is this phenomenon called?"
+      },
+      "options": {
+        "zh-tw": [
+          "Brevity Bias",
+          "Context Collapse",
+          "Catastrophic Forgetting",
+          "Reward Hacking"
+        ],
+        "en": [
+          "Brevity bias",
+          "Context collapse",
+          "Catastrophic forgetting",
+          "Reward hacking"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Context Collapse 指 Context 累積到一定量後，LLM 傾向把它大幅刪減成簡短摘要，導致資訊流失。Brevity Bias 則是優化時一路往簡潔走、丟失領域細節，例子是 GEPA。",
+        "en": "Context collapse is when the accumulated context gets drastically cut into a short summary once it grows large, losing information. Brevity bias is the steady push toward concise prompts that drops domain detail, with GEPA as the example."
+      }
+    },
+    {
+      "id": "ace-roles",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "agentic-context-engineering-方法介紹",
+        "en": "agentic-context-engineering-methodology"
+      },
+      "question": {
+        "zh-tw": "ACE 的三個角色中，負責把 Insight 整合進 Structured Context 的是哪一個？",
+        "en": "Of ACE's three roles, which one merges insights into the structured context?"
+      },
+      "options": {
+        "zh-tw": [
+          "Curator",
+          "Generator",
+          "Reflector"
+        ],
+        "en": [
+          "Curator",
+          "Generator",
+          "Reflector"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Generator 產生 Reasoning Trajectories，Reflector 從成功與失敗的軌跡中提煉 Insight，Curator 再把這些 Insight 更新進 Structured Context。",
+        "en": "The Generator produces reasoning trajectories, the Reflector distills insights from successes and failures, and the Curator writes those insights into the structured context."
+      }
+    },
+    {
+      "id": "delta-updates",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "incremental-delta-updates",
+        "en": "incremental-delta-updates"
+      },
+      "question": {
+        "zh-tw": "在 Incremental Delta Updates 中，每次更新都會讓 LLM 重寫整份 Context，以確保內容前後一致。",
+        "en": "With incremental delta updates, every update has the LLM rewrite the entire context to keep it consistent."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。ACE 把 Context 拆成由 Metadata 與 Content 組成的 Item，更新時只改需要修改的 Item 或新增 Item。每次重寫整份 Context 正是 Dynamic Cheatsheet 的做法。",
+        "en": "False. ACE splits the context into items made of metadata and content, and only edits the items that need it or adds new ones. Rewriting the whole context each time is what Dynamic Cheatsheet does."
+      }
+    },
+    {
+      "id": "grow-and-refine",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "grow-and-refine",
+        "en": "grow-and-refine"
+      },
+      "question": {
+        "zh-tw": "Grow-and-Refine 主要用什麼方式避免 Context 中堆積重複的資訊？",
+        "en": "How does Grow-and-Refine mainly keep duplicate information from piling up in the context?"
+      },
+      "options": {
+        "zh-tw": [
+          "已存在的 Item 就與舊 Item 整合，並用 Semantic Embedding 比對相似度、移除重複項",
+          "固定只保留最近 100 個 Item",
+          "每隔一段時間讓 LLM 把所有 Item 濃縮成一段摘要",
+          "依照 Item 被使用的次數，刪掉最少用的一半"
+        ],
+        "en": [
+          "Merge an item into its existing counterpart, and use semantic embeddings to find and remove near-duplicates",
+          "Keep only the 100 most recent items",
+          "Periodically have the LLM condense all items into one summary",
+          "Delete the least-used half of the items based on usage counts"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "ACE 會先檢查要更新的 Item 是否已存在：存在就整合，不存在才新增；另外再以 Embedding 相似度找出過於相近的 Item 並移除。定期濃縮成摘要反而會引發 Context Collapse。",
+        "en": "ACE first checks whether an item already exists: if so it merges, otherwise it adds. It also uses embedding similarity to drop items that are too alike. Periodically condensing everything into a summary is exactly what triggers context collapse."
+      }
+    },
+    {
+      "id": "multi-epoch",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "agentic-context-engineering-實驗結果",
+        "en": "agentic-context-engineering-experimental-results"
+      },
+      "question": {
+        "zh-tw": "Table 3 的消融實驗顯示，在 Offline 情境下拿掉 Multi-Epoch 會讓表現變差。文中怎麼解釋多看幾次同一批訓練樣本的好處？",
+        "en": "Table 3's ablation shows that removing multi-epoch training hurts offline performance. How does the post explain the benefit of revisiting the same training samples?"
+      },
+      "options": {
+        "zh-tw": [
+          "重複樣本讓 Curator 有更多機會刪除舊 Item",
+          "多個 Epoch 讓模型參數得以微調",
+          "Context 已經改變，同一個樣本可能得到不同的結果與 Insight，進而從不同面向更新 Context",
+          "重複看樣本可以降低 API 成本"
+        ],
+        "en": [
+          "Repeated samples give the Curator more chances to delete old items",
+          "Multiple epochs allow the model weights to be fine-tuned",
+          "Since the context has changed, the same sample can yield different outcomes and insights, updating the context from new angles",
+          "Revisiting samples lowers API costs"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "作者把它類比成訓練模型：更新後的 Context 就像來到 Loss Surface 的新位置，同一個樣本會產生不同的預測與 Insight，帶來新的更新方向。注意 ACE 並沒有改動模型參數。",
+        "en": "The post compares it to model training: an updated context is like a new spot on the loss surface, so the same sample yields different predictions and insights, giving new update directions. ACE never touches the model weights."
+      }
+    }
+  ]
+}

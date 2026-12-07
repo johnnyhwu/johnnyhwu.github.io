@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "argmax-ties",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "問題資訊在-argmax-那一步被壓扁",
+        "en": "the-problem-argmax-squashes-the-information"
+      },
+      "question": {
+        "zh-tw": "論文認為傳統 LLM judge 大量打成平手的根本原因是什麼？",
+        "en": "What does the paper see as the root cause of conventional LLM judges producing so many ties?"
+      },
+      "options": {
+        "zh-tw": [
+          "模型根本分不出兩個答案的高下",
+          "Prompt 寫得不夠清楚",
+          "評分量表太細",
+          "取 argmax 把分數 token 位置的整個機率分佈塌縮成一個整數，丟掉了資訊"
+        ],
+        "en": [
+          "The model genuinely can't tell the answers apart",
+          "The prompt is unclear",
+          "The scale is too fine-grained",
+          "Taking the argmax collapses the whole probability distribution at the score token into one integer, discarding information"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "Terminal-Bench 上有 27% 的比較是平手。模型其實分得出高下，是取最高分這個動作把資訊丟掉了。",
+        "en": "On Terminal-Bench, 27% of comparisons tied. The model can tell the difference; taking the top score throws that information away."
+      }
+    },
+    {
+      "id": "expected-value",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "核心公式用期望值取代-argmax",
+        "en": "the-core-formula-expected-value-instead-of-argmax"
+      },
+      "question": {
+        "zh-tw": "在主實驗設定 \\(C=3\\)、\\(K=8\\)、\\(G=20\\) 下，評一條軌跡需要幾次 LLM 呼叫？",
+        "en": "With the main settings \\(C=3\\), \\(K=8\\), \\(G=20\\), how many LLM calls does scoring one trajectory take?"
+      },
+      "options": {
+        "zh-tw": [
+          "3 次",
+          "24 次",
+          "160 次",
+          "480 次"
+        ],
+        "en": [
+          "3",
+          "24",
+          "160",
+          "480"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "總呼叫次數是 \\(C \\times K = 24\\)。G 是同一次呼叫中分數 token 位置的機率加權，不影響呼叫次數，至少在「不用重跑」的讀法下是如此；論文對此說法有矛盾。",
+        "en": "The total is \\(C \\times K = 24\\). G is a probability weighting at the score token within a single call, so it doesn't add calls, at least under the 'no rerun' reading; the paper contradicts itself on this."
+      }
+    },
+    {
+      "id": "repetition-bias",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "重複-k對付單次評估的隨機偏差",
+        "en": "repetition-k-fixing-the-noise-of-a-single-evaluation"
+      },
+      "question": {
+        "zh-tw": "增加重複次數 K 只能降低評分的變異數，無法修正 verifier 對某類軌跡的系統性誤判。",
+        "en": "Raising the repetition count K only reduces variance; it can't fix a verifier's systematic misjudgment of some kind of trajectory."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。平均以 \\(O(1/K)\\) 降低變異數，偏誤完全不變。就像秤永遠多 2 公斤，量再多次也修不掉。",
+        "en": "True. Averaging shrinks variance at \\(O(1/K)\\) but leaves bias untouched. If the scale always reads 2 kg heavy, weighing more times won't fix it."
+      }
+    },
+    {
+      "id": "criteria-evidence",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "準則拆解-c對付評分標準本身不合理",
+        "en": "criteria-decomposition-c-fixing-a-vague-rubric"
+      },
+      "question": {
+        "zh-tw": "關於準則拆解 C 的證據，下列哪一項描述正確？",
+        "en": "Which statement about the evidence for criteria decomposition C is accurate?"
+      },
+      "options": {
+        "zh-tw": [
+          "論文只證明三個準則 ensemble（78.3%）比單一準則好，沒有 C=2 或更多準則的資料",
+          "論文給了完整的 C scaling 曲線",
+          "三個準則是自動學習出來的",
+          "三個準則在機器人任務上有專門版本"
+        ],
+        "en": [
+          "The paper only shows that ensembling three criteria (78.3%) beats a single one, with no data for C=2 or more criteria",
+          "The paper gives a full scaling curve for C",
+          "The three criteria were learned automatically",
+          "The criteria have a dedicated version for robotics"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "G 與 K 都有完整曲線，C 只有四根柱子，誤差棒也明顯重疊。三個準則明說是為 code agent 設計的，換到其他領域怎麼用，論文沒交代。",
+        "en": "G and K have full curves, but C has only four bars with clearly overlapping error bars. The criteria were designed for code agents, and the paper never explains how they apply elsewhere."
+      }
+    },
+    {
+      "id": "query-optimize",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "一個案例query-optimize-為什麼-judge-看不出來",
+        "en": "a-case-study-why-a-judge-could-not-see-the-cheat-in-query-optimize"
+      },
+      "question": {
+        "zh-tw": "在 query-optimize 案例中，同樣用 1–5 量表，把解碼方式從 argmax 換成期望值後，發生了什麼？",
+        "en": "In the query-optimize case, keeping the 1-5 scale but switching decoding from argmax to expected value did what?"
+      },
+      "options": {
+        "zh-tw": [
+          "沒有任何變化",
+          "錯誤排序大幅增加到 88 次",
+          "100 次中 88 次的平手歸零，正確排序從 12 次升到 69 次",
+          "模型拒絕評分"
+        ],
+        "en": [
+          "Nothing changed",
+          "Wrong rankings jumped to 88",
+          "The 88 ties out of 100 disappeared, and correct rankings rose from 12 to 69",
+          "The model refused to score"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "verifier 其實看出了失敗軌跡在加過索引的副本上比對，但只用帶保留的措辭表達，在 argmax 那一步被壓扁。這個對照一次只動一個變因，設計很乾淨。",
+        "en": "The verifier actually noticed the failing trajectory compared against an indexed copy but phrased it tentatively, and argmax squashed that. The comparison changes one variable at a time, so it's a clean test."
+      }
+    }
+  ]
+}

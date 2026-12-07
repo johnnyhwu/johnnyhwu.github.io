@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "similarity-not-utility",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "為什麼現在的-agent-總是學不乖",
+        "en": "why-are-current-agents-always-slow-learners"
+      },
+      "question": {
+        "zh-tw": "文章指出傳統 RAG 用於 Agent 記憶時的致命傷是什麼？",
+        "en": "What does the article call traditional RAG's fatal flaw as agent memory?"
+      },
+      "options": {
+        "zh-tw": [
+          "檢索速度太慢",
+          "無法處理長文件",
+          "相似度不等於實用性，而且沒有回饋閉環，系統不知道撈出的經驗有沒有幫上忙",
+          "需要微調模型權重"
+        ],
+        "en": [
+          "Retrieval is too slow",
+          "It can't handle long documents",
+          "Similarity isn't usefulness, and with no feedback loop the system never learns whether a retrieved memory helped",
+          "It requires fine-tuning model weights"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "修水管時翻出一本《如何修電力系統》，語意接近卻毫無幫助。另一條路 Fine-tuning 則成本高，還可能發生災難性遺忘。",
+        "en": "Fixing a pipe and getting a manual on power systems is semantically close but useless. Fine-tuning, the other route, is costly and risks catastrophic forgetting."
+      }
+    },
+    {
+      "id": "triplet",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "memrl-的核心思維把記憶當作作弊筆記",
+        "en": "the-core-concept-of-memrl-memory-as-a-cheat-sheet"
+      },
+      "question": {
+        "zh-tw": "MemRL 的每筆記憶由哪三個元素組成？",
+        "en": "What three elements make up each MemRL memory entry?"
+      },
+      "options": {
+        "zh-tw": [
+          "意圖 \\(z\\)、經驗 \\(e\\)、實用性 \\(Q\\)",
+          "Key、Value、Timestamp",
+          "問題、答案、來源",
+          "Embedding、文字、標籤"
+        ],
+        "en": [
+          "Intent \\(z\\), experience \\(e\\), utility \\(Q\\)",
+          "Key, value, timestamp",
+          "Question, answer, source",
+          "Embedding, text, label"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "\\(Q\\) 是核心：代表在這種情況下用這個經驗成功的期望值，就像米其林指南的星級評分。",
+        "en": "\\(Q\\) is the heart of it: the expected success of using this experience in this situation, like a restaurant guide's star rating."
+      }
+    },
+    {
+      "id": "two-phase",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "雙階段檢索-two-phase-retrieval不只要像還要有用",
+        "en": "two-phase-retrieval-not-just-similar-but-useful"
+      },
+      "question": {
+        "zh-tw": "Phase B 重新排序時，為什麼要對相似度與 Q 值做 Z-Score 正規化？",
+        "en": "Why does Phase B z-score normalize similarity and Q before reranking?"
+      },
+      "options": {
+        "zh-tw": [
+          "為了加快計算",
+          "因為 Q 值可能是負數",
+          "為了減少記憶體使用",
+          "因為兩者尺度不同，相似度常集中在 0.7 到 0.9，不正規化的話 Q 值容易被淹沒"
+        ],
+        "en": [
+          "To speed up computation",
+          "Because Q can be negative",
+          "To save memory",
+          "Because their scales differ, with similarity clustered around 0.7-0.9, so without normalizing Q gets drowned out"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "Phase A 先用相似度撈出前 20% 的候選，Phase B 再以 \\((1-\\lambda)\\) 倍的相似度加上 \\(\\lambda\\) 倍的 Q 值重新排序，挑出相似度略低但歷史成功率高的經驗。",
+        "en": "Phase A recalls the top 20% by similarity, then Phase B reranks by \\((1-\\lambda)\\) times similarity plus \\(\\lambda\\) times Q, surfacing experiences that are slightly less similar but historically successful."
+      }
+    },
+    {
+      "id": "q-init-zero",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "runtime-實用性更新吃一塹長一智",
+        "en": "runtime-utility-update-learning-from-experience"
+      },
+      "question": {
+        "zh-tw": "失敗任務產生的新記憶會被設為負的初始 Q 值，以免之後被檢索出來。",
+        "en": "New memories from failed tasks get a negative initial Q so they won't be retrieved later."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。新記憶的 \\(Q_{init}\\) 一律設為 0，即使任務失敗也一樣。失敗的反思本身有價值，中性的起點讓它有機會被檢索出來提醒 Agent；若成功阻止錯誤，Q 值就會變正。",
+        "en": "False. Every new memory starts at \\(Q_{init} = 0\\), even after a failure. Reflections on failure are valuable, and a neutral start lets them be retrieved as warnings; if one prevents a mistake, its Q turns positive."
+      }
+    },
+    {
+      "id": "gem-guarantee",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "數學背後的保證它會不會學壞",
+        "en": "mathematical-guarantees-will-it-learn-bad-habits"
+      },
+      "question": {
+        "zh-tw": "根據 GEM 理論，MemRL 的預期回報在什麼條件下保證單調非遞減？",
+        "en": "Under GEM theory, what condition guarantees MemRL's expected return is monotonically non-decreasing?"
+      },
+      "options": {
+        "zh-tw": [
+          "使用更大的 LLM",
+          "有 Phase A 的語義約束作為 Trust Region",
+          "每次都微調模型",
+          "記憶庫大小固定"
+        ],
+        "en": [
+          "Using a larger LLM",
+          "Phase A's semantic constraint acting as a trust region",
+          "Fine-tuning every time",
+          "A fixed memory size"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "語義約束限制候選範圍，讓策略更新不會跑太遠，因此數學上保證只會越學越好，不會越學越笨。",
+        "en": "The semantic constraint bounds the candidates so policy updates don't stray too far, giving a mathematical guarantee that it only gets better, not worse."
+      }
+    }
+  ]
+}

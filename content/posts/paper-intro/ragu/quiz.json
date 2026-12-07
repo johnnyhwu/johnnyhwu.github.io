@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "two-stage-extraction",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-2兩階段抽取把生成變成選擇題",
+        "en": "step-2-two-stage-extraction-turns-generation-into-multiple-choice"
+      },
+      "question": {
+        "zh-tw": "RAGU 把抽取拆成兩趟 LLM 呼叫（先抽實體，再抽關係），主要解決什麼問題？",
+        "en": "RAGU splits extraction into two LLM calls (entities first, then relations). What problem does that mainly solve?"
+      },
+      "options": {
+        "zh-tw": [
+          "抽取速度太慢",
+          "關係裡出現實體清單中不存在的名字，讓邊指向不存在的節點",
+          "實體型別太少",
+          "LLM 不支援 JSON 輸出"
+        ],
+        "en": [
+          "Extraction is too slow",
+          "Relations mention names that aren't in the entity list, so edges point to nodes that don't exist",
+          "There are too few entity types",
+          "The LLM can't output JSON"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "單次抽取時常出現實體叫「Bell Laboratories」、關係卻寫「Bell Labs」的懸空邊。先把節點定死，第二階段就從開放式生成變成封閉集合上的選擇題。",
+        "en": "Single-pass extraction often yields dangling edges, with the entity as \"Bell Laboratories\" and the relation as \"Bell Labs\". Fixing the node set first turns relation extraction into multiple choice over a closed set."
+      }
+    },
+    {
+      "id": "dedup-vs-cluster",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "觀念一去重不是分群",
+        "en": "idea-one-deduplication-is-not-clustering"
+      },
+      "question": {
+        "zh-tw": "文章認為去重（Entity Resolution）和分群（Clustering）本質相同，都是沒有標準答案的無監督結構發現。",
+        "en": "The post treats deduplication (entity resolution) and clustering as the same thing: unsupervised structure discovery with no right answer."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。分群沒有標準答案，分 3 群或 5 群都可能對；去重有標準答案，本質是對每組 Pair 判斷「是不是同一個」，而且誤合併（例如把 Dennis 和父親 Alistair 合在一起）下游救不回來。",
+        "en": "False. Clustering has no single right answer, but entity resolution does: it's a yes/no call on whether two mentions are the same thing, and a wrong merge (like fusing Dennis with his father Alistair) can't be undone downstream."
+      }
+    },
+    {
+      "id": "graph-vs-vector",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "觀念二圖分群跟向量分群是兩種不同的像",
+        "en": "idea-two-graph-clustering-and-vector-clustering-are-two-different-kinds-of-similar"
+      },
+      "question": {
+        "zh-tw": "圖分群（例如 Leiden）和向量分群（例如 k-means、DBSCAN）對「像」的定義有什麼不同？",
+        "en": "How do graph clustering (e.g. Leiden) and vector clustering (e.g. k-means, DBSCAN) define \"similar\" differently?"
+      },
+      "options": {
+        "zh-tw": [
+          "圖分群看連得多（結構相關），會把有關係的東西分在一起；向量分群看距離近（語意相似），會把同類的東西分在一起",
+          "兩者完全一樣，只是輸入格式不同",
+          "圖分群看語意相似，向量分群看連結數",
+          "圖分群只能用在無向圖"
+        ],
+        "en": [
+          "Graph clustering groups things that are densely connected (structurally related); vector clustering groups things that are close (semantically similar)",
+          "They're identical apart from input format",
+          "Graph clustering uses semantic similarity; vector clustering uses link counts",
+          "Graph clustering only works on undirected graphs"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "向量分群給你「分類」，圖分群給你「主題」。Ritchie 的作品、死亡日期、年齡語意上不相近，卻因為都連到他而落在同一個社群，這正是 GraphRAG 想要的。",
+        "en": "Vector clustering gives you categories; graph clustering gives you topics. Ritchie's work, death date and age aren't semantically close, but they land in one community because they all connect to him, which is exactly what GraphRAG wants."
+      }
+    },
+    {
+      "id": "naiverag-mirror",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "第二層naiverag-才是照妖鏡",
+        "en": "layer-two-naiverag-is-the-real-mirror"
+      },
+      "question": {
+        "zh-tw": "用同一套程式、同一個 Prompt、只差有沒有用圖的 NaiveRAG 對照，整套 GraphRAG 的淨貢獻大約是多少？",
+        "en": "Against NaiveRAG (same code, same prompt, only difference is whether the graph is used), what is the full GraphRAG pipeline's net contribution?"
+      },
+      "options": {
+        "zh-tw": [
+          "約 +16.9 pp",
+          "約 +22.7 pp",
+          "約 +1.2 到 +4.3 pp",
+          "沒有任何提升，甚至更差"
+        ],
+        "en": [
+          "About +16.9 pp",
+          "About +22.7 pp",
+          "About +1.2 to +4.3 pp",
+          "No gain at all, or worse"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "BioASQ +1.2、MuSiQue +3.5、2Wiki +4.3 pp。相比之下，光是換成短答案的 Generation Prompt 就能在 BioASQ 帶來 +16.9 pp，比任何方法貢獻都大。",
+        "en": "BioASQ +1.2, MuSiQue +3.5, 2Wiki +4.3 pp. For comparison, just switching to a terse generation prompt gave +16.9 pp on BioASQ, more than any method contribution."
+      }
+    },
+    {
+      "id": "recall-not-answers",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "觀念三檢索指標好不等於答案好",
+        "en": "idea-three-good-retrieval-metrics-do-not-mean-good-answers"
+      },
+      "question": {
+        "zh-tw": "RAGU 的 Evidence Recall 全面領先，Factoid 題的答案正確率卻輸給 HippoRAG 2。文章的解釋是？",
+        "en": "RAGU leads on evidence recall everywhere yet loses on factoid answer correctness to HippoRAG 2. How does the post explain this?"
+      },
+      "options": {
+        "zh-tw": [
+          "Judge 模型對 RAGU 有偏見",
+          "RAGU 的生成模型比較弱",
+          "Evidence Recall 的計算方式有 Bug",
+          "Evidence Recall 只測該撈的有沒有撈到，不測撈進多少干擾；RAGU 撈得更完整但濃度更低"
+        ],
+        "en": [
+          "The judge model is biased against RAGU",
+          "RAGU uses a weaker generator",
+          "Evidence recall is computed incorrectly",
+          "Evidence recall only checks whether relevant material was retrieved, not how much noise came with it; RAGU retrieves more completely but more diluted"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "多撈在 Factoid 題會引入干擾項，也會遇到 Lost in the Middle；在 Creative Generation 這類合成任務才變成優勢。論文宣告了 Context Relevancy 指標，卻一個數字都沒報。",
+        "en": "Over-retrieval adds distractors and lost-in-the-middle effects on factoid questions, and only pays off on synthesis tasks like creative generation. The paper lists Context Relevancy as a metric but never reports a single value."
+      }
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "grid-visual-prompt",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "座標網格先幫模型量好尺",
+        "en": "the-coordinate-grid-hand-the-model-a-ruler-first"
+      },
+      "question": {
+        "zh-tw": "SketchVLM 的座標網格是怎麼加上去的？",
+        "en": "How does SketchVLM add its coordinate grid?"
+      },
+      "options": {
+        "zh-tw": [
+          "直接在原圖像素上畫格線",
+          "在圖片左側與下方拼接白色邊框並標上對齊解析度的刻度，原圖像素完全不動",
+          "微調模型讓它學會座標",
+          "在 Prompt 裡用文字描述每個物體的座標"
+        ],
+        "en": [
+          "Draw grid lines directly over the image pixels",
+          "Append white margins on the left and bottom with tick marks aligned to the resolution, leaving the original pixels untouched",
+          "Fine-tune the model to learn coordinates",
+          "Describe every object's coordinates in text in the prompt"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "畫在原圖上會遮住內容，所以改在邊框上標刻度，例如 1000x1000 的圖就標 0 到 1000。這是只改輸入、不動模型參數的視覺提示。",
+        "en": "Drawing on the image would hide content, so ticks go on added margins (0-1000 for a 1000x1000 image). It's visual prompting: only the input changes, not the model."
+      }
+    },
+    {
+      "id": "grid-model-diff",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "座標網格先幫模型量好尺",
+        "en": "the-coordinate-grid-hand-the-model-a-ruler-first"
+      },
+      "question": {
+        "zh-tw": "消融實驗顯示，加上座標網格對 Gemini-3-Pro 和 GPT-5 都有同樣大幅的幫助。",
+        "en": "The ablation shows the coordinate grid helps Gemini-3-Pro and GPT-5 equally and substantially."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。Gemini-3-Pro 加網格後連連看誤差大幅下降，GPT-5 反應平平甚至略降。推測是 GPT 系列內部已有 0 到 1000 的正規化座標系統，外部網格反而造成干擾。",
+        "en": "False. The grid sharply cut Gemini-3-Pro's connect-the-dots error, but GPT-5 was flat or slightly worse, probably because GPT models already use an internal 0-1000 coordinate system that the grid interferes with."
+      }
+    },
+    {
+      "id": "xml-not-json",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "把畫畫變成結構化指令xml-語法與座標編碼",
+        "en": "turning-drawing-into-structured-instructions-xml-syntax-and-coordinate-encoding"
+      },
+      "question": {
+        "zh-tw": "SketchVLM 為什麼選用 XML 風格標籤，並把座標寫成 x500y100 的格式？",
+        "en": "Why does SketchVLM use XML-style tags and write coordinates like x500y100?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 SVG 只接受 XML",
+          "因為 JSON 不支援數字",
+          "成對標籤比巢狀 JSON 生成更穩定、好用正規表達式解析；座標黏在一起能減少 x、y 錯位配對",
+          "為了讓輸出更容易被人閱讀"
+        ],
+        "en": [
+          "Because SVG only accepts XML",
+          "Because JSON can't hold numbers",
+          "Paired tags are more stable to generate than nested JSON and easy to regex-parse; fused coordinates reduce x/y mispairing",
+          "To make the output easier for people to read"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "語言模型產生成對標籤比產生巢狀 JSON 穩定，後端也不用處理 JSON 格式跑掉；把 x、y 壓成一個單位，可以降低輸出座標時錯位的機率。",
+        "en": "LLMs produce paired tags more reliably than nested JSON, and the backend avoids broken-JSON handling; fusing x and y into one unit lowers the chance of misaligned pairs."
+      }
+    },
+    {
+      "id": "bezier-least-squares",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "從抖動的點到平滑的線貝茲曲線與最小平方法",
+        "en": "from-jittery-points-to-smooth-lines-bezier-curves-and-least-squares"
+      },
+      "question": {
+        "zh-tw": "在 SketchVLM 中，最小平方法扮演什麼角色？",
+        "en": "What role does least squares play in SketchVLM?"
+      },
+      "options": {
+        "zh-tw": [
+          "把模型輸出的抖動路徑點，轉換成最貼合這些點的貝茲曲線控制點 \\( P_1 \\)、\\( P_2 \\)",
+          "計算標註與文字答案的對齊分數",
+          "決定標註的顏色",
+          "把 SVG 轉成點陣圖"
+        ],
+        "en": [
+          "Turn the model's jittery path points into the Bézier control points \\( P_1 \\), \\( P_2 \\) that best fit them",
+          "Compute the annotation-text alignment score",
+          "Choose annotation colors",
+          "Rasterize the SVG"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "VLM 給的是路徑上的點，貝茲曲線需要的是控制點。最小平方法找出讓曲線與這些點距離平方和最小的 \\( P_1 \\)、\\( P_2 \\)，搭配每個點的 \\( t \\) 值決定順序與方向。",
+        "en": "The VLM gives points on the path, but a Bézier curve needs control points. Least squares finds the \\( P_1 \\), \\( P_2 \\) that minimize squared distance to those points, using each point's \\( t \\) for order and direction."
+      }
+    },
+    {
+      "id": "alignment-metric",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實驗結果七個任務三個指標",
+        "en": "experimental-results-seven-tasks-three-metrics"
+      },
+      "question": {
+        "zh-tw": "作者為什麼特別強調「標註-文本對齊」這個指標？",
+        "en": "Why do the authors stress the annotation-text alignment metric?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為它最容易計算",
+          "它驗證標註是否真的反映模型的思考過程，而不是好看的裝飾；微調模型常出現答案對但標註亂的情況",
+          "因為其他兩個指標都不可靠",
+          "因為它衡量的是推論速度"
+        ],
+        "en": [
+          "Because it's the easiest to compute",
+          "It checks whether annotations really reflect the model's reasoning rather than decoration; fine-tuned models often get the answer right with messy annotations",
+          "Because the other two metrics are unreliable",
+          "Because it measures inference speed"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "只看標註就能反推結論，才代表標註可以拿來驗證推理。SketchVLM 平均 95.5%，微調模型只有 28.6% 到 46.8%。",
+        "en": "If you can infer the conclusion from the annotations alone, they can be used to check the reasoning. SketchVLM averages 95.5%, versus 28.6%-46.8% for fine-tuned models."
+      }
+    }
+  ]
+}

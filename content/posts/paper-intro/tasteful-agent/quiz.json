@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "same-prefix",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "同任務同前綴結果的差異才能歸給判斷",
+        "en": "same-task-same-prefix-only-then-can-the-outcome-be-pinned-on-the-judgment"
+      },
+      "question": {
+        "zh-tw": "為什麼 Taste-Bench 的考題必須來自同一個任務、共用同一段前綴的兩次嘗試？",
+        "en": "Why must each Taste-Bench question come from two attempts at the same task that share a prefix?"
+      },
+      "options": {
+        "zh-tw": [
+          "這樣才能節省 Token",
+          "單一軌跡的結果混雜判斷、執行與環境因素；前綴相同時，結果差異才主要來自岔路口的判斷",
+          "因為 Generator 只能讀短軌跡",
+          "為了讓兩個候選的文字長度一樣"
+        ],
+        "en": [
+          "To save tokens",
+          "A single run's outcome mixes judgment, execution and environment; with a shared prefix, the difference mostly comes from the choice at the fork",
+          "Because the generator can only read short runs",
+          "So both candidates have the same length"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "分支分開後執行品質仍會影響結果，所以論文再用後續的過濾步驟處理這個雜訊。",
+        "en": "Execution still matters after the branches split, so the paper adds filtering steps to handle that noise."
+      }
+    },
+    {
+      "id": "detour",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "兩種挖岔路口的方法parallel-與-detour",
+        "en": "two-ways-to-mine-forks-parallel-and-detour"
+      },
+      "question": {
+        "zh-tw": "Detour（繞路軌跡）類型的題目，抓的是哪一種錯誤？",
+        "en": "What kind of mistake do detour questions capture?"
+      },
+      "options": {
+        "zh-tw": [
+          "Agent 一路都沒發現的錯誤",
+          "打錯字或環境當機造成的失敗",
+          "兩個不同模型之間的能力差距",
+          "Agent 走錯方向、碰壁之後自己改正的錯誤"
+        ],
+        "en": [
+          "Mistakes the agent never noticed",
+          "Failures from typos or crashes",
+          "Capability gaps between two models",
+          "Mistakes the agent made, hit a wall on, and then corrected itself"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "岔路口放在 Agent 開始走被放棄方向的前一步，答案是後來的改正。Parallel 則是同任務一成一敗的兩次嘗試，抓 Agent 一路沒發現的錯。",
+        "en": "The fork sits just before the agent takes the abandoned path, and the later fix is the answer. Parallel questions pair a success and a failure on the same task to catch errors the agent never noticed."
+      }
+    },
+    {
+      "id": "two-filters",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "從-4657-個候選篩到-502-題",
+        "en": "from-4657-candidates-to-502-questions"
+      },
+      "question": {
+        "zh-tw": "Trivial 過濾會剔除四個裁判模型「只看兩個候選文字」就全部答對的題目。",
+        "en": "The trivial filter removes questions that all four judge models answer correctly from the two candidate texts alone."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。這擋掉光看措辭就猜得到答案的題。另一道 Undecidable 過濾則讓裁判看完整紀錄，只要有一個裁判不同意標籤就剔除。",
+        "en": "True. It blocks questions guessable from wording alone. The undecidable filter shows judges the full record and drops a question if any judge disagrees with the label."
+      }
+    },
+    {
+      "id": "random-baseline",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "評分方式順序對調考兩次隨機基準是-25",
+        "en": "scoring-ask-twice-with-the-order-swapped-so-chance-is-25"
+      },
+      "question": {
+        "zh-tw": "Taste-Bench 每題對調 A、B 順序考兩次、兩次都對才算對。一個永遠選第一個選項的模型會得幾分？",
+        "en": "Taste-Bench asks each question twice with A and B swapped, counting it only if both are right. What does a model that always picks the first option score?"
+      },
+      "options": {
+        "zh-tw": [
+          "50%",
+          "25%",
+          "0%",
+          "100%"
+        ],
+        "en": [
+          "50%",
+          "25%",
+          "0%",
+          "100%"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "順序對調後，固定選同一位置的模型兩次中必有一次錯，所以是 0%；每次各 1/2 機率亂猜才是 25%。這個設計是為了排除 Position Bias。",
+        "en": "With the order swapped, a fixed-position picker is always wrong once, so it scores 0%; random guessing gives 25%. The design removes position bias."
+      }
+    },
+    {
+      "id": "evidence-horizon",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "決定性證據越晚出現越答不準",
+        "en": "the-later-the-deciding-evidence-the-lower-the-accuracy"
+      },
+      "question": {
+        "zh-tw": "依「決定性證據多晚才出現」分級後，14 個模型的平均準確率呈現什麼趨勢？",
+        "en": "When questions are graded by how late the deciding evidence appears, what trend does the 14-model average show?"
+      },
+      "options": {
+        "zh-tw": [
+          "證據越晚出現越難：前綴內 62.3%，要做更多工作才看得出答案的只剩 21.0%",
+          "各等級的準確率差不多",
+          "證據越晚出現反而越準",
+          "只有 Next Step 這一級特別難"
+        ],
+        "en": [
+          "The later the evidence, the harder: 62.3% when it's in the prefix, down to 21.0% when more work is needed",
+          "Accuracy is about the same across levels",
+          "Later evidence actually means higher accuracy",
+          "Only the next-step level is especially hard"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "四級依序是 62.3%、42.9%、31.5%、21.0%。這也呼應品味難量的原因：決策的後果往往延遲才浮現。",
+        "en": "The four levels go 62.3%, 42.9%, 31.5%, 21.0%, echoing why taste is hard to measure: consequences show up late."
+      }
+    }
+  ]
+}

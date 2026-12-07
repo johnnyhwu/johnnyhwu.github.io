@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "input-dominates",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "發現一agentic-任務的量級完全不同",
+        "en": "finding-1-agentic-tasks-live-on-a-different-scale"
+      },
+      "question": {
+        "zh-tw": "Agentic coding 任務的 input 與 output token 比例約 153.85 比 1。成本為什麼幾乎全由 input 驅動？",
+        "en": "Agentic coding tasks run at roughly 153.85 input tokens per output token. Why is cost driven almost entirely by input?"
+      },
+      "options": {
+        "zh-tw": [
+          "模型每回合都會輸出很長的程式碼",
+          "SWE-bench 的題目描述特別長",
+          "OpenHands 採 append-only 設計，每回合都把全部歷史與環境回饋重新送進 prompt，累積的 input 呈二次方成長",
+          "Input token 的單價比 output 貴"
+        ],
+        "en": [
+          "The model writes very long code every turn",
+          "SWE-bench issue descriptions are unusually long",
+          "OpenHands is append-only, resending the full history and environment feedback every turn, so cumulative input grows quadratically",
+          "Input tokens cost more per token than output tokens"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "就像每討論一個新議題都要從第一頁會議紀錄重讀。回合數線性成長、每回合要重讀的歷史也線性成長，乘起來就是二次方。",
+        "en": "It's like rereading the minutes from page one before every new agenda item. Turns grow linearly and the history reread per turn grows linearly, so the total grows quadratically."
+      }
+    },
+    {
+      "id": "inverse-scaling",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "發現三花愈多錢結果不會愈好",
+        "en": "finding-3-spending-more-does-not-buy-better-results"
+      },
+      "question": {
+        "zh-tw": "同一題的 4 次執行中，花最多 token 的那次（MaxCost）成功率最高，因為 agent 想得比較多。",
+        "en": "Among four runs of the same task, the run that spends the most tokens (MaxCost) has the highest success rate, because the agent thought harder."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。成功率在中等成本達到高點，之後停滯甚至下滑。MaxCost 軌跡的特徵是對同一個檔案重複查看與修改，是在鬼打牆，不是深思熟慮。異常高的消耗是故障訊號。",
+        "en": "False. Success peaks at moderate cost, then stalls or drops. MaxCost runs are marked by repeatedly viewing and editing the same file: the agent is going in circles, not thinking harder. Unusually high spend is a failure signal."
+      }
+    },
+    {
+      "id": "cache-read-biggest",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "帳單的時間軸cache-read-才是主角",
+        "en": "the-bill-over-time-cache-reads-take-the-lead"
+      },
+      "question": {
+        "zh-tw": "在 Claude Sonnet 4.5 軌跡的五個階段中，哪一類 token 的總花費都佔最大宗？",
+        "en": "Across all five phases of the Claude Sonnet 4.5 runs, which token type accounts for the largest share of spend?"
+      },
+      "options": {
+        "zh-tw": [
+          "Output token",
+          "Cache read",
+          "Cache creation",
+          "Non-cached input"
+        ],
+        "en": [
+          "Output tokens",
+          "Cache reads",
+          "Cache creation",
+          "Non-cached input"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Output 單價約是 cache read 的 80 倍，但 cache read 每回合都要把整段歷史重讀一次，次數太多，所以單價最便宜卻成為帳單上最大的一塊。",
+        "en": "Output costs about 80 times more per token than a cache read, but cache reads replay the entire history every turn. Repeated that often, the cheapest token type becomes the biggest line on the bill."
+      }
+    },
+    {
+      "id": "underestimate",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "更嚴重的問題系統性低估",
+        "en": "the-bigger-problem-systematic-underestimation"
+      },
+      "question": {
+        "zh-tw": "讓 agent 先探勘再估價時，幾乎所有模型的預測都落在完美校準線下方。文中認為根本原因是什麼？",
+        "en": "When agents explore first and then estimate their cost, almost every model lands below the perfect-calibration line. What does the post see as the root cause?"
+      },
+      "options": {
+        "zh-tw": [
+          "Prompt 裡的專家示範誤導了模型",
+          "模型的算術能力不足",
+          "探勘時禁止修改程式碼，資訊不夠",
+          "模型規劃時想的是理想路徑，無法預測自己之後會犯錯、困惑與鬼打牆"
+        ],
+        "en": [
+          "The expert example in the prompt misled the models",
+          "The models are bad at arithmetic",
+          "Exploration forbade code changes, so information was lacking",
+          "The model plans for the ideal path and can't foresee its own future mistakes, confusion, and loops"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "這是自我建模的缺陷，不是估算技巧或 Prompt 的問題。論文拿掉專家示範後，低估依然明顯，相關係數還更差。",
+        "en": "It's a self-modeling gap, not a problem with estimation technique or the prompt. With the expert example removed, the underestimation remained and the correlation got worse."
+      }
+    },
+    {
+      "id": "two-stage-flow",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "三預算感知的兩階段流程",
+        "en": "3-budget-aware-two-stage-flow"
+      },
+      "question": {
+        "zh-tw": "既然模型估不準，作者建議的「預算感知兩階段流程」第一階段應該輸出什麼？",
+        "en": "Since models can't estimate precisely, what should the first stage of the suggested budget-aware two-stage flow output?"
+      },
+      "options": {
+        "zh-tw": [
+          "低／中／高的粗粒度風險分級",
+          "精確到美分的報價",
+          "完整的修補 patch",
+          "人類專家標註的難度"
+        ],
+        "en": [
+          "A coarse low/medium/high risk rating",
+          "A quote accurate to the cent",
+          "A complete fix patch",
+          "A human expert's difficulty label"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "用估價開銷低的模型（如 GPT-5.2，約 5%）快速探勘並輸出風險等級，只需要模型的排序能力大致可用，不需要絕對值準確。高風險時再請使用者設定止損金額。",
+        "en": "Use a model with low estimation overhead (such as GPT-5.2, about 5%) to explore quickly and output a risk level. That only relies on rough ranking ability, not accurate absolute numbers. For high-risk tasks, ask the user to set a stop-loss amount."
+      }
+    }
+  ]
+}

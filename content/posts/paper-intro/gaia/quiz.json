@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "why-gaia",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "gaia-benchmark-想要解決的問題",
+        "en": "the-problem-gaia-benchmark-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "GAIA 認為 MMLU、GSM8K 這類既有 Benchmark 的問題是什麼？",
+        "en": "What problem does GAIA see in existing benchmarks like MMLU and GSM8K?"
+      },
+      "options": {
+        "zh-tw": [
+          "題目數量太少",
+          "它們只有英文版本",
+          "它們無法自動評分",
+          "它們衡量的是模型的知識量與專業題目，和 General AI Assistant 需要的能力不完全一致"
+        ],
+        "en": [
+          "They have too few questions",
+          "They only exist in English",
+          "They can't be graded automatically",
+          "They measure knowledge and specialist questions, which don't fully match what a general AI assistant needs"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "在這些題目上答得好，代表模型很聰明、什麼都懂，但不代表它離通用 AI 助理更近。AI 已經越來越擅長這類連人類都做不好的專業題目。",
+        "en": "Doing well on these shows a model knows a lot, but not that it's any closer to being a general AI assistant. AI is already getting good at specialist questions that even humans struggle with."
+      }
+    },
+    {
+      "id": "short-answers",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "gaia-benchmark-介紹",
+        "en": "introducing-the-gaia-benchmark"
+      },
+      "question": {
+        "zh-tw": "GAIA 的答案設計有什麼特色？",
+        "en": "What is distinctive about how GAIA's answers are designed?"
+      },
+      "options": {
+        "zh-tw": [
+          "答案簡短、明確且容易驗證：只能是一個數字、一個字串或一串字串，正確答案只有一個",
+          "答案是一段長篇論述，需要 LLM 當裁判評分",
+          "每題都有多個可接受的答案",
+          "答案由人類評審即時打分"
+        ],
+        "en": [
+          "Answers are short, unambiguous, and easy to verify: a number, a string, or a list of strings, with exactly one correct answer",
+          "Answers are long essays graded by an LLM judge",
+          "Each question accepts several answers",
+          "Human judges score answers live"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "這樣可以用規則式的方式自動評分，避免 Open-Ended 題目需要 AI 或人類當裁判、但裁判自己也可能答不出來的困境。",
+        "en": "That allows rule-based automatic grading and avoids the open-ended trap of needing an AI or human judge who may not know the answer either."
+      }
+    },
+    {
+      "id": "web-browsing",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "gaia-benchmark-介紹",
+        "en": "introducing-the-gaia-benchmark"
+      },
+      "question": {
+        "zh-tw": "GAIA 的大部分題目無法只靠 AI 模型內建的知識回答，模型必須學會透過 Web Browsing 等工具取得答案。",
+        "en": "Most GAIA questions can't be answered from a model's built-in knowledge alone; the model has to use tools such as web browsing."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。除了工具使用，GAIA 也考推理、多模態理解與寫程式的能力。",
+        "en": "True. Besides tool use, GAIA also tests reasoning, multimodal understanding, and coding."
+      }
+    },
+    {
+      "id": "human-vs-ai",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "gaia-benchmark-介紹",
+        "en": "introducing-the-gaia-benchmark"
+      },
+      "question": {
+        "zh-tw": "在 GAIA 上，人類與當時的 SOTA LLM 表現差多少？",
+        "en": "How did humans compare with the state-of-the-art LLMs of the time on GAIA?"
+      },
+      "options": {
+        "zh-tw": [
+          "兩者差不多，都在 50 分左右",
+          "LLM 在 Level 3 勝過人類",
+          "GPT-4 Turbo 在 Level 1 只有 10 到 20 分，人類在三個難度都在 90 分上下",
+          "人類只在 Level 1 勝過 LLM"
+        ],
+        "en": [
+          "About the same, both around 50",
+          "LLMs beat humans on Level 3",
+          "GPT-4 Turbo scored only 10-20 on Level 1, while humans scored around 90 on all three levels",
+          "Humans only beat LLMs on Level 1"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "這正是 GAIA 有趣的地方：題目對人類來說簡單，對 AI 卻很難。它考的不只是記住多少知識，而是會不會用工具、能不能理解多種資料與自己寫程式分析。",
+        "en": "That's what makes GAIA interesting: the tasks are easy for humans but hard for AI. It tests tool use, multimodal understanding, and writing code to analyze, not just how much the model has memorized."
+      }
+    }
+  ]
+}

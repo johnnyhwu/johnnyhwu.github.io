@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "outer-link-w3",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "outer-recursivelink跨模型的翻譯官",
+        "en": "outer-recursivelink-the-cross-model-translator"
+      },
+      "question": {
+        "zh-tw": "Outer RecursiveLink 比 Inner RecursiveLink 多了 \\( W_3 \\)，它的作用是什麼？",
+        "en": "Outer RecursiveLink adds \\( W_3 \\) compared with the inner version. What is it for?"
+      },
+      "options": {
+        "zh-tw": [
+          "把向量投影回詞表空間以產生文字",
+          "處理不同模型之間的維度差異（例如 2048 對 4096）的線性投影",
+          "負責 Dropout 正規化",
+          "把多個 Agent 的向量平均起來"
+        ],
+        "en": [
+          "Projecting the vector back to the vocabulary to produce text",
+          "A linear projection to handle dimension mismatches between models (e.g. 2048 vs 4096)",
+          "Dropout regularization",
+          "Averaging vectors from several agents"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "跨模型交棒會撞到維度不同與語意空間不同兩個障礙，\\( W_3 \\) 負責物理維度的投影。接收端的 Agent 仍保有自己的 Prompt，向量是拼進預留的 Slot，不是取代。",
+        "en": "Handing off across models hits two walls: different dimensions and different semantic spaces. \\( W_3 \\) handles the dimension projection. The receiving agent keeps its own prompt; the vectors are spliced into reserved slots, not substituted for it."
+      }
+    },
+    {
+      "id": "residual-gradient",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "殘差連接是定海神針",
+        "en": "the-residual-connection-is-the-anchor"
+      },
+      "question": {
+        "zh-tw": "RecursiveLink 中的殘差 \\( + h \\) 為什麼能讓多輪遞迴訓練撐得住？",
+        "en": "Why does the residual \\( + h \\) in RecursiveLink keep multi-round recursive training stable?"
+      },
+      "options": {
+        "zh-tw": [
+          "它讓模型的參數量變少",
+          "它讓 Loss 永遠為正",
+          "它強迫向量長度保持為 1",
+          "導數變成 \\( 1 + F'(h) \\)，那個 1 確保梯度能穿過很多 Agent 與圈數而不歸零"
+        ],
+        "en": [
+          "It reduces parameter count",
+          "It keeps the loss positive",
+          "It forces vectors to unit length",
+          "The derivative becomes \\( 1 + F'(h) \\), and that 1 keeps gradients from vanishing across many agents and rounds"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "語意上，網路只需要學微小的分佈偏移；數學上，那個 1 讓錯誤訊號即使變換路徑沒學到東西，也能原封不動流回上一個 Agent。",
+        "en": "Semantically the network only learns a small shift; mathematically the 1 lets the error signal flow back to the previous agent even if the transform path learns nothing."
+      }
+    },
+    {
+      "id": "warmup-loss",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "第一階段inner-loop-預熱",
+        "en": "stage-one-inner-loop-warm-up"
+      },
+      "question": {
+        "zh-tw": "第一階段 Inner-loop 預熱時，\\( \\mathcal{R}_{in}(h_t) \\) 被訓練成要對齊什麼？",
+        "en": "In the stage-one inner-loop warm-up, what is \\( \\mathcal{R}_{in}(h_t) \\) trained to match?"
+      },
+      "options": {
+        "zh-tw": [
+          "下一個字的 Embedding，用餘弦相似度衡量",
+          "最終答案的 Cross-Entropy",
+          "上一個字的 Embedding，用 L2 距離衡量",
+          "隨機向量"
+        ],
+        "en": [
+          "The next token's embedding, measured by cosine similarity",
+          "Cross-entropy on the final answer",
+          "The previous token's embedding, measured by L2 distance",
+          "A random vector"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "用 Teacher Forcing，讓 \\( \\mathcal{R}_{in}(h_t) \\) 的方向貼近 \\( \\text{Emb}(y_{t+1}) \\)。選餘弦而非 L2，是因為向量空間裡方向才代表核心語意。",
+        "en": "With teacher forcing, \\( \\mathcal{R}_{in}(h_t) \\) is pushed to point the same way as \\( \\text{Emb}(y_{t+1}) \\). Cosine beats L2 here because direction carries the core meaning."
+      }
+    },
+    {
+      "id": "frozen-backbone",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "成本只訓練-031-的參數",
+        "en": "cost-training-only-031-of-the-parameters"
+      },
+      "question": {
+        "zh-tw": "RecursiveMAS 訓練時 LLM 主體完全凍結，只訓練約 13.12M 參數的 RecursiveLink，平均準確率還高過 LoRA 和 Full-SFT。",
+        "en": "RecursiveMAS keeps the LLM backbones frozen and trains only about 13.12M RecursiveLink parameters, yet averages higher accuracy than LoRA and full SFT."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。可訓練參數只佔 0.31%，峰值 GPU 記憶體 15.29 GB、估計成本約 4.27 美元。",
+        "en": "True. Only 0.31% of parameters are trained, with 15.29 GB peak GPU memory and an estimated cost of about 4.27 USD."
+      }
+    },
+    {
+      "id": "why-faster",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "推論為什麼多做了那麼多次推論反而更快",
+        "en": "inference-why-doing-more-inference-steps-is-actually-faster"
+      },
+      "question": {
+        "zh-tw": "RecursiveMAS 多繞好幾圈推論，為什麼反而比文字版更快？下列哪一項「不是」文中給的原因？",
+        "en": "RecursiveMAS runs several recursive rounds yet is faster than the text version. Which is NOT a reason the post gives?"
+      },
+      "options": {
+        "zh-tw": [
+          "Inner Link 是 \\( d_h \\times d_h \\) 的小矩陣，省掉每步投影到巨大詞表",
+          "約 80 步潛在向量就能承載數百個 Token 才講得清的推理",
+          "接收端不必重新 Tokenize、Embedding 與 Prefill",
+          "它把多個 Agent 合併成同一個模型、減少了模型數量"
+        ],
+        "en": [
+          "The inner link is a small \\( d_h \\times d_h \\) matrix, avoiding a huge vocabulary projection each step",
+          "About 80 latent steps carry reasoning that would take hundreds of tokens",
+          "The receiver skips re-tokenizing, re-embedding and re-prefilling",
+          "It merges the agents into a single model, reducing model count"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "三個原因是：省掉 LM Head 的詞表投影、潛在步數少、省掉重新 Prefill。Agent 數量並沒有減少，每個 Agent 仍是獨立的模型。",
+        "en": "The three reasons are skipping the LM-head projection, needing fewer latent steps, and avoiding re-prefill. The agents are not merged; each remains its own model."
+      }
+    }
+  ]
+}
