@@ -92,33 +92,29 @@
     },
     {
       "id": "human-vs-ai",
-      "type": "mc",
+      "type": "tf",
       "sectionAnchor": {
         "zh-tw": "gaia-benchmark-介紹",
         "en": "introducing-the-gaia-benchmark"
       },
       "question": {
-        "zh-tw": "在 GAIA 上，人類與當時的 SOTA LLM 表現差多少？",
-        "en": "How did humans compare with the state-of-the-art LLMs of the time on GAIA?"
+        "zh-tw": "GAIA 刻意挑選對人類來說也很困難、需要深厚專業知識的題目，藉此拉開 AI 與人類的差距。",
+        "en": "GAIA deliberately picks questions that are hard even for humans and need deep expertise, to separate AI from humans."
       },
       "options": {
         "zh-tw": [
-          "兩者差不多，都在 50 分左右",
-          "LLM 在 Level 3 勝過人類",
-          "GPT-4 Turbo 在 Level 1 只有 10 到 20 分，人類在三個難度都在 90 分上下",
-          "人類只在 Level 1 勝過 LLM"
+          "正確",
+          "錯誤"
         ],
         "en": [
-          "About the same, both around 50",
-          "LLMs beat humans on Level 3",
-          "GPT-4 Turbo scored only 10-20 on Level 1, while humans scored around 90 on all three levels",
-          "Humans only beat LLMs on Level 1"
+          "True",
+          "False"
         ]
       },
-      "answer": 2,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "這正是 GAIA 有趣的地方：題目對人類來說簡單，對 AI 卻很難。它考的不只是記住多少知識，而是會不會用工具、能不能理解多種資料與自己寫程式分析。",
-        "en": "That's what makes GAIA interesting: the tasks are easy for humans but hard for AI. It tests tool use, multimodal understanding, and writing code to analyze, not just how much the model has memorized."
+        "zh-tw": "錯誤。GAIA 的題目在概念上對人類很簡單，人類的正確率很高；當時最強的 LLM 卻表現很差。它考的不是知識量或專業難度，而是會不會用工具、能不能理解多種資料、自己寫程式分析，這正是 General AI Assistant 需要的能力。",
+        "en": "False. GAIA's questions are conceptually simple for humans, who score very high, while the strongest LLMs of the time did poorly. It tests tool use, understanding mixed data, and writing code to analyze, not raw knowledge or expert difficulty, which is exactly what a general AI assistant needs."
       }
     }
   ]

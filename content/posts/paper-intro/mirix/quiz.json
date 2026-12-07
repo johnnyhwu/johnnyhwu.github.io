@@ -2,37 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "six-components",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "memory-component-design",
-        "en": "memory-component-design"
-      },
-      "question": {
-        "zh-tw": "下列哪一個「不是」MIRIX 定義的 6 種 Memory Component 之一？",
-        "en": "Which of these is NOT one of MIRIX's six memory components?"
-      },
-      "options": {
-        "zh-tw": [
-          "Recall Memory",
-          "Episodic Memory",
-          "Knowledge Vault",
-          "Procedural Memory"
-        ],
-        "en": [
-          "Recall Memory",
-          "Episodic Memory",
-          "Knowledge Vault",
-          "Procedural Memory"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "六種是 Core、Episodic、Semantic、Procedural、Resource Memory 與 Knowledge Vault。Recall Memory 是 MemGPT 存放對話紀錄的外部資料庫。",
-        "en": "The six are Core, Episodic, Semantic, Procedural, and Resource Memory plus the Knowledge Vault. Recall Memory is MemGPT's external store for conversation history."
-      }
-    },
-    {
       "id": "knowledge-vault",
       "type": "mc",
       "sectionAnchor": {

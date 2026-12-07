@@ -9,54 +9,27 @@
         "en": "how-the-paper-frames-the-question"
       },
       "question": {
-        "zh-tw": "論文的串接流程中，什麼時候會把題目轉給 GPT-6 重判？",
-        "en": "In the paper's cascade, when is an item escalated to GPT-6?"
+        "zh-tw": "在「小判官先判、大模型補判」的串接評審流程中，什麼時候該把題目轉給大模型重判？",
+        "en": "In a cascade where a small judge goes first and a large model backs it up, when should an item be escalated to the large model?"
       },
       "options": {
         "zh-tw": [
-          "JEV 的信心 \\(q\\) 高於門檻 \\(\\tau\\) 時",
+          "小判官的信心 \\(q\\) 高於門檻 \\(\\tau\\) 時",
           "每一題都由兩者判完再投票",
-          "隨機抽樣 20% 的題目",
-          "JEV 的信心 \\(q\\) 低於門檻 \\(\\tau\\) 時"
+          "隨機抽樣固定比例的題目",
+          "小判官的信心 \\(q\\) 低於門檻 \\(\\tau\\) 時"
         ],
         "en": [
-          "When JEV's confidence \\(q\\) is above the threshold \\(\\tau\\)",
+          "When the small judge's confidence \\(q\\) is above the threshold \\(\\tau\\)",
           "Both judge every item and then vote",
-          "A random 20% of items",
-          "When JEV's confidence \\(q\\) falls below the threshold \\(\\tau\\)"
+          "A fixed random share of items",
+          "When the small judge's confidence \\(q\\) falls below the threshold \\(\\tau\\)"
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "JEV 先判每一題，把最大的標籤機率當成信心 \\(q\\)。\\(q\\) 達到門檻就直接採用 JEV 的判決，否則交給 GPT-6 獨立重判，並以它的判決取代。",
-        "en": "JEV judges every item and uses its largest label probability as confidence \\(q\\). If \\(q\\) meets the threshold, JEV's verdict stands; otherwise GPT-6 rejudges independently and its verdict replaces JEV's."
-      }
-    },
-    {
-      "id": "cost-gap",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "三個痛點",
-        "en": "three-pain-points"
-      },
-      "question": {
-        "zh-tw": "論文量到 GPT-6 每千次判斷的費用約是 JEV 的 277 倍，中位延遲約是 13 倍。",
-        "en": "The paper measured GPT-6 costing about 277 times as much per thousand judgments as JEV, with roughly 13 times the median latency."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。GPT-6 每千次約 12.182 美元、1.89 秒；JEV 約 0.044 美元、0.15 秒。每換一個檢查點或評一批新回答，這筆帳都要重付。",
-        "en": "True. GPT-6 costs about $12.182 per thousand and takes 1.89 seconds; JEV costs about $0.044 and takes 0.15 seconds. That bill recurs with every new checkpoint or batch of responses."
+        "zh-tw": "小判官先判每一題，把最大的標籤機率當成信心 \\(q\\)。\\(q\\) 達到門檻就直接採用它的判決，否則交給大模型獨立重判並取代。這樣大部分題目只花小模型的成本，只有沒把握的題目才付大模型的費用與延遲。",
+        "en": "The small judge rates every item and uses its largest label probability as confidence \\(q\\). If \\(q\\) meets the threshold, its verdict stands; otherwise the large model rejudges independently and replaces it. Most items cost only the small model, and you pay the large model's price and latency only on uncertain ones."
       }
     },
     {
@@ -129,8 +102,8 @@
         "en": "what-reference-free-means-and-why-confidence-fails"
       },
       "question": {
-        "zh-tw": "在 RewardBench 上，串接以 27% 的費用略勝 GPT-6；但在什麼樣的任務上，JEV 的信心幾乎失效（AUROC 約 0.498）？",
-        "en": "On RewardBench the cascade slightly beat GPT-6 at 27% of the cost. On what kind of task did JEV's confidence nearly fail (AUROC about 0.498)?"
+        "zh-tw": "在什麼樣的任務上，小判官的信心分數最可能失效，幾乎無法分辨判對與判錯？",
+        "en": "On what kind of task is a small judge's confidence most likely to fail, barely separating right verdicts from wrong ones?"
       },
       "options": {
         "zh-tw": [

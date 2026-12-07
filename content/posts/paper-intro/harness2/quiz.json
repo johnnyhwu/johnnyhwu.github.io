@@ -120,37 +120,6 @@
         "zh-tw": "老實承認無法歸因，比瞎猜因果更好；錯誤的因果會毒害之後所有任務。只有具備紮實行為對比證據時，才會提煉一條可遷移教訓，否則輸出 NO_ENTRY。",
         "en": "Admitting you can't attribute is better than guessing, since false causality poisons every later task. A transferable lesson is written only with solid behavioral evidence; otherwise the output is NO_ENTRY."
       }
-    },
-    {
-      "id": "skills-scripts-matter",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "42-最具工程價值的消融實驗",
-        "en": "42-ablations-skills--scripts-dominate-prompts"
-      },
-      "question": {
-        "zh-tw": "元件消融實驗中，拔除哪一類元件造成的傷害最重？",
-        "en": "In the component ablation, removing which kind of component hurt the most?"
-      },
-      "options": {
-        "zh-tw": [
-          "所有 Prompt 類元件",
-          "按需載入的 Skills（C6）",
-          "Guardrails",
-          "子代理編排"
-        ],
-        "en": [
-          "All prompt-type components",
-          "On-demand skills (C6)",
-          "Guardrails",
-          "Sub-agent orchestration"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "拔除 Skills 平均掉 5.3 分，拔除 Scripts 掉 3.7 分，拔除全部 Prompt 類元件只掉 1.5 分。這打破了「調 Agent 就是不斷加長 System Prompt」的迷思。",
-        "en": "Removing skills cost 5.3 points on average and scripts 3.7, while removing all prompt-type components cost only 1.5. That breaks the myth that tuning an agent means making the system prompt ever longer."
-      }
     }
   ]
 }

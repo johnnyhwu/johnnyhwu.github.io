@@ -47,13 +47,13 @@
         "zh-tw": [
           "直接比對 Task Description 與解法描述的 Embedding",
           "依照競賽年份排序，取最新的幾篇",
-          "讓 LLM 事先替每篇解法標上 11 種主類別及其子類別，檢索時也把輸入任務分類，再到對應標籤下找解法",
+          "讓 LLM 事先替每篇解法標上階層式的類別標籤，檢索時也把輸入任務分類，再到對應標籤下找解法",
           "只用解法標題做關鍵字搜尋"
         ],
         "en": [
           "Directly compare embeddings of the task description and the solution descriptions",
           "Sort competitions by year and take the most recent ones",
-          "Have an LLM tag each solution with one of 11 top-level categories and their subcategories in advance, then classify the input task the same way and search under the matching tags",
+          "Have an LLM tag each solution with hierarchical category labels in advance, then classify the input task the same way and search under matching tags",
           "Run keyword search over solution titles only"
         ]
       },
@@ -88,64 +88,6 @@
       "explanation": {
         "zh-tw": "錯誤。Search Policy 是一連串規則式的機率判斷，輸入整棵 Tree 的狀態、輸出（Node, Action），過程中沒有 LLM 介入。",
         "en": "False. The search policy is a chain of rule-based probabilistic checks that takes the tree state and outputs a (node, action) pair, with no LLM involved."
-      }
-    },
-    {
-      "id": "drafting-input",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "action-type",
-        "en": "action-types"
-      },
-      "question": {
-        "zh-tw": "三種 Action 中，哪一個會參考知識庫裡的頂會論文（Paper）？",
-        "en": "Which of the three actions draws on conference papers from the knowledge base?"
-      },
-      "options": {
-        "zh-tw": [
-          "Improving",
-          "Drafting",
-          "Debugging"
-        ],
-        "en": [
-          "Improving",
-          "Drafting",
-          "Debugging"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "Drafting 以任務描述加上相關 Paper 產生初始 Plan；Improving 參考的是 Kaggle Solution 加上一個 Valid Node；Debugging 只看 Buggy Node，不查知識庫。",
-        "en": "Drafting uses the task description plus relevant papers to produce an initial plan. Improving uses Kaggle solutions plus a valid node, and Debugging looks only at a buggy node without querying the knowledge base."
-      }
-    },
-    {
-      "id": "ablation-surprise",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "automind-實驗結果",
-        "en": "autominds-experimental-results"
-      },
-      "question": {
-        "zh-tw": "消融實驗中，拿掉哪一個元件對 AutoMind 的影響最大？",
-        "en": "In the ablation study, removing which component hurt AutoMind the most?"
-      },
-      "options": {
-        "zh-tw": [
-          "Self-Adaptive Coding Strategy，改為一次產生完整程式碼",
-          "Expert Knowledge Base",
-          "Self-Consistency 標籤機制"
-        ],
-        "en": [
-          "The self-adaptive coding strategy, falling back to one-pass code generation",
-          "The expert knowledge base",
-          "The self-consistency tagging step"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "作者原本以為知識庫是主要功臣，但拿掉後表現只下降一點；改成 One-Pass Generation 才是重創。依複雜度拆成 Sub-Step、逐步以執行回饋修正，才是關鍵。",
-        "en": "The author expected the knowledge base to be the star, but removing it only cost a little. Switching to one-pass generation hurt badly; splitting complex plans into sub-steps with execution feedback is what really matters."
       }
     }
   ]

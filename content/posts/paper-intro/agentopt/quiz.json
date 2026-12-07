@@ -40,22 +40,24 @@
         "en": "latency-preserving-cache"
       },
       "question": {
-        "zh-tw": "AgentOpt 的快取命中時，回報的延遲是多少？",
-        "en": "When AgentOpt's cache gets a hit, what latency does it report?"
+        "zh-tw": "AgentOpt 的快取命中時，刻意回報該請求第一次量到的真實延遲，而不是 0。這樣設計的目的是什麼？",
+        "en": "On a cache hit, AgentOpt deliberately reports the real latency measured the first time, not zero. What is the point of this design?"
       },
       "options": {
         "zh-tw": [
-          "該請求第一次發送時實際量到的延遲",
-          "0，因為沒有真的發出請求",
-          "所有組合的平均延遲"
+          "減少快取占用的記憶體空間",
+          "讓 API 供應商無法察覺請求被快取",
+          "既省下重複呼叫的費用，又不會扭曲各組合之間的延遲比較",
+          "讓延遲較高的組合在搜尋中被優先淘汰"
         ],
         "en": [
-          "The real latency measured the first time that request was sent",
-          "Zero, since no request was actually sent",
-          "The average latency across all combos"
+          "To reduce the cache's memory footprint",
+          "To hide from the API provider that requests are cached",
+          "To save on repeated calls without distorting latency comparisons between combos",
+          "To make high-latency combos get eliminated first"
         ]
       },
-      "answer": 0,
+      "answer": 2,
       "explanation": {
         "zh-tw": "一般快取會讓延遲變成 0，讓比較失真。AgentOpt 刻意保留第一次請求的真實延遲，既省下重複呼叫的費用，也讓各組合的延遲比較維持公平。",
         "en": "A normal cache would report zero latency and distort comparisons. AgentOpt keeps the original request's real latency, so it saves money on repeated calls while keeping latency comparisons fair."
@@ -100,8 +102,8 @@
         "en": "core-finding-1-the-opus-paradox-and-capability-misconceptions"
       },
       "question": {
-        "zh-tw": "在 HotpotQA 上，讓 Claude Opus 4.6 同時擔任規劃者與執行者，是準確率最高的組合。",
-        "en": "On HotpotQA, using Claude Opus 4.6 as both planner and executor gave the highest accuracy."
+        "zh-tw": "在多步驟 Agent 中，把能力最強的模型同時放在規劃者與執行者的位置，通常就能得到最準確的組合。",
+        "en": "In a multi-step agent, putting the strongest model in both the planner and executor roles usually gives the most accurate combination."
       },
       "options": {
         "zh-tw": [
@@ -115,8 +117,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。最強組合是 Ministral 3 8B 當規劃者、Opus 4.6 負責整合，準確率 74.27%，比強強聯手的 31.71% 高出一倍以上。Opus 當規劃者容易自負地跳過必要的搜尋步驟。",
-        "en": "False. The best combo was Ministral 3 8B as planner with Opus 4.6 for the final answer, at 74.27%, more than double the 31.71% of Opus on both roles. As a planner, Opus tends to skip necessary search calls."
+        "zh-tw": "錯誤。角色之間會互相影響，單一模型的排行榜無法預測整條流程。實驗中最強模型當規劃者時，反而容易自信地跳過必要的搜尋或工具呼叫；讓較弱、較「守規矩」的模型負責規劃、強模型負責最後整合，準確率反而高得多。模型配置必須以整條 Agent 流程實測來選。",
+        "en": "False. Roles interact, so a single-model leaderboard can't predict the whole pipeline. In the experiments, the strongest model as planner tended to confidently skip necessary search or tool calls; a weaker, more diligent planner paired with a strong model for the final answer did far better. Model assignments have to be chosen by measuring the full agent pipeline."
       }
     },
     {
@@ -127,8 +129,8 @@
         "en": "algorithm-matchup-why-arm-elimination-wins"
       },
       "question": {
-        "zh-tw": "在 MathQA 上，Arm Elimination 明顯勝過貝葉斯優化（BO）。文中給出的主要原因是？",
-        "en": "On MathQA, Arm Elimination clearly beat Bayesian optimization (BO). What is the main reason given?"
+        "zh-tw": "在搜尋 Agent 的模型組合時，Arm Elimination 常常勝過貝葉斯優化（BO）。主要原因是？",
+        "en": "When searching over model combinations for an agent, Arm Elimination often beats Bayesian optimization (BO). What is the main reason?"
       },
       "options": {
         "zh-tw": [

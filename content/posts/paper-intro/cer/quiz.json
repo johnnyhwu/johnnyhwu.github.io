@@ -129,27 +129,27 @@
         "en": "core-hypothesis-verification-process-matters-more-than-outcome"
       },
       "question": {
-        "zh-tw": "消融實驗中，只計算最後一個答案自信度的 CER-LAST 表現如何？這說明了什麼？",
-        "en": "In the ablation, how did CER-LAST, which scores only the final answer's confidence, perform, and what does that show?"
+        "zh-tw": "為什麼 CER 不只看最後答案的自信度，還要把中間步驟的自信度一起納入？",
+        "en": "Why does CER factor in the confidence of intermediate steps instead of looking only at the final answer's confidence?"
       },
       "options": {
         "zh-tw": [
-          "和 CER 一樣好，說明中間步驟沒有額外資訊",
-          "只在 QA 任務上勝過 CER",
-          "在所有情況下都明顯不如 CER，說明模型可能在最後過度自信，但猶豫早已出現在中間步驟",
-          "比 Self-Consistency 還差"
+          "中間步驟的 Token 比較多，統計上比較穩定",
+          "模型常在最後一步過度自信，真正的猶豫往往早已出現在中間步驟",
+          "最後答案的 Logits 在推論時通常拿不到",
+          "納入中間步驟就能完全取代多次採樣"
         ],
         "en": [
-          "As good as CER, showing intermediate steps add nothing",
-          "Better than CER only on QA tasks",
-          "Clearly worse than CER in every case, showing a model can be overconfident at the end while its hesitation already showed in the middle",
-          "Worse than Self-Consistency"
+          "Intermediate steps have more tokens, so they are statistically more stable",
+          "Models are often overconfident at the final step, while real hesitation shows up earlier in the intermediate steps",
+          "The final answer's logits are usually unavailable at inference",
+          "Including intermediate steps fully replaces sampling multiple paths"
         ]
       },
-      "answer": 2,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "CER 在所有情況下都勝過 CER-LAST。只看終點會被模型最後的過度自信騙過，全程檢查中間步驟才能抓出隱藏的錯誤。",
-        "en": "CER beat CER-LAST everywhere. Looking only at the end lets a model's final overconfidence fool you; checking every intermediate step is what catches the hidden errors."
+        "zh-tw": "只看最後答案的變體在消融實驗中明顯較差。模型在收尾時常常很篤定，但若中間某步的關鍵數值或實體機率偏低，代表這條路徑其實不可靠。把各步驟自信度加權聚合，才能分辨「一路穩健」和「最後硬湊」的答案；它也不會取代多條路徑的採樣，而是替每條路徑加權。",
+        "en": "A last-answer-only variant was clearly worse in the ablations. Models often sound certain at the end, but a low-probability key value or entity in a middle step signals an unreliable path. Weighting step confidences tells a steady path apart from one that forced its ending. It doesn't replace sampling multiple paths; it weights each of them."
       }
     }
   ]

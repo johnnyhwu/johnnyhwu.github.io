@@ -91,37 +91,6 @@
       }
     },
     {
-      "id": "layernorm-simp",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "實驗結果",
-        "en": "experimental-results"
-      },
-      "question": {
-        "zh-tw": "實驗中的「LayerNorm-simp.」設定和「LayerNorm」設定差在哪？",
-        "en": "How does the 'LayerNorm-simp.' setting differ from the 'LayerNorm' setting in the experiments?"
-      },
-      "options": {
-        "zh-tw": [
-          "LayerNorm-simp. 額外微調了 LoRA",
-          "LayerNorm-simp. 使用較小的模型",
-          "LayerNorm-simp. 只微調 LayerNorm，不再一起微調 Connector、Word Embedding 與 Output Head",
-          "兩者完全相同"
-        ],
-        "en": [
-          "LayerNorm-simp. also tunes LoRA",
-          "LayerNorm-simp. uses a smaller model",
-          "LayerNorm-simp. tunes only LayerNorm, without also tuning the connector, word embeddings, and output head",
-          "They're identical"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "即使只調 LayerNorm，在部分 Benchmark 上仍與 Full Fine-Tuning 一樣好甚至更好，GPU 記憶體用量也小很多。",
-        "en": "Even tuning LayerNorm alone matched or beat full fine-tuning on some benchmarks, with far lower GPU memory use."
-      }
-    },
-    {
       "id": "layer-similarity",
       "type": "mc",
       "sectionAnchor": {

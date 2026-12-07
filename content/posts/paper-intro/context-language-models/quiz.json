@@ -129,27 +129,27 @@
         "en": "edgebench-10-the-budget-decides-the-size-of-the-edge"
       },
       "question": {
-        "zh-tw": "在 EdgeBench-10 上，把 context 預算從 32K 放寬到 128K 後，CLM 相對 Summary 的優勢有什麼變化？",
-        "en": "On EdgeBench-10, what happened to CLM's advantage over Summary when the context budget went from 32K to 128K?"
+        "zh-tw": "當 context 預算從很緊放寬到很充裕時，CLM 這類主動改寫 context 的方法，相對於摘要式方法的優勢通常會怎麼變化？",
+        "en": "As the context budget goes from tight to generous, how does the advantage of a method like CLM, which actively edits its context, over summarization usually change?"
       },
       "options": {
         "zh-tw": [
-          "準確率優勢消失（47.3 對 47.8），只剩算力節省",
-          "準確率優勢擴大到 10 點以上",
-          "CLM 的成本變得比 Summary 高",
-          "兩者都無法完成任務"
+          "準確率優勢縮小甚至打平，主要剩下算力上的節省",
+          "準確率優勢隨預算放大而持續擴大",
+          "CLM 的算力成本會反過來高於摘要式方法",
+          "兩種方法都會因為 context 太長而無法完成任務"
         ],
         "en": [
-          "The accuracy edge vanished (47.3 vs 47.8), leaving only compute savings",
-          "The accuracy edge grew to over 10 points",
-          "CLM became more expensive than Summary",
-          "Neither could finish the tasks"
+          "The accuracy edge shrinks or vanishes, leaving mainly compute savings",
+          "The accuracy edge keeps growing with the budget",
+          "CLM ends up costing more compute than summarization",
+          "Both fail because the context gets too long"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "32K 時 CLM 以約 4 成算力多拿 2.3 點；128K 時準確率打平，只省下約 36% 算力。CLM 的優勢在預算緊、context 壓力大時最明顯，比摘要寫的「全面領先」窄得多。",
-        "en": "At 32K, CLM gained 2.3 points using about 40% of the compute; at 128K, accuracy tied and only about 36% compute was saved. CLM shines under tight budgets and heavy context pressure, a much narrower claim than the abstract's across-the-board lead."
+        "zh-tw": "預算緊、context 壓力大時，精準地刪改 context 最能拉開差距；預算寬鬆時，摘要也很少被迫丟掉關鍵資訊，兩者準確率接近，CLM 主要贏在重用 prefix cache 省下的算力。所以評估這類方法時，要看它在什麼預算下取得優勢，而不是只看「全面領先」的說法。",
+        "en": "Under a tight budget and heavy context pressure, precise edits make the biggest difference. With a generous budget, summaries rarely have to drop key facts, so accuracy converges and CLM mainly wins on compute saved through prefix-cache reuse. When judging such methods, check under which budget the advantage holds instead of trusting an across-the-board claim."
       }
     }
   ]

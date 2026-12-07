@@ -67,8 +67,8 @@
         "en": "intent-clustering-via-nli"
       },
       "question": {
-        "zh-tw": "INTENT-SIM 把 10 個模擬回答分群時，為什麼選用 NLI 而不是 Sentence Embedding 的 Cosine Similarity？",
-        "en": "When clustering the 10 simulated answers, why does INTENT-SIM use NLI instead of cosine similarity on sentence embeddings?"
+        "zh-tw": "INTENT-SIM 把少量模擬回答分群時，為什麼選用 NLI 而不是 Sentence Embedding 的 Cosine Similarity？",
+        "en": "When clustering a small set of simulated answers, why does INTENT-SIM use NLI instead of cosine similarity on sentence embeddings?"
       },
       "options": {
         "zh-tw": [
@@ -105,13 +105,13 @@
         "zh-tw": [
           "Entropy 很低，回答高度集中",
           "模擬回答全部相同",
-          "意圖分布的 Entropy 很高，回答很發散（例如一下象鼻、一下後車廂）",
+          "意圖分布的 Entropy 很高，模擬回答分散在好幾種不同的解讀",
           "NLI 模型判斷全部矛盾就直接回答"
         ],
         "en": [
           "Low entropy, with answers tightly concentrated",
           "All simulated answers are identical",
-          "High entropy over intents, with scattered answers (an elephant's nose one moment, a car trunk the next)",
+          "High entropy over intents, with simulated answers spread across several different readings",
           "If NLI says they all contradict, answer directly"
         ]
       },

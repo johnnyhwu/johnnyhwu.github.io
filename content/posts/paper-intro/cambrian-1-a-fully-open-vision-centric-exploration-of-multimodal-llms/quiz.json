@@ -71,8 +71,8 @@
         "en": "analysis-3-vlm-training-methods--one-stage-vs-two-stage"
       },
       "question": {
-        "zh-tw": "Figure 5 顯示，跳過 Pre-Training 直接 Fine-Tune（0M）的表現和兩階段訓練差不多，所以先 Pre-Train Connector 沒有必要。",
-        "en": "Figure 5 shows that skipping pre-training and fine-tuning directly (0M) performs about as well as two-stage training, so pre-training the connector is unnecessary."
+        "zh-tw": "既然直接 Fine-Tune 時 Connector 也會一起被訓練，先單獨 Pre-Train Connector 這一步其實沒有必要。",
+        "en": "Since the connector gets trained during direct fine-tuning anyway, a separate connector pre-training stage is unnecessary."
       },
       "options": {
         "zh-tw": [
@@ -86,8 +86,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。0M 在各類 Visual Encoder 與 Benchmark 上都相對較差。先 Pre-Train Connector 有幫助，Adapter Data 越多越好，Pre-Training 時把 Visual Encoder 一起解凍訓練還能再進一步提升。",
-        "en": "False. The 0M setting is weaker across encoders and benchmarks. Pre-training the connector helps, more adapter data helps further, and unfreezing the visual encoder during pre-training adds another boost."
+        "zh-tw": "錯誤。跳過 Pre-Training 直接 Fine-Tune，在各種 Visual Encoder 與 Benchmark 上都相對較差。先讓 Connector 學會把視覺特徵對齊到語言空間很有幫助，Adapter Data 越多越好，Pre-Training 時把 Visual Encoder 一起解凍還能再提升。",
+        "en": "False. Skipping pre-training and fine-tuning directly is weaker across encoders and benchmarks. Letting the connector first learn to align visual features with the language space helps, more adapter data helps further, and unfreezing the visual encoder during pre-training adds another boost."
       }
     },
     {
@@ -98,8 +98,8 @@
         "en": "analysis-5-new-connector-design-in-vlm--spatial-vision-aggregator-sva"
       },
       "question": {
-        "zh-tw": "Spatial Vision Aggregator（SVA）和分析 4 中「內插成 576 個 Token 再 Concatenate」的做法相比，有哪些設計上的差異？",
-        "en": "Compared with Analysis 4's approach of interpolating every encoder to 576 tokens and concatenating, what does the Spatial Vision Aggregator (SVA) do differently?"
+        "zh-tw": "相較於把多個 Visual Encoder 的特徵內插成相同 Token 數後直接串接，Spatial Vision Aggregator（SVA）在設計上的關鍵差異是？",
+        "en": "Compared with interpolating several visual encoders to the same token count and concatenating them, what is the key design difference of the Spatial Vision Aggregator (SVA)?"
       },
       "options": {
         "zh-tw": [
@@ -136,13 +136,13 @@
         "zh-tw": [
           "把簡短答案的樣本全部刪除",
           "推論時強制設定最少輸出長度",
-          "依照答案長度替各資料集加上對應的 System Prompt，例如「Answer the question using a single word or phrase.」，讓模型學會依指示調整輸出",
+          "替不同資料集加上描述預期回答長度的 System Prompt，讓模型學會「簡短」是被指示的行為",
           "改用 RLHF 重新訓練"
         ],
         "en": [
           "Delete every short-answer sample",
           "Force a minimum output length at inference",
-          "Add a matching system prompt to each dataset based on answer length, such as 'Answer the question using a single word or phrase.', so the model learns to follow it",
+          "Add system prompts describing the expected answer length to each dataset, so the model learns brevity is an instructed behavior",
           "Retrain with RLHF"
         ]
       },

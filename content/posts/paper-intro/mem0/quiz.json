@@ -9,8 +9,8 @@
         "en": "the-problem-mem0-aims-to-solve"
       },
       "question": {
-        "zh-tw": "作者認為就算 Context Window 越來越長，也解決不了長期記憶問題。下列哪一項「不是」文中列出的理由？",
-        "en": "The authors argue that ever-longer context windows still don't solve long-term memory. Which of these is NOT one of the reasons the post lists?"
+        "zh-tw": "為什麼就算 Context Window 越來越長，也解決不了長期記憶問題？下列哪一項「不是」合理的理由？",
+        "en": "Why don't ever-longer context windows solve long-term memory? Which of these is NOT a valid reason?"
       },
       "options": {
         "zh-tw": [
@@ -133,8 +133,8 @@
         "en": "experimental-results"
       },
       "question": {
-        "zh-tw": "Mem0\\(^{g}\\) 加入 Graph 結構後，在 LOCOMO 的所有問題類型上都勝過 Mem0。",
-        "en": "After adding a graph structure, Mem0\\(^{g}\\) beats Mem0 on every LOCOMO question type."
+        "zh-tw": "替記憶系統加上 Graph 結構，就能在所有類型的問題上都勝過純向量式的記憶。",
+        "en": "Adding a graph structure to a memory system makes it beat purely vector-based memory on every question type."
       },
       "options": {
         "zh-tw": [
@@ -148,8 +148,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。Mem0\\(^{g}\\) 的設計更複雜，卻只在 Open-domain 與 Temporal 兩類勝過 Mem0，作者也沒有深入分析原因。更複雜的記憶結構不保證全面更好。",
-        "en": "False. Despite its more complex design, Mem0\\(^{g}\\) only beats Mem0 on open-domain and temporal questions, and the authors don't analyze why. A richer memory structure is not automatically better across the board."
+        "zh-tw": "錯誤。Mem0\\(^{g}\\) 的設計更複雜，卻只在部分問題類型（例如時間推理、開放領域）勝過 Mem0，作者也沒有深入分析原因。更複雜的記憶結構會帶來額外的建構成本與延遲，不保證全面更好，該依任務需求取捨。",
+        "en": "False. Despite a more complex design, Mem0\\(^{g}\\) beats Mem0 only on some question types (such as temporal and open-domain), and the authors don't analyze why. A richer memory structure adds build cost and latency and isn't automatically better across the board; choose it based on the task."
       }
     }
   ]
