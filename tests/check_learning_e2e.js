@@ -9,8 +9,11 @@
  *   - scrolling to the end of a post never marks it done
  *   - a wrong answer shows the soft amber "review" state (never a red cross), and
  *     "Back to the section" scrolls to the anchored heading and glows it for ~2s
- *   - a perfect score plays confetti (skipped under prefers-reduced-motion), auto-marks
- *     the post done (both buttons, with the Quiz Aced star), and offers share + next post
+ *   - a perfect score plays one of 4 celebrations (confetti / sparkle / bubbles / shimmer, never the same
+ *     twice in a row, skipped under prefers-reduced-motion), auto-marks the post done (both buttons, with
+ *     the Quiz Aced star), and shows the result card: eyebrow + done badge, share links, and a next-post
+ *     preview whose cover comes from the next post
+ *   - the article ending: >= 1080px leaves heart / views to the sticky sidebar, < 1080px shows them in the footer
  *   - Mark as Done toggles by hand, and /roadmap/ reflects progress (counts, nodes, CTA)
  *   - anonymous events go to POST /event (intercepted here; nothing reaches production)
  *   - v2 sign-in: with the API unreachable the sign-in UI hides itself and the roadmap CTA only shows a
@@ -233,6 +236,31 @@ async function mainScenario(browser, base, lang, width, theme) {
   const nextHref = await page.locator('[data-quiz-next-link]').getAttribute('href');
   expect(await page.locator('[data-quiz-next]').isVisible() && nextHref && !nextHref.includes('/mem0/'), tag, `next-post recommendation missing or points to itself (${nextHref})`);
   expect(await overflow(page) <= 1, tag, 'horizontal overflow on the graded quiz');
+  const fx = await page.evaluate(() => document.documentElement.getAttribute('data-dso-celebration'));
+  expect(['confetti', 'sparkle', 'bubbles', 'shimmer'].includes(fx), tag, `perfect score should pick one of the 4 celebrations (got ${fx})`);
+  const card = await page.evaluate(() => {
+    const q = (sel) => document.querySelector(sel);
+    return {
+      title: (q('[data-quiz-next-title]') || {}).textContent || '',
+      eyebrow: !!q('[data-quiz-eyebrow]') && !q('[data-quiz-eyebrow]').hidden,
+      badge: !!q('[data-quiz-done-badge]') && !q('[data-quiz-done-badge]').hidden,
+      thumb: !!q('[data-quiz-next-thumb] img'),
+    };
+  });
+  expect(card.title.length > 0 && card.eyebrow && card.badge, tag, `perfect card should show eyebrow, done badge and next-post title (${JSON.stringify(card)})`);
+  expect(card.thumb, tag, 'next-post preview should show the sibling post cover');
+  const thumbSrc = await page.locator('[data-quiz-next-thumb] img').getAttribute('src').catch(() => '');
+  expect(!thumbSrc || !thumbSrc.includes('/mem0/'), tag, `next-post thumbnail must come from the next post, not this one (${thumbSrc})`);
+
+  // Ending: desktop leaves heart / views to the sticky sidebar; mobile shows them in the footer like row.
+  const likeRowVisible = await page.locator('.reaction-bar .reaction-like').isVisible();
+  expect(likeRowVisible === (width < 1080), tag, `footer like row (heart + views) visibility should be ${width < 1080} (was ${likeRowVisible})`);
+  expect(await page.locator('.reaction-bar .reaction-share').isVisible(), tag, 'footer share row should always show');
+  const rm = await page.evaluate(() => {
+    const a = document.querySelector('.done-checkpoint .done-roadmap-link');
+    return a ? { href: a.getAttribute('href'), nested: !!a.closest('button') } : null;
+  });
+  expect(rm && /\/roadmap\/$/.test(rm.href) && (lang === 'en') === rm.href.startsWith('/en/') && !rm.nested, tag, `checkpoint "View roadmap" link missing, nested in the button, or wrong language (${JSON.stringify(rm)})`);
 
   // 4. Manual toggle off and on again, from the end-of-article bar.
   const bar = page.locator('.done-btn-bar');
@@ -734,6 +762,31 @@ async function chatScenario(browser, base, lang, width, theme) {
   console.log(`ok   ${tag}`);
 }
 
+/* The four celebrations: each draws, cleans its canvas up, and two in a row are never the same. */
+async function celebrationScenario(browser, base) {
+  const tag = 'zh-tw 1440px light celebrations';
+  const { context, page, errors } = await newScenario(browser, base, { width: 1440, theme: 'light' });
+  await page.goto(`${base}/${MAIN_POST}/`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  const names = ['confetti', 'sparkle', 'bubbles', 'shimmer'];
+  for (const n of names) {
+    const got = await page.evaluate((x) => window.DSOCelebrate(x), n);
+    expect(got === n && (await page.locator(`canvas.dso-confetti[data-effect="${n}"]`).count()) === 1, tag, `forced celebration ${n} did not start`);
+    await page.waitForTimeout(2300);
+    expect((await page.locator('canvas.dso-confetti').count()) === 0, tag, `${n} canvas should be removed after ~2s`);
+  }
+  const picks = [];
+  for (let i = 0; i < 12; i++) picks.push(await page.evaluate(() => window.DSOCelebrate()));
+  expect(picks.every((p) => names.includes(p)), tag, `random picks outside the 4 effects (${picks.join(',')})`);
+  expect(picks.every((p, i) => i === 0 || p !== picks[i - 1]), tag, `the same celebration played twice in a row (${picks.join(',')})`);
+  await page.waitForTimeout(2300);
+  expect((await page.locator('canvas.dso-confetti').count()) === 0, tag, 'canvases left behind after random picks');
+  expect(await overflow(page) <= 1, tag, 'horizontal overflow during celebrations');
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
 async function reducedMotionScenario(browser, base) {
   const tag = 'zh-tw 1440px light reduced-motion';
   const { context, page, errors } = await newScenario(browser, base, { width: 1440, theme: 'light', reducedMotion: true });
@@ -803,6 +856,7 @@ async function otherPostsScenario(browser, base) {
     for (const [lang, width, theme] of [['zh-tw', 1440, 'light'], ['en', 1440, 'dark'], ['zh-tw', 390, 'dark'], ['en', 390, 'light']]) {
       await chatScenario(browser, base, lang, width, theme);
     }
+    await celebrationScenario(browser, base);
     await reducedMotionScenario(browser, base);
     await otherPostsScenario(browser, base);
   } catch (e) {
