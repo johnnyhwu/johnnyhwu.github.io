@@ -29,7 +29,7 @@ other = "輸入關鍵字立即搜尋全站文章"
 other = "找不到相符的文章"
 
 [likePrompt]
-other = "喜歡這篇文章嗎？點幾下愛心鼓勵我吧！"
+other = "喜歡這篇嗎？點愛心鼓勵我吧！"
 
 [hitsLabel]
 other = "瀏覽"
@@ -424,3 +424,25 @@ other = "送出"
 
 [chatDisclaimer]
 other = "AI 可能出錯，請以原文為準；對話內容不會被保存。"
+
+# --- Article ending & quiz celebration (UI polish) ---
+[doneSubDone]
+other = "已記錄在你的學習地圖，隨時可以再點一下取消"
+
+[endShareTitle]
+other = "覺得有幫助？分享給正在學 AI 的朋友"
+
+[quizAcedEyebrow]
+other = "Quiz 全對"
+
+[quizShareSub]
+other = "一鍵分享你的戰績，邀朋友一起挑戰"
+
+[quizNextCta]
+other = "繼續讀下一篇"
+
+[quizNextHasQuiz]
+other = "含測驗"
+
+[doneRoadmapLink]
+other = "前往學習地圖"
