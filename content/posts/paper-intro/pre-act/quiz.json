@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "react-limit",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "pre-act-想解決的問題",
+        "en": "the-problem-pre-act-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "Pre-Act 認為 ReAct 在長期規劃任務上表現不好，原因是什麼？",
+        "en": "Why does Pre-Act say ReAct struggles on long-horizon planning tasks?"
+      },
+      "options": {
+        "zh-tw": [
+          "ReAct 不能呼叫外部工具",
+          "ReAct 每次 Thinking 只針對下一個 Action，沒有考慮之後一連串的 Action",
+          "ReAct 一定要 Fine-tune 才能使用",
+          "ReAct 的 Observation 不會放回 Context"
+        ],
+        "en": [
+          "ReAct can't call external tools",
+          "Each ReAct thought only targets the next action, not the sequence of actions after it",
+          "ReAct only works after fine-tuning",
+          "ReAct never puts observations back into the context"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "ReAct 的推理是 Single-Step 的，只想著馬上要做的那一步，所以遇到需要長期規劃的任務就容易失準。",
+        "en": "ReAct reasons one step at a time, thinking only about the immediate action, which breaks down on tasks that need long-term planning."
+      }
+    },
+    {
+      "id": "plan-contents",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "pre-act-提出的解決方法",
+        "en": "pre-acts-proposed-solution"
+      },
+      "question": {
+        "zh-tw": "Pre-Act 每次 Thinking 產生的 Plan 包含哪些內容？",
+        "en": "What does each Pre-Act thought's plan contain?"
+      },
+      "options": {
+        "zh-tw": [
+          "只有下一個要呼叫的工具名稱",
+          "只有最終答案",
+          "過去已完成步驟的摘要，加上接下來要執行的多個步驟（最後一步是 Final Answer）",
+          "所有可用工具的完整清單"
+        ],
+        "en": [
+          "Only the name of the next tool to call",
+          "Only the final answer",
+          "A summary of steps already done plus the upcoming steps, ending with Final Answer",
+          "A full list of every available tool"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "每次 Thinking 都會整理已經完成了什麼，並根據最新的 Observation 修改接下來的步驟，最後一步是用 Final Answer 工具輸出答案。",
+        "en": "Each thought recaps what's been done and revises the remaining steps based on the latest observation, with the last step calling the Final Answer tool."
+      }
+    },
+    {
+      "id": "single-vs-multi-agent",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "pre-act-提出的解決方法",
+        "en": "pre-acts-proposed-solution"
+      },
+      "question": {
+        "zh-tw": "Pre-Act 和 Plan-and-Act 一樣，採用 Planner 與 Executor 分開的多代理架構。",
+        "en": "Like Plan-and-Act, Pre-Act uses a multi-agent setup with separate Planner and Executor."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。兩者都用「產生 Plan、修改 Plan」的概念，但 Plan-and-Act 是 Planner × Executor 的多代理架構，Pre-Act 則是單一 Agent。",
+        "en": "False. Both generate and revise plans, but Plan-and-Act splits Planner and Executor across agents, while Pre-Act does it all in a single agent."
+      }
+    },
+    {
+      "id": "results",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "pre-act-實驗結果",
+        "en": "pre-act-experimental-results"
+      },
+      "question": {
+        "zh-tw": "Pre-Act 的主要實驗（Table 2）呈現了什麼結果？",
+        "en": "What does Pre-Act's main experiment (Table 2) show?"
+      },
+      "options": {
+        "zh-tw": [
+          "只改 System Prompt 就已經明顯勝過 ReAct，再針對 Pre-Act 風格 Fine-tune 會更好",
+          "只改 System Prompt 沒有效果，一定要 Fine-tune",
+          "Fine-tune 後反而比只改 Prompt 差",
+          "Pre-Act 只在 70B 模型上有效"
+        ],
+        "en": [
+          "Changing only the system prompt already beats ReAct clearly, and fine-tuning on Pre-Act-style reasoning does even better",
+          "Prompt changes alone do nothing; fine-tuning is required",
+          "Fine-tuning does worse than prompting alone",
+          "Pre-Act only works on the 70B model"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Vanilla 模型只靠 Pre-Act 的 System Prompt 就勝過 ReAct 許多；針對 Llama-3.1-8B／70B 做 Pre-Act 風格的 Fine-tune 又更上一層。不過文章也提醒，Baseline 只有 ReAct、Benchmark 也只有一個。",
+        "en": "Vanilla models with only the Pre-Act system prompt beat ReAct by a wide margin, and fine-tuning Llama-3.1-8B/70B on that style helps further. The post notes, though, that ReAct is the only baseline and there's just one public benchmark."
+      }
+    }
+  ]
+}

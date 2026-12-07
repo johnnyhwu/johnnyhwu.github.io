@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "npo-vs-opro",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "與-opro-的差異",
+        "en": "the-difference-from-opro"
+      },
+      "question": {
+        "zh-tw": "NPO 和 OPRO 同樣把 LLM 當成迭代式的 Prompt 優化器，兩者最主要的差別是什麼？",
+        "en": "NPO and OPRO both use an LLM as an iterative prompt optimizer. What is the main difference?"
+      },
+      "options": {
+        "zh-tw": [
+          "NPO 會同時維護一整池候選 Prompt",
+          "NPO 給 Teacher 看完整的執行過程與逐題分數，OPRO 只給 Prompt 加上一個純量分數",
+          "NPO 會直接更新 Student Model 的 LoRA 權重",
+          "NPO 改用貝氏優化挑選下一個 Prompt"
+        ],
+        "en": [
+          "NPO maintains a whole pool of candidate prompts",
+          "NPO shows the teacher full rollout traces and per-item rewards, while OPRO only shows prompts with a scalar score",
+          "NPO updates the student model's LoRA weights directly",
+          "NPO uses Bayesian optimization to pick the next prompt"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "NPO 對 OPRO 的技術跨度不大，主要就是把回饋從「一個數字」升級成「完整的執行紀錄＋逐題分數」。維護候選池是 GEPA 的做法。",
+        "en": "NPO is a small step beyond OPRO: it upgrades the feedback from a single number to full traces plus per-item rewards. Keeping a candidate pool is what GEPA does."
+      }
+    },
+    {
+      "id": "minibatch-confound",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "執行效率teacher-夠強npo-才有優勢",
+        "en": "rollout-efficiency-npo-only-has-an-edge-when-the-teacher-is-strong"
+      },
+      "question": {
+        "zh-tw": "文章認為「NPO 用更少 Rollout 打贏 GEPA」這個結論無法確定歸因，主要原因是？",
+        "en": "Why does the post say the claim that NPO beats GEPA with fewer rollouts can't be cleanly attributed?"
+      },
+      "options": {
+        "zh-tw": [
+          "兩者的總 Rollout 預算差了十倍",
+          "NPO 用的 Teacher 比 GEPA 弱",
+          "NPO 的 Reflection Minibatch 是 40 到 50，GEPA 只有 3，兩個變因混在一起沒有拆開",
+          "GEPA 沒有使用配對隨機種子"
+        ],
+        "en": [
+          "Their total rollout budgets differ by a factor of ten",
+          "NPO used a weaker teacher than GEPA",
+          "NPO's reflection minibatch was 40 to 50 while GEPA's was 3, so two factors are tangled together",
+          "GEPA didn't use paired random seeds"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "總預算其實相近，但 NPO 每次修訂看到的回饋量遠多於 GEPA。論文沒有把 GEPA 的 Minibatch 也調到 50 重跑，所以分不出是「架構簡單」還是「回饋給得多」在起作用。",
+        "en": "Total budgets were similar, but NPO saw far more feedback per revision. Without rerunning GEPA at a minibatch of 50, you can't tell whether the simpler design or the richer feedback made the difference."
+      }
+    },
+    {
+      "id": "paired-seeds",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "配對隨機種子shared-pseudorandomness",
+        "en": "paired-random-seeds-shared-pseudorandomness"
+      },
+      "question": {
+        "zh-tw": "論文的配對隨機種子，是讓 NPO、GEPA、GRPO 的第 135 次 Rollout 從完全相同的 Minesweeper 盤面開始。",
+        "en": "The paper's paired seeds mean that NPO, GEPA and GRPO each start their 135th rollout from the exact same Minesweeper board."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。三種方法共用同一組種子序列，同一次 Rollout 的地雷位置與已知數字完全一樣，差異只來自各自的 Prompt 或 Policy。這和統計上的配對設計是同一個邏輯。",
+        "en": "True. All three methods share one seed sequence, so the same rollout index sees the same mines and clues; only the prompt or policy differs. It's the same logic as a paired statistical design."
+      }
+    },
+    {
+      "id": "local-vs-global",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "local-vs-global兩種機率算法的取捨",
+        "en": "local-vs-global-the-trade-off-between-two-probability-algorithms"
+      },
+      "question": {
+        "zh-tw": "關於 Constrained Decoding 的 Local 與 Global 兩種機率算法，下列敘述何者正確？",
+        "en": "Which statement about the local and global probability schemes for constrained decoding is correct?"
+      },
+      "options": {
+        "zh-tw": [
+          "只有 Global 能保證輸出是合法動作",
+          "Local 在數學上等價於拒絕採樣得到的條件機率",
+          "Global 運算量較低，因為只要一次自迴歸生成",
+          "Local 會把只有唯一選項的節點機率鎖定為 1，讓格式 Token 不影響結果"
+        ],
+        "en": [
+          "Only the global scheme guarantees a legal action",
+          "The local scheme is mathematically equivalent to the conditional distribution from rejection sampling",
+          "The global scheme is cheaper because it needs only one autoregressive pass",
+          "The local scheme locks single-choice nodes to probability 1, so formatting tokens don't sway the result"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "兩者都 100% 保證合法。Local 逐節點遮蔽再正規化，只剩真正的分岔點決定機率，運算便宜；Global 要對每個候選跑 Teacher Forcing，代價高，但等價於拒絕採樣的真實條件分布。",
+        "en": "Both always produce legal actions. Local masks and renormalizes at each node, so only real branch points matter, and it's cheap. Global needs teacher forcing per candidate, which is costly, but it matches the true rejection-sampling distribution."
+      }
+    },
+    {
+      "id": "grpo-result",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "與-grpo-的比較沒有全面贏家",
+        "en": "comparison-with-grpo-no-overall-winner"
+      },
+      "question": {
+        "zh-tw": "在 22 個 TextArena 遊戲中比較 NPO、GEPA、GRPO，結果是？",
+        "en": "Across 22 TextArena games, how did NPO, GEPA and GRPO compare?"
+      },
+      "options": {
+        "zh-tw": [
+          "沒有全面贏家；以 2048 為例，GRPO 的提升遠大於兩種 Prompt 優化方法",
+          "NPO 在所有遊戲中都系統性勝出",
+          "GEPA 系統性優於 GRPO，與過去文獻一致",
+          "三種方法在所有遊戲上表現都一樣"
+        ],
+        "en": [
+          "No overall winner; in 2048, GRPO's gain dwarfed both prompt-optimization methods",
+          "NPO won systematically in every game",
+          "GEPA systematically beat GRPO, matching earlier literature",
+          "All three performed the same in every game"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "NPO 與 GEPA 大致相當，GRPO 在部分任務明顯更強（2048：GRPO +6.9、GEPA +0.90、NPO +0.22）。這推翻了「GEPA 系統性優於 RL」的印象，文章認為這是本篇較有價值的發現。",
+        "en": "NPO and GEPA were roughly even, while GRPO was clearly stronger on some tasks (2048: GRPO +6.9, GEPA +0.90, NPO +0.22). That contradicts the idea that GEPA systematically beats RL, which the post sees as the paper's more valuable finding."
+      }
+    }
+  ]
+}

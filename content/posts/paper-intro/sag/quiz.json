@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "latent-hyperedge",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "什麼是潛在超邊",
+        "en": "what-is-a-latent-hyperedge"
+      },
+      "question": {
+        "zh-tw": "SAG 所說的「潛在超邊」實際上是什麼？",
+        "en": "What is SAG's \"latent hyperedge\" in practice?"
+      },
+      "options": {
+        "zh-tw": [
+          "線下用 PageRank 算好的全域知識圖譜",
+          "SQL 裡「事件 ↔ 實體集合」的多對多資料表，只在查詢時用 JOIN 具現化成局部超圖",
+          "每個實體的 Embedding 向量",
+          "LLM 在推論時臨時生成的三元組"
+        ],
+        "en": [
+          "A global knowledge graph precomputed offline with PageRank",
+          "The event-to-entity many-to-many table in SQL, materialized into a local hypergraph only at query time via JOIN",
+          "Each entity's embedding vector",
+          "Triples the LLM generates on the fly during inference"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "線下不畫任何顯性圖譜，超邊只是潛伏在資料表裡；使用者發問、系統下 SQL JOIN 的瞬間才在記憶體裡把共用實體的事件串起來，查完就釋放。",
+        "en": "No explicit graph is built offline; the hyperedges sit in a table. Only when a query runs a SQL JOIN are events sharing entities linked in memory, and then the structure is discarded."
+      }
+    },
+    {
+      "id": "no-alignment",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "刻意不做實體對齊",
+        "en": "deliberately-skipping-entity-alignment"
+      },
+      "question": {
+        "zh-tw": "SAG 在線下階段會做完整的全域實體對齊與消歧，確保「祖克柏」與 \"Mark Zuckerberg\" 被合併成同一個節點。",
+        "en": "SAG performs full global entity alignment and disambiguation offline, so \"祖克柏\" and \"Mark Zuckerberg\" get merged into one node."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。SAG 刻意只做去空白、統一大小寫這種輕量清洗，把別名問題推遲到線上交給實體向量的模糊匹配（門檻 0.9）。這換來無鎖、高吞吐的 Append-only 寫入，但寫法差太多的別名就可能連不起來。",
+        "en": "False. SAG deliberately does only light cleanup (trimming, case folding) and defers aliasing to online fuzzy matching on entity vectors (threshold 0.9). That buys lock-free, high-throughput append-only writes, but very different spellings may never link."
+      }
+    },
+    {
+      "id": "one-hop",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "為什麼-4-跳的推論只需要-1-跳的檢索",
+        "en": "why-a-4-hop-reasoning-chain-only-needs-1-hop-of-retrieval"
+      },
+      "question": {
+        "zh-tw": "為什麼 MuSiQue 上需要 4 跳的推論，SAG 只用一跳擴展（H=1）就能領先？",
+        "en": "Why can SAG lead on MuSiQue's 4-hop questions with only one expansion hop (H=1)?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 SAG 用了更大的 LLM",
+          "因為 MuSiQue 的問題其實都只需要 1 跳",
+          "因為一個事件內部已經壓縮了多個實體，一次 JOIN 撈回的完整事件就跨過好幾步邏輯",
+          "因為 SAG 會反覆執行擴展直到找到答案"
+        ],
+        "en": [
+          "SAG uses a bigger LLM",
+          "MuSiQue questions really need only one hop",
+          "Each event already packs several entities, so a single JOIN pulls back full events that cover several logical steps",
+          "SAG repeats expansion until it finds the answer"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "傳統圖譜把節點拆得很碎，一跳只跨很短的邏輯距離；SAG 的事件是一句保留完整上下文的話，一跳 SQL 擴展的覆蓋率可以抵得上三到四跳，也避開了多跳傳播的誤差累積與分數衰減。",
+        "en": "Traditional graphs fragment knowledge so each hop covers little. SAG's events are full-context sentences, so one SQL hop covers what takes three or four graph hops, without compounding errors or score decay."
+      }
+    },
+    {
+      "id": "expansion-ablation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "消融二動態擴展抓的是什麼",
+        "en": "ablation-2-what-does-dynamic-expansion-actually-capture"
+      },
+      "question": {
+        "zh-tw": "動態擴展的消融實驗（H=0 對 H=1）呈現了什麼？",
+        "en": "What did the dynamic-expansion ablation (H=0 vs H=1) show?"
+      },
+      "options": {
+        "zh-tw": [
+          "Recall@1 和 Recall@5 都大幅提升",
+          "Recall@1 幾乎沒變，Recall@5 卻提升了 10.6 個百分點",
+          "Recall@1 大幅提升，Recall@5 不變",
+          "兩者都下降"
+        ],
+        "en": [
+          "Both Recall@1 and Recall@5 jumped",
+          "Recall@1 barely moved while Recall@5 rose 10.6 points",
+          "Recall@1 jumped while Recall@5 stayed flat",
+          "Both dropped"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Recall@1 從 35.7 到 36.2，Recall@5 從 69.4 到 80.0。擴展不是把種子排得更好，而是找回那些和問題語意無關、向量檢索撈不到、卻是推論鏈關鍵的橋樑證據。",
+        "en": "Recall@1 went 35.7 → 36.2 while Recall@5 went 69.4 → 80.0. Expansion doesn't rerank the seeds; it recovers bridge evidence that's semantically unrelated to the question, which vector search would miss."
+      }
+    },
+    {
+      "id": "2wiki-loss",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "主結果越難的資料集領先越多",
+        "en": "main-results-the-harder-the-dataset-the-bigger-the-lead"
+      },
+      "question": {
+        "zh-tw": "SAG 在 2WikiMultiHopQA 的 Recall@5 輸給 HippoRAG 2，文章認為主因是什麼？",
+        "en": "Why does the post say SAG loses to HippoRAG 2 on 2WikiMultiHopQA Recall@5?"
+      },
+      "options": {
+        "zh-tw": [
+          "固定 50 的實體剪枝預算，把罕見又與問題語意相關性低的橋樑實體擠掉了",
+          "SAG 的 Embedding 模型比較弱",
+          "2Wiki 的文件太長，SQL 查詢逾時",
+          "LLM 決選階段挑錯了事件"
+        ],
+        "en": [
+          "The fixed pruning budget of 50 entities crowds out rare bridge entities with low semantic relevance to the question",
+          "SAG's embedding model is weaker",
+          "2Wiki documents are too long and SQL queries time out",
+          "The LLM selection stage picked the wrong events"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "2Wiki 有很長、頻率極低的實體鏈，這類橋樑實體容易被高頻實體擠出 50 個名額；HippoRAG 的全域 PageRank 反而走得到。文章建議引入類似 IDF 的權重或給低頻實體專屬額度。",
+        "en": "2Wiki has long chains of rare entities, which get pushed out of the 50 slots by frequent ones, whereas HippoRAG's global PageRank can still reach them. The post suggests IDF-like weighting or a reserved quota for rare entities."
+      }
+    }
+  ]
+}

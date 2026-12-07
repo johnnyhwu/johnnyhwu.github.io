@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "core-pain",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "rstar-想解決的問題",
+        "en": "the-problem-rstar-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "rStar 想解決小模型的哪兩個核心痛點？",
+        "en": "Which two core weaknesses of small models does rStar target?"
+      },
+      "options": {
+        "zh-tw": [
+          "Context Window 太短、推論速度太慢",
+          "生成時想不到好思路，檢查時又分不清對錯",
+          "不會呼叫工具、不會寫程式",
+          "詞彙量太小、容易重複"
+        ],
+        "en": [
+          "Short context windows and slow inference",
+          "Generation gets stuck on weak reasoning paths, and verification can't tell right from wrong",
+          "They can't call tools or write code",
+          "Small vocabularies and repetitive output"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "生成端的問題是動作空間單一、在低品質推理空間打轉；驗證端的問題是自我驗證不準、多數決在難題上會失效。rStar 用多樣化 Action 的 MCTS 與 Mutual Reasoning 分別應對。",
+        "en": "On the generation side, a narrow action space keeps the model circling weak reasoning; on the verification side, self-checking is unreliable and majority voting fails on hard problems. rStar answers with a richer MCTS action space and mutual reasoning."
+      }
+    },
+    {
+      "id": "action-quota",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "每次該選擇哪一種-action",
+        "en": "which-action-to-choose-each-time"
+      },
+      "question": {
+        "zh-tw": "依照文中的 Hard Constraints 與 Quota，Root Node 最多會長出幾個 Child Node？",
+        "en": "Under the hard constraints and quotas described, how many child nodes can the root node end up with?"
+      },
+      "options": {
+        "zh-tw": [
+          "5 個",
+          "10 個",
+          "12 個",
+          "25 個"
+        ],
+        "en": [
+          "5",
+          "10",
+          "12",
+          "25"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "A4 只能接在 A3 之後，所以 Root 不能用。A1 與 A3 各可生成 5 個，A2 與 A5 各 1 個，共 5 + 5 + 1 + 1 = 12。",
+        "en": "A4 must follow A3, so it can't be used at the root. A1 and A3 allow up to 5 children each, A2 and A5 one each: 5 + 5 + 1 + 1 = 12."
+      }
+    },
+    {
+      "id": "reward-calc",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "reward-calculation--關鍵的評分標準",
+        "en": "reward-calculation--the-key-scoring-standard"
+      },
+      "question": {
+        "zh-tw": "答案池中已有 [\"18\", \"18\", \"18\", \"20\"]，第 5 次 Rollout 得到 \"20\"。依照文中的 Self-Consistency 計分方式，這次的 Reward 是多少？",
+        "en": "The answer pool holds [\"18\", \"18\", \"18\", \"20\"] and the 5th rollout returns \"20\". Using the post's self-consistency scoring, what is this rollout's reward?"
+      },
+      "options": {
+        "zh-tw": [
+          "0",
+          "1.0",
+          "0.25",
+          "0.4"
+        ],
+        "en": [
+          "0",
+          "1.0",
+          "0.25",
+          "0.4"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "加入這次結果後，\"20\" 在 5 個答案中出現 2 次，Reward 是 2/5 = 0.4。沒有 Ground Truth 時，rStar 就用答案在答案池中的出現比例當作分數。",
+        "en": "With this result added, \"20\" appears twice among five answers, so the reward is 2/5 = 0.4. Without ground truth, rStar scores an answer by how often it appears in the pool."
+      }
+    },
+    {
+      "id": "outcome-reward",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "rstar-的關鍵設計-只看結果不問過程-outcome-based-reward",
+        "en": "rstars-key-design-outcome-based-reward"
+      },
+      "question": {
+        "zh-tw": "rStar 會讓小模型為每個中間推理步驟打分數，作為 Backpropagation 的 Intermediate Reward。",
+        "en": "rStar has the small model score each intermediate reasoning step and uses those as intermediate rewards in backpropagation."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。小模型評估自己中間步驟的品質幾乎跟亂猜差不多，所以 rStar 刻意採用稀疏的 Outcome-based Reward：中間節點價值設為 0，全由最終 Simulation 的結果決定，路徑上每個節點分到同樣的功勞。",
+        "en": "False. Small models judge their own intermediate steps barely better than chance, so rStar deliberately uses a sparse, outcome-based reward: intermediate nodes have no intrinsic value, and every node on the path gets the same credit from the final simulation result."
+      }
+    },
+    {
+      "id": "mask-and-complete",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "mask-and-complete",
+        "en": "mask-and-complete"
+      },
+      "question": {
+        "zh-tw": "Discriminator 是怎麼驗證一條 Trajectory 的？",
+        "en": "How does the discriminator verify a trajectory?"
+      },
+      "options": {
+        "zh-tw": [
+          "遮住 Trajectory 後半段，請另一個同級模型根據前半段補完，比對答案是否一致",
+          "直接給整條 Trajectory 打 0 到 100 分",
+          "用外部計算機檢查每一步算式",
+          "請 GPT-4 判斷是否正確"
+        ],
+        "en": [
+          "Mask the back part of the trajectory, have a peer model complete it from the front part, and check whether the answers match",
+          "Score the whole trajectory from 0 to 100",
+          "Check every calculation with an external calculator",
+          "Ask GPT-4 whether it's correct"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "隨機保留前 20% 到 80% 的步驟讓 Discriminator 補完。補出來的答案和原答案一致，才算 Mutually Consistent；不一致代表路徑可能有邏輯跳躍或只是運氣好。",
+        "en": "A random 20%-80% prefix is kept and the discriminator finishes it. Matching answers make the path mutually consistent; a mismatch suggests a logical leap or a lucky guess."
+      }
+    }
+  ]
+}

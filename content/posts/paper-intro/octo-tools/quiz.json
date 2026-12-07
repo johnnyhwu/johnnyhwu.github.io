@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "positioning",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "octotools-想解決的問題",
+        "en": "the-problem-octotools-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "OctoTools 想在既有 Agentic Framework 之外補上哪個空缺？",
+        "en": "What gap among existing agentic frameworks does OctoTools try to fill?"
+      },
+      "options": {
+        "zh-tw": [
+          "做一個需要大量 Fine-tuning、但專攻單一領域的 Agent",
+          "做一個 Training-Free、適用 General Domain，且在 Multi-Step 任務表現更好的框架",
+          "取代 Python，改用自然語言直接執行工具",
+          "只專注在影像生成任務"
+        ],
+        "en": [
+          "An agent that needs heavy fine-tuning but specializes in one domain",
+          "A training-free, general-domain framework that does better on multi-step tasks",
+          "Replacing Python so tools run directly from natural language",
+          "Focusing only on image generation"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Toolformer、LLaVA-Plus 需要訓練；Visual Sketchpad、WebWISE 侷限特定領域；Chameleon、HuggingGPT 雖然 Training-Free 又通用，但 Multi-Step 表現不理想。OctoTools 想三者兼顧。",
+        "en": "Toolformer and LLaVA-Plus need training, Visual Sketchpad and WebWISE are domain-specific, and Chameleon and HuggingGPT are training-free and general but weak on multi-step tasks. OctoTools aims to cover all three."
+      }
+    },
+    {
+      "id": "planner-components",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "planner",
+        "en": "planner"
+      },
+      "question": {
+        "zh-tw": "下列哪一個元件「不屬於」OctoTools 的 Planner？",
+        "en": "Which component is NOT part of the OctoTools Planner?"
+      },
+      "options": {
+        "zh-tw": [
+          "Query Analyzer",
+          "Context Verifier",
+          "Solution Summarizer",
+          "Command Generator"
+        ],
+        "en": [
+          "Query Analyzer",
+          "Context Verifier",
+          "Solution Summarizer",
+          "Command Generator"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "Planner 由 Query Analyzer、Action Predictor、Context Verifier、Solution Summarizer 四個 LLM 組成。Command Generator 屬於 Executor，負責把 Action 轉成 Python Code。",
+        "en": "The Planner consists of four LLMs: Query Analyzer, Action Predictor, Context Verifier and Solution Summarizer. The Command Generator belongs to the Executor and turns actions into Python code."
+      }
+    },
+    {
+      "id": "context-verifier",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "planner",
+        "en": "planner"
+      },
+      "question": {
+        "zh-tw": "Context Verifier 在流程中扮演什麼角色？",
+        "en": "What does the Context Verifier do in the loop?"
+      },
+      "options": {
+        "zh-tw": [
+          "根據 Query、High-Level Plan 與目前 Trajectory，決定 CONTINUE 還是 STOP",
+          "檢查 Tool Card 的格式是否正確",
+          "把 Python Code 交給執行器跑",
+          "從工具庫隨機挑新工具做測試"
+        ],
+        "en": [
+          "Decides CONTINUE or STOP based on the query, the high-level plan and the current trajectory",
+          "Checks that tool cards are well-formed",
+          "Hands Python code to the executor",
+          "Randomly picks new tools to test"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "每一步執行完後，Context Verifier 判斷是否已經得到答案：CONTINUE 就回到 Action Predictor 產生下一個 Action，STOP 就交給 Solution Summarizer 產生最終答案。",
+        "en": "After each step, the Context Verifier judges whether the answer is in hand: CONTINUE sends it back to the Action Predictor, STOP hands the trajectory to the Solution Summarizer."
+      }
+    },
+    {
+      "id": "toolset-optimization",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "task-specific-toolset-optimization",
+        "en": "task-specific-toolset-optimization"
+      },
+      "question": {
+        "zh-tw": "Task-specific Toolset Optimization 會把所有工具一次全部放進 Context，再讓 LLM 自己挑。",
+        "en": "Task-specific toolset optimization puts every tool into the context at once and lets the LLM choose."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。它的目的正是避免無關工具變成干擾資訊：從 Base Tool Set 出發，用 Validation Task 逐一測試每個額外工具，只有讓分數提高的工具才會被加入 Optimized Tool Set。",
+        "en": "False. The point is to keep irrelevant tools out of the context. Starting from a base toolset, each extra tool is tested on validation tasks, and only tools that raise the score join the optimized set."
+      }
+    },
+    {
+      "id": "tool-card-metadata",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "tool-cards",
+        "en": "tool-cards"
+      },
+      "question": {
+        "zh-tw": "Tool Card 中比較特別的「User Metadata」欄位是用來做什麼的？",
+        "en": "What is the distinctive \"User Metadata\" field in a tool card for?"
+      },
+      "options": {
+        "zh-tw": [
+          "記錄每個使用者的呼叫次數",
+          "讓使用者補充工具的限制與 Best Practice，幫助 Planner 與 Executor 理解工具",
+          "儲存工具的 API Key",
+          "標記工具屬於哪個 Benchmark"
+        ],
+        "en": [
+          "Logging how often each user calls the tool",
+          "Letting users add the tool's limits and best practices so the Planner and Executor understand it better",
+          "Storing the tool's API key",
+          "Tagging which benchmark the tool belongs to"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "User Metadata 是使用者額外提供的提示，例如這個工具有什麼限制、怎麼用最好，讓 Planner 與 Executor 更了解工具。",
+        "en": "User Metadata carries extra hints from the user, such as a tool's limitations or best practices, so the Planner and Executor understand it better."
+      }
+    }
+  ]
+}

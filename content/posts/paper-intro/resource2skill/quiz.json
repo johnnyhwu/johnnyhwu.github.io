@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "exec-gate-downgrade",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "四階段-pipeline",
+        "en": "the-four-stage-pipeline"
+      },
+      "question": {
+        "zh-tw": "技能的程式碼沒通過 Structural Executability 這道 Gate 時，Resource2Skill 怎麼處理？",
+        "en": "What does Resource2Skill do when a skill's code fails the structural-executability gate?"
+      },
+      "options": {
+        "zh-tw": [
+          "整個技能直接丟棄",
+          "照樣讓 Agent 執行，但記錄警告",
+          "降級成 Reference-only：不直接執行程式碼，但保留文字與視覺描述，讓 Agent 照著重寫",
+          "交給 LLM-as-judge 重新評分"
+        ],
+        "en": [
+          "Discard the whole skill",
+          "Let the agent run it anyway and log a warning",
+          "Downgrade it to reference-only: the code isn't executed, but the text and visual descriptions stay so the agent can rewrite the code",
+          "Send it to an LLM judge for rescoring"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "這個設計把「程式碼可不可信」和「知識有沒有價值」拆成兩個獨立判斷，而不是單一的合格／丟棄開關。文章認為這是最值得直接套用的思路。",
+        "en": "It separates \"can this code be trusted\" from \"is this knowledge useful\" instead of a single pass/discard switch. The post calls it the most directly reusable idea."
+      }
+    },
+    {
+      "id": "metabrowse",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "技能檢索與選擇metabrowse-兩段式",
+        "en": "skill-retrieval-and-selection-metabrowse-in-two-stages"
+      },
+      "question": {
+        "zh-tw": "關於 MetaBrowse 兩段式檢索，下列敘述何者正確？",
+        "en": "Which statement about MetaBrowse's two-stage retrieval is correct?"
+      },
+      "options": {
+        "zh-tw": [
+          "第一階段用 BM25，比對文字包含技能名稱、標籤、適用條件與分類路徑；第二階段由語言模型選子集，可以一個都不選",
+          "第一階段用向量檢索，第二階段用 BM25 重排",
+          "第二階段由專門訓練過的排序模型取 Top-5",
+          "第一階段只比對技能名稱"
+        ],
+        "en": [
+          "Stage one runs BM25 over the skill's name, tags, applicability and taxonomy path; stage two has the LM pick a subset, possibly none",
+          "Stage one uses dense retrieval and stage two reranks with BM25",
+          "Stage two uses a specially trained ranker to take the top 5",
+          "Stage one matches only on skill names"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "把分類路徑 \\( p(s) \\) 也塞進比對文字，讓技能在分類樹上的位置影響分數。第二階段是語言模型「選子集」而非排序，擁有全部拒絕的權力。",
+        "en": "Including the taxonomy path \\( p(s) \\) lets a skill's place in the tree affect its score. Stage two is subset selection by the LM, not ranking, and it can reject everything."
+      }
+    },
+    {
+      "id": "main-confound",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "主結果與一個關鍵盲點",
+        "en": "main-results-and-a-key-blind-spot"
+      },
+      "question": {
+        "zh-tw": "主結果贏過 ClaudeCode-H 與 Codex-H，足以證明 Resource2Skill 的技能庫設計比其他技能庫設計更好。",
+        "en": "Beating ClaudeCode-H and Codex-H in the main results proves Resource2Skill's skill-library design beats other skill-library designs."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。那些對照組完全沒有技能庫，所以只回答了「有沒有技能庫」這個更粗的問題，拆不開「方法設計得好」和「有技能庫」兩個因素。",
+        "en": "False. Those baselines have no skill library at all, so the comparison only answers whether having a library helps, not whether this design is better."
+      }
+    },
+    {
+      "id": "video-ablation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "ablation資源來源混合全篇最紮實的實驗",
+        "en": "ablation-the-resource-source-mix-the-most-solid-experiment-in-the-paper"
+      },
+      "question": {
+        "zh-tw": "資源來源 Ablation 中，「只用影片」和「程式碼＋文章＋參考成品（不含影片）」相比，結果如何？",
+        "en": "In the resource-source ablation, how did video-only compare with code + article + artifact (no video)?"
+      },
+      "options": {
+        "zh-tw": [
+          "不含影片的組合大幅領先",
+          "兩者差不多",
+          "只用影片平均 66.8%，反而贏過不含影片組合的 59.4%",
+          "只用影片在所有領域都輸"
+        ],
+        "en": [
+          "The no-video mix won by a wide margin",
+          "They were about the same",
+          "Video-only averaged 66.8%, beating the no-video mix at 59.4%",
+          "Video-only lost in every domain"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "影片單獨的貢獻比其他三種來源加起來還大。不過文章也提醒，論文沒有控制各來源蒐集到的資源數量，影片贏可能部分來自資料量較多。",
+        "en": "Video alone outweighed the other three sources combined. The post cautions, though, that resource counts weren't controlled, so part of the win could just be more data."
+      }
+    },
+    {
+      "id": "embed-retrieval",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "心法三別預設向量檢索天生比詞法檢索聰明",
+        "en": "lesson-3-dont-assume-vector-retrieval-is-inherently-smarter-than-lexical-retrieval"
+      },
+      "question": {
+        "zh-tw": "在選技能策略的 Ablation（表 5）中，純向量檢索（Embed）的表現如何？",
+        "en": "In the skill-selection ablation (Table 5), how did pure dense retrieval (Embed) perform?"
+      },
+      "options": {
+        "zh-tw": [
+          "是所有策略中最好的",
+          "和論文方法並列第一",
+          "只輸給 BM25+Embed",
+          "是最差的之一，連純 BM25 都比不上"
+        ],
+        "en": [
+          "Best of all strategies",
+          "Tied for first with the paper's method",
+          "Lost only to BM25+Embed",
+          "Among the worst, below even plain BM25"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "排序是 Ours 68.9% > BM25 66.0% > BM25+Embed 64.2% > Embed 60.0%。技能與任務的適配度不一定是語意相似度抓得到的，Dense Retrieval 不該是預設的正確答案。",
+        "en": "The order was Ours 68.9% > BM25 66.0% > BM25+Embed 64.2% > Embed 60.0%. Skill-task fit isn't always semantic similarity, so dense retrieval shouldn't be the default answer."
+      }
+    }
+  ]
+}

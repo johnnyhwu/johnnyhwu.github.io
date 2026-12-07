@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "typicality-bias",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "理論歸因-典型性偏差-typicality-bias",
+        "en": "theoretical-attribution-typicality-bias"
+      },
+      "question": {
+        "zh-tw": "這篇論文把 Mode Collapse 的根源歸因於什麼？",
+        "en": "What does the paper identify as the root cause of mode collapse?"
+      },
+      "options": {
+        "zh-tw": [
+          "PPO 演算法本身的缺陷",
+          "人類偏好資料中的典型性偏差：人類傾向給熟悉、符合直覺的文字更高分",
+          "預訓練資料量不足",
+          "模型參數量太小"
+        ],
+        "en": [
+          "A flaw in the PPO algorithm itself",
+          "Typicality bias in human preference data: people rate familiar, intuitive text higher",
+          "Too little pre-training data",
+          "Too few model parameters"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "偏差從標註資料進入 Reward Model，再進入後訓練的模型。作者用 Base Model 的 Log-likelihood 當作「典型性」的代理。",
+        "en": "The bias flows from labeled data into the reward model and then into the post-trained model. The authors use the base model's log-likelihood as a proxy for typicality."
+      }
+    },
+    {
+      "id": "alpha-estimate",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "驗證--控制變量實驗",
+        "en": "verifying--controlled-variable-experiment"
+      },
+      "question": {
+        "zh-tw": "作者在 HelpSteer 上挑出 Correctness 相同的回應對，再用 Bradley-Terry Model 估計，得到典型性偏差係數 \\(\\alpha \\approx 0.6\\)。",
+        "en": "Using HelpSteer response pairs with equal correctness and a Bradley-Terry fit, the authors estimated the typicality coefficient at \\(\\alpha \\approx 0.6\\)."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。固定正確性等於消除 \\(r_{\\text{true}}\\) 的影響；\\(\\alpha > 0\\) 代表偏好資料確實偏好典型內容。用 Bradley-Terry 是因為分數只有相對意義，而且現有對齊演算法本身就在優化 Bradley-Terry Loss。",
+        "en": "True. Holding correctness fixed removes \\(r_{\\text{true}}\\); \\(\\alpha > 0\\) shows the preference data favors typical text. Bradley-Terry fits because scores are only relative, and current alignment methods optimize a Bradley-Terry loss."
+      }
+    },
+    {
+      "id": "gamma",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "關鍵結論",
+        "en": "key-conclusion"
+      },
+      "question": {
+        "zh-tw": "推導出 \\(\\pi^* \\propto \\pi_{\\text{ref}}^{\\gamma} \\exp(r_{\\text{true}}/\\beta)\\) 後，\\(\\gamma = 1 + \\alpha/\\beta > 1\\) 代表什麼？",
+        "en": "After deriving \\(\\pi^* \\propto \\pi_{\\text{ref}}^{\\gamma} \\exp(r_{\\text{true}}/\\beta)\\), what does \\(\\gamma = 1 + \\alpha/\\beta > 1\\) imply?"
+      },
+      "options": {
+        "zh-tw": [
+          "分佈變得更平坦，多樣性提高",
+          "模型完全忽略 Base Model",
+          "Base Model 的分佈被取大於 1 的次方而銳化，強者越強、弱者越弱",
+          "KL 懲罰失效"
+        ],
+        "en": [
+          "The distribution flattens and diversity rises",
+          "The model ignores the base model entirely",
+          "The base distribution is raised to a power above 1 and sharpened: high-probability outputs gain, low ones shrink",
+          "The KL penalty stops working"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "例如 \\(0.9^2 = 0.81\\)、\\(0.1^2 = 0.01\\)，差距被拉大，模型被迫坍縮到機率最高的 Mode，這就是 Mode Collapse 的數學本質。",
+        "en": "For example \\(0.9^2 = 0.81\\) and \\(0.1^2 = 0.01\\): the gap widens and the model collapses onto the top mode. That is mode collapse in math."
+      }
+    },
+    {
+      "id": "list-level",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "核心洞察-不同的-prompt-坍縮到不同的-mode",
+        "en": "core-insight-different-prompts-collapse-to-different-modes"
+      },
+      "question": {
+        "zh-tw": "哪一種問法才是 Verbalized Sampling 的核心？",
+        "en": "Which prompt style is the heart of Verbalized Sampling?"
+      },
+      "options": {
+        "zh-tw": [
+          "\"Tell me a joke.\"",
+          "\"Tell me 5 jokes.\"",
+          "\"Tell me the funniest joke.\"",
+          "\"Generate 5 jokes and their probabilities.\""
+        ],
+        "en": [
+          "\"Tell me a joke.\"",
+          "\"Tell me 5 jokes.\"",
+          "\"Tell me the funniest joke.\"",
+          "\"Generate 5 jokes and their probabilities.\""
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "要求模型說出機率，任務就從「採樣」變成「描述分佈」，能繞過 RLHF 的銳化效應。只要求列出 5 個（List-level）往往只得到 5 個相似的變體。",
+        "en": "Asking for probabilities turns sampling into describing a distribution, sidestepping RLHF sharpening. Just asking for five (list-level) tends to yield five near-identical variants."
+      }
+    },
+    {
+      "id": "kl-restore",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "理論驗證預訓練分佈的還原",
+        "en": "theoretical-verification-restoring-the-pre-training-distribution"
+      },
+      "question": {
+        "zh-tw": "在 \"Name a US State\" 實驗中，生成分佈與預訓練分佈的 KL Divergence 結果如何？",
+        "en": "In the \"Name a US State\" experiment, how did the KL divergence to the pre-training distribution compare?"
+      },
+      "options": {
+        "zh-tw": [
+          "Direct Prompting 約 14.8，VS-Standard 約 0.13，幾乎還原預訓練分佈",
+          "兩者都約 14.8",
+          "VS-Standard 反而比較高",
+          "兩者都接近 0"
+        ],
+        "en": [
+          "Direct prompting about 14.8 vs VS-Standard about 0.13, nearly recovering the pre-training distribution",
+          "Both about 14.8",
+          "VS-Standard was higher",
+          "Both near 0"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "這直接證實 VS 能喚醒被壓抑的知識分佈。另外，越強的模型用 VS 得到的多樣性增益越大。",
+        "en": "This directly shows VS revives the suppressed distribution. Stronger models also gain more diversity from VS."
+      }
+    }
+  ]
+}

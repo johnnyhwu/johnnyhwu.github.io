@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "strict-acceptance",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "資料隔離與嚴格的接受規則",
+        "en": "data-isolation-and-a-strict-acceptance-rule"
+      },
+      "question": {
+        "zh-tw": "候選技能要被接受，必須符合什麼條件？",
+        "en": "What must a candidate skill satisfy to be accepted?"
+      },
+      "options": {
+        "zh-tw": [
+          "在 \\( D_{tr} \\) 上分數比目前技能高",
+          "在優化器從未看過的 \\( D_{sel} \\) 上，平均分數嚴格大於目前技能，平手不算",
+          "只要優化器認為修改合理",
+          "在 \\( D_{test} \\) 上分數不低於目前技能"
+        ],
+        "en": [
+          "Score higher than the current skill on \\( D_{tr} \\)",
+          "Score strictly higher than the current skill on \\( D_{sel} \\), which the optimizer never sees; ties don't count",
+          "The optimizer judges the edit reasonable",
+          "Score no lower than the current skill on \\( D_{test} \\)"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "優化器只看得到 \\( D_{tr} \\) 的軌跡，\\( D_{sel} \\) 是盲測切分。「嚴格大於」擋住了一連串看似合理、累加起來卻只增加雜訊或讓文件膨脹的修改。",
+        "en": "The optimizer only sees \\( D_{tr} \\) trajectories; \\( D_{sel} \\) is a blind split. The strictly-greater rule blocks chains of plausible edits that only add noise or bloat."
+      }
+    },
+    {
+      "id": "dl-analogy",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "整套系統的深度學習類比",
+        "en": "a-deep-learning-analogy-for-the-whole-system"
+      },
+      "question": {
+        "zh-tw": "在 SkillOpt 的深度學習類比中，「學習率」對應的是什麼？",
+        "en": "In SkillOpt's deep-learning analogy, what corresponds to the learning rate?"
+      },
+      "options": {
+        "zh-tw": [
+          "技能文件本身",
+          "Minibatch 產生的修改建議",
+          "編輯預算 \\( L_t \\)，限制單一步驟能套用幾項修改",
+          "逐 Epoch 的慢速更新"
+        ],
+        "en": [
+          "The skill file itself",
+          "The edits proposed per minibatch",
+          "The edit budget \\( L_t \\), capping how many edits one step can apply",
+          "The per-epoch slow update"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "參數是技能文件、梯度是修改建議、學習率是編輯預算、驗證 Checkpoint 是 \\( D_{sel} \\) 守門、動量／EMA 是慢速更新。編輯預算從 4 依餘弦衰減到 2，先探索後鞏固。",
+        "en": "Parameters map to the skill file, gradients to proposed edits, learning rate to the edit budget, checkpoints to the \\( D_{sel} \\) gate, and momentum/EMA to the slow update. The budget cosine-decays from 4 to 2: explore first, then consolidate."
+      }
+    },
+    {
+      "id": "failure-priority",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "跨池合併修復失敗永遠優先",
+        "en": "cross-pool-merge-fixing-failures-always-wins"
+      },
+      "question": {
+        "zh-tw": "跨池合併時，如果成功池與失敗池的修改鎖定了同一個位置，系統會依據 support_count 較高的一方決定保留誰。",
+        "en": "In the cross-pool merge, when a success-pool edit and a failure-pool edit target the same spot, the system keeps whichever has the higher support_count."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。規則毫不含糊：修復失敗永遠優先，衝突時一律保留失敗池的版本，只有不衝突的成功面修改才能留下。",
+        "en": "False. The rule is absolute: fixing failures always wins. On a conflict, the failure-pool edit is kept, and only non-conflicting success-pool edits survive."
+      }
+    },
+    {
+      "id": "meta-skill",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "元技能教優化器學會優化",
+        "en": "the-meta-skill-teaching-the-optimizer-to-optimize"
+      },
+      "question": {
+        "zh-tw": "Meta Skill（元技能）會被放在哪裡？",
+        "en": "Where does the meta skill go?"
+      },
+      "options": {
+        "zh-tw": [
+          "附加到優化器下一個 Epoch 的 System Prompt 前面，目標模型永遠看不到",
+          "寫進 best_skill.md 受保護的區塊",
+          "放進目標模型的工作區",
+          "合併進驗證集"
+        ],
+        "en": [
+          "Prepended to the optimizer's system prompt for the next epoch; the target model never sees it",
+          "Into the protected block of best_skill.md",
+          "Into the target model's workspace",
+          "Merged into the validation set"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "元技能總結哪些修改容易通過、哪些容易被拒，只用來讓優化器越來越會提修改。部署出去的技能檔案不會因此多一個 Token。寫進受保護區塊的是慢速更新的戰略筆記。",
+        "en": "The meta skill records which kinds of edits tend to pass or fail, so the optimizer improves at proposing them. The deployed skill file gains no tokens. The protected block holds the slow-update strategy note."
+      }
+    },
+    {
+      "id": "transfer",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "真的能泛化嗎遷移實驗",
+        "en": "does-it-generalize-transfer-experiments"
+      },
+      "question": {
+        "zh-tw": "在 Codex 環境訓練的試算表技能，直接搬到 Claude Code 環境使用，結果如何？",
+        "en": "What happened when a spreadsheet skill trained in Codex was moved straight into Claude Code?"
+      },
+      "options": {
+        "zh-tw": [
+          "分數下降，因為兩個環境語法不同",
+          "幾乎沒有變化",
+          "只有在重新優化後才有提升",
+          "分數從 22.1 提升到 81.8，甚至超過直接在 Claude Code 訓練的技能（80.4）"
+        ],
+        "en": [
+          "Scores dropped because the environments differ",
+          "Almost no change",
+          "It only helped after re-optimization",
+          "Scores rose from 22.1 to 81.8, even beating the skill trained directly in Claude Code (80.4)"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "這暗示優化器萃取的是「怎麼用 Pandas 處理試算表」這類通用知識，而不是針對特定環境的措辭。三個遷移軸向都沒有任何欄位低於無技能的基準線。",
+        "en": "This suggests the optimizer distilled general know-how, like how to handle spreadsheets with Pandas, rather than environment-specific phrasing. No transferred cell fell below the no-skill baseline on any of the three axes."
+      }
+    }
+  ]
+}

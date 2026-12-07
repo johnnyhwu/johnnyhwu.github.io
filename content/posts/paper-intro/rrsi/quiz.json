@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "adaptive-overfitting",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "核心問題適應性過擬合",
+        "en": "the-core-problem-adaptive-overfitting"
+      },
+      "question": {
+        "zh-tw": "Harness 自動進化為什麼容易過擬合？",
+        "en": "Why does automatic harness evolution tend to overfit?"
+      },
+      "options": {
+        "zh-tw": [
+          "Backbone 模型的權重在進化中被改壞了",
+          "每一輪都用同一批 Evolve 題目評分，而且下一輪改什麼取決於前幾輪在同一批題目上的結果",
+          "Proposer 用的模型太小",
+          "每輪只產生一個候選"
+        ],
+        "en": [
+          "The backbone weights get damaged during evolution",
+          "Every round scores on the same evolve set, and what to change next depends on earlier results on those same items",
+          "The proposer model is too small",
+          "Only one candidate is generated per round"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "這叫適應性資料重用：Evolve Set 被搜尋過程反覆「看過」，不再是獨立的檢驗資料，所以分數一路漲，換到沒看過的 Benchmark 進步卻縮水甚至消失。",
+        "en": "This is adaptive data reuse: the search keeps looking at the evolve set, so it stops being independent test data. Scores there keep rising while gains on unseen benchmarks shrink or vanish."
+      }
+    },
+    {
+      "id": "score-floor",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "e雜訊帶-δ-與分數底線",
+        "en": "e-the-noise-band-δ-and-the-score-floor"
+      },
+      "question": {
+        "zh-tw": "零件 E 的分數底線 \\( \\hat S(H') \\ge S^{\\star} - \\delta \\) 實際上擋住的是什麼？",
+        "en": "What does component E's score floor \\( \\hat S(H') \\ge S^{\\star} - \\delta \\) actually block?"
+      },
+      "options": {
+        "zh-tw": [
+          "靠運氣多量到幾分的假進步",
+          "所有成本增加的候選",
+          "每一步退步都小到像雜訊、累積起來卻很多的連續小退步",
+          "寫死題目資訊的修改"
+        ],
+        "en": [
+          "Fake gains from a lucky measurement",
+          "Every candidate that costs more",
+          "A string of small regressions, each within noise but adding up over time",
+          "Edits that hard-code benchmark information"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "底線綁在歷史最高分而不是在位 Harness，所以能防止搜尋一路走下坡。但它只設下限，靠運氣多拿 0.3 分的候選照樣會過。文章指出，要真的擋假進步得改成 \\( S^{\\star} + \\delta \\)，代價是誤殺真進步。",
+        "en": "Anchoring the floor to the best score ever seen, not the current harness, stops the search from drifting downhill. But it's only a lower bound, so a lucky +0.3 still passes. The post notes that truly blocking fake gains would need \\( S^{\\star} + \\delta \\), at the cost of rejecting some real ones."
+      }
+    },
+    {
+      "id": "cost-rule",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "f成本規則進步超過-δ-的候選",
+        "en": "f-the-cost-rule-candidates-whose-gain-exceeds-δ"
+      },
+      "question": {
+        "zh-tw": "成本規則 F 設有一個相對於原始 \\( H_0 \\) 的絕對 Token 上限，所以連續接受多個變貴的候選也不會讓成本無限累積。",
+        "en": "Cost rule F sets an absolute token cap relative to the original \\( H_0 \\), so accepting several pricier candidates in a row can't compound costs."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。額度 \\( \\beta_0 + \\beta_1 \\Delta S \\) 是相對在位版本計算的，沒有對 \\( H_0 \\) 的絕對上限。連續接受三次各多 30% 的候選，累計約 2.2 倍。",
+        "en": "False. The allowance \\( \\beta_0 + \\beta_1 \\Delta S \\) is relative to the current harness, with no absolute cap against \\( H_0 \\). Three accepted candidates at +30% each compound to about 2.2x."
+      }
+    },
+    {
+      "id": "ablation-tradeoff",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "ablation正則化本身的貢獻",
+        "en": "ablation-what-regularization-itself-contributes"
+      },
+      "question": {
+        "zh-tw": "比較「沒有任何正則化」與 RRSI，加上正則化帶來了什麼變化？",
+        "en": "Comparing unregularized evolution with RRSI, what did adding regularization change?"
+      },
+      "options": {
+        "zh-tw": [
+          "Evolve 分數少 2.3 分，OOD 平均多 3.3 分，每次試驗的 Token 省約三分之一",
+          "所有指標都變好",
+          "OOD 平均下降，但 Evolve 分數大漲",
+          "Token 用量增加一倍，換到 OOD 多 1 分"
+        ],
+        "en": [
+          "Evolve score down 2.3, OOD average up 3.3, and about a third fewer tokens per trial",
+          "Every metric improved",
+          "OOD average fell while the evolve score jumped",
+          "Tokens doubled for a 1-point OOD gain"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "拿掉的正則化越多，Evolve 分數越高（90.5 → 92.8），OOD 越低（43.6 → 40.3）。RRSI 刻意用 Evolve 分數換取轉移能力，Token 也從 3.80M 降到 2.42M。",
+        "en": "The more regularization removed, the higher the evolve score (90.5 → 92.8) and the lower OOD (43.6 → 40.3). RRSI trades evolve score for transfer, and tokens drop from 3.80M to 2.42M."
+      }
+    },
+    {
+      "id": "overall-verdict",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "研究價值與工程價值",
+        "en": "research-value-and-engineering-value"
+      },
+      "question": {
+        "zh-tw": "文章對 RRSI 的整體評價是？",
+        "en": "What is the post's overall verdict on RRSI?"
+      },
+      "options": {
+        "zh-tw": [
+          "研究價值高，提出了有泛化保證的新理論",
+          "研究與工程價值都很低，不值得參考",
+          "研究價值高，但規則太模糊無法實作",
+          "研究價值偏低，但規則具體可實作，工程參考價值中等偏上"
+        ],
+        "en": [
+          "High research value, with a new theory offering generalization guarantees",
+          "Low research and engineering value; not worth consulting",
+          "High research value, but the rules are too vague to implement",
+          "Modest research value, but concrete, implementable rules make it moderately-to-highly useful for engineering"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "零件大多是常見做法的組合，L0／L1／L2 只是命名，也沒有理論保證；但每個護欄對應明確的失敗模式、規則具體可照做。缺點是沒有單一零件的 Ablation，所有比較也沒有標準差。",
+        "en": "Most components combine familiar practices, the L0/L1/L2 labels are just names, and there's no theory. But each guardrail maps to a clear failure mode and the rules are concrete. Weaknesses: no per-component ablation and no standard deviations."
+      }
+    }
+  ]
+}

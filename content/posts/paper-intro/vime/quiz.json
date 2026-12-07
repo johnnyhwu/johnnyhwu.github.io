@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "target-problem",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "vime-的目標問題是什麼",
+        "en": "what-problem-does-vime-aim-to-solve"
+      },
+      "question": {
+        "zh-tw": "VIME 主要想解決哪一種情境？",
+        "en": "What situation is VIME designed for?"
+      },
+      "options": {
+        "zh-tw": [
+          "影像資料太多、記憶體不足",
+          "表格資料中 Labeled Data 很少、Unlabeled Data 很多，只用標註資料訓練容易 Overfitting",
+          "文字資料的翻譯品質不佳",
+          "表格資料完全沒有缺失值"
+        ],
+        "en": [
+          "Too many images for available memory",
+          "Tabular data with few labeled but many unlabeled examples, where training on labels alone overfits",
+          "Poor translation quality on text",
+          "Tabular data with no missing values"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "VIME 把在 CV、NLP 很成功的 Self-Supervised 與 Semi-Supervised Learning 搬到表格資料，善用大量未標註資料。",
+        "en": "VIME brings self- and semi-supervised learning, already successful in vision and NLP, to tabular data to exploit unlabeled examples."
+      }
+    },
+    {
+      "id": "pretext-tasks",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "深入了解-vime-中的-self-supervised-learning",
+        "en": "a-deep-dive-into-self-supervised-learning-in-vime"
+      },
+      "question": {
+        "zh-tw": "VIME 在 Self-Supervised Learning 中設計的兩個 Pretext Task 是什麼？",
+        "en": "What are VIME's two self-supervised pretext tasks?"
+      },
+      "options": {
+        "zh-tw": [
+          "影像旋轉預測與拼圖",
+          "下一個 Token 預測與句子排序",
+          "Feature Vector Estimation（還原原始樣本）與 Mask Vector Estimation（還原哪些元素被替換）",
+          "分類與回歸"
+        ],
+        "en": [
+          "Rotation prediction and jigsaw puzzles",
+          "Next-token prediction and sentence ordering",
+          "Feature vector estimation (recover the original sample) and mask vector estimation (recover which entries were replaced)",
+          "Classification and regression"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Corrupted Sample 經過 Encoder 後，由兩個參數不同的 MLP 分別還原原始特徵與 Mask，迫使 Encoder 學到特徵之間的交互關係。",
+        "en": "After the encoder processes the corrupted sample, two separate MLPs recover the original features and the mask, forcing the encoder to learn how features relate."
+      }
+    },
+    {
+      "id": "corrupted-sample",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "深入了解-vime-中的-self-supervised-learning",
+        "en": "a-deep-dive-into-self-supervised-learning-in-vime"
+      },
+      "question": {
+        "zh-tw": "在 VIME 中，Mask Generator 決定哪些元素要被替換，Pretext Generator 則決定被替換的元素要換成什麼數值。",
+        "en": "In VIME, the mask generator decides which entries get replaced, and the pretext generator decides what values replace them."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。兩者加工後的 Raw Sample 就成為 Corrupted Sample，再送進 Encoder 產生 Feature Representation。",
+        "en": "True. Together they turn the raw sample into a corrupted sample, which the encoder then maps to a feature representation."
+      }
+    },
+    {
+      "id": "consistency-loss",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "深入了解-vime-中的-semi-supervised-learning",
+        "en": "a-deep-dive-into-semi-supervised-learning-in-vime"
+      },
+      "question": {
+        "zh-tw": "VIME 的 Consistency（Unsupervised）Loss 是怎麼計算的？",
+        "en": "How is VIME's consistency (unsupervised) loss computed?"
+      },
+      "options": {
+        "zh-tw": [
+          "每個原始樣本搭配 K 種 Mask 得到 K 個 Corrupted Sample，計算這 K 個預測與原始樣本預測的差距",
+          "比較 Encoder 輸出與 Label 的差距",
+          "計算 Mask Vector 的還原錯誤",
+          "只用 Labeled Data 計算交叉熵"
+        ],
+        "en": [
+          "Each raw sample gets K masks for K corrupted samples, and the loss measures how far those K predictions are from the original sample's prediction",
+          "Compare encoder outputs to labels",
+          "Measure mask-reconstruction error",
+          "Compute cross-entropy on labeled data only"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Predictor 要學會：即使輸入被破壞，也要做出相似的預測。這讓 Predictor 不會 Overfit 在少量標註資料上。",
+        "en": "The predictor learns to give similar predictions even when inputs are corrupted, which keeps it from overfitting the few labeled examples."
+      }
+    }
+  ]
+}

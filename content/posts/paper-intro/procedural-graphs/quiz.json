@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "edge-fields",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "圖由什麼組成",
+        "en": "what-the-graph-is-made-of"
+      },
+      "question": {
+        "zh-tw": "Procedural Graph 每條邊上附的三段文字是什麼？",
+        "en": "What three text fields does each edge in a procedural graph carry?"
+      },
+      "options": {
+        "zh-tw": [
+          "輸入、輸出、成本",
+          "Condition（何時走這條邊）、Guidance（怎麼做）、Pitfalls（要避開什麼）",
+          "問題、答案、分數",
+          "作者、時間、版本"
+        ],
+        "en": [
+          "Input, output, cost",
+          "Condition (when to take the edge), guidance (how to do it), pitfalls (what to avoid)",
+          "Question, answer, score",
+          "Author, time, version"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "例如 cash_flow_forecast 到 fund_raising_request 的邊：資金跑道低於安全緩衝時、提早送出申請、已有申請在等待時不要再疊一筆。這三句是推論時翻譯給 Solver 的原料。",
+        "en": "Take the cash_flow_forecast to fund_raising_request edge: when runway falls below the buffer, apply early, and don't stack a second request while one is pending. These lines are what gets turned into hints for the solver."
+      }
+    },
+    {
+      "id": "two-hop",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "推論時每一步只看腳邊兩跳",
+        "en": "at-inference-time-look-only-two-hops-ahead"
+      },
+      "question": {
+        "zh-tw": "推論時 Solver 會直接讀到整張 Procedural Graph，並且必須沿著圖上的邊行動。",
+        "en": "At inference time the solver reads the whole procedural graph directly and must follow its edges."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。系統只取目前節點往後 2 跳的子圖，由 Guidance Model 翻成一段提示；Solver 只讀這段提示，看不到圖。提示只是偏向，不是強制，也沒有機制檢查 Solver 是否真的照圖走。",
+        "en": "False. Only a two-hop subgraph around the current node is taken, and the guidance model turns it into a hint; the solver reads only the hint. It biases rather than dictates, and nothing checks that the solver follows the graph."
+      }
+    },
+    {
+      "id": "validation-gate",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "驗證閘門決定改圖會不會越改越糟",
+        "en": "the-validation-gate-stopping-edits-that-make-things-worse"
+      },
+      "question": {
+        "zh-tw": "為什麼 Refiner 提出的候選圖要在獨立驗證集上評分？",
+        "en": "Why are the refiner's candidate graphs scored on a separate validation set?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為驗證集比較大",
+          "為了加快訓練",
+          "Refiner 是看過訓練軌跡才提出修改的，在訓練批上有效不代表真的有效",
+          "因為訓練集沒有標準答案"
+        ],
+        "en": [
+          "The validation set is larger",
+          "To speed up training",
+          "The refiner proposed edits after seeing the training runs, so working there proves little",
+          "The training set has no answers"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "就像背過考古題的人，要換一份沒看過的題目才知道是否學會。EnterpriseArena 的 R10 訓練存活率 90%、驗證只有 85%，就被閘門擋下。",
+        "en": "Like a student who memorized past exams, you need unseen questions to know. In EnterpriseArena, R10 hit 90% survival on training but 85% on validation, and the gate rejected it."
+      }
+    },
+    {
+      "id": "small-val-noise",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "驗證閘門決定改圖會不會越改越糟",
+        "en": "the-validation-gate-stopping-edits-that-make-things-worse"
+      },
+      "question": {
+        "zh-tw": "EnterpriseArena 的驗證集只有 20 個 Episode，這帶來什麼問題？",
+        "en": "EnterpriseArena's validation set has only 20 episodes. What problem does that cause?"
+      },
+      "options": {
+        "zh-tw": [
+          "接受與拒絕大半可能是雜訊：差 1 個 Episode 就是 5 個百分點，不能當作統計顯著性檢定",
+          "驗證速度太慢",
+          "Refiner 無法產生修改",
+          "結構檢查會全部失敗"
+        ],
+        "en": [
+          "Accept/reject decisions may be mostly noise: one episode is 5 points, so they aren't significance tests",
+          "Validation is too slow",
+          "The refiner can't propose edits",
+          "Structure checks all fail"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "論文自己也說這只能當搜尋過程的紀錄。加上持平也收（\\( \\ge \\)），雜訊也可能把圖往前推；整套機制本質上是只往上走的爬山法。",
+        "en": "The paper itself treats it as a search log. Since ties are accepted (\\( \\ge \\)), noise can also push the graph forward; the whole mechanism is uphill-only hill climbing."
+      }
+    },
+    {
+      "id": "expert-graph",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實驗三手寫專家圖可能崩盤演化救得回來",
+        "en": "experiment-three-a-hand-written-graph-can-crash-evolution-can-rescue-it"
+      },
+      "question": {
+        "zh-tw": "在 MultiChallenge 上，手寫專家圖的表現如何？",
+        "en": "How did the hand-written expert graph do on MultiChallenge?"
+      },
+      "options": {
+        "zh-tw": [
+          "一開始就大幅領先",
+          "和不用圖完全一樣",
+          "無法執行",
+          "比不用圖少答對 16 題（共 56 題），演化之後才回到比不用圖多 3 題"
+        ],
+        "en": [
+          "It led by a wide margin from the start",
+          "Exactly the same as no graph",
+          "It couldn't run",
+          "It answered 16 fewer of 56 than no graph, and only after evolution got back to 3 more"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "人工設計的流程不一定可靠，離線演化可以把它救回來。另外 HotpotQA 幾乎沒有增益，而且每步多一次 LLM 呼叫，Token 大約是不用圖的 1.33 到 1.85 倍。",
+        "en": "Hand-designed workflows aren't automatically reliable, and offline evolution can rescue them. HotpotQA saw almost no gain, and the extra call per step costs about 1.33 to 1.85 times the tokens."
+      }
+    }
+  ]
+}

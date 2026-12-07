@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "slm-definition",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "核心概念-異質化架構",
+        "en": "core-concept-heterogeneous-architecture"
+      },
+      "question": {
+        "zh-tw": "論文對 SLM 給出的務實定義（WD1）是什麼？",
+        "en": "What practical definition (WD1) does the paper give for an SLM?"
+      },
+      "options": {
+        "zh-tw": [
+          "參數少於 1B 的模型",
+          "能放進筆電、手機等常見消費級裝置，且延遲低到能即時服務單一使用者的模型",
+          "只用 Mamba 架構的模型",
+          "不需要微調就能使用的模型"
+        ],
+        "en": [
+          "Any model under 1B parameters",
+          "A model that fits on common consumer devices such as laptops and phones, with latency low enough to serve one user in real time",
+          "A model built only on the Mamba architecture",
+          "A model usable without fine-tuning"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "定義看的是部署條件而不是固定參數門檻；以 2025 年的標準，大約是 10B 參數以下的模型。",
+        "en": "The definition is about deployability rather than a fixed size; by 2025 standards that roughly means models under 10B parameters."
+      }
+    },
+    {
+      "id": "conversion-step",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "關鍵方法論-llm-到-slm-的轉換演算法-conversion-algorithm",
+        "en": "key-methodology-llm-to-slm-conversion-algorithm"
+      },
+      "question": {
+        "zh-tw": "在 LLM 轉 SLM 的六步驟中，S3 Task Clustering 的目的是什麼？",
+        "en": "In the six-step LLM-to-SLM conversion, what is S3 (task clustering) for?"
+      },
+      "options": {
+        "zh-tw": [
+          "移除個資與低品質資料",
+          "用 LoRA 微調小模型",
+          "用非監督式學習把 Log 分群，找出 Agent 其實只在反覆做的幾類任務",
+          "部署後監控失敗案例"
+        ],
+        "en": [
+          "Remove PII and low-quality data",
+          "Fine-tune the small model with LoRA",
+          "Cluster the logs with unsupervised learning to find the few task types the agent keeps repeating",
+          "Monitor failures after deployment"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "分群後會發現 Agent 的工作由少數幾類重複任務組成，例如意圖識別、SQL 撰寫、文本摘要，接著才能在 S4 針對每一群挑選合適的小模型。",
+        "en": "Clustering reveals that the agent's work is a handful of repeated task types, such as intent detection, SQL writing and summarization, so S4 can pick a model for each cluster."
+      }
+    },
+    {
+      "id": "mamba-cost",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "關鍵方法論-llm-到-slm-的轉換演算法-conversion-algorithm",
+        "en": "key-methodology-llm-to-slm-conversion-algorithm"
+      },
+      "question": {
+        "zh-tw": "論文推薦 Mamba 或 Hybrid 架構，因為它們在長文本推理上的成本是線性的 \\(O(N)\\)，而不是 Transformer 的 \\(O(N^2)\\)。",
+        "en": "The paper recommends Mamba or hybrid architectures because their long-context inference cost is linear, \\(O(N)\\), rather than the Transformer's \\(O(N^2)\\)."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。S4 挑選小模型時，論文提醒不只看參數大小，也要看架構，例如 NVIDIA Hymba 這類 Transformer 加 Mamba 的混合架構。",
+        "en": "True. When choosing a model in S4, the paper says to look at architecture, not just size, e.g. hybrid Transformer-plus-Mamba models like NVIDIA Hymba."
+      }
+    },
+    {
+      "id": "router",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "不可或缺的配套技術",
+        "en": "indispensable-supporting-technologies"
+      },
+      "question": {
+        "zh-tw": "在異質化系統中，Router Model 扮演什麼角色？",
+        "en": "What role does the router model play in a heterogeneous system?"
+      },
+      "options": {
+        "zh-tw": [
+          "極輕量的分類器，在毫秒內決定請求該交給 SLM 還是 LLM",
+          "負責微調 SLM 的老師模型",
+          "把多個 SLM 的答案取眾數",
+          "檢查輸出邏輯的 Verifier"
+        ],
+        "en": [
+          "A very lightweight classifier that decides in milliseconds whether a request goes to an SLM or an LLM",
+          "The teacher model that fine-tunes the SLMs",
+          "Takes a majority vote over several SLM answers",
+          "A verifier that checks output logic"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Router 是系統的交通警察，它的準確度決定整套系統的成敗。取眾數是 Self-consistency，檢查邏輯的是 Verifier，兩者屬於 Inference-time Compute。",
+        "en": "The router is the system's traffic cop, and its accuracy decides whether the whole design works. Majority voting is self-consistency and logic checks come from a verifier; both are inference-time compute."
+      }
+    },
+    {
+      "id": "case-studies",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "feasibility-case-studies",
+        "en": "feasibility-case-studies"
+      },
+      "question": {
+        "zh-tw": "三個開源 Agent 的案例分析中，哪一個被估計可被 SLM 取代的比例最低，原因為何？",
+        "en": "Of the three open-source agents studied, which had the lowest estimated share replaceable by SLMs, and why?"
+      },
+      "options": {
+        "zh-tw": [
+          "MetaGPT，因為程式碼生成太複雜",
+          "Cradle，因為 GUI 操作需要大模型",
+          "Open Operator（約 40%），因為牽涉較多多步驟推理與對話上下文維持",
+          "三者比例相同"
+        ],
+        "en": [
+          "MetaGPT, because code generation is too complex",
+          "Cradle, because GUI control needs a large model",
+          "Open Operator (about 40%), because it involves more multi-step reasoning and conversational context",
+          "All three were the same"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "MetaGPT 約 60%、Cradle 約 70%、Open Operator 約 40%。整體而言，現有 Agent 有 40% 到 70% 的請求可以改由 SLM 處理。",
+        "en": "MetaGPT came in around 60%, Cradle around 70% and Open Operator around 40%. Overall, 40% to 70% of requests in existing agents could move to SLMs."
+      }
+    }
+  ]
+}
