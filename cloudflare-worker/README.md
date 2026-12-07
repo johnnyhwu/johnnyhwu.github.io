@@ -8,6 +8,10 @@ Lightweight, cookie-free, PII-free hit & heart counter for `https://datasciocean
 - `GET /utm-summary?days=28` — Read aggregated UTM referral breakdown (`by_source`, `by_campaign`, `by_slug`) over the last `days` (`1..365`, default `28`). Used read-only by the root `analytics` skill.
 - `POST /hit?slug=<slug>[&utm_source=...&utm_medium=...&utm_campaign=...&utm_content=...]` — Atomically increment `hits` by 1; when `utm_source` is present, also upsert daily aggregate in `utm_hits`.
 - `POST /like?slug=<slug>&delta=<1-16>` — Atomically increment `likes` by `delta` (clamped to `1..16`).
+- `POST /event?event=<name>[&slug=<slug>&lang=zh-tw|en&label=<token>&value=<int>]` — Count one anonymous learning interaction into the daily `events` aggregate (`count` + `value_sum`). Only whitelisted names are accepted (`quiz_start`, `quiz_complete`, `quiz_perfect`, `quiz_next_click`, `quiz_share_click`, `done_toggle`, `login_cta_click`); anything else returns `400`. Sent by `assets/js/learning.js`; no IP, User-Agent, cookie or user id is stored.
+- `GET /event-summary?days=28` — Read aggregated learning events (`by_event`, `by_slug`) over the last `days` (`1..365`). Read-only, for the root `analytics` skill.
+
+The `events` table is new in `schema.sql` (`CREATE TABLE IF NOT EXISTS`, safe to re-run). Until it is applied to remote D1 and the Worker is redeployed, `POST /event` from the site simply fails silently and the existing routes keep working.
 
 ## Redeploy
 

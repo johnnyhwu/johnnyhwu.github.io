@@ -153,3 +153,142 @@ other = "偏好 RSS 閱讀器？"
 
 [newsletterRssLink]
 other = "訂閱 RSS Feed"
+
+# --- Interactive learning (quiz / mark as done / roadmap) ---
+[quizBadge]
+other = "隨堂小測驗"
+
+[quizTitle]
+other = "讀完了？用幾題確認重點有沒有帶走"
+
+[quizIntro]
+other = "共 {{ . }} 題，不計分也不留排名。答錯的題目會附上解析，並帶你回到原文段落複習。"
+
+[quizSubmit]
+other = "送出答案"
+
+[quizRetry]
+other = "再試一次"
+
+[quizAnswered]
+other = "已作答"
+
+[quizTrue]
+other = "正確"
+
+[quizFalse]
+other = "錯誤"
+
+[quizCorrect]
+other = "答對了"
+
+[quizReview]
+other = "這裡有個容易忽略的細節"
+
+[quizJump]
+other = "回到原文段落"
+
+[quizBackToQuiz]
+other = "回到測驗"
+
+[quizScore]
+other = "答對 {score} / {total} 題"
+
+[quizScoreHint]
+other = "看完上面的解析後，隨時可以再試一次。"
+
+[quizPerfect]
+other = "全對！這篇的重點你都掌握了"
+
+[quizPerfectHint]
+other = "已自動幫你標記為「已精讀」，也記錄在學習地圖上。"
+
+[quizShareTitle]
+other = "分享戰績"
+
+[quizShareText]
+other = "我在 DataSci Ocean〈{title}〉的隨堂測驗拿到 {score}/{total} 全對！你也來挑戰看看："
+
+[quizShareCopy]
+other = "複製文字"
+
+[quizShareCopied]
+other = "已複製"
+
+[quizNextTitle]
+other = "同主題的下一篇"
+
+[quizNextAllDone]
+other = "這個主題的文章你都讀完了，去學習地圖挑下一條路線吧！"
+
+[quizOpenRoadmap]
+other = "打開學習地圖"
+
+[doneMark]
+other = "標記已精讀"
+
+[doneDone]
+other = "已精讀"
+
+[doneAced]
+other = "★ Quiz 全對"
+
+[doneHint]
+other = "讀完了就點一下，進度會記在學習地圖"
+
+[cardDone]
+other = "已精讀"
+
+[cardHasQuiz]
+other = "含測驗"
+
+[roadmapOverviewDone]
+other = "已精讀文章"
+
+[roadmapOverviewAced]
+other = "Quiz 全對"
+
+[roadmapOverviewQuizzes]
+other = "可挑戰的測驗"
+
+[roadmapSyncText]
+other = "目前進度暫存於本機瀏覽器，登入 Google / GitHub 可跨裝置永久保存。"
+
+[roadmapSyncGoogle]
+other = "以 Google 登入"
+
+[roadmapSyncGithub]
+other = "以 GitHub 登入"
+
+[roadmapSyncSoon]
+other = "跨裝置同步將在 v2 開放，謝謝你的期待！目前進度仍安全地保存在這台裝置上。"
+
+[roadmapTracks]
+other = "主題學習路線"
+
+[roadmapContinue]
+other = "繼續下一篇"
+
+[roadmapStart]
+other = "從第一篇開始"
+
+[roadmapTrackDone]
+other = "這條路線已全部完成"
+
+[roadmapPostsCount]
+other = "{{ . }} 篇"
+
+[roadmapOthers]
+other = "其他文章（{{ . }} 篇，尚未歸入主題路線）"
+
+[roadmapLegendTodo]
+other = "未讀"
+
+[roadmapLegendNext]
+other = "建議下一篇"
+
+[roadmapLegendDone]
+other = "已精讀"
+
+[roadmapLegendAced]
+other = "Quiz 全對"

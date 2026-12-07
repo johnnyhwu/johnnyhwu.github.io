@@ -1,0 +1,104 @@
+{{- /*
+  Bilingual end-of-article quiz, driven by the page bundle's quiz.json (contract: scripts/validate_quiz.py).
+  Rendered server-side so the questions are crawlable and work as plain HTML; assets/js/learning.js adds the
+  grading, the "back to the section" jump, confetti, auto Mark-as-Done, sharing and the next-post pick.
+*/ -}}
+{{- with .Resources.GetMatch "quiz.json" -}}
+{{- $quiz := . | transform.Unmarshal -}}
+{{- $page := $ -}}
+{{- $lk := cond (eq $page.Site.Language.Lang "en") "en" "zh-tw" -}}
+{{- $questions := $quiz.questions | default slice -}}
+{{- $postKey := "" -}}
+{{- with $page.File -}}
+  {{- $postKey = strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .Dir "\\" "/")) -}}
+{{- end -}}
+
+{{- /* Same-topic siblings from data/clusters.yaml, starting right after this post and wrapping around */ -}}
+{{- $next := slice -}}
+{{- $seen := dict -}}
+{{- range hugo.Data.clusters -}}
+  {{- if in .posts $postKey -}}
+    {{- $posts := .posts -}}
+    {{- $idx := 0 -}}
+    {{- range $i, $k := $posts -}}{{- if eq $k $postKey -}}{{- $idx = $i -}}{{- end -}}{{- end -}}
+    {{- $ordered := union (after (add $idx 1) $posts) (first $idx $posts) -}}
+    {{- range $ordered -}}
+      {{- $k := . -}}
+      {{- if and (ne $k $postKey) (not (isset $seen $k)) -}}
+        {{- with $page.Site.GetPage (printf "posts/%s" $k) -}}
+          {{- $seen = merge $seen (dict $k true) -}}
+          {{- $next = $next | append (dict "key" $k "title" .Title "url" .RelPermalink "quiz" (cond (gt (len (.Resources.Match "quiz.json")) 0) true false)) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+<section class="article-quiz" id="dso-quiz" data-quiz data-post-key="{{ $postKey }}" data-total="{{ len $questions }}" data-title="{{ $page.Title }}" data-url="{{ $page.Permalink }}" data-roadmap="{{ "roadmap/" | relLangURL }}" data-next="{{ $next | jsonify }}" aria-labelledby="dso-quiz-title">
+  <header class="quiz-head">
+    <span class="quiz-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      {{ T "quizBadge" }}
+    </span>
+    <h2 class="quiz-title" id="dso-quiz-title">{{ T "quizTitle" }}</h2>
+    <p class="quiz-intro">{{ T "quizIntro" (len $questions) }}</p>
+  </header>
+
+  <ol class="quiz-list">
+    {{- range $i, $q := $questions }}
+    {{- $opts := slice -}}
+    {{- with $q.options -}}{{- $opts = index . $lk -}}{{- end -}}
+    {{- if and (eq $q.type "tf") (not $opts) -}}{{- $opts = slice (T "quizTrue") (T "quizFalse") -}}{{- end -}}
+    {{- $anchor := index $q.sectionAnchor $lk -}}
+    <li class="quiz-q" data-quiz-q data-qid="{{ $q.id }}" data-answer="{{ $q.answer }}" data-anchor="{{ $anchor }}">
+      <fieldset class="quiz-fieldset">
+        <legend class="quiz-q-text"><span class="quiz-q-num">{{ add $i 1 }}</span><span class="quiz-q-body">{{ $page.RenderString (index $q.question $lk) }}</span></legend>
+        <div class="quiz-options{{ if eq $q.type "tf" }} quiz-options-tf{{ end }}">
+          {{- range $j, $o := $opts }}
+          <label class="quiz-opt">
+            <input type="radio" name="dso-quiz-{{ $q.id }}" value="{{ $j }}">
+            <span class="quiz-opt-mark" aria-hidden="true"></span>
+            <span class="quiz-opt-text">{{ $page.RenderString $o }}</span>
+          </label>
+          {{- end }}
+        </div>
+        <div class="quiz-feedback" data-quiz-feedback hidden>
+          <p class="quiz-feedback-title" data-quiz-feedback-title></p>
+          <div class="quiz-explain">{{ $page.RenderString (index $q.explanation $lk) }}</div>
+          <a class="quiz-jump" href="#{{ $anchor }}" data-quiz-jump="{{ $anchor }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            <span>{{ T "quizJump" }}</span>
+          </a>
+        </div>
+      </fieldset>
+    </li>
+    {{- end }}
+  </ol>
+
+  <div class="quiz-actions">
+    <button type="button" class="quiz-btn quiz-btn-primary" data-quiz-submit disabled>{{ T "quizSubmit" }}</button>
+    <button type="button" class="quiz-btn" data-quiz-retry hidden>{{ T "quizRetry" }}</button>
+    <span class="quiz-progress" data-quiz-progress>{{ T "quizAnswered" }} 0 / {{ len $questions }}</span>
+  </div>
+
+  <div class="quiz-result" data-quiz-result hidden aria-live="polite">
+    <p class="quiz-result-score" data-quiz-score></p>
+    <p class="quiz-result-hint" data-quiz-result-hint></p>
+    <div class="quiz-perfect" data-quiz-perfect hidden>
+      <div class="quiz-share">
+        <span class="quiz-share-label">{{ T "quizShareTitle" }}</span>
+        <div class="share-actions">
+          <button type="button" class="share-btn" data-quiz-share="copy">{{ T "quizShareCopy" }}</button>
+          <a class="share-btn" data-quiz-share="threads" href="#" target="_blank" rel="noopener noreferrer">Threads</a>
+          <a class="share-btn" data-quiz-share="x" href="#" target="_blank" rel="noopener noreferrer">X</a>
+        </div>
+      </div>
+      <div class="quiz-next" data-quiz-next hidden>
+        <span class="quiz-next-label">{{ T "quizNextTitle" }}</span>
+        <a class="quiz-next-link" data-quiz-next-link href="#"></a>
+      </div>
+      <p class="quiz-next-done" data-quiz-next-done hidden>{{ T "quizNextAllDone" }} <a href="{{ "roadmap/" | relLangURL }}">{{ T "quizOpenRoadmap" }} →</a></p>
+    </div>
+  </div>
+</section>
+{{- end -}}

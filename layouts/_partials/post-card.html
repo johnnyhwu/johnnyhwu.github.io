@@ -17,7 +17,13 @@
   {{- end -}}
 {{- end -}}
 
-<article class="post-card">
+{{- $postKey := "" -}}
+{{- if and (eq .Section "posts") .File -}}
+  {{- $postKey = strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .File.Dir "\\" "/")) -}}
+{{- end -}}
+{{- $hasQuiz := gt (len (.Resources.Match "quiz.json")) 0 -}}
+
+<article class="post-card"{{ with $postKey }} data-post-key="{{ . }}"{{ end }}>
   <a class="post-card-cover" href="{{ .RelPermalink }}">
     {{- if and $coverRes (or (eq $coverRes.MediaType.SubType "png") (eq $coverRes.MediaType.SubType "jpeg") (eq $coverRes.MediaType.SubType "jpg")) }}
       {{- $thumb := $coverRes -}}
@@ -46,6 +52,12 @@
       {{- end }}
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
       <span>· {{ T "readingTime" .ReadingTime }}</span>
+      {{- if $hasQuiz }}
+      <span class="post-card-chip chip-quiz">{{ T "cardHasQuiz" }}</span>
+      {{- end }}
+      {{- if $postKey }}
+      <span class="post-card-chip chip-done" data-card-done hidden>✓ {{ T "cardDone" }}</span>
+      {{- end }}
     </div>
     <h3 class="post-card-title">
       <a href="{{ .RelPermalink }}">{{ .Title }}</a>

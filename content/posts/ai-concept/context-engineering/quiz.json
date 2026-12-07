@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "agent-gatekeeper",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "核心概念ai-agent-是-llm-的守門員",
+        "en": "core-concept-the-ai-agent-as-the-llms-gatekeeper"
+      },
+      "question": {
+        "zh-tw": "從 Context Engineering 的視角來看，AI Agent 最核心的角色是什麼？",
+        "en": "From a context-engineering point of view, what is the AI agent's core role?"
+      },
+      "options": {
+        "zh-tw": [
+          "執行器：只負責把 LLM 的指令轉成 API 呼叫",
+          "訓練器：在每一輪互動後微調 LLM 的權重",
+          "攔截器：決定模型下一秒該看到什麼，讓輸入不能太長也不能太短",
+          "資料庫：完整保存所有歷史對話，每輪全部重送"
+        ],
+        "en": [
+          "An executor that only turns the LLM's instructions into API calls",
+          "A trainer that fine-tunes the LLM's weights after every turn",
+          "An interceptor that decides what the model sees next, keeping the input neither too long nor too short",
+          "A database that stores the full history and resends all of it every turn"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "文中把 Agent 描述成 LLM 的「守門員／攔截器」：太長會讓成本暴增、注意力失焦；太短又會遺失關鍵任務限制。每輪把歷史全部重送，正是會造成 Context 線性爆炸的作法。",
+        "en": "The post describes the agent as the LLM's gatekeeper or interceptor: too long and costs explode while attention drifts; too short and key task constraints get lost. Resending the whole history every turn is exactly what makes the context grow linearly."
+      }
+    },
+    {
+      "id": "masking-cost",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "暴力抹除-observation-masking",
+        "en": "observation-masking-brute-force-erasing"
+      },
+      "question": {
+        "zh-tw": "Observation Masking 把冗長的工具輸出換成 `[詳見 log1.txt]`，在 SWE-bench 上表現與 LLM 摘要持平。它最主要的代價是什麼？",
+        "en": "Observation masking replaces long tool output with `[see log1.txt]` and matches LLM summarization on SWE-bench. What is its main cost?"
+      },
+      "options": {
+        "zh-tw": [
+          "軌跡延長：模型忘了已經做過的事，重複呼叫相同的 API",
+          "每次壓縮都要額外呼叫一次昂貴的摘要模型",
+          "會把「刪除前要先詢問人類」這類系統限制改寫掉",
+          "必須重新訓練模型才能理解被遮蔽的內容"
+        ],
+        "en": [
+          "Trajectory elongation: the model forgets what it already did and repeats the same API calls",
+          "Every compression step needs an extra call to an expensive summarizer",
+          "It rewrites system constraints such as 'ask a human before deleting'",
+          "The model must be retrained to understand masked content"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "記憶被抹除後，模型常出現 Trajectory Elongation，例如忘記已經檢查過某個檔案而重複呼叫。至於漏掉系統限制，是一般摘要造成的「上下文崩塌」，不是 Masking 的問題。",
+        "en": "Once memory is erased, the model often shows trajectory elongation, for example re-checking a file it already inspected. Dropping system constraints is the context-collapse problem of ordinary summarization, not of masking."
+      }
+    },
+    {
+      "id": "acon",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "上下文崩塌-context-collapse-與-acon-方法",
+        "en": "context-collapse-and-the-acon-method"
+      },
+      "question": {
+        "zh-tw": "ACON 方法怎麼緩解摘要造成的「上下文崩塌」？",
+        "en": "How does ACON mitigate the context collapse caused by summarization?"
+      },
+      "options": {
+        "zh-tw": [
+          "依任務成敗發放獎勵，用強化學習聯合訓練摘要與執行模型",
+          "把所有工具輸出存到硬碟，只在 Prompt 留下指標",
+          "直接換成 Context Window 更長的模型",
+          "讓 Reflector LLM 比較成功軌跡與失敗摘要，產生壓縮指南（Feedback），不需要微調權重"
+        ],
+        "en": [
+          "Reward task success and jointly train the summarizer and executor with reinforcement learning",
+          "Store all tool output on disk and keep only pointers in the prompt",
+          "Switch to a model with a longer context window",
+          "A Reflector LLM compares successful trajectories with failed summaries and writes compression guidelines (feedback), with no weight updates"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "ACON 的重點是「不改權重」：Reflector 從成功與失敗的對比中寫出壓縮指南。第二個選項描述的是 SUPO，它用任務成敗當獎勵做 RL，兩者很容易混在一起。",
+        "en": "ACON's key point is that it changes no weights: the Reflector writes compression guidelines by contrasting successes and failures. The second option describes SUPO, which uses task success as an RL reward; the two are easy to mix up."
+      }
+    },
+    {
+      "id": "prompt-vs-memory",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "記憶架構的重定義context--prompt--memory",
+        "en": "redefining-memory-architecture-context--prompt--memory"
+      },
+      "question": {
+        "zh-tw": "在 \\(C = \\{P, M\\}\\) 的架構裡，Memory \\(M\\) 會直接進入 LLM 的運算核心，因此同樣受到 Context Window 長度的限制。",
+        "en": "In the \\(C = \\{P, M\\}\\) architecture, memory \\(M\\) goes straight into the LLM's computation, so it is also bounded by the context window."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。真正進入 LLM 運算、受 Context Window 限制的是 Prompt \\(P\\)（工作記憶）；Memory \\(M\\) 存在外部系統（硬碟），容量理論上無限。Context Engineering 的工作就是管理兩者之間的動態平衡。",
+        "en": "False. Only the prompt \\(P\\) (working memory) enters the LLM and is bounded by the context window; memory \\(M\\) lives in an external system (the disk) with effectively unlimited capacity. Context engineering is about managing the balance between the two."
+      }
+    },
+    {
+      "id": "sawtooth",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "結構化壓縮sub-agent-與鋸齒狀曲線",
+        "en": "structured-compression-sub-agents-and-the-sawtooth-curve"
+      },
+      "question": {
+        "zh-tw": "主 Agent 透過 Sub-Agent「摺疊」子任務後，它的 Context 長度隨時間會呈現什麼形狀？",
+        "en": "When the main agent folds subtasks into sub-agents, what shape does its context length take over time?"
+      },
+      "options": {
+        "zh-tw": [
+          "穩定的線性上升",
+          "鋸齒狀：緩慢增長，子任務結束、只收回一兩行結果時大幅下降",
+          "指數型上升",
+          "完全平坦，長度永遠不變"
+        ],
+        "en": [
+          "A steady linear rise",
+          "A sawtooth: it grows slowly, then drops sharply when a subtask finishes and only a line or two comes back",
+          "An exponential rise",
+          "Completely flat, never changing"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Sub-Agent 執行時產生的幾千行過程會被銷毀，只回傳一兩行結果，所以主 Agent 的 Context 呈鋸齒狀。文中也提醒：呼叫 Sub-Agent 的能力不是 LLM 天生就會，AgentFold 用強化學習訓練 spawn 與 return 動作。",
+        "en": "The thousands of lines a sub-agent produces are discarded and only a line or two returns, so the main agent's context looks like a sawtooth. The post also notes that calling sub-agents is not innate: AgentFold trains the spawn and return actions with reinforcement learning."
+      }
+    }
+  ]
+}

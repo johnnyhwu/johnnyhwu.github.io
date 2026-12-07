@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "def-endpoint",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "fastapi-如何處理同步-def-與非同步-async-def-endpoint",
+        "en": "how-does-fastapi-handle-synchronous-def-vs-asynchronous-async-def-endpoints"
+      },
+      "question": {
+        "zh-tw": "FastAPI 會把一般同步的 `def` Endpoint 放在哪裡執行？",
+        "en": "Where does FastAPI run a plain synchronous `def` endpoint?"
+      },
+      "options": {
+        "zh-tw": [
+          "直接在主 Event Loop 中執行",
+          "派發到 AnyIO Thread Pool 的工作執行緒（預設上限 40 個）",
+          "為每個 request 開一個新的 Process",
+          "由 Uvicorn 排隊，一次只執行一個 request"
+        ],
+        "en": [
+          "Directly on the main event loop",
+          "On a worker thread from the AnyIO thread pool (40 threads by default)",
+          "In a brand-new process per request",
+          "Queued by Uvicorn so only one request runs at a time"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "`async def` 跑在主執行緒的 Event Loop 上；同步的 `def` 若直接放進 Event Loop 會卡住整個服務，所以 Starlette 會把它委派給 Thread Pool。多 Process 要靠 `--workers N`。",
+        "en": "`async def` runs on the main thread's event loop; a sync `def` would block that loop, so Starlette hands it to the thread pool. Multiple processes only come from `--workers N`."
+      }
+    },
+    {
+      "id": "read-modify-write",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "危險情況-有-shared-mutable-state-的-retriever",
+        "en": "dangerous-case-retriever-with-shared-mutable-state"
+      },
+      "question": {
+        "zh-tw": "共享的 `retriever` 物件裡有一行 `self.request_count += 1`。在多執行緒下它為什麼不安全？",
+        "en": "A shared `retriever` object contains `self.request_count += 1`. Why is this unsafe with multiple threads?"
+      },
+      "options": {
+        "zh-tw": [
+          "它是 Read-Modify-Write，不是原子操作，兩個執行緒可能讀到同一個舊值，結果少算",
+          "Python 的整數不可變，所以會直接拋出例外",
+          "GIL 會讓這行變得很慢，但結果一定正確",
+          "它一定會造成 Deadlock"
+        ],
+        "en": [
+          "It's a read-modify-write, not an atomic operation, so two threads can read the same old value and lose an update",
+          "Python ints are immutable, so it raises an exception",
+          "The GIL makes it slow but always correct",
+          "It always causes a deadlock"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "兩個執行緒可能同時讀到 5、各自加 1、都寫回 6，計數器就少算一次。關鍵不在「有沒有共用物件」，而在物件裡有沒有 Shared Mutable State。",
+        "en": "Two threads can both read 5, add 1 and write back 6, losing an increment. The question isn't whether an object is shared, but whether it holds shared mutable state."
+      }
+    },
+    {
+      "id": "local-variables",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "stack-memory-與-heap-memory",
+        "en": "stack-memory-vs-heap-memory"
+      },
+      "question": {
+        "zh-tw": "多個 Thread 同時執行同一個 method 時，method 裡的 local variable 會互相覆寫，產生 Race Condition。",
+        "en": "When several threads run the same method at once, the method's local variables overwrite each other and cause a race condition."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。每個 Thread 有自己獨立的 Stack，呼叫 method 時會在各自的 Stack 上建立 Stack Frame，local variable 彼此隔離。會出問題的是放在共享 Heap 上、而且會被修改的資料。",
+        "en": "False. Each thread has its own stack, and every call gets its own stack frame there, so local variables are isolated. The danger is data on the shared heap that gets modified."
+      }
+    },
+    {
+      "id": "threading-lock-deadlock",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "deadlock-在-async-程式碼中加入-threadinglock",
+        "en": "deadlock-adding-threadinglock-to-async-code"
+      },
+      "question": {
+        "zh-tw": "在 `async def` 裡用 `threading.Lock`，並在持有鎖時 `await asyncio.sleep(1)`。為什麼整個服務會 Deadlock？",
+        "en": "Inside an `async def`, you hold a `threading.Lock` across `await asyncio.sleep(1)`. Why does the whole service deadlock?"
+      },
+      "options": {
+        "zh-tw": [
+          "`threading.Lock` 在 Python 3 已經不能用了",
+          "`await` 會自動釋放目前持有的所有鎖",
+          "第二個 coroutine 的 `acquire()` 阻塞了 Event Loop 所在的唯一執行緒，持鎖的 coroutine 永遠無法被喚醒來釋放鎖",
+          "GIL 禁止 coroutine 取得任何鎖"
+        ],
+        "en": [
+          "`threading.Lock` no longer works in Python 3",
+          "`await` automatically releases every lock you hold",
+          "The second coroutine's `acquire()` blocks the single thread the event loop runs on, so the lock holder can never resume to release it",
+          "The GIL forbids coroutines from acquiring locks"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "`threading.Lock` 的阻塞是作業系統層級的執行緒阻塞，會凍結 Event Loop；`asyncio.Lock` 則是 `await` 讓出控制權。結論是 Thread-Safe ≠ Async-Safe，兩種同步原語不要混用。",
+        "en": "Blocking on a `threading.Lock` is an OS-level thread block that freezes the event loop, whereas `asyncio.Lock` yields via `await`. Thread-safe is not async-safe; don't mix the two kinds of primitives."
+      }
+    },
+    {
+      "id": "multi-worker",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "2-開啟多-worker--workers-4後threadinglock-或記憶體快取還有效嗎",
+        "en": "2-does-threadinglock-or-an-in-memory-cache-still-work-with---workers-4"
+      },
+      "question": {
+        "zh-tw": "用 `--workers 4` 啟動 Uvicorn 之後，程式裡的 `threading.Lock` 與記憶體快取會怎樣？",
+        "en": "After starting Uvicorn with `--workers 4`, what happens to the `threading.Lock` and in-memory cache in your code?"
+      },
+      "options": {
+        "zh-tw": [
+          "4 個 worker 會自動共用同一把 Lock",
+          "快取會共享，但 Lock 不會",
+          "FastAPI 會自動把它們換成 `asyncio.Lock`",
+          "4 個 worker 是獨立的 OS Process、記憶體互相隔離，各自有一份 Lock 與快取，無法跨 worker 共享"
+        ],
+        "en": [
+          "The 4 workers automatically share one lock",
+          "The cache is shared, but the lock isn't",
+          "FastAPI automatically swaps them for `asyncio.Lock`",
+          "The 4 workers are separate OS processes with isolated memory, each with its own lock and cache, so nothing is shared across workers"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "多 Worker 就是多個 Process，每個 Process 都會各自初始化全域變數與 Lock。要跨 Worker 共享快取、計數器或分散式鎖，請改用 Redis 或資料庫交易這類外部儲存。",
+        "en": "Multiple workers means multiple processes, and each one initializes its own globals and locks. To share a cache, counter or lock across workers, use external storage such as Redis or database transactions."
+      }
+    }
+  ]
+}

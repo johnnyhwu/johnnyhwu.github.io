@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "intermediate-results",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "同一件事三種介面各怎麼做",
+        "en": "one-task-three-interfaces"
+      },
+      "question": {
+        "zh-tw": "在「500 個 open issue 中找出 20 個標題含 bug」的自編例子裡，Bash 與 PTC 能省 token 的共同原因是什麼？",
+        "en": "In the made-up example of finding 20 bug titles among 500 open issues, what do Bash and PTC have in common that saves tokens?"
+      },
+      "options": {
+        "zh-tw": [
+          "中間結果留在模型之外，只把整理好的 20 行交回上下文",
+          "它們改用比較便宜的模型推論",
+          "它們跳過 GitLab API，直接讀資料庫",
+          "它們先用 LLM 把 500 筆 issue 摘要成一段文字"
+        ],
+        "en": [
+          "Intermediate results stay outside the model; only the 20 filtered lines come back into the context",
+          "They switch to a cheaper model for inference",
+          "They skip the GitLab API and read the database directly",
+          "They first have an LLM summarize all 500 issues into one paragraph"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Tool-only 會讓 500 筆 issue 的完整內容回到上下文，之後每一輪都要再讀一次；Bash 用 pipe、PTC 用程式在模型外過濾，只交回 20 行。注意論文對 PTC 省 token 的原因用的是「可能」，屬於作者推測。",
+        "en": "Tool-only pours all 500 issues into the context, where they're re-read every later turn; Bash filters with pipes and PTC with code, both outside the model, returning only 20 lines. Note that the paper only says this 'may' explain PTC's savings; it is the authors' conjecture."
+      }
+    },
+    {
+      "id": "baseline-built-by-authors",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "bash-對-tool-only四組設定全部同向",
+        "en": "bash-versus-tool-only-all-four-settings-point-the-same-way"
+      },
+      "question": {
+        "zh-tw": "為什麼 TheAgentCompany 上 Bash 對 Tool-only 的 +24.6 pp 需要打折解讀，而 APEX-Agents 的 +6.2 pp 相對可信？",
+        "en": "Why should Bash's +24.6 pp over Tool-only on TheAgentCompany be discounted, while the +6.2 pp on APEX-Agents is considered cleaner?"
+      },
+      "options": {
+        "zh-tw": [
+          "TheAgentCompany 只用一個模型測試",
+          "TheAgentCompany 的信賴區間跨過 0",
+          "TheAgentCompany 的 60 個 typed tools 是論文作者自己設計的，差距混著「這組工具做得好不好」",
+          "TheAgentCompany 的題目只有 20 題"
+        ],
+        "en": [
+          "TheAgentCompany was tested with only one model",
+          "TheAgentCompany's confidence interval crosses 0",
+          "TheAgentCompany's 60 typed tools were designed by the paper's authors, so the gap also reflects how good that tool set is",
+          "TheAgentCompany has only 20 tasks"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "TheAgentCompany 沒有現成的 typed tools，60 個工具是作者自製的；APEX-Agents 的 20 個工具是 benchmark 原有的。兩邊的信賴區間都不含 0、也都用了兩個模型。這就是文末「看到 A 贏 B，先檢查 B 是誰做的」的實例。",
+        "en": "TheAgentCompany had no typed tools, so the authors built 60 themselves; APEX-Agents' 20 tools came with the benchmark. Both confidence intervals exclude 0 and both used two models. It's the 'when A beats B, check who built B' lesson in action."
+      }
+    },
+    {
+      "id": "no-difference-detected",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "在-bash-上再加工具沒有加分只多花-token",
+        "en": "adding-tools-on-top-of-bash-adds-tokens-not-points"
+      },
+      "question": {
+        "zh-tw": "在 Bash 上再加 typed tools 的配對分數差，信賴區間跨過 0，代表論文證明了「加工具完全沒有好處」。",
+        "en": "Adding typed tools on top of Bash gives a paired score difference whose confidence interval crosses 0, which proves that adding tools has no benefit at all."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。「看不出差異」不等於「證明沒有差異」：以這些區間的寬度，實驗只能排除大於約 2 到 3 pp 的好處，更小的效果它量不出來。可以確定的是 token 幾乎都變多了。",
+        "en": "False. 'No detectable difference' is not 'proven no difference': with intervals this wide, the experiment can only rule out benefits larger than about 2 to 3 pp. What is clear is that tokens went up in almost every setting."
+      }
+    },
+    {
+      "id": "ptc-tradeoff",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "ptc省了-token分數沒跟上",
+        "en": "ptc-saves-tokens-but-the-score-does-not-follow"
+      },
+      "question": {
+        "zh-tw": "把 Tool-only 換成 PTC（Programmatic Tool Calling）後，結果比較接近哪一種描述？",
+        "en": "Switching from Tool-only to PTC (Programmatic Tool Calling), which description best matches the results?"
+      },
+      "options": {
+        "zh-tw": [
+          "分數與 token 都全面勝過 Bash",
+          "token 上升，但分數大幅提升",
+          "工具呼叫成功率是五種介面中最高的",
+          "四組 token 都下降，但分數大多持平或略降，整體仍輸給 Bash"
+        ],
+        "en": [
+          "It beats Bash on both score and tokens across the board",
+          "Tokens go up, but scores improve a lot",
+          "Its tool-call success rate is the highest of the five interfaces",
+          "Tokens drop in all four settings, but scores mostly stay flat or dip, and PTC still loses to Bash"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "PTC 四格 token 都降，分數只有 TheAgentCompany／Opus-4.8 明顯進步；Bash − PTC 的區間都不含 0。而且 PTC 的工具呼叫成功率反而最低（TheAgentCompany 只有 65.2%）。",
+        "en": "PTC lowers tokens in all four cells, but only TheAgentCompany/Opus-4.8 clearly improves its score, and the Bash − PTC intervals both exclude 0. PTC also has the lowest tool-call success rate (just 65.2% on TheAgentCompany)."
+      }
+    },
+    {
+      "id": "compliance-first",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "該怎麼選先問合規再問能不能隔離",
+        "en": "how-to-choose-ask-about-compliance-first-then-isolation"
+      },
+      "question": {
+        "zh-tw": "依照論文的條件式建議，如果合規要求 agent 只能呼叫核准的固定工具目錄，應該選哪一種介面？",
+        "en": "Following the paper's conditional advice, if compliance requires the agent to call only an approved, fixed tool catalog, which interface should you pick?"
+      },
+      "options": {
+        "zh-tw": [
+          "Bash",
+          "PTC",
+          "Bash+Tool",
+          "Bash+Synthesis"
+        ],
+        "en": [
+          "Bash",
+          "PTC",
+          "Bash+Tool",
+          "Bash+Synthesis"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "判斷順序是「先問合規，再問能不能隔離」：只能用固定目錄就用 PTC；能把任意程式碼執行隔離起來才用 Bash。另外要注意，只要 agent 手上有 shell，typed tools 就不是安全邊界。",
+        "en": "The order is compliance first, then isolation: a fixed catalog means PTC; only if arbitrary code execution can be isolated should you use Bash. Also note that once an agent has a shell, typed tools are no longer a security boundary."
+      }
+    }
+  ]
+}

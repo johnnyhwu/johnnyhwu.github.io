@@ -7,9 +7,27 @@
  *   GET  /utm-summary?days=28           -> Read aggregated UTM referral counts (1..365 days)
  *   POST /hit?slug=<slug>[&utm_*=...]   -> Atomically increment hits by 1 (+ utm_hits when utm_source present)
  *   POST /like?slug=<slug>&delta=<1-16> -> Atomically increment likes by delta (default 1, max 16)
+ *   POST /event?event=<name>[&slug=&lang=&label=&value=]
+ *                                       -> Count one anonymous learning event (whitelisted names only) in the
+ *                                          daily `events` aggregate; no IP / User-Agent / cookie is stored
+ *   GET  /event-summary?days=28         -> Read aggregated learning events (by_event, by_slug) for analytics
  */
 
 const MAX_LIKE_DELTA = 16;
+
+const EVENT_WHITELIST = new Set([
+  'quiz_start',
+  'quiz_complete',
+  'quiz_perfect',
+  'quiz_next_click',
+  'quiz_share_click',
+  'done_toggle',
+  'login_cta_click',
+]);
+
+function sanitizeToken(value, maxLen) {
+  return (value || '').trim().toLowerCase().replace(/[^a-z0-9._/-]/g, '').slice(0, maxLen);
+}
 
 function sanitizeUtm(value, maxLen = 64) {
   return (value || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, maxLen);
@@ -102,6 +120,71 @@ export default {
           JSON.stringify({ error: 'database error' }),
           { status: 500, headers }
         );
+      }
+    }
+
+    if (request.method === 'POST' && url.pathname.endsWith('/event')) {
+      const event = sanitizeToken(url.searchParams.get('event'), 32);
+      if (!EVENT_WHITELIST.has(event)) {
+        return new Response(JSON.stringify({ error: 'unknown event' }), { status: 400, headers });
+      }
+      const eventSlug = (url.searchParams.get('slug') || '').replace(/[^a-zA-Z0-9/_-]/g, '').slice(0, 140);
+      const rawLang = sanitizeToken(url.searchParams.get('lang'), 8);
+      const lang = rawLang === 'en' || rawLang === 'zh-tw' ? rawLang : '';
+      const label = sanitizeToken(url.searchParams.get('label'), 32);
+      const parsedValue = parseInt(url.searchParams.get('value') || '0', 10);
+      const value = Number.isFinite(parsedValue) ? Math.min(1000, Math.max(-1000, parsedValue)) : 0;
+      try {
+        await env.DB.prepare(
+          `INSERT INTO events (day, event, slug, lang, label, count, value_sum, updated_at)
+           VALUES (date('now'), ?1, ?2, ?3, ?4, 1, ?5, datetime('now'))
+           ON CONFLICT(day, event, slug, lang, label) DO UPDATE SET
+             count = count + 1,
+             value_sum = value_sum + ?5,
+             updated_at = datetime('now')`
+        )
+          .bind(event, eventSlug, lang, label, value)
+          .run();
+        return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+      } catch (err) {
+        return new Response(JSON.stringify({ error: 'database error' }), { status: 500, headers });
+      }
+    }
+
+    if (request.method === 'GET' && url.pathname.endsWith('/event-summary')) {
+      const parsedDays = parseInt(url.searchParams.get('days') || '28', 10);
+      const days = Number.isFinite(parsedDays) ? Math.min(365, Math.max(1, parsedDays)) : 28;
+      const sinceExpr = `-${days} days`;
+      try {
+        const [byEvent, bySlug] = await Promise.all([
+          env.DB.prepare(
+            `SELECT event, lang, label, SUM(count) AS count, SUM(value_sum) AS value_sum
+             FROM events
+             WHERE day >= date('now', ?1)
+             GROUP BY event, lang, label
+             ORDER BY count DESC
+             LIMIT 100`
+          ).bind(sinceExpr).all(),
+          env.DB.prepare(
+            `SELECT slug, event, SUM(count) AS count
+             FROM events
+             WHERE day >= date('now', ?1) AND slug != ''
+             GROUP BY slug, event
+             ORDER BY count DESC
+             LIMIT 100`
+          ).bind(sinceExpr).all(),
+        ]);
+        return new Response(
+          JSON.stringify({
+            window_days: days,
+            generated_at: new Date().toISOString(),
+            by_event: byEvent?.results ?? [],
+            by_slug: bySlug?.results ?? [],
+          }),
+          { status: 200, headers }
+        );
+      } catch (err) {
+        return new Response(JSON.stringify({ error: 'database error' }), { status: 500, headers });
       }
     }
 

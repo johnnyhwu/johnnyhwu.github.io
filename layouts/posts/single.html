@@ -156,6 +156,7 @@
     {{- end }}
     <div class="reaction-card">
       {{- partial "heart-button.html" (dict "uid" "side") -}}
+      {{- partial "done-button.html" (dict "variant" "side") -}}
       {{- if $showHits }}
       <div class="metric-pill" title="{{ T "hitsLabel" }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -178,12 +179,15 @@
       {{ .Content }}
     </div>
 
+    {{- partial "article-quiz.html" . -}}
+
     <footer class="article-footer-sections">
       <div class="reaction-bar">
         <div class="reaction-group">
           {{- partial "heart-button.html" (dict "uid" "bottom") -}}
           <span style="font-size: 0.92rem; color: var(--text-secondary); font-weight: 500;">{{ T "likePrompt" }}</span>
         </div>
+        {{- partial "done-button.html" (dict "variant" "bar") -}}
         <div class="reaction-meta-actions">
           {{- if $showHits }}
           <div class="metric-pill">

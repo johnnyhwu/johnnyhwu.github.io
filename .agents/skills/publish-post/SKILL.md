@@ -1,6 +1,6 @@
 ---
 name: publish-post
-description: Unified bilingual Hugo blog publishing workflow for DataSci Ocean (johnnyhwu.github.io). Handles all article types from AI-Research/done/unpublished/<Topic>/ — visual interactive paper walkthroughs (with conceptual SVGs in assets/diagrams/ and 1-2 custom interactive JS widgets), AI concept explainers, cross-paper synthesis posts (synthesis: true), Python tutorials, and future news posts. Covers pre-publish SEO check, bilingual authoring, editorial cover generation, dynamic 1200x630 OG image generation, cluster registration, and full automated verification (Hugo build, check_links, check_post_quality, check_fold, check_layout).
+description: Unified bilingual Hugo blog publishing workflow for DataSci Ocean (johnnyhwu.github.io). Handles all article types from AI-Research/done/unpublished/<Topic>/ — visual interactive paper walkthroughs (with conceptual SVGs in assets/diagrams/ and 1-2 custom interactive JS widgets), AI concept explainers, cross-paper synthesis posts (synthesis: true), Python tutorials, and future news posts. Covers pre-publish SEO check, bilingual authoring, the required bilingual end-of-article quiz.json, editorial cover generation, dynamic 1200x630 OG image generation, cluster registration, and full automated verification (Hugo build, check_links, check_post_quality, validate_quiz, check_fold, check_layout, check_learning_e2e).
 ---
 
 # Unified Bilingual Blog Publisher (`publish-post`)
@@ -71,6 +71,24 @@ Use the theme's visual shortcodes naturally:
 - `{{< admonition type="tip|warning|info" title="..." >}}...{{< /admonition >}}`
 - `{{< fold "Title" "info|warning|abstract" >}}...{{< /fold >}}`
 
+### 5b. Write the Bilingual End-of-Article Quiz (`quiz.json`, Required)
+Every new post ships a single `quiz.json` in its bundle (`content/posts/<section>/<slug>/quiz.json`); `layouts/_partials/article-quiz.html` renders it after the article and `assets/js/learning.js` grades it (soft amber review state, "back to the section" jump, confetti, auto Mark as Done, share, next post from `data/clusters.yaml`).
+```json
+{ "version": 1, "questions": [ {
+  "id": "kebab-case-id", "type": "mc",
+  "sectionAnchor": { "zh-tw": "<zh heading id>", "en": "<en heading id>" },
+  "question":      { "zh-tw": "...", "en": "..." },
+  "options":       { "zh-tw": ["...", "...", "..."], "en": ["...", "...", "..."] },
+  "answer": 0,
+  "explanation":   { "zh-tw": "...", "en": "..." }
+} ] }
+```
+- **3–5 questions** (aim for 4–5), `type` is `mc` (3–5 options) or `tf` (exactly 2 options, `正確／錯誤` · `True／False`); `answer` is the 0-based index. Vary the position of the correct option.
+- Test understanding of the article's real mechanisms, numbers and caveats — distractors should be plausible misreadings taken from the post itself (e.g. a neighbouring method), never trivia or trick wording. The explanation says why the answer is right **and** why the tempting wrong one is wrong.
+- `sectionAnchor` is the **built heading id** of the section that answers the question, per language (zh ids keep CJK, e.g. `mem0-的記憶管理方式`; copy them from `public/<section>/<slug>/index.html` after a build).
+- Same text rules as the article: inline math only as `\\(...\\)` in JSON, no single `$` math, balanced `**` without full-width punctuation before CJK.
+- Run `python3 scripts/validate_quiz.py --post <section>/<slug> --public public` after the build (included in step 8).
+
 ### 6. Generate Dynamic OG Images (`og-zh-tw.png` & `og-en.png`)
 ```bash
 bash scripts/node.sh scripts/generate_og_images.js --post <section>/<slug>
@@ -86,9 +104,12 @@ Visually verify both generated `1200×630` share cards.
 bash scripts/hugo.sh --gc --minify -d public
 python3 scripts/check_links.py public
 python3 scripts/check_post_quality.py <section>/<slug> --public public
+python3 scripts/validate_quiz.py --post <section>/<slug> --public public
 bash scripts/node.sh tests/check_fold.js <section>/<slug> --root public
 bash scripts/node.sh scripts/check_layout.js <section>/<slug> --root public
+bash scripts/node.sh tests/check_learning_e2e.js --root public
 ```
+`validate_quiz.py` proves the schema and that every `sectionAnchor` is a real heading in both built pages; `check_learning_e2e.js` answers every quiz in the site (zh-TW + en, 1440px + 390px) and must stay green.
 If interactive widgets are present, run a Playwright check clicking through every widget in `zh-tw` + `en` at `1440px` and `390px` (0 JS `pageerror`, 0 horizontal overflow).
 
 ### 9. Clean Up & Open PR
