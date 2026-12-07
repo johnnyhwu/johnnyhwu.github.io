@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "two-weaknesses",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "automind-想解決的問題",
+        "en": "the-problem-automind-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "Self-Adaptive Coding Strategy 是為了解決過去 Data Science Agent 的哪一個問題？",
+        "en": "Which weakness of earlier data science agents is the Self-Adaptive Coding Strategy meant to fix?"
+      },
+      "options": {
+        "zh-tw": [
+          "LLM 生成程式碼的策略缺乏彈性，只能應付簡單或經典的任務",
+          "LLM 缺乏人類專家反覆實驗累積的資料科學知識",
+          "Agent 無法讀取 Kaggle 的資料集",
+          "Agent 提交次數太少"
+        ],
+        "en": [
+          "LLMs generate code with a rigid strategy, so they only handle simple or classic tasks",
+          "LLMs lack the data science know-how that human experts build through repeated experiments",
+          "Agents can't read Kaggle datasets",
+          "Agents submit too few times"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "作者點出兩個問題：知識不足（對應 Expert Knowledge Base 與 Tree Search），以及生成程式碼的方式缺乏彈性（對應 Self-Adaptive Coding Strategy）。",
+        "en": "The authors name two problems: missing domain knowledge (addressed by the expert knowledge base and tree search) and rigid code generation (addressed by the self-adaptive coding strategy)."
+      }
+    },
+    {
+      "id": "knowledge-retrieval",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "automind-方法-1-expert-knowledge-base",
+        "en": "autominds-method-1-expert-knowledge-base"
+      },
+      "question": {
+        "zh-tw": "AutoMind 如何從知識庫中找出相關的 Kaggle 解法？",
+        "en": "How does AutoMind find relevant Kaggle solutions in its knowledge base?"
+      },
+      "options": {
+        "zh-tw": [
+          "直接比對 Task Description 與解法描述的 Embedding",
+          "依照競賽年份排序，取最新的幾篇",
+          "讓 LLM 事先替每篇解法標上 11 種主類別及其子類別，檢索時也把輸入任務分類，再到對應標籤下找解法",
+          "只用解法標題做關鍵字搜尋"
+        ],
+        "en": [
+          "Directly compare embeddings of the task description and the solution descriptions",
+          "Sort competitions by year and take the most recent ones",
+          "Have an LLM tag each solution with one of 11 top-level categories and their subcategories in advance, then classify the input task the same way and search under the matching tags",
+          "Run keyword search over solution titles only"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "任務與解法之間常常沒有很強的語意相似度，直接做 Dense Retrieval 效果差。AutoMind 改用 LLM 分類標籤，並以 Self-Consistency 確保標籤穩定。論文則是改由 LLM 產生摘要。",
+        "en": "Tasks and solutions often aren't semantically close, so plain dense retrieval works poorly. AutoMind uses LLM-assigned tags instead, with self-consistency to keep the tags stable. Conference papers get LLM-written summaries instead."
+      }
+    },
+    {
+      "id": "search-policy-rule",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "search-policy",
+        "en": "search-policy"
+      },
+      "question": {
+        "zh-tw": "AutoMind 的 Search Policy 由 LLM 判斷下一步要選哪個 Node、執行哪個 Action。",
+        "en": "AutoMind's search policy uses an LLM to decide which node to pick next and which action to take."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。Search Policy 是一連串規則式的機率判斷，輸入整棵 Tree 的狀態、輸出（Node, Action），過程中沒有 LLM 介入。",
+        "en": "False. The search policy is a chain of rule-based probabilistic checks that takes the tree state and outputs a (node, action) pair, with no LLM involved."
+      }
+    },
+    {
+      "id": "drafting-input",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "action-type",
+        "en": "action-types"
+      },
+      "question": {
+        "zh-tw": "三種 Action 中，哪一個會參考知識庫裡的頂會論文（Paper）？",
+        "en": "Which of the three actions draws on conference papers from the knowledge base?"
+      },
+      "options": {
+        "zh-tw": [
+          "Improving",
+          "Drafting",
+          "Debugging"
+        ],
+        "en": [
+          "Improving",
+          "Drafting",
+          "Debugging"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Drafting 以任務描述加上相關 Paper 產生初始 Plan；Improving 參考的是 Kaggle Solution 加上一個 Valid Node；Debugging 只看 Buggy Node，不查知識庫。",
+        "en": "Drafting uses the task description plus relevant papers to produce an initial plan. Improving uses Kaggle solutions plus a valid node, and Debugging looks only at a buggy node without querying the knowledge base."
+      }
+    },
+    {
+      "id": "ablation-surprise",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "automind-實驗結果",
+        "en": "autominds-experimental-results"
+      },
+      "question": {
+        "zh-tw": "消融實驗中，拿掉哪一個元件對 AutoMind 的影響最大？",
+        "en": "In the ablation study, removing which component hurt AutoMind the most?"
+      },
+      "options": {
+        "zh-tw": [
+          "Self-Adaptive Coding Strategy，改為一次產生完整程式碼",
+          "Expert Knowledge Base",
+          "Self-Consistency 標籤機制"
+        ],
+        "en": [
+          "The self-adaptive coding strategy, falling back to one-pass code generation",
+          "The expert knowledge base",
+          "The self-consistency tagging step"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "作者原本以為知識庫是主要功臣，但拿掉後表現只下降一點；改成 One-Pass Generation 才是重創。依複雜度拆成 Sub-Step、逐步以執行回饋修正，才是關鍵。",
+        "en": "The author expected the knowledge base to be the star, but removing it only cost a little. Switching to one-pass generation hurt badly; splitting complex plans into sub-steps with execution feedback is what really matters."
+      }
+    }
+  ]
+}

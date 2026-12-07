@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "single-agent-drawbacks",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "hira-想解決的問題",
+        "en": "the-problem-hira-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "作者指出，讓同一個 LRM 同時負責 Planning 與 Tool Calling 會造成「Reasoning Disruption」。這指的是什麼？",
+        "en": "The authors say having one LRM handle both planning and tool calling causes 'reasoning disruption'. What does that mean?"
+      },
+      "options": {
+        "zh-tw": [
+          "每次新增工具都要改 Prompt",
+          "工具執行結果直接塞進推理鏈，帶入雜訊而干擾後續推理",
+          "模型無法同時呼叫多個工具",
+          "推理過程太短"
+        ],
+        "en": [
+          "Adding a new tool means editing the prompt",
+          "Tool results dumped straight into the reasoning chain add noise that derails later reasoning",
+          "The model can't call several tools at once",
+          "The reasoning is too short"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "第一個選項是另一個缺點 Limited Capability Extensibility，靠拆出 Executor 解決；Reasoning Disruption 則靠在中間加入 Coordinator 處理執行結果後再回傳給 Planner。",
+        "en": "The first option is the other drawback, limited capability extensibility, solved by splitting out executors. Reasoning disruption is solved by adding a coordinator that processes results before they reach the planner."
+      }
+    },
+    {
+      "id": "coordinator-refine",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "executor-arrow_right-planner",
+        "en": "executor-arrow_right-planner"
+      },
+      "question": {
+        "zh-tw": "Executor 完成子任務後，Coordinator 回傳給 Planner 的是什麼？",
+        "en": "After an executor finishes a subtask, what does the coordinator send back to the planner?"
+      },
+      "options": {
+        "zh-tw": [
+          "精煉後的推理過程（Distilled Reasoning）與精簡的結論（Distilled Conclusion）",
+          "Executor 完整的原始推理過程",
+          "只有一個 Yes 或 No",
+          "所有搜尋到的網頁原文"
+        ],
+        "en": [
+          "A distilled reasoning trace plus a distilled conclusion",
+          "The executor's full raw reasoning",
+          "Just a yes or no",
+          "The full text of every web page found"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Coordinator 先做 Reasoning Refinement，再做 Conclusion Extraction，避免回傳結果太簡略（例如只回「Higher」）或夾帶雜訊，讓 Planner 不必再花額外推理補資訊。",
+        "en": "The coordinator first refines the reasoning, then extracts a conclusion, so the result is neither too terse (like just 'Higher') nor noisy, and the planner doesn't need extra reasoning to fill gaps."
+      }
+    },
+    {
+      "id": "memory-types",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "memory-mechanism",
+        "en": "memory-mechanism"
+      },
+      "question": {
+        "zh-tw": "HiRA 的 Memory Repository 分成哪兩種？",
+        "en": "Which two kinds of memory make up HiRA's memory repository?"
+      },
+      "options": {
+        "zh-tw": [
+          "Short-Term Memory 與 Long-Term Memory",
+          "Episodic Memory 與 Semantic Memory",
+          "Fact Memory（事實加來源）與 Resource Memory（資源摘要加來源）",
+          "User Memory 與 System Memory"
+        ],
+        "en": [
+          "Short-term and long-term memory",
+          "Episodic and semantic memory",
+          "Fact memory (facts with sources) and resource memory (resource summaries with sources)",
+          "User memory and system memory"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "這是單一任務執行過程中由 Coordinator 與 Executor 共享的記憶，不同於 MemGPT、Mem0 這類通用長期記憶。派任務前會取出相似的 Fact 給 Executor，執行後再把有用的 Fact 與 Resource 存回去。",
+        "en": "This memory is shared by the coordinator and executors within a single task, unlike general long-term memory systems such as MemGPT or Mem0. Similar facts are fetched for the executor before a subtask, and useful facts and resources are stored afterward."
+      }
+    },
+    {
+      "id": "executor-types",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "domain-specialized-executors",
+        "en": "domain-specialized-executors"
+      },
+      "question": {
+        "zh-tw": "HiRA 的 Information Acquisition 能力由兩種 Executor 負責：處理簡單任務的 RAG Executor，以及處理複雜任務的 WebThinker Executor。",
+        "en": "In HiRA, information acquisition is handled by two executors: a RAG executor for simple tasks and a WebThinker executor for complex ones."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。HiRA 依三種能力設計了四種 Executor：資訊取得（RAG 與 WebThinker）、跨模態理解（Cross-Modal Executor）與計算推理（Computational Executor）。Coordinator 會依子任務的需求與複雜度挑選合適的 Executor。",
+        "en": "True. HiRA designs four executors across three abilities: information acquisition (RAG and WebThinker), cross-modal understanding (the cross-modal executor), and computational reasoning (the computational executor). The coordinator picks one based on the subtask's needs and complexity."
+      }
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "selectivity",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "痛點分析-沉默的幻覺與惱人的反問",
+        "en": "pain-point-analysis-silent-hallucinations-and-annoying-clarifications"
+      },
+      "question": {
+        "zh-tw": "為什麼不能直接讓模型對每個問題都先反問澄清（Force Clarification）？",
+        "en": "Why not just have the model ask a clarifying question every time (force clarification)?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為連「法國首都在哪？」這種明確問題也要反問，會變成惱人的機器人；真正的挑戰是只在必要時澄清",
+          "因為 GPT-3 不支援多輪對話",
+          "因為反問會讓模型產生更多幻覺",
+          "因為澄清問題的成本比直接回答低太多"
+        ],
+        "en": [
+          "Because it would even ask back on clear questions like 'What is the capital of France?', turning into an annoying bot; the real challenge is clarifying only when needed",
+          "Because GPT-3 doesn't support multi-turn dialogue",
+          "Because asking back makes the model hallucinate more",
+          "Because clarifying is far cheaper than answering"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "問題的關鍵在於選擇性（Selectivity）：模型必須分辨問題是否有歧義，只在必要時提問，明確時則直接有效率地回答。",
+        "en": "The key is selectivity: the model has to tell whether a question is ambiguous, ask only when it is, and answer directly and efficiently when it isn't."
+      }
+    },
+    {
+      "id": "log-prob-threshold",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "關鍵技術-log-probability-的應用",
+        "en": "key-technique-application-of-log-probability"
+      },
+      "question": {
+        "zh-tw": "CLAM 的歧義檢測為什麼看「True」這個 Token 的 Log Probability，而不是直接看模型生成的文字？",
+        "en": "Why does CLAM's ambiguity detection use the log probability of the 'True' token instead of the generated text itself?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為模型無法生成 True 或 False",
+          "因為 Log Probability 計算比生成文字便宜十倍",
+          "Log Probability 是連續分數，保留了信心資訊，可以用閾值（論文中 \\(\\tau = -0.3\\)）精細調整敏感度",
+          "因為這樣就不需要 Few-shot 範例"
+        ],
+        "en": [
+          "Because the model can't generate True or False",
+          "Because computing log probabilities is ten times cheaper than generating text",
+          "The log probability is a continuous score that keeps confidence information, so a threshold (\\(\\tau = -0.3\\) in the paper) can finely tune sensitivity",
+          "Because it removes the need for few-shot examples"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "直接生成文字是離散的，等於逼模型選邊站，會丟失「有幾成把握」的資訊。分數高於 \\(\\tau\\) 就判定為有歧義、進入澄清流程。",
+        "en": "Generated text is discrete and forces the model to pick a side, discarding how confident it is. A score above \\(\\tau\\) marks the question as ambiguous and triggers clarification."
+      }
+    },
+    {
+      "id": "forced-prefix",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "prompt-設計的藝術-強制前綴-forced-prefix",
+        "en": "the-art-of-prompt-design-forced-prefix"
+      },
+      "question": {
+        "zh-tw": "在生成澄清問題時，CLAM 會把 Prompt 的最後一句引導語預先填好，讓模型直接接著寫，進入提問模式。",
+        "en": "When generating a clarifying question, CLAM pre-fills the final lead-in line of the prompt so the model continues from it and stays in question-asking mode."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。這個強制前綴（Forced Prefix）不是讓模型生成的，而是系統預先寫好，用來防止模型胡言亂語或直接放棄。",
+        "en": "True. The forced prefix is written by the system rather than generated, which keeps the model from rambling or giving up."
+      }
+    },
+    {
+      "id": "oracle-setup",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "運作原理",
+        "en": "how-it-works"
+      },
+      "question": {
+        "zh-tw": "在自動化評估中，Oracle 模型為什麼能正確回答 CLAM 的澄清問題？",
+        "en": "In the automated evaluation, how is the Oracle model able to answer CLAM's clarifying questions correctly?"
+      },
+      "options": {
+        "zh-tw": [
+          "Oracle 是比 CLAM 更大的模型",
+          "Oracle 會上網搜尋答案",
+          "Oracle 可以讀到對應的無歧義版本問題 \\(Q_{\\text{unambiguous}}\\) 作為特權資訊",
+          "Oracle 由真人即時操作"
+        ],
+        "en": [
+          "The Oracle is a bigger model than CLAM",
+          "The Oracle searches the web for the answer",
+          "The Oracle sees the matching unambiguous question \\(Q_{\\text{unambiguous}}\\) as privileged information",
+          "A human operates the Oracle in real time"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "資料集是成對的歧義／無歧義問題。Oracle 扮演使用者，看得到無歧義版本，因此知道對方真正想問的是誰（例如 Alan Bean）。人工評估顯示 Oracle 回答準確率達 98.8%。",
+        "en": "The dataset pairs ambiguous and unambiguous questions. Playing the user, the Oracle sees the unambiguous version, so it knows who was really meant (such as Alan Bean). Human checks put its answer accuracy at 98.8%."
+      }
+    },
+    {
+      "id": "prompting-auroc",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "關鍵成效-準確與效率的甜蜜點",
+        "en": "key-performance-the-sweet-spot-of-accuracy-and-efficiency"
+      },
+      "question": {
+        "zh-tw": "只在 Prompt 裡加一句「如果不清楚請發問」的 Prompting Baseline，在歧義檢測上表現如何？",
+        "en": "How did the prompting baseline, which just adds 'ask if unclear' to the prompt, do at detecting ambiguity?"
+      },
+      "options": {
+        "zh-tw": [
+          "AUROC 接近 0.5，幾乎和隨機亂猜一樣",
+          "AUROC 超過 0.9，和 CLAM 差不多",
+          "完全不會發問",
+          "只在 ClariQ 上有效"
+        ],
+        "en": [
+          "AUROC close to 0.5, barely better than random guessing",
+          "AUROC above 0.9, about the same as CLAM",
+          "It never asked anything",
+          "It only worked on ClariQ"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "單純下指令無法讓模型學會判斷歧義。CLAM 用 Log Probability 作為連續訊號，AUROC 超過 0.8，才真正激發出模型潛在的判斷力。",
+        "en": "Simply instructing the model doesn't teach it to spot ambiguity. Using log probability as a continuous signal, CLAM reaches an AUROC above 0.8 and actually taps the model's latent judgment."
+      }
+    }
+  ]
+}

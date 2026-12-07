@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "system-one-two",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "system-one-判斷system-two-作答",
+        "en": "system-one-judges-system-two-answers"
+      },
+      "question": {
+        "zh-tw": "Jev-Mem 怎麼分工？",
+        "en": "How does Jev-Mem divide the work?"
+      },
+      "options": {
+        "zh-tw": [
+          "大 LLM 負責所有判斷，小模型只負責存檔",
+          "全部改用寫死的規則",
+          "小模型 Jev 負責所有記憶相關判斷（System One），大 LLM 只寫最後的答案（System Two）",
+          "每個判斷都由大 LLM 與 Jev 投票"
+        ],
+        "en": [
+          "The large LLM makes every judgment and a small model just stores data",
+          "Everything uses hard-coded rules",
+          "The small model Jev makes all memory judgments (System One) and the large LLM only writes the final answer (System Two)",
+          "The large LLM and Jev vote on every judgment"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "記憶操作中的判斷答案都只是是否或一個分數，卻卡在使用者要等的路上，正好交給只會打分數的小模型。",
+        "en": "Memory judgments only need a yes/no or a score, yet they sit on the path the user waits on, so they suit a small model that only produces scores."
+      }
+    },
+    {
+      "id": "noul-not-calibrated",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "jev-不寫字只回答一批是非題",
+        "en": "jev-doesnt-write-it-answers-a-batch-of-yesno-questions"
+      },
+      "question": {
+        "zh-tw": "Jev 的分數不保證經過校準，所以 0.60 這類門檻只是工程設定，不能讀成「有 60% 把握」。",
+        "en": "Jev's scores aren't guaranteed to be calibrated, so a threshold like 0.60 is an engineering setting, not '60% sure'."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。論文正文稱這些分數為機率，但附錄 B.1 明說不保證校準。",
+        "en": "True. The main text calls them probabilities, but Appendix B.1 says they aren't guaranteed to be calibrated."
+      }
+    },
+    {
+      "id": "edges-purpose",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "邊的用途把前因後果一起帶出來",
+        "en": "what-edges-are-for-bringing-causes-and-consequences-along"
+      },
+      "question": {
+        "zh-tw": "在 Mira 買腳踏車的例子中，記憶圖裡的邊主要發揮什麼作用？",
+        "en": "In the example of Mira buying a bicycle, what is the main job of the edges in the memory graph?"
+      },
+      "options": {
+        "zh-tw": [
+          "找到一條記憶後，沿著因果邊、實體邊把相關的前因後果一起帶出來",
+          "找到和問題完全不相似、相似度無法找到的句子",
+          "刪除重複的記憶",
+          "替每句話加上時間戳"
+        ],
+        "en": [
+          "Once one memory is found, pulling in related causes and consequences along causal and entity edges",
+          "Finding sentences that are completely dissimilar to the question",
+          "Deleting duplicate memories",
+          "Adding timestamps to each sentence"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "m2 和問題很像，靠相似度就能找到；m1（舊腳踏車壞了）則是沿著邊被一起帶出來。作者推論邊的價值主要在帶出前因後果。",
+        "en": "m2 resembles the question and is found by similarity; m1 (the old bicycle broke) comes along through the edges. The author's reading is that edges mainly bring along causes and consequences."
+      }
+    },
+    {
+      "id": "adversarial-gain",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實驗比-magma-快很多準確度提升主要在對抗題",
+        "en": "experiments-much-faster-than-magma-with-the-accuracy-gain-mostly-on-adversarial-questions"
+      },
+      "question": {
+        "zh-tw": "在 LoCoMo 上，Jev-Mem 的總分從 0.700 升到 0.777，提升大半來自哪一類題目？",
+        "en": "On LoCoMo, Jev-Mem's overall score rose from 0.700 to 0.777. Where did most of the gain come from?"
+      },
+      "options": {
+        "zh-tw": [
+          "多跳推理題",
+          "時間推理題",
+          "開放領域知識題",
+          "對抗題：問對話裡從沒說過的事，正確做法是回答不知道"
+        ],
+        "en": [
+          "Multi-hop questions",
+          "Temporal questions",
+          "Open-domain knowledge questions",
+          "Adversarial questions, about things never said, where the right answer is 'I don't know'"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "和同組作者的 MAGMA 相比，Jev-Mem 建構記憶快約 8.9 倍、回答延遲少 37%，但準確度提升主要集中在對抗題。",
+        "en": "Compared with the same authors' MAGMA, Jev-Mem builds memory about 8.9 times faster and cuts answer latency by 37%, but the accuracy gain is concentrated in adversarial questions."
+      }
+    },
+    {
+      "id": "rrf",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "為什麼有效",
+        "en": "why-it-works"
+      },
+      "question": {
+        "zh-tw": "RRF（倒數名次融合）合併多份搜尋結果時，為什麼只看名次不看分數？",
+        "en": "Why does RRF (reciprocal rank fusion) use ranks rather than scores when merging search results?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為名次計算比較快",
+          "因為不同檢索器的分數尺度不同、無法直接相加，名次則可以直接比較",
+          "因為分數一定是錯的",
+          "因為它只保留第一名"
+        ],
+        "en": [
+          "Because ranks are faster to compute",
+          "Because different retrievers' scores sit on different scales and can't be added, while ranks are directly comparable",
+          "Because scores are always wrong",
+          "Because it keeps only the top result"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "例如向量相似度和關鍵字分數的範圍完全不同。RRF 只用每份結果裡的名次換算分數再加總，就不必先把尺度對齊。",
+        "en": "Vector similarity and keyword scores, for example, have completely different ranges. RRF converts each list's ranks into scores and sums them, so there's no need to align scales first."
+      }
+    }
+  ]
+}

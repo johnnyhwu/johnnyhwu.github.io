@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "blind-voting",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "平行思維-parallel-thinking-的困境",
+        "en": "the-dilemma-of-parallel-thinking"
+      },
+      "question": {
+        "zh-tw": "文中指出傳統多數決最關鍵的問題「盲目的民主」是什麼意思？",
+        "en": "What does the post mean by 'blind voting', the key flaw of plain majority voting?"
+      },
+      "options": {
+        "zh-tw": [
+          "高品質推理和亂猜的路徑都只算一票，大量低品質路徑可能淹沒正確答案",
+          "投票結果無法重現",
+          "模型無法同時產生多條路徑",
+          "投票需要人類參與"
+        ],
+        "en": [
+          "A careful reasoning path and a wild guess each count as one vote, so many low-quality paths can drown out the right answer",
+          "Voting results aren't reproducible",
+          "The model can't produce multiple paths at once",
+          "Voting requires human participation"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "數學天才的答案和完全不懂的人亂猜的答案，在投票箱裡權重一樣，這顯然不合理。DeepConf 用信心分數過濾並加權，讓高品質推理主導結果。",
+        "en": "A math whiz's answer and a total guess carry the same weight in the ballot box, which makes no sense. DeepConf uses confidence to filter and weight votes so high-quality reasoning drives the result."
+      }
+    },
+    {
+      "id": "token-confidence-direction",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "實戰選擇-token-confidence-",
+        "en": "practical-choice-token-confidence-"
+      },
+      "question": {
+        "zh-tw": "和 Entropy 一樣，Token Confidence \\(C_i\\) 的數值越低，代表模型越有信心。",
+        "en": "Just like entropy, a lower Token Confidence \\(C_i\\) means the model is more confident."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。方向剛好相反：Token Confidence 越高代表越有信心。它只看 Top-k 個候選的負對數機率平均，有信心時其他候選機率趨近 0，取 log 後變成很大的負數，加負號後就是很大的正數。好處是計算比完整的 Entropy 快得多。",
+        "en": "False. It runs the other way: higher Token Confidence means more confidence. It averages the negative log probabilities of only the top-k candidates; when confident, the runners-up are near zero, their logs are very negative, and the negated average is large. It's also much faster to compute than full entropy."
+      }
+    },
+    {
+      "id": "group-confidence",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "解決方案-group-confidence-分組信心",
+        "en": "solution-group-confidence"
+      },
+      "question": {
+        "zh-tw": "DeepConf 為什麼用滑動視窗的 Group Confidence，而不是整條路徑的平均信心？",
+        "en": "Why does DeepConf use sliding-window group confidence instead of the average confidence over the whole path?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為滑動視窗可以減少記憶體用量",
+          "因為平均值無法在 GPU 上計算",
+          "因為平均值會讓大量高信心的廢話掩蓋少數關鍵步驟的崩潰",
+          "因為 Group Confidence 不需要 Logits"
+        ],
+        "en": [
+          "Because a sliding window uses less memory",
+          "Because averages can't be computed on a GPU",
+          "Because an average lets lots of confident filler hide a collapse in a few key steps",
+          "Because group confidence doesn't need logits"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "100 步推理中若只有關鍵的 5 步出錯，整體平均依然好看。分段檢查能平滑雜訊，也能抓到局部的語無倫次或邏輯卡頓。",
+        "en": "If only 5 key steps out of 100 go wrong, the overall average still looks fine. Checking window by window smooths out noise and catches local breakdowns in reasoning."
+      }
+    },
+    {
+      "id": "online-early-stop",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "場景二-online-thinking-線上即時控制--老師監考中",
+        "en": "scenario-2-online-thinking-real-time-control--teacher-proctoring"
+      },
+      "question": {
+        "zh-tw": "在 Online Thinking 中，DeepConf 什麼時候會立刻切斷一條正在生成的路徑？",
+        "en": "In online thinking, when does DeepConf immediately cut off a path that is still being generated?"
+      },
+      "options": {
+        "zh-tw": [
+          "生成長度超過 1,000 個 token 時",
+          "當前這段的 Group Confidence 低於熱身階段設定的門檻 \\(s\\) 時",
+          "某個答案的得票率超過 95% 時",
+          "每生成 16 條路徑就固定砍掉一條"
+        ],
+        "en": [
+          "When it exceeds 1,000 tokens",
+          "When the current window's group confidence drops below the threshold \\(s\\) set during warmup",
+          "When one answer's vote share passes 95%",
+          "It drops one path for every 16 generated"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "門檻 \\(s\\) 由熱身時的一小批完整路徑決定。一旦某段低於門檻，這條路徑的最低分已注定不及格，可以直接停。得票率超過 95% 則是決定「停止產生新路徑」的自適應採樣條件。",
+        "en": "The threshold \\(s\\) comes from a small warmup batch of complete paths. Once a window falls below it, the path's lowest score is already doomed, so generation stops. A vote share above 95% is the adaptive-sampling rule for when to stop launching new paths."
+      }
+    },
+    {
+      "id": "less-is-more",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "少即是多-丟掉答案反而更準",
+        "en": "less-is-more-discarding-answers-improves-accuracy"
+      },
+      "question": {
+        "zh-tw": "DeepSeek-8B 在 AIME24 上的離線實驗，丟掉 90% 低信心路徑、只讓前 10% 投票，結果如何？",
+        "en": "In the offline AIME24 experiment with DeepSeek-8B, what happened when 90% of low-confidence paths were discarded and only the top 10% voted?"
+      },
+      "options": {
+        "zh-tw": [
+          "準確率從 86.7% 掉到 80%",
+          "準確率維持 86.7% 不變",
+          "無法產生答案",
+          "準確率從 86.7% 提升到 93.3%"
+        ],
+        "en": [
+          "Accuracy fell from 86.7% to 80%",
+          "Accuracy stayed at 86.7%",
+          "No answer could be produced",
+          "Accuracy rose from 86.7% to 93.3%"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "這說明低信心的路徑大多是雜訊，丟掉反而讓投票更準。",
+        "en": "It shows that low-confidence paths are mostly noise, so throwing them away actually makes the vote more accurate."
+      }
+    }
+  ]
+}

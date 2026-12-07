@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "narrow-waist-check",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "統一資料抽象層連-connector-都要收窄",
+        "en": "unifying-the-data-abstraction-layer-even-connectors-have-to-narrow"
+      },
+      "question": {
+        "zh-tw": "文中給了一個判斷「窄腰有沒有收乾淨」的簡單檢查點。是哪一個？",
+        "en": "The post offers a quick check for whether the narrow waist is truly narrow. What is it?"
+      },
+      "options": {
+        "zh-tw": [
+          "embeddings table 的欄位數是否少於十個",
+          "每個 connector 是否都由核心團隊撰寫",
+          "下游的檢索或排序邏輯裡是否出現「if source == 'X'」這類依來源分支的程式碼",
+          "向量維度是否統一為 3072"
+        ],
+        "en": [
+          "Whether the embeddings table has fewer than ten columns",
+          "Whether every connector was written by the core team",
+          "Whether downstream retrieval or ranking code branches on the source, like 'if source == X'",
+          "Whether every vector has 3072 dimensions"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "如果下游還得依資料來源寫 if-else，就是「形式統一但語意分裂」。Cerebras 的 source 欄位只在最後呈現結果時使用，下游邏輯不需要知道資料從哪裡來。",
+        "en": "If downstream code still needs per-source if-else branches, the abstraction is unified in form but split in meaning. At Cerebras, the source field is only used when presenting results; nothing downstream needs to know where a row came from."
+      }
+    },
+    {
+      "id": "short-message-bias",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "三種失效模式",
+        "en": "three-failure-modes"
+      },
+      "question": {
+        "zh-tw": "為什麼短訊息在 cosine 相似度上會系統性地佔便宜？",
+        "en": "Why do short messages systematically get an edge in cosine similarity?"
+      },
+      "options": {
+        "zh-tw": [
+          "長訊息包含多個子主題，向量是多個語意方向的加權平均，方向被稀釋；短訊息方向則較集中",
+          "短訊息的 token 數少，計算比較快",
+          "Embedding 模型訓練時看過較多短句",
+          "短訊息通常含有較多稀有詞"
+        ],
+        "en": [
+          "Long messages span several subtopics, so their vector averages multiple directions and gets diluted, while a short message points one clear way",
+          "Short messages have fewer tokens, so they compute faster",
+          "Embedding models saw more short sentences during training",
+          "Short messages usually contain more rare words"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "這是向量表示法本身的幾何特性，換 Embedding 模型也解決不了。所以 Cerebras 疊加了不受長短影響的全文搜尋，作為失效模式「正交」的訊號。",
+        "en": "It's a geometric property of the representation itself, so swapping embedding models won't fix it. Cerebras adds full-text search, which isn't affected by length, as a signal whose failure mode is orthogonal."
+      }
+    },
+    {
+      "id": "rrf-large-k",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "rrf只看名次不看分數",
+        "en": "rrf-only-looks-at-rank-never-at-score"
+      },
+      "question": {
+        "zh-tw": "RRF 的平滑常數 k 設得越大（例如 k=60），系統會傾向哪一種結果？",
+        "en": "The larger RRF's smoothing constant k (for example k=60), the more the system favors which kind of result?"
+      },
+      "options": {
+        "zh-tw": [
+          "只在單一檢索器排第一名的文件",
+          "最新的文件",
+          "最長的文件",
+          "在多個檢索器都上榜、分數逐漸累積的文件"
+        ],
+        "en": [
+          "Documents ranked first by a single retriever",
+          "The newest documents",
+          "The longest documents",
+          "Documents that appear across several retrievers and accumulate score"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "k 越大，頭部名次之間的差距被壓得越平，「多路共識」更容易贏過「單路強訊號」。例如兩路都排第三的文件，常會贏過一路第一、一路第八的文件。",
+        "en": "A bigger k flattens the gap between top ranks, so consensus across retrievers beats a single strong hit. A document ranked third in two retrievers often beats one ranked first in one and eighth in the other."
+      }
+    },
+    {
+      "id": "rrf-missing-route",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "融合排序之後的收尾去重rerank補回上下文",
+        "en": "wrapping-up-the-fused-ranking-dedup-rerank-context-recovery"
+      },
+      "question": {
+        "zh-tw": "在作者的投影片檢索案例中，正確答案在向量檢索排第一、但完全沒出現在全文搜尋結果裡。RRF 的共識機制依然能確保它排在最前面。",
+        "en": "In the author's slide retrieval case, the right answer ranked first in vector search but was completely missing from full-text search. RRF's consensus mechanism still guarantees it ends up on top."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。RRF 隱含「每一路都看得到正確答案」的假設；某一路完全缺席時貢獻為 0，共識反而變成懲罰。加上向量與全文都依賴同一份不穩定的 VLM 摘要，訊號不再正交。解法包括拉深召回、全文索引加入 OCR 原文，以及取聯集交給 reranker。",
+        "en": "False. RRF assumes every route can at least see the right answer; when one route misses it entirely, that route contributes zero and consensus turns into a penalty. Both routes also relied on the same unstable VLM summaries, so the signals weren't orthogonal. Fixes include deeper recall, indexing OCR text for full-text search, and reranking the union."
+      }
+    },
+    {
+      "id": "single-round-pipeline",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "單輪架構的兩個結構性限制",
+        "en": "two-structural-limitations-of-a-single-round-architecture"
+      },
+      "question": {
+        "zh-tw": "作者為什麼說 Cerebras 的架構是「用 LLM 做動態路由的 RAG pipeline」，而不是 agentic loop？",
+        "en": "Why does the author call Cerebras's architecture an LLM-routed RAG pipeline rather than an agentic loop?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 Planner 沒有使用 LLM",
+          "因為流程是決策一次、平行執行一次、synthesis 一次，沒有「證據不夠再查一輪」的回饋，也無法表達工具間的序列依賴",
+          "因為系統只支援 Slack 資料",
+          "因為它不支援 MCP"
+        ],
+        "en": [
+          "Because the planner doesn't use an LLM",
+          "Because it decides once, runs tools in parallel once, and synthesizes once, with no loop back when evidence is thin and no way to express sequential tool dependencies",
+          "Because the system only supports Slack data",
+          "Because it doesn't support MCP"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "作者強調：用了 LLM 做決策不等於 agentic，agentic 的核心是迴圈與狀態。不過單輪檢索的技術仍完全適用，可以當作 agent loop 裡每一輪的執行模組。",
+        "en": "The author stresses that using an LLM for decisions doesn't make a system agentic; what defines an agent is the loop and the state. The single-round retrieval techniques still apply fully, as the execution step inside each iteration of an agent loop."
+      }
+    }
+  ]
+}

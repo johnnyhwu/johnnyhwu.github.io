@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "policy-eval-bottleneck",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "探索策略卡在哪裡",
+        "en": "where-exploration-policies-get-stuck"
+      },
+      "question": {
+        "zh-tw": "為什麼讓探索策略（exploration policy）自己上線學習會又慢又貴？",
+        "en": "Why is it slow and expensive to let an exploration policy improve itself online?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為要知道一個策略好不好，得讓它實際指揮完一整輪可能上百上千次的發現循環，而候選策略又很多",
+          "因為評估單一候選解需要人工審核",
+          "因為 coding agent 無法平行執行",
+          "因為策略程式碼無法被 LLM 修改"
+        ],
+        "en": [
+          "Because judging a policy means letting it run a whole discovery campaign of possibly hundreds or thousands of loops, and there are many candidate policies",
+          "Because grading each candidate solution needs human review",
+          "Because coding agents can't run in parallel",
+          "Because LLMs can't modify policy code"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "評估一個候選解很快，評估一個策略卻要跑完整輪線上探索；候選策略空間又大，兩者疊加就讓改良成本爆炸。Dream-RSI 用重播歷史來繞過這個瓶頸。",
+        "en": "Grading a single solution is quick, but grading a policy needs a full online run, and the policy space is large. Together that makes improvement prohibitively expensive, which Dream-RSI sidesteps by replaying history."
+      }
+    },
+    {
+      "id": "replay-fixed-order",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "online-rollout-與-offline-replay同一套規則兩種邏輯",
+        "en": "online-rollout-and-offline-replay-same-rules-two-different-logics"
+      },
+      "question": {
+        "zh-tw": "在 Offline Replay 中，下列哪件事是替代策略「做不到」的？",
+        "en": "In offline replay, which of these can an alternative policy NOT do?"
+      },
+      "options": {
+        "zh-tw": [
+          "決定每一輪要批次選幾個節點",
+          "決定某條分支要深入多深",
+          "改變分支開啟的先後順序，例如先開原本較晚建立的 v2",
+          "決定什麼時候停止"
+        ],
+        "en": [
+          "Decide how many nodes to batch each round",
+          "Decide how deep to follow a branch",
+          "Change the order in which branches are opened, such as opening the later-created v2 first",
+          "Decide when to stop"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "選根節點時，replay 一定回傳歷史中最早建立、還沒揭露的那個小孩，順序鎖死。所以「如果當初先開 v2 會怎樣」這種從沒發生的路徑，replay 完全無法評估。",
+        "en": "When the root is chosen, replay always returns the earliest-created child not yet revealed, so the order is locked. A path that never happened, like opening v2 first, simply can't be evaluated."
+      }
+    },
+    {
+      "id": "cost-term",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "怎麼避免贏家永遠是把樹逛光的那個",
+        "en": "avoiding-the-winner-is-always-whoever-traverses-the-whole-tree"
+      },
+      "question": {
+        "zh-tw": "如果 replay 分數只看揭露節點中的最高分，會出現什麼問題？Dream-RSI 怎麼處理？",
+        "en": "If the replay score only looked at the best score among revealed nodes, what would go wrong, and how does Dream-RSI handle it?"
+      },
+      "options": {
+        "zh-tw": [
+          "會偏好最早停止的策略；所以加上獎勵深度的項",
+          "會讓分數超過 1；所以做正規化",
+          "把整棵樹逛光的策略一定贏；所以扣掉與揭露節點數成正比的成本，並加上平行度獎勵",
+          "會無法比較不同的樹；所以只用最新的一棵樹"
+        ],
+        "en": [
+          "It would favor policies that stop earliest, so a depth bonus is added",
+          "Scores could exceed 1, so they're normalized",
+          "A policy that explores the whole tree always wins, so a cost proportional to revealed nodes is subtracted and a parallelism bonus is added",
+          "Trees couldn't be compared, so only the newest tree is used"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "逛光整棵樹一定拿到全域最佳分，量不出效率。加入成本項與平行度獎勵後，「保守但精準」可能贏過「積極但浪費」。最終分數還會在所有歷史樹上取平均，避免只適合某一棵樹。",
+        "en": "Traversing the whole tree always finds the global best, so efficiency goes unmeasured. With a cost term and parallelism bonus, a careful policy can beat a wasteful one. The final score is averaged over all stored trees so it doesn't just fit one tree."
+      }
+    },
+    {
+      "id": "non-regression",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "一個不會變差的保底機制",
+        "en": "a-never-gets-worse-safety-net"
+      },
+      "question": {
+        "zh-tw": "因為候選集裡永遠保留未修改的原始策略 \\(\\pi^0\\)，Dream-RSI 保證部署後真實的線上表現一定不會退步。",
+        "en": "Because the original unmodified policy \\(\\pi^0\\) always stays in the candidate set, Dream-RSI guarantees that real online performance after deployment never regresses."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。保底機制保證的是 replay 分數不退步，不等於真實線上表現不退步，兩者之間存在 replay-to-real gap。",
+        "en": "False. The safety net guarantees that the replay score never drops, which is not the same as online performance never dropping; there is a replay-to-real gap between them."
+      }
+    },
+    {
+      "id": "efficiency-not-quality",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "三個實驗場域省下來的是運算不是品質",
+        "en": "three-experimental-domains-whats-saved-is-compute-not-quality"
+      },
+      "question": {
+        "zh-tw": "綜觀三個實驗場域，作者認為 Dream-RSI 真正的貢獻是什麼？",
+        "en": "Across the three experimental domains, what does the author see as Dream-RSI's real contribution?"
+      },
+      "options": {
+        "zh-tw": [
+          "以少得多的運算資源達到相近的品質，品質本身幾乎沒有突破",
+          "在數學優化任務上大幅刷新最佳分數",
+          "證明文字摘要式的歷史提示比重播更有效",
+          "讓 GPU kernel 的速度提升十倍以上"
+        ],
+        "en": [
+          "Reaching similar quality with far less compute, with little real gain in quality itself",
+          "Big new records on the math optimization tasks",
+          "Proving that text-summary history prompts beat replay",
+          "Making GPU kernels more than ten times faster"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "數學任務的差距多在小數點後三四位，Circle Packing 甚至打平，Autocorrelation 上 SimpleTES 還略好。主要價值是效率，例如生成數少於 1,000 次對上 SimpleTES 的 51,200 次。消融實驗則顯示文字提示反而讓表現變差。",
+        "en": "Math task gaps are mostly in the third or fourth decimal place, Circle Packing is a tie, and SimpleTES is slightly better on Autocorrelation. The value is efficiency, such as under 1,000 generations versus SimpleTES's 51,200. The ablation actually showed text hints making things worse."
+      }
+    }
+  ]
+}

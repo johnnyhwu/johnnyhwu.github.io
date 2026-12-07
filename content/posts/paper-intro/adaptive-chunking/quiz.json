@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "regex-splitter-role",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "演算法一llm-guided-regex-splitter",
+        "en": "algorithm-1-llm-guided-regex-splitter"
+      },
+      "question": {
+        "zh-tw": "LLM-guided Regex Splitter 裡，LLM 實際負責的工作是什麼？",
+        "en": "In the LLM-guided Regex Splitter, what does the LLM actually do?"
+      },
+      "options": {
+        "zh-tw": [
+          "逐段讀完全文，直接決定每一刀的位置",
+          "替每個 chunk 寫一段摘要，方便後續檢索",
+          "只讀文件前段，歸納出一條正則表達式，再交給 Python 的 re.split() 切全文",
+          "評估各種切法的五項指標分數"
+        ],
+        "en": [
+          "Read the entire document and decide every cut point itself",
+          "Write a summary for each chunk to help retrieval later",
+          "Read only the opening portion, infer one regex, and hand the full split to Python's re.split()",
+          "Score each candidate split on the five metrics"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "作者把 LLM 降維成「規則產生器」：只讀前約 8,000 tokens 產生 Regex，全文切分交給 re.split() 在毫秒內完成，避免讓 LLM 切全文帶來的時間與 API 成本。",
+        "en": "The LLM is demoted to a rule generator: it reads roughly the first 8,000 tokens and emits a regex, and re.split() does the full split in milliseconds. That avoids the time and API cost of having the LLM chunk the whole document."
+      }
+    },
+    {
+      "id": "split-then-merge-direction",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "演算法二split-then-merge-recursive-splitter",
+        "en": "algorithm-2-split-then-merge-recursive-splitter"
+      },
+      "question": {
+        "zh-tw": "Split-then-Merge Recursive Splitter 和 LangChain 原生的遞迴切分相比，最關鍵的差異是？",
+        "en": "What is the key difference between the Split-then-Merge Recursive Splitter and LangChain's native recursive splitter?"
+      },
+      "options": {
+        "zh-tw": [
+          "它先切到極細，再由下而上貪婪合併到上限，因此有效控制了極小碎片",
+          "它改用固定字元長度切分，不再看分隔符",
+          "它只在句號處下刀",
+          "它把重疊長度固定為 200 個字元"
+        ],
+        "en": [
+          "It first splits everything very fine, then greedily merges bottom-up toward the limit, which keeps tiny fragments under control",
+          "It switches to fixed character lengths and ignores separators",
+          "It only ever cuts at periods",
+          "It fixes the overlap at exactly 200 characters"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "傳統做法是 Top-down，切到低於上限就停，沒有下界控制，容易留下大量 0~50 token 的碎片。新做法 Bottom-up 先打碎再合併，重疊也改成回溯完整的結構片段，而不是按字元數截斷。",
+        "en": "The traditional splitter is top-down and stops once a piece is under the limit, with no lower bound, so it leaves many 0-50 token fragments. The new one goes bottom-up: shatter first, then merge, and overlap copies whole structural pieces instead of cutting by character count."
+      }
+    },
+    {
+      "id": "rc-metric",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "rcreferences-completeness參考完整性",
+        "en": "rc-references-completeness"
+      },
+      "question": {
+        "zh-tw": "五個內在指標中，RC（References Completeness）檢查的是什麼？",
+        "en": "Among the five intrinsic metrics, what does RC (References Completeness) check?"
+      },
+      "options": {
+        "zh-tw": [
+          "實體與指代它的代名詞有沒有被切刀分到不同 chunk",
+          "chunk 裡的句子是否集中在同一個主題",
+          "chunk 長度是否落在 100 到 1,100 tokens 之間",
+          "表格與段落是否被硬性截斷"
+        ],
+        "en": [
+          "Whether an entity and the pronouns referring to it were split into different chunks",
+          "Whether the sentences inside a chunk stay on one topic",
+          "Whether chunk length falls between 100 and 1,100 tokens",
+          "Whether tables and paragraphs were cut in the middle"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "RC 用共指解析模型 Maverick 找出「實體—代名詞」配對，只要有一刀落在配對範圍內就算被破壞，分數是完整保留的配對比例。其他選項分別對應 ICC、SC、BI。",
+        "en": "RC uses the Maverick coreference model to find entity-pronoun pairs; any cut that lands inside a pair's span breaks it, and the score is the share of pairs kept intact. The other options describe ICC, SC, and BI."
+      }
+    },
+    {
+      "id": "page-split-wins",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "動態決策系統怎麼幫每份文件挑切法",
+        "en": "dynamic-decision-making-how-the-system-picks-a-splitting-method-for-each-document"
+      },
+      "question": {
+        "zh-tw": "在 33 份文件的實驗裡，平均內在分數最高的遞迴切分（s=1100）也是最常被系統選中的切法。",
+        "en": "In the 33-document experiment, recursive splitting (s=1100), which had the highest average intrinsic score, was also the method the system picked most often."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。遞迴切分（s=1100）平均分數最高，但實際挑選時，頁面切分在將近一半的文件上勝出。「平均最好」不等於「對每份文件都最好」，這正是 Adaptive 框架存在的理由。",
+        "en": "False. Recursive splitting (s=1100) had the best average, yet page-based splitting won on nearly half the documents. Best on average is not best for every document, which is exactly why the adaptive framework exists."
+      }
+    },
+    {
+      "id": "error-amplification",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "這套指標真的有用嗎看下游數據說話",
+        "en": "does-this-scoring-actually-work-let-the-downstream-numbers-speak"
+      },
+      "question": {
+        "zh-tw": "Adaptive Chunking 的平均內在分數只比 LangChain 預設遞迴切分高約 2.45 個百分點，下游卻差很多。文中怎麼解釋這個落差？",
+        "en": "Adaptive Chunking's average intrinsic score is only about 2.45 points above LangChain's default recursive splitter, yet the downstream gap is much larger. How does the post explain this?"
+      },
+      "options": {
+        "zh-tw": [
+          "實驗中的生成模型剛好對 Adaptive 的輸出比較友善",
+          "Adaptive Chunking 額外使用了更強的 Embedding 模型",
+          "內在指標的分數尺度被刻意壓縮",
+          "RAG 是多步驟串接的管線，切分時的小小語意偏移會在檢索、重排、生成逐級放大"
+        ],
+        "en": [
+          "The generator in the experiment just happened to favor Adaptive's output",
+          "Adaptive Chunking also used a stronger embedding model",
+          "The intrinsic metric scale was deliberately compressed",
+          "RAG is a chained pipeline, so a small semantic drift at chunking gets amplified through retrieval, reranking, and generation"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "實驗固定了檢索器、重排器與 GPT-4.1，唯一變因是切分策略。作者把落差歸因於錯誤累積放大：一個代名詞被切斷，向量就偏一點，可能掉出 Top-k、被排到後面，最後 LLM 只好回答不知道。",
+        "en": "The retriever, reranker, and GPT-4.1 were all held fixed; only the chunking strategy changed. The authors attribute the gap to compounding errors: a severed pronoun nudges the vector, the chunk drops out of the top-k or gets ranked lower, and the LLM ends up saying it doesn't know."
+      }
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "navigation-layer-criteria",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "導航層該放哪一種關係",
+        "en": "which-kind-of-relationship-the-navigation-layer-should-hold"
+      },
+      "question": {
+        "zh-tw": "論文認為導航層要同時滿足兩個條件，因此選了實體索引。下列哪個做法同樣能滿足這兩個條件？",
+        "en": "The paper says a navigation layer must meet two conditions, which is why it chose an entity index. Which of these would also satisfy both?"
+      },
+      "options": {
+        "zh-tw": [
+          "全文關鍵字搜尋",
+          "看到題目後才寫的一份專屬摘要",
+          "把每份文件依修改日期排序",
+          "書末索引：條目指向「這個人」而不是字串，而且出版前就編好"
+        ],
+        "en": [
+          "Full-text keyword search",
+          "A summary written specifically after seeing the question",
+          "Sorting every document by modification date",
+          "A book's back index: entries point to the person rather than a string, and it's compiled before publication"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "兩個條件是：能帶你到字面搜不到的文件，以及不必知道問題就能事先編好。全文搜尋只找得到字面有出現的；針對題目寫的摘要每題都要重寫。書末索引正是實體索引的類比。",
+        "en": "The two conditions are: it can lead to documents the question's wording wouldn't find, and it can be built without knowing the question. Full-text search only finds literal matches, and a per-question summary must be rewritten every time. A book's index is exactly the analogy for an entity index."
+      }
+    },
+    {
+      "id": "bridge-document",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "地圖的結構",
+        "en": "the-structure-of-the-map"
+      },
+      "question": {
+        "zh-tw": "在圖 1 的例子中，Nov 6 Standup 的內文完全沒有出現「Atlas」。agent 是怎麼從 Atlas 找到它的？",
+        "en": "In the Figure 1 example, the Nov 6 Standup never mentions 'Atlas'. How does the agent get there from Atlas?"
+      },
+      "options": {
+        "zh-tw": [
+          "透過 Atlas 與 J. Chen 之間的實體—實體邊",
+          "透過 Q3 Status Report 這座橋：它同時屬於 Atlas 與 J. Chen 的鄰域，再從 J. Chen 頁跳到 Standup",
+          "對整個語料做 grep Atlas",
+          "靠 Embedding 相似度"
+        ],
+        "en": [
+          "Via an entity-entity edge between Atlas and J. Chen",
+          "Via the Q3 Status Report as a bridge: it belongs to both Atlas's and J. Chen's neighborhoods, and the J. Chen page leads to the Standup",
+          "By running grep Atlas over the whole corpus",
+          "Through embedding similarity"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "地圖是實體—文件二部圖，兩個實體只透過共用文件間接相連。grep Atlas 永遠找不到 Standup，必須走 Atlas → Status Report → J. Chen → Standup。",
+        "en": "The map is an entity-document bipartite graph, so entities connect only through shared documents. Grepping for Atlas will never find the Standup; the path is Atlas → Status Report → J. Chen → Standup."
+      }
+    },
+    {
+      "id": "resolution-unresolved",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "階段-3解析resolution",
+        "en": "stage-3-resolution"
+      },
+      "question": {
+        "zh-tw": "公司同時有 J. Chen 與 Jenny Chen，某份文件只寫「Chen」，上下文看不出是誰。解析階段應該做出哪個決策？",
+        "en": "The company has both a J. Chen and a Jenny Chen, and a document just says 'Chen' with no context to tell which. What should the resolution stage decide?"
+      },
+      "options": {
+        "zh-tw": [
+          "UNRESOLVED，寧可不連也不亂連",
+          "LINK 到名稱最相似的那一位",
+          "ADD 一個新的實體「Chen」",
+          "兩位都 LINK"
+        ],
+        "en": [
+          "UNRESOLVED: better no link than a wrong one",
+          "LINK to whichever name is most similar",
+          "ADD a new entity called 'Chen'",
+          "LINK to both"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "論文的 prompt 規定名稱相似不算證據，要和最強的競爭候選比過，仍分不清就回 UNRESOLVED。錯誤的 LINK 會把不相干的事實混進同一頁。",
+        "en": "The prompt says name similarity isn't evidence; the top candidate must be compared with its strongest rival, and if context still can't tell them apart, the answer is UNRESOLVED. A wrong LINK would mix unrelated facts into one page."
+      }
+    },
+    {
+      "id": "no-entity-edges",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "為什麼地圖裡沒有實體實體的邊",
+        "en": "why-the-map-has-no-entity-entity-edges"
+      },
+      "question": {
+        "zh-tw": "論文在 Entity Page 上加入實體—實體邊後，文件召回率明顯提升，只是頁面變大，所以作者權衡後才沒有採用。",
+        "en": "Adding entity-entity edges to Entity Pages clearly raised document recall, but the authors dropped them because the pages got bigger."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。召回率只變動 −2.6 到 +0.2 個百分點，邊只是把 e → d → e' 縮短成 e → e'，幾乎沒帶來新的路；同時頁面變大 27% 到 52%，輸入 token 最多多 28%。",
+        "en": "False. Recall moved only by −2.6 to +0.2 points, because an edge just shortens e → d → e' to e → e' and opens almost no new paths. Meanwhile pages grew 27-52% and input tokens rose by up to 28%."
+      }
+    },
+    {
+      "id": "overall-includes-recall",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "overall-quality-與-rel-tok-怎麼算",
+        "en": "how-overall-quality-and-rel-tok-are-computed"
+      },
+      "question": {
+        "zh-tw": "作者驗算發現，論文的 Overall Quality 其實也把兩個召回率指標算進去了。這代表什麼？",
+        "en": "Checking the numbers, the author found that the paper's Overall Quality also folds in the two recall metrics. What does that imply?"
+      },
+      "options": {
+        "zh-tw": [
+          "CorpusMap 的增益全部來自召回率",
+          "論文的數字是錯的",
+          "頭條增益有一部分來自「找得到證據」，只看答案類指標時增益縮小約四分之一",
+          "Raw Corpus 的分數被高估"
+        ],
+        "en": [
+          "All of CorpusMap's gain comes from recall",
+          "The paper's numbers are wrong",
+          "Part of the headline gain comes from finding evidence; counting only answer metrics shrinks the gain by about a quarter",
+          "Raw Corpus's score is inflated"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "以 GPT-5.5 為例，含召回率時差距是 +6.44，只算 Correct.、Complete.、Fact.、Content 時是 +4.82。增益並非全來自「答得更好」。",
+        "en": "For GPT-5.5, the gap is +6.44 with recall included and +4.82 using only Correct., Complete., Fact., and Content. Not all of the gain comes from better answers."
+      }
+    }
+  ]
+}

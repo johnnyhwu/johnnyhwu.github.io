@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "sc-equal-votes",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "limitations-of-self-consistency",
+        "en": "limitations-of-self-consistency"
+      },
+      "question": {
+        "zh-tw": "當模型出現「一致性幻覺」、反覆且很有信心地生成同一個錯誤答案時，Self-Consistency 的多數決仍有機會把它篩掉。",
+        "en": "When a model suffers from consistent hallucination, confidently producing the same wrong answer again and again, Self-Consistency's majority vote can still filter it out."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。SC 只看票數、不看品質，每條路徑一票，錯誤答案只要出現最多次就會被選中。",
+        "en": "False. SC counts votes, not quality: each path gets one vote, so a wrong answer that shows up most often simply wins."
+      }
+    },
+    {
+      "id": "functional-words-noise",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "noise-in-whole-sequence-uncertainty",
+        "en": "noise-in-whole-sequence-uncertainty"
+      },
+      "question": {
+        "zh-tw": "直接計算整條推理路徑的平均自信度，為什麼會有很大的雜訊？",
+        "en": "Why is the average confidence over an entire reasoning path so noisy?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為推理路徑通常太短",
+          "因為「Therefore」、「First, we need to」這類功能性詞彙機率很高，會稀釋掉關鍵數字或實體的訊號",
+          "因為 Logits 在高溫採樣下無法取得",
+          "因為每個 Token 的機率都一樣"
+        ],
+        "en": [
+          "Because reasoning paths are usually too short",
+          "Because high-probability functional words like 'Therefore' or 'First, we need to' dilute the signal from key numbers and entities",
+          "Because logits are unavailable at high sampling temperatures",
+          "Because every token has the same probability"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "文中把它比作訊噪比問題：數值與專有名詞是訊號，連接詞與填充詞是背景雜訊。全部混在一起平均，關鍵的波動就被淹沒了。",
+        "en": "The post frames it as a signal-to-noise problem: numbers and proper nouns are the signal, connectives and filler are background noise. Averaging them together buries the important fluctuations."
+      }
+    },
+    {
+      "id": "critical-tokens",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "identifying-critical-tokens",
+        "en": "identifying-critical-tokens"
+      },
+      "question": {
+        "zh-tw": "CER 如何鎖定要計算自信度的關鍵 Token？",
+        "en": "How does CER pick out the key tokens whose confidence it measures?"
+      },
+      "options": {
+        "zh-tw": [
+          "訓練一個 Reward Model 標記重要的 Token",
+          "選出注意力權重最高的 Token",
+          "取每條路徑最後 10 個 Token",
+          "用 Prompt 要求模型在每步後輸出 Answer: 或 Response: 標籤，再以 Regex 擷取其後的數值或專有名詞"
+        ],
+        "en": [
+          "Train a reward model to tag important tokens",
+          "Pick the tokens with the highest attention weights",
+          "Take the last 10 tokens of each path",
+          "Prompt the model to emit an Answer: or Response: tag after each step, then use regex to grab the number or proper noun that follows"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "CER 完全不需訓練。它靠 Prompt 把 CoT 變成半結構化資料，再用 Regex 擷取中間答案：數學任務看數值，開放域問答看專有名詞。",
+        "en": "CER needs no training. The prompt turns the chain of thought into semi-structured text, and regex extracts the intermediate answers: numbers for math, proper nouns for open-domain QA."
+      }
+    },
+    {
+      "id": "path-weighting",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "路徑層級聚合--從-word-到-path",
+        "en": "path-level-aggregation--from-word-to-path"
+      },
+      "question": {
+        "zh-tw": "在路徑層級聚合中，CER 使用線性加權平均。哪些步驟的權重最大？",
+        "en": "For path-level aggregation, CER uses a linearly weighted mean. Which steps get the most weight?"
+      },
+      "options": {
+        "zh-tw": [
+          "越靠近最終答案的步驟",
+          "第一個步驟",
+          "自信度最低的步驟",
+          "所有步驟權重相同"
+        ],
+        "en": [
+          "Steps closer to the final answer",
+          "The first step",
+          "The step with the lowest confidence",
+          "All steps are weighted equally"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "權重是步驟序號 \\(j\\)。推理是累積的，後面的步驟依賴前面所有步驟的正確性，因此越接近最終答案的步驟權重越重。",
+        "en": "The weight is the step index \\(j\\). Reasoning accumulates, and later steps depend on all earlier ones being right, so steps nearer the final answer count more."
+      }
+    },
+    {
+      "id": "cer-last-ablation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "核心假設驗證-過程真的比結果重要",
+        "en": "core-hypothesis-verification-process-matters-more-than-outcome"
+      },
+      "question": {
+        "zh-tw": "消融實驗中，只計算最後一個答案自信度的 CER-LAST 表現如何？這說明了什麼？",
+        "en": "In the ablation, how did CER-LAST, which scores only the final answer's confidence, perform, and what does that show?"
+      },
+      "options": {
+        "zh-tw": [
+          "和 CER 一樣好，說明中間步驟沒有額外資訊",
+          "只在 QA 任務上勝過 CER",
+          "在所有情況下都明顯不如 CER，說明模型可能在最後過度自信，但猶豫早已出現在中間步驟",
+          "比 Self-Consistency 還差"
+        ],
+        "en": [
+          "As good as CER, showing intermediate steps add nothing",
+          "Better than CER only on QA tasks",
+          "Clearly worse than CER in every case, showing a model can be overconfident at the end while its hesitation already showed in the middle",
+          "Worse than Self-Consistency"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "CER 在所有情況下都勝過 CER-LAST。只看終點會被模型最後的過度自信騙過，全程檢查中間步驟才能抓出隱藏的錯誤。",
+        "en": "CER beat CER-LAST everywhere. Looking only at the end lets a model's final overconfidence fool you; checking every intermediate step is what catches the hidden errors."
+      }
+    }
+  ]
+}

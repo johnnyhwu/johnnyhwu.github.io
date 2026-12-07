@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "clm-mechanism",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實作context-就是一個檔案模型用-bash-改",
+        "en": "implementation-the-context-is-a-file-the-model-edits-with-bash"
+      },
+      "question": {
+        "zh-tw": "CLM 實際上是怎麼讓模型「改寫自己的 context」的？",
+        "en": "How does CLM actually let a model rewrite its own context?"
+      },
+      "options": {
+        "zh-tw": [
+          "提供壓縮、卸載、檢索三個預先設計好的工具讓模型呼叫",
+          "把 live context 同步成一個檔案，模型用 Bash 或 Python 改它，改完自動同步成下一輪的 context",
+          "在 context 用到 75% 時自動換成一份摘要",
+          "每一輪都由 harness 重寫整份 context"
+        ],
+        "en": [
+          "Offer three predefined tools for compressing, offloading, and retrieving",
+          "Mirror the live context to a file that the model edits with Bash or Python; the edited file syncs back as the next turn's context",
+          "Swap the history for a summary once the context hits 75% of the budget",
+          "Have the harness rewrite the whole context every turn"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "CLM 是介面設計，不是新演算法。模型沒動檔案時，新 token 照常接在後面；第一個選項是 ACM 這類 action-based 做法，第三個是 Codex 風格的 Summary，第四個是 MEM1。",
+        "en": "CLM is an interface design, not a new algorithm. If the model leaves the file alone, new tokens are appended as usual. The first option describes action-based methods like ACM, the third is Codex-style summarization, and the fourth is MEM1."
+      }
+    },
+    {
+      "id": "contextbench-role",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "contextbench現有方法連簡單的管理任務都做不好",
+        "en": "contextbench-todays-methods-fail-even-simple-management-tasks"
+      },
+      "question": {
+        "zh-tw": "CLM 在 ContextBench 上接近滿分，證明它的 context 管理策略比其他方法更聰明。",
+        "en": "CLM's near-perfect ContextBench score proves its context management strategy is smarter than other methods'."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。ContextBench 的指令已明講該做什麼，測的是「做不做得到」，而且任務正好需要 CLM 才有的「原地修改、從 live context 刪除」能力。它證明的是操作範圍夠大，在論文中只是動機，不是主要證據。",
+        "en": "False. ContextBench tells the agent exactly what to do, so it measures whether an agent can do it, and the tasks happen to need CLM's in-place edits and deletion from the live context. It shows a wider range of operations, and serves as motivation rather than main evidence."
+      }
+    },
+    {
+      "id": "edit-position-cost",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "編輯-context-的成本位置決定要重算多少",
+        "en": "the-cost-of-editing-context-position-decides-how-much-is-recomputed"
+      },
+      "question": {
+        "zh-tw": "context 是 [A B C]，若把 B 改成 B'，在 prefix cache 重用下哪些部分要重新 prefill？",
+        "en": "The context is [A B C]. If B is changed to B', which parts must be re-prefilled under prefix-cache reuse?"
+      },
+      "options": {
+        "zh-tw": [
+          "只有 B'",
+          "A、B'、C 全部",
+          "B' 和 C，即使 C 一個字都沒變",
+          "都不用，快取會自動更新"
+        ],
+        "en": [
+          "Only B'",
+          "All of A, B', and C",
+          "B' and C, even though C didn't change at all",
+          "None; the cache updates itself"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "從第一個不同的 token 開始，後面全部都要重算，所以只有 A 能沿用。這也是「編輯越靠前，成本越高」的原因。",
+        "en": "Everything from the first differing token onward must be recomputed, so only A is reused. That's why edits closer to the start cost more."
+      }
+    },
+    {
+      "id": "success-gated",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "效率獎勵只在答對的軌跡之間比",
+        "en": "the-efficiency-reward-compares-only-runs-that-succeeded"
+      },
+      "question": {
+        "zh-tw": "CLM 的 RL 訓練中，success-gated 效率 advantage 是怎麼計算的？",
+        "en": "In CLM's RL training, how is the success-gated efficiency advantage computed?"
+      },
+      "options": {
+        "zh-tw": [
+          "編輯次數越多，加分越多",
+          "刪除的 token 越多，加分越多",
+          "只在答對的軌跡之間比較 prefix-reuse FLOPs，比平均便宜的加分、比平均貴的扣分；答錯的不參與",
+          "所有軌跡都依成本排序，最便宜的得最高分"
+        ],
+        "en": [
+          "More edits earn more reward",
+          "More deleted tokens earn more reward",
+          "Only correct runs are compared on prefix-reuse FLOPs: cheaper than average gains, more expensive loses; wrong runs are excluded",
+          "All runs are ranked by cost, and the cheapest scores highest"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "直接獎勵編輯次數或刪除量容易被 reward hacking。只在答對的軌跡裡比成本，可以避免「便宜但答錯」的軌跡拿到效率加分，權重 0.25 也讓它只是排序用的小項。",
+        "en": "Rewarding edit counts or deletions invites reward hacking. Comparing cost only among correct runs keeps cheap-but-wrong runs from earning efficiency credit, and the 0.25 weight keeps it a small tiebreaker."
+      }
+    },
+    {
+      "id": "budget-edge",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "edgebench-10預算決定優勢大小",
+        "en": "edgebench-10-the-budget-decides-the-size-of-the-edge"
+      },
+      "question": {
+        "zh-tw": "在 EdgeBench-10 上，把 context 預算從 32K 放寬到 128K 後，CLM 相對 Summary 的優勢有什麼變化？",
+        "en": "On EdgeBench-10, what happened to CLM's advantage over Summary when the context budget went from 32K to 128K?"
+      },
+      "options": {
+        "zh-tw": [
+          "準確率優勢消失（47.3 對 47.8），只剩算力節省",
+          "準確率優勢擴大到 10 點以上",
+          "CLM 的成本變得比 Summary 高",
+          "兩者都無法完成任務"
+        ],
+        "en": [
+          "The accuracy edge vanished (47.3 vs 47.8), leaving only compute savings",
+          "The accuracy edge grew to over 10 points",
+          "CLM became more expensive than Summary",
+          "Neither could finish the tasks"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "32K 時 CLM 以約 4 成算力多拿 2.3 點；128K 時準確率打平，只省下約 36% 算力。CLM 的優勢在預算緊、context 壓力大時最明顯，比摘要寫的「全面領先」窄得多。",
+        "en": "At 32K, CLM gained 2.3 points using about 40% of the compute; at 128K, accuracy tied and only about 36% compute was saved. CLM shines under tight budgets and heavy context pressure, a much narrower claim than the abstract's across-the-board lead."
+      }
+    }
+  ]
+}

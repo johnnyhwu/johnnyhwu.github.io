@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "adversarial-collapse",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "自我對弈本身也有風險對抗性崩潰",
+        "en": "self-play-itself-is-risky-adversarial-collapse"
+      },
+      "question": {
+        "zh-tw": "論文所說的「對抗性崩潰（Adversarial Collapse）」指的是什麼？",
+        "en": "What does the paper mean by adversarial collapse?"
+      },
+      "options": {
+        "zh-tw": [
+          "Challenger 出不出新題，對弈停滯",
+          "Challenger 越出越刁鑽，Reasoner 不斷塞入特例補丁，技能庫臃腫並遺忘核心規則",
+          "Judge 被 Reasoner 騙過，給出錯誤的高分",
+          "模型參數在微調中崩壞"
+        ],
+        "en": [
+          "The Challenger runs out of new questions and self-play stalls",
+          "The Challenger gets ever more extreme, the Reasoner keeps stuffing in special-case patches, and the bloated skill set forgets the core rules",
+          "The Judge is fooled by the Reasoner into giving inflated scores",
+          "Model weights break down during fine-tuning"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "就像老師狂出奧林匹克陷阱題，學生只背特殊解法，反而連基本加減乘除都算錯。Ctx2Skill 的跨時間回放就是為了處理這個風險。",
+        "en": "It's like a teacher setting nothing but Olympiad trick questions until students memorize special tricks and forget basic arithmetic. Ctx2Skill's cross-time replay exists to handle this risk."
+      }
+    },
+    {
+      "id": "proposer-generator",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "challenger想新招",
+        "en": "challenger-finding-new-tricks"
+      },
+      "question": {
+        "zh-tw": "Ctx2Skill 為什麼把技能更新拆成 Proposer 與 Generator 兩個角色？",
+        "en": "Why does Ctx2Skill split skill updates between a Proposer and a Generator?"
+      },
+      "options": {
+        "zh-tw": [
+          "為了平行處理以縮短時間",
+          "因為 Generator 需要用更便宜的模型",
+          "因為 Proposer 不能讀 Markdown",
+          "讓 Proposer 專心寫邏輯診斷（JSON），Generator 專心把它轉成排版嚴謹的 Markdown，避免一個 LLM 同時兼顧兩件事而顧此失彼"
+        ],
+        "en": [
+          "To run in parallel and save time",
+          "Because the Generator must use a cheaper model",
+          "Because the Proposer can't read Markdown",
+          "So the Proposer focuses on a logical diagnosis (JSON) and the Generator focuses on turning it into well-formatted Markdown, instead of one LLM juggling both"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "文中比喻成「醫生看診、藥劑師配藥」：Proposer 看病歷寫診斷書，Generator 照著診斷書配藥。把推理與排版解耦能提升輸出品質與穩定度。",
+        "en": "The post compares it to a doctor diagnosing and a pharmacist filling the prescription: the Proposer reads the traces and writes the diagnosis, the Generator turns it into the skill file. Decoupling reasoning from formatting improves quality and stability."
+      }
+    },
+    {
+      "id": "multiplicative-replay",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "乘法判定",
+        "en": "the-multiplicative-decision"
+      },
+      "question": {
+        "zh-tw": "跨時間回放為什麼用難題與簡單題通過率的「乘積」，而不是相加，來挑最終技能？",
+        "en": "Why does cross-time replay pick the final skill by multiplying the hard-probe and easy-probe pass rates instead of adding them?"
+      },
+      "options": {
+        "zh-tw": [
+          "乘法會強烈懲罰偏科：0.9 × 0.1 = 0.09 會輸給 0.5 × 0.5 = 0.25，相加時兩者卻同分",
+          "乘法計算比較快",
+          "相加會讓分數超過 1",
+          "乘法才能套用拉普拉斯平滑"
+        ],
+        "en": [
+          "Multiplication heavily penalizes lopsided skills: 0.9 × 0.1 = 0.09 loses to 0.5 × 0.5 = 0.25, whereas addition would rate them equally",
+          "Multiplication is faster to compute",
+          "Addition could push scores above 1",
+          "Laplace smoothing only works with multiplication"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "偏科技能（過擬合怪題、忘光基礎題）相加時仍有 1.0 的高分，乘法則會把它淘汰。拉普拉斯平滑則是為了避免單一題庫全錯讓乘積直接歸零。",
+        "en": "A lopsided skill that overfits trick questions and forgets the basics still scores 1.0 under addition, but multiplication knocks it out. Laplace smoothing is there so one all-wrong probe set doesn't zero the product."
+      }
+    },
+    {
+      "id": "failure-only-routing",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "純粹負面反饋嚴格按邊路由",
+        "en": "pure-negative-feedback-strict-per-side-routing"
+      },
+      "question": {
+        "zh-tw": "把成功與失敗的考卷一起交給 Reasoner Proposer（Joint Outcome Skill Update），能讓技能更新更完整，解題率因此提升。",
+        "en": "Feeding both solved and failed papers to the Reasoner Proposer (Joint Outcome Skill Update) makes skill updates more complete and raises the solve rate."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。作者實測這個直覺版本，解題率反而下降 1.0%。成功案例對 Reasoner 而言是無用資訊，會分散 Proposer 的注意力；只送失敗案例，才能讓它像 debugger 一樣專注修 bug。",
+        "en": "False. The authors tested this intuitive variant and the solve rate dropped by 1.0%. Successful cases are noise for the Reasoner and distract the Proposer; sending only failures keeps it focused like a debugger."
+      }
+    },
+    {
+      "id": "skill-bloat",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實驗三對抗性崩潰是真的嗎跨時間回放機制的效果",
+        "en": "experiment-3-is-adversarial-collapse-real-the-effect-of-cross-time-replay"
+      },
+      "question": {
+        "zh-tw": "GPT-4.1 的實驗中，第 1 輪到第 5 輪的技能發生了什麼變化？",
+        "en": "In the GPT-4.1 experiment, how did the skills change from iteration 1 to iteration 5?"
+      },
+      "options": {
+        "zh-tw": [
+          "字數維持穩定，解題率持續上升",
+          "字數變少，解題率也下降",
+          "平均字數從 313.9 膨脹到 1704.1，解題率卻從 15.9% 掉到 14.7%",
+          "字數與解題率都翻倍"
+        ],
+        "en": [
+          "Length stayed stable while the solve rate kept rising",
+          "Both length and solve rate decreased",
+          "Average length ballooned from 313.9 to 1704.1 words, while the solve rate fell from 15.9% to 14.7%",
+          "Both length and solve rate doubled"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "這證實了對抗性崩潰：最新的技能不代表最好。跨時間回放最常選中 Iter-1 到 Iter-3，但在少數複雜情境下也會選到後期版本。",
+        "en": "This confirms adversarial collapse: the latest skill isn't the best one. Cross-time replay most often picks iterations 1-3, but still chooses later versions for some complex contexts."
+      }
+    }
+  ]
+}

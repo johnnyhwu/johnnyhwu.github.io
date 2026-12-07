@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "not-llm-routing",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "為什麼傳統路由在-agent-面前無能為力",
+        "en": "why-traditional-routing-is-helpless-in-the-face-of-agents"
+      },
+      "question": {
+        "zh-tw": "論文為什麼認為 Agent 的模型配置不能直接套用傳統的 LLM Routing？",
+        "en": "Why does the paper argue that configuring models for an agent is not the same as traditional LLM routing?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 Agent 只能使用同一家廠商的模型",
+          "因為 Routing 只能在服務端執行",
+          "因為 Agent 是多步驟軌跡，前一步的輸出會改變後一步的狀態，單一模型排行榜無法預測整條流程的表現",
+          "因為 Agent 不需要考慮成本"
+        ],
+        "en": [
+          "Because an agent can only use models from a single vendor",
+          "Because routing can only run on the server side",
+          "Because an agent runs a multi-step trajectory where each step's output changes the next step's state, so single-model leaderboards can't predict the whole workflow",
+          "Because agents don't need to worry about cost"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Agent 的各步驟彼此耦合，單體最強的模型放進 Workflow 也可能因為「過度聰明」跳過關鍵步驟，讓整條流程崩潰，所以不能只看個別模型的強弱。",
+        "en": "Agent steps are coupled, and the strongest standalone model can still wreck a workflow by being too clever and skipping key steps. You can't judge it by individual model strength alone."
+      }
+    },
+    {
+      "id": "latency-preserving-cache",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "智慧快取與延遲保留-latency-preserving-cache",
+        "en": "latency-preserving-cache"
+      },
+      "question": {
+        "zh-tw": "AgentOpt 的快取命中時，回報的延遲是多少？",
+        "en": "When AgentOpt's cache gets a hit, what latency does it report?"
+      },
+      "options": {
+        "zh-tw": [
+          "該請求第一次發送時實際量到的延遲",
+          "0，因為沒有真的發出請求",
+          "所有組合的平均延遲"
+        ],
+        "en": [
+          "The real latency measured the first time that request was sent",
+          "Zero, since no request was actually sent",
+          "The average latency across all combos"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "一般快取會讓延遲變成 0，讓比較失真。AgentOpt 刻意保留第一次請求的真實延遲，既省下重複呼叫的費用，也讓各組合的延遲比較維持公平。",
+        "en": "A normal cache would report zero latency and distort comparisons. AgentOpt keeps the original request's real latency, so it saves money on repeated calls while keeping latency comparisons fair."
+      }
+    },
+    {
+      "id": "arm-elimination-rule",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "三大-mab-演算法細節",
+        "en": "three-mab-algorithm-details"
+      },
+      "question": {
+        "zh-tw": "Arm Elimination 在什麼條件下會把一個組合直接淘汰？",
+        "en": "Under what condition does Arm Elimination drop a combo?"
+      },
+      "options": {
+        "zh-tw": [
+          "挑戰者連續三題答錯",
+          "挑戰者的成本超過預算的一半",
+          "挑戰者的延遲高於所有組合的中位數",
+          "挑戰者信賴區間的上界 \\( U_j \\) 低於目前領先者的下界 \\( L^\\star \\)"
+        ],
+        "en": [
+          "When the challenger gets three questions wrong in a row",
+          "When the challenger's cost exceeds half the budget",
+          "When the challenger's latency is above the median of all combos",
+          "When the challenger's upper confidence bound \\( U_j \\) falls below the leader's lower bound \\( L^\\star \\)"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "如果挑戰者「最好的潛力」都比不上領先者的「保底實力」，就沒必要再花預算測它。這個保守的淘汰方式讓 AE 省下 24%–67% 的費用，又幾乎不會漏掉冠軍。",
+        "en": "If a challenger's best plausible score can't beat the leader's guaranteed floor, there's no point spending more budget on it. This conservative rule saves 24-67% of the cost while almost never missing the winner."
+      }
+    },
+    {
+      "id": "opus-paradox",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "核心發現一opus-悖論與能力的誤區",
+        "en": "core-finding-1-the-opus-paradox-and-capability-misconceptions"
+      },
+      "question": {
+        "zh-tw": "在 HotpotQA 上，讓 Claude Opus 4.6 同時擔任規劃者與執行者，是準確率最高的組合。",
+        "en": "On HotpotQA, using Claude Opus 4.6 as both planner and executor gave the highest accuracy."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。最強組合是 Ministral 3 8B 當規劃者、Opus 4.6 負責整合，準確率 74.27%，比強強聯手的 31.71% 高出一倍以上。Opus 當規劃者容易自負地跳過必要的搜尋步驟。",
+        "en": "False. The best combo was Ministral 3 8B as planner with Opus 4.6 for the final answer, at 74.27%, more than double the 31.71% of Opus on both roles. As a planner, Opus tends to skip necessary search calls."
+      }
+    },
+    {
+      "id": "bo-fails",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "演算法對決為什麼-arm-elimination-是最後的贏家",
+        "en": "algorithm-matchup-why-arm-elimination-wins"
+      },
+      "question": {
+        "zh-tw": "在 MathQA 上，Arm Elimination 明顯勝過貝葉斯優化（BO）。文中給出的主要原因是？",
+        "en": "On MathQA, Arm Elimination clearly beat Bayesian optimization (BO). What is the main reason given?"
+      },
+      "options": {
+        "zh-tw": [
+          "BO 需要的 GPU 記憶體太多",
+          "Agent 的效能地貌充滿斷崖，不符合 BO 假設的平滑地形，代理模型容易預測失準",
+          "BO 只能處理兩個角色以下的 Agent",
+          "BO 無法搭配 HTTP 攔截使用"
+        ],
+        "en": [
+          "BO needs too much GPU memory",
+          "The agent performance landscape is full of cliffs, breaking BO's smoothness assumption and making its surrogate model unreliable",
+          "BO can only handle agents with two roles or fewer",
+          "BO can't be combined with HTTP interception"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "BO 依賴代理模型去預測平滑的地形，但模型組合的表現常常是斷崖式的。AE 不做任何假設、只看實測數據淘汰，反而更能應付破碎的地形。",
+        "en": "BO relies on a surrogate model of a smooth landscape, but combo performance often changes abruptly. AE makes no such assumption and eliminates purely from observed data, so it copes better with the jagged terrain."
+      }
+    }
+  ]
+}

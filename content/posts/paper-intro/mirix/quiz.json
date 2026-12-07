@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "six-components",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "memory-component-design",
+        "en": "memory-component-design"
+      },
+      "question": {
+        "zh-tw": "下列哪一個「不是」MIRIX 定義的 6 種 Memory Component 之一？",
+        "en": "Which of these is NOT one of MIRIX's six memory components?"
+      },
+      "options": {
+        "zh-tw": [
+          "Recall Memory",
+          "Episodic Memory",
+          "Knowledge Vault",
+          "Procedural Memory"
+        ],
+        "en": [
+          "Recall Memory",
+          "Episodic Memory",
+          "Knowledge Vault",
+          "Procedural Memory"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "六種是 Core、Episodic、Semantic、Procedural、Resource Memory 與 Knowledge Vault。Recall Memory 是 MemGPT 存放對話紀錄的外部資料庫。",
+        "en": "The six are Core, Episodic, Semantic, Procedural, and Resource Memory plus the Knowledge Vault. Recall Memory is MemGPT's external store for conversation history."
+      }
+    },
+    {
+      "id": "knowledge-vault",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "memory-component-design",
+        "en": "memory-component-design"
+      },
+      "question": {
+        "zh-tw": "使用者提供的 API Key 或住址這類機密資訊，在 MIRIX 中會存在哪裡？",
+        "en": "Where does MIRIX store sensitive data such as a user's API key or home address?"
+      },
+      "options": {
+        "zh-tw": [
+          "Semantic Memory",
+          "Core Memory 的 human 區塊",
+          "Knowledge Vault，並標註 sensitivity 等級",
+          "Resource Memory"
+        ],
+        "en": [
+          "Semantic Memory",
+          "The human block of Core Memory",
+          "The Knowledge Vault, tagged with a sensitivity level",
+          "Resource Memory"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Knowledge Vault 每筆條目包含 entry_type、source、sensitivity（low、medium、high）與 secret_value。",
+        "en": "Each Knowledge Vault entry has an entry_type, source, sensitivity (low, medium, high), and secret_value."
+      }
+    },
+    {
+      "id": "semantic-no-expiry",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "memory-component-design",
+        "en": "memory-component-design"
+      },
+      "question": {
+        "zh-tw": "MIRIX 的 Semantic Memory 存放既定事實或通用資訊，除非被移除或改寫，否則不會過期。",
+        "en": "MIRIX's Semantic Memory holds established facts or general information, which don't expire unless removed or rewritten."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。例如《哈利波特》的作者是 J.K. Rowling。帶時間戳記的事件則屬於 Episodic Memory。",
+        "en": "True. For example, J.K. Rowling wrote Harry Potter. Timestamped events belong in Episodic Memory instead."
+      }
+    },
+    {
+      "id": "meta-manager",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "memory-update-workflow",
+        "en": "memory-update-workflow"
+      },
+      "question": {
+        "zh-tw": "MIRIX 更新記憶時，由誰判斷新輸入應該歸入哪一種 Memory Component？",
+        "en": "When MIRIX updates memory, who decides which component new input belongs to?"
+      },
+      "options": {
+        "zh-tw": [
+          "使用者手動選擇",
+          "Chat Agent",
+          "Meta Memory Manager，再交給該元件的 Memory Manager 執行更新",
+          "固定規則依關鍵字分類"
+        ],
+        "en": [
+          "The user chooses manually",
+          "The Chat Agent",
+          "The Meta Memory Manager, which then hands off to that component's Memory Manager",
+          "Fixed keyword rules"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "這是多代理設計：Meta Memory Manager 負責分派，各元件有自己的 Memory Manager 執行更新。",
+        "en": "It's a multi-agent design: the Meta Memory Manager routes, and each component has its own Memory Manager that performs the update."
+      }
+    }
+  ]
+}

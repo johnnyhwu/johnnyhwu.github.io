@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "reasoning-models-scale",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "範例越多模型反而越亂",
+        "en": "more-examples-more-confusion"
+      },
+      "question": {
+        "zh-tw": "在推理任務上把範例從 16 個增加到 128 個，哪一類模型仍呈現穩定的正向 scaling？",
+        "en": "When reasoning-task examples grow from 16 to 128, which kind of model still scales positively?"
+      },
+      "options": {
+        "zh-tw": [
+          "參數夠大的模型，例如 LLaMA 3.3 70B",
+          "內建顯式推理機制的推理模型，例如 QwQ、DeepSeek-R1",
+          "所有模型都會穩定進步",
+          "只有 8B 以下的小模型"
+        ],
+        "en": [
+          "Large enough models, such as LLaMA 3.3 70B",
+          "Reasoning models with explicit built-in reasoning, such as QwQ and DeepSeek-R1",
+          "Every model improves steadily",
+          "Only models under 8B"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "即使把規模拉到 LLaMA 3.3 70B，增加範例照樣帶來負面收益。分野不在規模，而在模型是否內建顯式推理機制。",
+        "en": "Even at LLaMA 3.3 70B, more examples still hurt. The dividing line is not size but whether the model has explicit built-in reasoning."
+      }
+    },
+    {
+      "id": "similarity-trap",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "找最相似的範例反而是陷阱",
+        "en": "picking-the-most-similar-examples-is-a-trap"
+      },
+      "question": {
+        "zh-tw": "為什麼在推理任務上，挑語意最相似的範例反而表現最差？",
+        "en": "Why do the most semantically similar examples perform worst on reasoning tasks?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為相似範例太短",
+          "因為 embedding 模型品質不好",
+          "因為相似範例都是錯的",
+          "因為語意相似不等於解題程序相容，照抄相似題的步驟可能完全對不上"
+        ],
+        "en": [
+          "Because similar examples are too short",
+          "Because the embedding model is poor",
+          "Because similar examples are all wrong",
+          "Because semantic similarity doesn't mean the solution procedures are compatible, and copying a similar problem's steps can be completely wrong"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "兩道 30-60-90 直角三角形題字面很像，一題要用相似三角形，一題要用畢氏定理與面積公式。在幾何、數論、DetectiveQA 上，最相似的範例表現一致地比最不相似與隨機挑選還差。",
+        "en": "Two 30-60-90 triangle problems may read alike, yet one needs similar triangles and the other the Pythagorean theorem and area. On geometry, number theory, and DetectiveQA, the most similar examples consistently did worse than the least similar and random ones."
+      }
+    },
+    {
+      "id": "self-generated-cot",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "原則一範例要看得懂而不是寫得好",
+        "en": "principle-one-examples-should-be-understandable-not-well-written"
+      },
+      "question": {
+        "zh-tw": "對 LLaMA 3.1 8B 來說，用自己生成但算錯的思維鏈當範例，表現仍勝過資料集的人類標準答案。",
+        "en": "For LLaMA 3.1 8B, using its own chain-of-thought examples, even ones with wrong answers, still beats the dataset's human-written reference solutions."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。32-shot 下，標準答案只有 22.21%，自己寫錯的範例反而達到 35.91%。模型吸收的是解題程序，而貼近自身輸出分佈的範例更容易內化（分佈對齊）。",
+        "en": "True. At 32 shots, reference solutions reached only 22.21%, while its own wrong examples hit 35.91%. The model absorbs the procedure, and examples matching its own output distribution are easier to internalize (distributional alignment)."
+      }
+    },
+    {
+      "id": "cds-cost",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "成本函數同時考慮距離和轉彎角度",
+        "en": "the-cost-function-distance-and-turning-angle-together"
+      },
+      "question": {
+        "zh-tw": "CDS 排序範例時，從範例 \\(i\\) 走到範例 \\(j\\) 的成本由哪兩部分組成？",
+        "en": "When CDS orders examples, what two parts make up the cost of moving from example \\(i\\) to example \\(j\\)?"
+      },
+      "options": {
+        "zh-tw": [
+          "歐式距離與曲率代理成本（轉彎角度）",
+          "語意相似度與答案長度",
+          "模型困惑度與 token 數",
+          "題目難度與正確率"
+        ],
+        "en": [
+          "Euclidean distance and a curvature proxy (the turning angle)",
+          "Semantic similarity and answer length",
+          "Model perplexity and token count",
+          "Difficulty and accuracy"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "排到 \\(j\\) 時還不知道下一步，所以 CDS 找離 \\(i\\)、\\(j\\) 中點最近的範例當作預想的下一步，再計算轉彎角度。",
+        "en": "At \\(j\\) the next step isn't known yet, so CDS takes the example nearest the midpoint of \\(i\\) and \\(j\\) as the expected next step and computes the turning angle from that."
+      }
+    },
+    {
+      "id": "curvature-causal",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "曲率才是關鍵因果變數不只是群聚效應",
+        "en": "curvature-is-the-causal-variable-not-just-a-clustering-effect"
+      },
+      "question": {
+        "zh-tw": "作者用 high curv 對照組想排除什麼質疑？",
+        "en": "What objection was the 'high curv' control meant to rule out?"
+      },
+      "options": {
+        "zh-tw": [
+          "CDS 只是比較快",
+          "CDS 只適用閉源模型",
+          "CDS 表現好只是因為把相似題目聚在同一區塊，而不是因為路徑平滑",
+          "CDS 需要微調模型"
+        ],
+        "en": [
+          "That CDS is just faster",
+          "That CDS only works on closed models",
+          "That CDS works only because it clusters similar problems together, not because the path is smooth",
+          "That CDS needs fine-tuning"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "兩組都把相似題聚在一起，但 high curv 在區塊過渡時故意選轉彎最大的排法。gpt-5.2 在幾何 16-shot 上從 80.37% 掉到 72.65%，證明曲率本身就是關鍵變數。",
+        "en": "Both groups cluster similar problems, but high curv deliberately takes the sharpest turns between blocks. gpt-5.2 on 16-shot geometry fell from 80.37% to 72.65%, showing curvature itself matters."
+      }
+    }
+  ]
+}
