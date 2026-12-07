@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "resnet-naming",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "查看-torchvision-中的模型",
+        "en": "checking-which-models-torchvision-offers"
+      },
+      "question": {
+        "zh-tw": "`dir(models)` 的輸出中，`ResNet` 和 `resnet101` 有什麼差別？",
+        "en": "In the output of `dir(models)`, how do `ResNet` and `resnet101` differ?"
+      },
+      "options": {
+        "zh-tw": [
+          "兩者完全相同，只是大小寫不同",
+          "`ResNet` 是已訓練好的權重，`resnet101` 是資料集",
+          "`ResNet` 是 Python class；`resnet101` 是 function，直接建立 101 層的 ResNet 變體",
+          "`resnet101` 代表訓練了 101 個 epoch"
+        ],
+        "en": [
+          "They're identical apart from capitalisation",
+          "`ResNet` is trained weights; `resnet101` is a dataset",
+          "`ResNet` is a Python class; `resnet101` is a function that builds a 101-layer variant directly",
+          "`resnet101` means it trained for 101 epochs"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "大寫開頭的是 class，小寫的是 function。函式名稱裡的數字是層數，層數越多模型通常越準，但推論也越慢。",
+        "en": "Capitalised names are classes; lowercase ones are functions. The number is the layer count: more layers usually means better accuracy but slower inference."
+      }
+    },
+    {
+      "id": "output-1000",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "載入事先訓練過的-resnet-模型",
+        "en": "loading-a-pretrained-resnet-model"
+      },
+      "question": {
+        "zh-tw": "ResNet 最後一層 `Linear` 輸出長度 1000 的向量，這個 1000 是怎麼來的？",
+        "en": "ResNet's final `Linear` layer outputs a vector of length 1000. Where does 1000 come from?"
+      },
+      "options": {
+        "zh-tw": [
+          "ImageNet 資料集定義的類別數量",
+          "ResNet 的層數",
+          "輸入圖片的寬度",
+          "隨便設定的超參數"
+        ],
+        "en": [
+          "The number of classes ImageNet defines",
+          "ResNet's layer count",
+          "The input image width",
+          "An arbitrary hyperparameter"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "模型是在 ImageNet 上預訓練的，所以每張圖會得到 1000 個分數，各自代表屬於某個 ImageNet 類別的可能性。",
+        "en": "The model was pretrained on ImageNet, so each image gets 1000 scores, one per ImageNet class."
+      }
+    },
+    {
+      "id": "preprocess-why",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "定義圖像預處理的方式",
+        "en": "defining-the-image-preprocessing"
+      },
+      "question": {
+        "zh-tw": "隨便一張圖片直接丟進預訓練的 ResNet，預測結果會跟經過預處理的一樣好。",
+        "en": "Feeding any raw image straight into the pretrained ResNet works as well as preprocessing it first."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。模型訓練時看到的是特定格式的圖片（Resize、CenterCrop 到 224 × 224、用 ImageNet 的 mean 與 std 做 Normalize）。推論時格式不一致，數值分布就跟訓練時對不上，結果會跑掉。",
+        "en": "False. The model was trained on images in a fixed format (resized, centre-cropped to 224 × 224, normalised with ImageNet's mean and std). A different format shifts the value distribution and skews results."
+      }
+    },
+    {
+      "id": "eval-mode",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "將圖像輸入到-resnet-中",
+        "en": "feeding-the-images-into-resnet"
+      },
+      "question": {
+        "zh-tw": "推論前為什麼一定要執行 `resnet.eval()`？",
+        "en": "Why must you call `resnet.eval()` before inference?"
+      },
+      "options": {
+        "zh-tw": [
+          "為了下載預訓練權重",
+          "BatchNorm、Dropout 這類層在訓練與推論時行為不同，`eval()` 告訴 PyTorch 現在是推論",
+          "為了把三張圖打包成 batch",
+          "為了顯示模型架構"
+        ],
+        "en": [
+          "To download the pretrained weights",
+          "Layers like BatchNorm and Dropout behave differently in training and inference; `eval()` tells PyTorch this is inference",
+          "To pack the three images into a batch",
+          "To print the model architecture"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "打包 batch 是 `torch.stack` 的工作，它會在最前面多加一個維度，三張 `3 × 224 × 224` 變成 `3 × 3 × 224 × 224`。",
+        "en": "Batching is `torch.stack`'s job: it adds a leading dimension, turning three `3 × 224 × 224` images into one `3 × 3 × 224 × 224` tensor."
+      }
+    },
+    {
+      "id": "argmax-labels",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "處理模型的輸出",
+        "en": "interpreting-the-models-output"
+      },
+      "question": {
+        "zh-tw": "`_, index = torch.max(out_batch, dim=1)` 得到 `tensor([207, 281, 404])`，接下來要怎麼知道這些類別是什麼？",
+        "en": "`_, index = torch.max(out_batch, dim=1)` gives `tensor([207, 281, 404])`. How do you find out what those classes are?"
+      },
+      "options": {
+        "zh-tw": [
+          "模型會自動輸出類別名稱",
+          "再把 index 丟回 ResNet 一次",
+          "用 ImageNet 的 1000 個類別清單 (`labels`) 查 `labels[idx.item()]`",
+          "查 TorchVision 的 `dir(models)`"
+        ],
+        "en": [
+          "The model outputs class names automatically",
+          "Feed the indices back into ResNet",
+          "Look them up in ImageNet's 1000-class list with `labels[idx.item()]`",
+          "Check `dir(models)`"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "模型只會告訴你「第 207 類分數最高」，類別名稱要自己去對照。查出來是 golden retriever、tabby cat、airliner，比「狗、貓、飛機」還要具體。",
+        "en": "The model only says class 207 scored highest; mapping it to a name is up to you. The answers were golden retriever, tabby cat and airliner, more specific than dog, cat and plane."
+      }
+    }
+  ]
+}

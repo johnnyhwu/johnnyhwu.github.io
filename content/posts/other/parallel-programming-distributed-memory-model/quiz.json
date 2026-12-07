@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "process-isolation",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "什麼是-distributed-memory-model",
+        "en": "what-is-the-distributed-memory-model"
+      },
+      "question": {
+        "zh-tw": "在 Distributed Memory Model 中，Process A 只要知道記憶體位址，就能直接讀取 Process B 的資料。",
+        "en": "In the distributed memory model, Process A can read Process B's data directly as long as it knows the memory address."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。作業系統把每個 Process 視為獨立個體，各自擁有記憶體，這是 OS 層級的保護。Process 之間只能透過明確地傳遞訊息來溝通。",
+        "en": "False. The OS treats each process as an independent entity with its own memory, enforced at the OS level. Processes can only communicate by explicitly passing messages."
+      }
+    },
+    {
+      "id": "explicit-comm",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "message-passing-interface",
+        "en": "message-passing-interface"
+      },
+      "question": {
+        "zh-tw": "相較於 Shared Memory Model，Distributed Memory Model 的溝通方式有什麼特色？",
+        "en": "Compared with the shared memory model, how does the distributed memory model communicate?"
+      },
+      "options": {
+        "zh-tw": [
+          "隱式的，Process 直接讀寫同一塊記憶體",
+          "完全不需要溝通",
+          "只能透過硬碟上的檔案交換資料",
+          "顯式的，程式碼裡真的有 Send 與 Receive 兩個動作，通常透過 MPI 實作"
+        ],
+        "en": [
+          "Implicitly, with processes reading and writing the same memory",
+          "No communication is needed",
+          "Only by exchanging files on disk",
+          "Explicitly, with real Send and Receive calls in the code, usually through MPI"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "MPI 讓開發者不必管底層資料怎麼搬，只要寫清楚「哪個 Process 送什麼資料」、「哪個 Process 收」。",
+        "en": "With MPI, developers skip the low-level data movement and just state which process sends what and which process receives it."
+      }
+    },
+    {
+      "id": "send-deadlock",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "deadlock",
+        "en": "deadlock"
+      },
+      "question": {
+        "zh-tw": "兩個 Processor 都先執行 `send xlocal` 再 `receive xremote`，為什麼可能發生 Deadlock？",
+        "en": "Both processors run `send xlocal` before `receive xremote`. Why can this deadlock?"
+      },
+      "options": {
+        "zh-tw": [
+          "send 必須等對方 receive 才能繼續；兩邊同時卡在 send 等對方接收，誰都走不到 receive",
+          "因為 `xlocal` 的值太大",
+          "因為 MPI 不支援兩個 Process",
+          "因為兩邊同時讀寫同一塊共享記憶體"
+        ],
+        "en": [
+          "A send waits for the other side to receive; both get stuck on send waiting, and neither ever reaches receive",
+          "Because `xlocal` is too large",
+          "Because MPI doesn't support two processes",
+          "Because both sides read and write the same shared memory"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "就像美術課上你拿著剪刀、同學拿著膠水，兩人都等對方先交出來，結果誰都動不了。",
+        "en": "It's like art class: you hold the scissors, your classmate holds the glue, and each waits for the other to hand theirs over first, so neither can move."
+      }
+    },
+    {
+      "id": "deadlock-fix",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "deadlock",
+        "en": "deadlock"
+      },
+      "question": {
+        "zh-tw": "文章用什麼方式解決這個 Deadlock？",
+        "en": "How does the article fix this deadlock?"
+      },
+      "options": {
+        "zh-tw": [
+          "改用 Shared Memory",
+          "加上一把 Lock",
+          "把 Processor 2 的 send 與 receive 順序對調，讓它先 receive 再 send",
+          "讓兩個 Processor 都只 receive"
+        ],
+        "en": [
+          "Switch to shared memory",
+          "Add a lock",
+          "Swap Processor 2's send and receive so it receives first, then sends",
+          "Have both processors only receive"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "兩邊的動作錯開後，Processor 1 的 send 一定有對應的 receive 在等，Deadlock 就不會發生。",
+        "en": "With the actions offset, Processor 1's send always finds a waiting receive, so the deadlock can't happen."
+      }
+    },
+    {
+      "id": "tradeoffs",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "shared-memory-vs-message-passing",
+        "en": "shared-memory-vs-message-passing"
+      },
+      "question": {
+        "zh-tw": "下列哪一項是 Message Passing 的「缺點」？",
+        "en": "Which of these is a downside of message passing?"
+      },
+      "options": {
+        "zh-tw": [
+          "資料流向不明確，容易出 bug",
+          "在快取系統中很難控制資料放置位置",
+          "Process 之間收送資料的成本 (Overhead) 比共享記憶體高，而且程式比較複雜",
+          "容易出現 False Sharing"
+        ],
+        "en": [
+          "The data flow is unclear and bug-prone",
+          "Data placement is hard to control in a caching system",
+          "Sending and receiving between processes costs more than shared memory, and it's more complex to program",
+          "It's prone to false sharing"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "資料放置難控制與 False Sharing 是 Shared Memory 的缺點；Message Passing 反而資料流向清楚、好控制。兩者優缺點幾乎互補，選哪個要看問題與硬體。",
+        "en": "Hard-to-control placement and false sharing are shared memory's problems; message passing has clear, controllable data flow. Their strengths are nearly complementary, so the choice depends on the problem and hardware."
+      }
+    }
+  ]
+}

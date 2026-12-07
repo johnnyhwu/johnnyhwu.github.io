@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "messaging-api-flow",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "line-messaging-api-是什麼",
+        "en": "what-is-the-line-messaging-api"
+      },
+      "question": {
+        "zh-tw": "關於 LINE Bot 的運作方式，下列哪個說法正確？",
+        "en": "Which statement about how a LINE Bot works is correct?"
+      },
+      "options": {
+        "zh-tw": [
+          "LINE Bot 是在 LINE app 裡面執行的程式",
+          "使用者的訊息會直接傳到我們的伺服器，不經過 LINE",
+          "LINE Bot 是我們自己架設的服務，LINE Platform 只負責把訊息轉進來、把回覆送出去",
+          "Messaging API 只能用來推播，不能接收訊息"
+        ],
+        "en": [
+          "A LINE Bot is a program running inside the LINE app",
+          "User messages go straight to our server without passing through LINE",
+          "A LINE Bot is a service we host; the LINE Platform just forwards messages in and replies out",
+          "The Messaging API can only push messages, not receive them"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "訊息先到 LINE Platform，再轉給我們的伺服器；程式決定回覆內容後，透過 Messaging API 送回 LINE Platform，才出現在使用者的聊天室。",
+        "en": "Messages reach the LINE Platform first, then our server. Our program decides the reply and sends it back via the Messaging API, and only then does it appear in the chat."
+      }
+    },
+    {
+      "id": "provider-container",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "step-2建立-provider",
+        "en": "step-2-create-a-provider"
+      },
+      "question": {
+        "zh-tw": "一個 Provider 底下只能建立一個 Channel。",
+        "en": "A Provider can hold only one Channel."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。Provider 代表「提供服務的主體」，比較像一個容器，底下可以有很多個 Channel，之後要管理多個 Bot 會方便很多。",
+        "en": "False. A Provider represents the entity behind the service and works like a container that can hold many Channels, which makes managing several bots easier."
+      }
+    },
+    {
+      "id": "channel-type",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-3建立-channel",
+        "en": "step-3-create-a-channel"
+      },
+      "question": {
+        "zh-tw": "建立 LINE Bot 用的 Channel 時，類型要選哪一個？",
+        "en": "When creating the Channel for a LINE Bot, which type do you pick?"
+      },
+      "options": {
+        "zh-tw": [
+          "Messaging API",
+          "LINE Login",
+          "LIFF",
+          "Blockchain Service"
+        ],
+        "en": [
+          "Messaging API",
+          "LINE Login",
+          "LIFF",
+          "Blockchain Service"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "這個 Channel 就是 LINE Bot 本身。填寫的 Channel icon 和名稱會直接出現在使用者的 LINE 裡，最好一開始就填好真正要用的。",
+        "en": "That Channel is the LINE Bot itself. Its icon and name show up directly in users' LINE app, so fill in what you actually intend to use."
+      }
+    },
+    {
+      "id": "auto-reply-webhook",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-5修改-line-bot-初始設定",
+        "en": "step-5-adjust-the-line-bots-initial-settings"
+      },
+      "question": {
+        "zh-tw": "在「進階設定」中，為什麼要把「自動回應訊息」關掉、把「Webhook」打開？",
+        "en": "In the advanced settings, why turn \"Auto-reply messages\" off and \"Webhook\" on?"
+      },
+      "options": {
+        "zh-tw": [
+          "為了讓 Bot 可以加入群組",
+          "關掉自動回應，使用者才會收到我們程式的回覆而不是罐頭訊息；打開 Webhook，LINE Platform 才會把訊息事件轉給我們的伺服器",
+          "為了節省 LINE 的訊息費用",
+          "這兩個設定只影響 Bot 的大頭貼"
+        ],
+        "en": [
+          "So the bot can join group chats",
+          "With auto-reply off, users get our program's reply instead of a canned one; with Webhook on, the LINE Platform forwards message events to our server",
+          "To save on LINE messaging fees",
+          "They only affect the bot's avatar"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "這兩個開關是整個設定中最重要的部分：沒關自動回應，使用者只會看到罐頭訊息；沒開 Webhook，我們的程式根本收不到任何訊息。",
+        "en": "These are the two most important switches: leave auto-reply on and users only see canned replies; leave Webhook off and your program never receives a message."
+      }
+    },
+    {
+      "id": "read-no-reply",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "step-6加入-line-bot-作為好友",
+        "en": "step-6-add-the-line-bot-as-a-friend"
+      },
+      "question": {
+        "zh-tw": "加好友後傳訊息給 Bot，顯示「已讀」卻沒有回覆，代表設定出錯了。",
+        "en": "After adding the bot, a message shows as read but gets no reply, which means the setup is broken."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。「已讀」證明訊息確實到了 LINE Platform。這時沒有回覆是正常的：罐頭回覆已經關掉，負責回覆的程式也還沒寫。",
+        "en": "False. \"Read\" proves the message reached the LINE Platform. No reply is expected at this point: the canned replies are off and the program that replies isn't written yet."
+      }
+    }
+  ]
+}

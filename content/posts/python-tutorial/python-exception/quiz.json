@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "why-handle",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "為什麼要處理-python-程式中的-error",
+        "en": "why-handle-errors-in-python"
+      },
+      "question": {
+        "zh-tw": "倒數程式在使用者輸入 0 時，如果沒有做任何錯誤處理，會發生什麼事？",
+        "en": "In the reciprocal program, what happens if the user enters 0 and there's no error handling?"
+      },
+      "options": {
+        "zh-tw": [
+          "程式印出 0 後繼續等待下一個輸入",
+          "計算 `1/0` 時拋出錯誤，整個程式中斷，不再接受輸入",
+          "Python 自動把 0 換成 1 再計算"
+        ],
+        "en": [
+          "It prints 0 and waits for the next input",
+          "`1/0` raises an error and the whole program stops, accepting no more input",
+          "Python quietly replaces 0 with 1 and carries on"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "0 不能當分母，`1/0` 會在執行時拋出錯誤；沒處理的話整個程式就停下來，這正是要學錯誤處理的原因。",
+        "en": "0 can't be a denominator, so `1/0` raises an error at runtime. Unhandled, it stops the entire program, which is exactly why error handling matters."
+      }
+    },
+    {
+      "id": "try-except-flow",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-中的-try-與-except",
+        "en": "pythons-try-and-except"
+      },
+      "question": {
+        "zh-tw": "`try` 區塊裡的程式發生錯誤後，接下來會怎麼執行？",
+        "en": "After code inside a `try` block raises an error, what happens next?"
+      },
+      "options": {
+        "zh-tw": [
+          "程式直接結束",
+          "重新執行一次 `try` 區塊",
+          "跳去執行 `except` 區塊，跑完後繼續執行後面的程式",
+          "忽略錯誤，繼續執行 `try` 區塊的下一行"
+        ],
+        "en": [
+          "The program exits",
+          "The `try` block runs again",
+          "Execution jumps to the `except` block, then continues with the rest of the program",
+          "The error is ignored and the next line of the `try` block runs"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "可能出錯的程式放在 `try`，出錯時要做的事放在 `except`。`except` 跑完後，程式會繼續往下執行，而不是整個崩潰。",
+        "en": "Code that might fail goes in `try`, and what to do on failure goes in `except`. Once `except` finishes, the program carries on instead of crashing."
+      }
+    },
+    {
+      "id": "try-without-except",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "python-中的-pass",
+        "en": "pythons-pass-statement"
+      },
+      "question": {
+        "zh-tw": "如果出錯時什麼都不想做，可以直接把 `except` 區塊整個刪掉，只留下 `try`。",
+        "en": "If you don't want to do anything on error, you can delete the `except` block entirely and keep only the `try`."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。`try` 後面至少要接一個 `except`，否則是語法錯誤。想忽略錯誤，就在 `except` 裡寫 `pass`。",
+        "en": "False. A `try` must be followed by at least one `except`, or it's a syntax error. To ignore the error, put `pass` inside the `except`."
+      }
+    }
+  ]
+}

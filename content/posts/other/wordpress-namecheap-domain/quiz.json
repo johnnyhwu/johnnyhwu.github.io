@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "a-record",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "在-aws-lightsail-中設定-dns-record",
+        "en": "configuring-dns-records-in-aws-lightsail"
+      },
+      "question": {
+        "zh-tw": "在 Lightsail 把網域指派給 Static IP 之後，自動新增的 A Record 代表什麼？",
+        "en": "After assigning the domain to the static IP in Lightsail, what does the new A Record specify?"
+      },
+      "options": {
+        "zh-tw": [
+          "網域的註冊商是誰",
+          "網站使用的 SSL 憑證",
+          "WordPress 的管理員帳號",
+          "這個網域要指向哪一個 Public IP（伺服器）"
+        ],
+        "en": [
+          "Who the domain's registrar is",
+          "The site's SSL certificate",
+          "The WordPress admin account",
+          "Which public IP (server) the domain points to"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "DNS Record 有很多種，本質上都是在描述網域對應到什麼。A Record 說的就是：這個網域指向哪台伺服器的 Public IP。",
+        "en": "There are many DNS record types, all describing what a domain maps to. An A Record says which server's public IP the domain points to."
+      }
+    },
+    {
+      "id": "custom-dns",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "在-namecheap-中設定-name-servers",
+        "en": "configuring-name-servers-in-namecheap"
+      },
+      "question": {
+        "zh-tw": "在 Namecheap 的 Name Servers 區塊要怎麼設定？",
+        "en": "How do you configure the Name Servers section in Namecheap?"
+      },
+      "options": {
+        "zh-tw": [
+          "維持預設的 Namecheap BasicDNS",
+          "選擇「Custom DNS」，貼上在 Lightsail 看到的 4 個 AWS Name Server 位址，並按綠色勾勾儲存",
+          "直接填伺服器的 Public IP",
+          "刪除所有 Name Server"
+        ],
+        "en": [
+          "Keep the default Namecheap BasicDNS",
+          "Choose Custom DNS, paste the four AWS name servers from Lightsail, and click the green checkmark to save",
+          "Enter the server's public IP directly",
+          "Delete every name server"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Lightsail 已經建好網域與伺服器的對應，還要讓買網域的註冊商把查詢交給 AWS 的 Name Server。記得按右上角的綠色勾勾才會儲存。",
+        "en": "Lightsail holds the domain-to-server mapping; the registrar must hand lookups to AWS's name servers. Click the green checkmark or the change won't save."
+      }
+    },
+    {
+      "id": "propagation",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "在-dns-checker-中查看-propagation-狀況",
+        "en": "checking-propagation-status-with-dns-checker"
+      },
+      "question": {
+        "zh-tw": "設定完 Name Servers 後，全世界的 DNS 伺服器會立刻同步更新，輸入網域馬上就能連到網站。",
+        "en": "Once the name servers are set, DNS servers worldwide update instantly and the domain works right away."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。DNS Record 需要一段時間才會傳播 (propagate) 到世界各地的 DNS 伺服器，可以用 DNS Checker 查看目前傳播到哪些地方。",
+        "en": "False. DNS records take time to propagate to DNS servers around the world; DNS Checker shows how far they've spread."
+      }
+    },
+    {
+      "id": "wp-url",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "在-wordpress-中設定-domain",
+        "en": "configuring-the-domain-in-wordpress"
+      },
+      "question": {
+        "zh-tw": "用網域打開網站後，網址列卻又變回伺服器的 Public IP，要怎麼修正？",
+        "en": "You open the site via the domain, but the address bar switches back to the server's public IP. How do you fix it?"
+      },
+      "options": {
+        "zh-tw": [
+          "在 WordPress 後台把「WordPress 位址 (URL)」與「網站位址 (URL)」改成網域",
+          "重新申請網域",
+          "重開 Lightsail instance",
+          "刪掉 A Record"
+        ],
+        "en": [
+          "In the WordPress dashboard, set WordPress Address (URL) and Site Address (URL) to the domain",
+          "Register the domain again",
+          "Reboot the Lightsail instance",
+          "Delete the A Record"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "DNS 已經生效，但 WordPress 自己記錄的網站位址還是 IP，所以會被導回去。改成 `http://your_domain` 就好。",
+        "en": "DNS works, but WordPress still records the IP as its address and redirects there. Set it to `http://your_domain`."
+      }
+    }
+  ]
+}

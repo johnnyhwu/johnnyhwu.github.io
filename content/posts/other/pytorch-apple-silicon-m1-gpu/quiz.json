@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "macos-mps",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "確認-macos-版本",
+        "en": "checking-your-macos-version"
+      },
+      "question": {
+        "zh-tw": "要在 PyTorch 使用 M1 GPU，為什麼 macOS 必須是 12.3 以上？",
+        "en": "Why does using the M1 GPU in PyTorch require macOS 12.3 or later?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 Miniconda 只支援 12.3 以上",
+          "GPU 加速建立在 Apple 的 Metal Performance Shaders (MPS) 上，完整的 MPS 後端需要 macOS 12.3",
+          "因為 Python 3.8 需要",
+          "這只是建議，舊版也能用 GPU"
+        ],
+        "en": [
+          "Because Miniconda only supports 12.3+",
+          "GPU acceleration runs on Apple's Metal Performance Shaders, and the full MPS backend needs macOS 12.3",
+          "Because Python 3.8 requires it",
+          "It's just a recommendation; older versions use the GPU too"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "這不是隨便訂的門檻：PyTorch 在 Mac 上的 GPU 加速走 MPS，完整的 MPS 後端要 macOS 12.3 以上。可以用 `sw_vers` 查看版本。",
+        "en": "It's not arbitrary: PyTorch's Mac GPU acceleration goes through MPS, and the full MPS backend needs macOS 12.3+. Check with `sw_vers`."
+      }
+    },
+    {
+      "id": "arm64-miniconda",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "安裝-miniconda",
+        "en": "installing-miniconda"
+      },
+      "question": {
+        "zh-tw": "在 M1 Mac 上不小心裝了 x86 版的 Miniconda，只是安裝檔比較大，效能不受影響。",
+        "en": "Accidentally installing the x86 Miniconda on an M1 Mac only means a bigger installer; performance is unaffected."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。裝到 x86 版的話，整個環境會跑在 Rosetta 轉譯之下，效能會實實在在地打折。要下載 arm64 版本。",
+        "en": "False. With the x86 build, the whole environment runs under Rosetta translation and takes a real performance hit. Download the arm64 build."
+      }
+    },
+    {
+      "id": "mps-device",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "在-pytorch-中使用-m1-gpu",
+        "en": "using-the-m1-gpu-in-pytorch"
+      },
+      "question": {
+        "zh-tw": "把原本用 Nvidia GPU 的 PyTorch 訓練程式搬到 M1 Mac 上，通常需要改什麼？",
+        "en": "What usually needs changing to run a CUDA PyTorch training script on an M1 Mac?"
+      },
+      "options": {
+        "zh-tw": [
+          "整個模型都要用 Metal 重寫",
+          "把 `.to(device)` 全部刪掉",
+          "只要把 `torch.device(\"cuda\")` 改成 `torch.device(\"mps\")`",
+          "改用 TensorFlow"
+        ],
+        "en": [
+          "Rewrite the model in Metal",
+          "Delete every `.to(device)`",
+          "Just change `torch.device(\"cuda\")` to `torch.device(\"mps\")`",
+          "Switch to TensorFlow"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "其他程式碼完全不用動，tensor 和模型一樣用 `.to(device)` 搬到裝置上。",
+        "en": "Nothing else changes; tensors and the model still move to the device with `.to(device)`."
+      }
+    },
+    {
+      "id": "speedup",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "m1-cpu-vs-m1-gpu-1",
+        "en": "m1-cpu-vs-m1-gpu-1"
+      },
+      "question": {
+        "zh-tw": "在 MacBook Air 2020 上用 MNIST 測試，M1 GPU 比 M1 CPU 每個 epoch 的訓練時間少了大約多少？",
+        "en": "On a 2020 MacBook Air with MNIST, how much did the M1 GPU cut per-epoch training time compared to the M1 CPU?"
+      },
+      "options": {
+        "zh-tw": [
+          "約 37%",
+          "約 90%",
+          "幾乎沒有差別",
+          "GPU 反而比較慢"
+        ],
+        "en": [
+          "About 37%",
+          "About 90%",
+          "Almost no difference",
+          "The GPU was actually slower"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "CPU 每個 epoch 約 28.96 秒，GPU 約 18.26 秒，少了 36.95%。模型越大差距越明顯，VGG16 + CIFAR-10 在 M1 Pro 上省了約 44.54%。",
+        "en": "About 28.96 s per epoch on CPU vs 18.26 s on GPU, a 36.95% cut. Bigger models widen the gap: VGG16 on CIFAR-10 saved about 44.54% on an M1 Pro."
+      }
+    }
+  ]
+}

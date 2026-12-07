@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "input-returns-string",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "了解程式碼",
+        "en": "understanding-the-code"
+      },
+      "question": {
+        "zh-tw": "使用者在 `input( )` 的輸入框打了 `25` 並按下 Enter，存進變數的會是什麼？",
+        "en": "A user types `25` into the `input( )` box and presses Enter. What ends up in the variable?"
+      },
+      "options": {
+        "zh-tw": [
+          "整數 25",
+          "浮點數 25.0",
+          "字串 ‘25’",
+          "依照輸入內容自動判斷型別"
+        ],
+        "en": [
+          "The integer 25",
+          "The float 25.0",
+          "The string ‘25’",
+          "Whatever type Python guesses from the input"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "`input( )` 一律把使用者打的內容打包成「一個字串」。要拿來做數值運算，得再用 `int( )` 或 `float( )` 轉型。",
+        "en": "`input( )` always packages what was typed into a single string. To do arithmetic with it, convert it with `int( )` or `float( )` first."
+      }
+    },
+    {
+      "id": "len-needs-str",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "了解程式碼",
+        "en": "understanding-the-code"
+      },
+      "question": {
+        "zh-tw": "為什麼程式第 7 行要寫成 `str(len(myName))`，而不是直接把 `len(myName)` 跟字串相加？",
+        "en": "Why does line 7 use `str(len(myName))` instead of adding `len(myName)` to a string directly?"
+      },
+      "options": {
+        "zh-tw": [
+          "`len( )` 回傳的是 int，不能直接跟 str 做加法，必須先轉成字串",
+          "`len( )` 只能接受數字參數",
+          "`str( )` 會把名字的長度加倍",
+          "不轉型也可以，只是輸出比較難看"
+        ],
+        "en": [
+          "`len( )` returns an int, which can't be added to a str, so it has to be converted first",
+          "`len( )` only accepts numeric arguments",
+          "`str( )` doubles the length of the name",
+          "It works without conversion; the output just looks worse"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "`len( )` 回傳整數，而這行要做的是字串加法 (Concatenation)。int 和 str 不能直接相加，所以先用 `str( )` 把 3 變成 ‘3’。",
+        "en": "`len( )` returns an integer, but this line does string concatenation. An int and a str can't be added, so `str( )` turns 3 into ‘3’ first."
+      }
+    },
+    {
+      "id": "string-replication",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "了解程式碼",
+        "en": "understanding-the-code"
+      },
+      "question": {
+        "zh-tw": "`‘ab’ * 3` 的結果是 `‘ababab’`。",
+        "en": "`‘ab’ * 3` evaluates to `‘ababab’`."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。這是字串乘法 (String Replication)，把同一個字串重複接起來，常拿來畫分隔線。",
+        "en": "True. That's string replication: the same string repeated end to end, handy for drawing separator lines."
+      }
+    },
+    {
+      "id": "float-conversion",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "型別轉換",
+        "en": "type-conversion"
+      },
+      "question": {
+        "zh-tw": "`float(‘3’)` 會得到什麼？",
+        "en": "What does `float(‘3’)` return?"
+      },
+      "options": {
+        "zh-tw": [
+          "字串 ‘3.0’",
+          "整數 3",
+          "浮點數 3.0",
+          "錯誤，字串不能轉成浮點數"
+        ],
+        "en": [
+          "The string ‘3.0’",
+          "The integer 3",
+          "The float 3.0",
+          "An error, because a string can't become a float"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "`float( )` 把字串 ‘3’ 轉成浮點數 3.0；`int( )` 會得到整數 3，`str( )` 則是反過來把數字變成字串。",
+        "en": "`float( )` turns the string ‘3’ into the float 3.0. `int( )` would give the integer 3, and `str( )` goes the other way, turning numbers into strings."
+      }
+    }
+  ]
+}

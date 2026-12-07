@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "venv-why",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-1透過-conda-建立虛擬環境",
+        "en": "step-1-create-a-virtual-environment-with-conda"
+      },
+      "question": {
+        "zh-tw": "為什麼要特地建立一個只裝 Django 與 Heroku 相關套件的虛擬環境？",
+        "en": "Why create a virtual environment holding only the Django and Heroku packages?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 Heroku 只支援 conda",
+          "因為系統 Python 不能安裝 Django",
+          "之後要用 `pip freeze` 產生 requirements.txt 交給 Heroku，用系統環境的話清單會混進一堆跟專案無關的套件",
+          "為了讓 Django 跑得更快"
+        ],
+        "en": [
+          "Because Heroku only supports conda",
+          "Because system Python can't install Django",
+          "Later, `pip freeze` builds requirements.txt for Heroku, and the system environment would pollute it with unrelated packages",
+          "To make Django faster"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "沒裝 conda 也可以改用 virtualenv，後面步驟完全一樣。可以看終端機提示字元前的 `(DjangoHeroku)` 確認是否在虛擬環境中。",
+        "en": "Without conda you can use virtualenv; the rest is identical. The `(DjangoHeroku)` prefix on your prompt confirms you're inside the environment."
+      }
+    },
+    {
+      "id": "gunicorn",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "step-2安裝必要套件",
+        "en": "step-2-install-the-required-packages"
+      },
+      "question": {
+        "zh-tw": "Heroku 會用 Django 內建的開發伺服器 (`runserver`) 來執行我們的 app。",
+        "en": "Heroku runs our app with Django's built-in development server (`runserver`)."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。Heroku 用的是 gunicorn 這個 production 等級的 WSGI server，所以 Procfile 才會寫 `web: gunicorn MyFirstProject.wsgi`。",
+        "en": "False. Heroku uses gunicorn, a production-grade WSGI server, which is why the Procfile reads `web: gunicorn MyFirstProject.wsgi`."
+      }
+    },
+    {
+      "id": "static-root",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-3建立-django-專案",
+        "en": "step-3-create-the-django-project"
+      },
+      "question": {
+        "zh-tw": "在 settings.py 加上 `STATIC_ROOT` 的目的是什麼？",
+        "en": "Why add `STATIC_ROOT` to settings.py?"
+      },
+      "options": {
+        "zh-tw": [
+          "指定 Django 收集靜態檔案的輸出目錄；部署到 Heroku 時沒設定的話，CSS 和圖片會找不到",
+          "設定資料庫的位置",
+          "讓 Django 認得 myapp",
+          "指定 Python 版本"
+        ],
+        "en": [
+          "It sets where Django collects static files; without it on Heroku, CSS and images can't be found",
+          "It sets the database location",
+          "It lets Django recognise myapp",
+          "It sets the Python version"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "讓 Django 認得 myapp 的是 `INSTALLED_APPS`，指定 Python 版本的是 runtime.txt。最後一行 `django_heroku.settings(locals())` 則讓 django-heroku 依 Heroku 環境覆寫設定。",
+        "en": "`INSTALLED_APPS` is what registers myapp, and runtime.txt sets the Python version. The last line, `django_heroku.settings(locals())`, lets django-heroku override settings for Heroku."
+      }
+    },
+    {
+      "id": "three-files",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-4新增-heroku-需要的檔案",
+        "en": "step-4-add-the-files-heroku-needs"
+      },
+      "question": {
+        "zh-tw": "Procfile、requirements.txt、runtime.txt 三個檔案分別告訴 Heroku 什麼？",
+        "en": "What do the Procfile, requirements.txt and runtime.txt each tell Heroku?"
+      },
+      "options": {
+        "zh-tw": [
+          "分別是資料庫密碼、網域名稱、SSL 憑證",
+          "三個都是在列出要安裝的套件",
+          "Procfile 指定 Python 版本，runtime.txt 指定啟動指令",
+          "Procfile 說怎麼執行 app，requirements.txt 列出要裝的套件，runtime.txt 指定 Python 版本"
+        ],
+        "en": [
+          "The database password, the domain name and the SSL certificate",
+          "All three list packages to install",
+          "The Procfile sets the Python version; runtime.txt sets the start command",
+          "The Procfile says how to run the app, requirements.txt lists packages, and runtime.txt sets the Python version"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "Heroku 看不到你電腦上的虛擬環境，所以要把「裝什麼、怎麼跑、用哪個 Python」寫成檔案交出去。runtime.txt 的格式是 `python-3.9.7`，不是直接貼上 `python --version` 的輸出。",
+        "en": "Heroku can't see your local environment, so you write out what to install, how to run, and which Python to use. runtime.txt uses the format `python-3.9.7`, not the raw `python --version` output."
+      }
+    },
+    {
+      "id": "scale-dyno",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-6將-django-app-部署到-heroku",
+        "en": "step-6-deploy-the-django-app-to-heroku"
+      },
+      "question": {
+        "zh-tw": "`git push heroku master` 完成後，為什麼還要執行 `heroku ps:scale web=1`？",
+        "en": "After `git push heroku master` succeeds, why run `heroku ps:scale web=1`?"
+      },
+      "options": {
+        "zh-tw": [
+          "為了重新產生 requirements.txt",
+          "至少要開 1 個 dyno 來跑 app；dyno 數量是 0 時，app 根本沒有在執行",
+          "為了登入 Heroku",
+          "為了建立 local repo"
+        ],
+        "en": [
+          "To regenerate requirements.txt",
+          "You need at least one dyno to run the app; with zero, the app isn't running at all",
+          "To log in to Heroku",
+          "To create the local repo"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Dyno 是 Heroku 用來執行 app 的容器。之後專案有改動，只要再 push 一次就會重新部署；裝了新套件則要記得重新產生 requirements.txt。",
+        "en": "A dyno is the container Heroku runs your app in. Later changes redeploy with another push; if you add packages, regenerate requirements.txt first."
+      }
+    }
+  ]
+}

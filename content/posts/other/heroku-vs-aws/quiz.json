@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "dyno",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "dyno-是什麼",
+        "en": "what-is-a-dyno"
+      },
+      "question": {
+        "zh-tw": "在 Heroku 上，Dyno 指的是什麼？",
+        "en": "On Heroku, what is a Dyno?"
+      },
+      "options": {
+        "zh-tw": [
+          "Heroku 的命令列工具",
+          "一種資料庫",
+          "提供應用程式運算資源的虛擬機器",
+          "一種付費方案的名稱"
+        ],
+        "en": [
+          "Heroku's command-line tool",
+          "A type of database",
+          "A virtual machine that supplies your app's compute resources",
+          "The name of a paid plan"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Dyno 就是 Heroku 替你的應用程式準備的虛擬電腦。應用程式變慢時，可以升級每個 Dyno 的規格或增加 Dyno 數量，計費也是依 Dyno 的數量與使用時間計算。",
+        "en": "A Dyno is the virtual computer Heroku provisions for your app. When things slow down you can upgrade each Dyno or add more, and billing is based on how many Dynos you use and for how long."
+      }
+    },
+    {
+      "id": "runs-on-aws",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "dyno-是什麼",
+        "en": "what-is-a-dyno"
+      },
+      "question": {
+        "zh-tw": "部署到 Heroku 的程式碼，底層其實是跑在 AWS 的機器上。",
+        "en": "Code deployed to Heroku actually runs on AWS machines underneath."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。我們以為部署在 Heroku 上，但程式碼最後跑在 AWS 的機器上，這也是文章接著要問「為什麼不直接用 AWS」的原因。",
+        "en": "True. It feels like deploying to Heroku, but the code ends up on AWS hardware, which is why the article goes on to ask why not use AWS directly."
+      }
+    },
+    {
+      "id": "paas-vs-iaas",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "為什麼不直接使用-aws",
+        "en": "why-not-just-use-aws-directly"
+      },
+      "question": {
+        "zh-tw": "AWS 與 Heroku 分別屬於哪一類服務？",
+        "en": "Which kind of service are AWS and Heroku, respectively?"
+      },
+      "options": {
+        "zh-tw": [
+          "AWS 是 IaaS，Heroku 是建在它之上的 PaaS",
+          "兩者都是 IaaS",
+          "AWS 是 PaaS，Heroku 是 IaaS",
+          "兩者都是 SaaS"
+        ],
+        "en": [
+          "AWS is IaaS; Heroku is a PaaS built on top of it",
+          "Both are IaaS",
+          "AWS is PaaS; Heroku is IaaS",
+          "Both are SaaS"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "AWS 提供底層基礎設施 (Infrastructure as a Service)；Heroku 在 AWS 之上再包一層，用簡單的 CLI 與 Dashboard 讓開發者不必直接處理 VPC、IAM、EC2 這些設定，所以是 Platform as a Service。",
+        "en": "AWS provides the underlying infrastructure (IaaS). Heroku adds a layer on top, with a simple CLI and dashboard that spare you VPC, IAM and EC2 setup, which makes it a PaaS."
+      }
+    },
+    {
+      "id": "tradeoff",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "結論",
+        "en": "conclusion"
+      },
+      "question": {
+        "zh-tw": "選擇 Heroku 而不是直接用 AWS，主要的代價是什麼？",
+        "en": "What's the main trade-off of choosing Heroku over using AWS directly?"
+      },
+      "options": {
+        "zh-tw": [
+          "不能部署 Python 應用程式",
+          "資料不會存在資料中心",
+          "完全不需要付費，但速度比較慢",
+          "底層規格可調整的彈性較小，而且比自己開 EC2 貴"
+        ],
+        "en": [
+          "You can't deploy Python apps",
+          "Your data isn't stored in a data center",
+          "It's completely free but slower",
+          "Less room to tune the underlying specs, and it costs more than running your own EC2"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "Heroku 把 AWS 的複雜度擋掉，換來的是彈性與價格上的代價。對還在驗證想法、不想被基礎設施卡住的專案來說，這筆交易通常划算。",
+        "en": "Heroku hides AWS's complexity at the cost of flexibility and price. For a project still validating an idea, that's usually a good deal."
+      }
+    }
+  ]
+}

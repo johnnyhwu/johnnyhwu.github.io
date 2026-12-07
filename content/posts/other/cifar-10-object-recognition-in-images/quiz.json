@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "noise-images",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "競賽簡介",
+        "en": "competition-overview"
+      },
+      "question": {
+        "zh-tw": "主辦單位為什麼在 10,000 張測試圖之外，又混入 290,000 張額外的圖片？",
+        "en": "Why did the organisers mix 290,000 extra images in with the 10,000 test images?"
+      },
+      "options": {
+        "zh-tw": [
+          "為了讓訓練資料更多",
+          "防止參賽者手動標註測試集作弊；這些多出來的圖片根本不計分",
+          "因為原本的測試集品質太差",
+          "為了增加類別數量"
+        ],
+        "en": [
+          "To provide more training data",
+          "To stop participants cheating by hand-labelling the test set; the extra images aren't scored at all",
+          "Because the original test set was poor quality",
+          "To add more categories"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "參賽者無從得知哪些才是「真正」的測試圖，所以你提交的預測中有一大部分其實只是不計分的雜訊。",
+        "en": "Participants can't tell which images are the real test set, so much of what you submit is unscored noise."
+      }
+    },
+    {
+      "id": "norm-stats",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實作細節-03圖像資料前處理",
+        "en": "step-3-preprocessing-the-image-data"
+      },
+      "question": {
+        "zh-tw": "這個專案做 Normalization 時，mean 和 standard deviation 是怎麼來的？",
+        "en": "Where did this project's normalisation mean and standard deviation come from?"
+      },
+      "options": {
+        "zh-tw": [
+          "直接沿用 ImageNet 的數值",
+          "設成 0.5 和 0.5",
+          "從訓練資料本身針對每個 channel (RGB) 分別計算",
+          "由 Kaggle 主辦單位提供"
+        ],
+        "en": [
+          "Copied from ImageNet",
+          "Set to 0.5 and 0.5",
+          "Computed from the training data itself, per RGB channel",
+          "Supplied by the Kaggle organisers"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "先把所有圖片轉成 tensor 堆疊起來，再針對 3 個 channel 各自算出平均與標準差，最後放進 `transforms.Normalize`。",
+        "en": "All images are turned into tensors and stacked, then the mean and std are computed for each of the 3 channels and passed to `transforms.Normalize`."
+      }
+    },
+    {
+      "id": "validation-split",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "實作細節-03圖像資料前處理",
+        "en": "step-3-preprocessing-the-image-data"
+      },
+      "question": {
+        "zh-tw": "切出 validation set 的原因是：Kaggle 的測試集沒有標籤，本機沒辦法知道模型表現如何，這是唯一的「模擬考」。",
+        "en": "The validation split exists because Kaggle's test set has no labels, so it's the only local \"mock exam\" for the model."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。用 `train_test_split` 把訓練資料再切出 20% 當 validation，才能在本機評估模型。",
+        "en": "True. `train_test_split` holds out 20% of the training data as validation so the model can be evaluated locally."
+      }
+    },
+    {
+      "id": "overfitting",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實作細節-08模型訓練結果vallinacnn",
+        "en": "step-8-vallinacnn-training-results"
+      },
+      "question": {
+        "zh-tw": "VallinaCNN 訓練到後期，validation loss 下降變慢，與 training loss 的差距越拉越大。這代表什麼？",
+        "en": "Late in VallinaCNN's training, validation loss slows down and drifts away from training loss. What does that indicate?"
+      },
+      "options": {
+        "zh-tw": [
+          "Overfitting：模型把訓練資料背起來了，遇到沒看過的資料表現不好",
+          "Underfitting：模型太簡單",
+          "Learning rate 設太小",
+          "資料集類別不平衡"
+        ],
+        "en": [
+          "Overfitting: the model memorised the training data and struggles on unseen data",
+          "Underfitting: the model is too simple",
+          "The learning rate is too low",
+          "The classes are imbalanced"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "兩條曲線越分越開就是 Overfitting 的典型症狀。CIFAR-10 每類都有 6,000 張，不存在類別不平衡的問題。",
+        "en": "Two curves pulling apart is the textbook sign of overfitting. CIFAR-10 has 6,000 images per class, so imbalance isn't a factor."
+      }
+    },
+    {
+      "id": "dropout-vs-bn",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實作細節-10以-batchnorm-取代-dropoutcnnbatchnorm",
+        "en": "step-10-replacing-dropout-with-batchnorm-cnnbatchnorm"
+      },
+      "question": {
+        "zh-tw": "比較 CNNDropout 與 CNNBatchNorm 的結果，下列哪個說法正確？",
+        "en": "Comparing CNNDropout and CNNBatchNorm, which statement is correct?"
+      },
+      "options": {
+        "zh-tw": [
+          "Dropout 讓 loss 降得最低",
+          "兩者效果完全一樣",
+          "BatchNorm 會加重 Overfitting",
+          "Dropout 抑制了 Overfitting 但整體 loss 偏高；BatchNorm 同時控制 Overfitting 又加速收斂，4 個 epoch 就贏過另外兩個模型"
+        ],
+        "en": [
+          "Dropout achieved the lowest loss",
+          "They performed identically",
+          "BatchNorm made overfitting worse",
+          "Dropout curbed overfitting but left loss high; BatchNorm controlled overfitting and sped up convergence, beating both other models within 4 epochs"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "BatchNorm 放在每個卷積層之後、ReLU 之前。最後用遷移學習微調 DenseNet，只花 5 個 epoch 兩條 loss 就都接近 0。",
+        "en": "BatchNorm sits after each convolution and before the ReLU. Fine-tuning DenseNet with transfer learning then brought both losses close to 0 in just 5 epochs."
+      }
+    }
+  ]
+}

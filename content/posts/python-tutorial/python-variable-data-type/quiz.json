@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "int-vs-str",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "python-中的資料類型",
+        "en": "data-types-in-python"
+      },
+      "question": {
+        "zh-tw": "在 Python 眼中，`100` 和 `'100'` 是同一種東西。",
+        "en": "To Python, `100` and `'100'` are the same thing."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。`100` 是整數 (int)，`'100'` 被引號包住，是字串 (str)。資料類型不同，能參與的運算也不同。",
+        "en": "False. `100` is an integer, while `'100'` is wrapped in quotes and is a string. Different types support different operations."
+      }
+    },
+    {
+      "id": "string-ops",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "字串的基本運算",
+        "en": "basic-string-operations"
+      },
+      "question": {
+        "zh-tw": "`'app' + 'le'` 和 `'apple' * 2` 的結果分別是？",
+        "en": "What do `'app' + 'le'` and `'apple' * 2` produce?"
+      },
+      "options": {
+        "zh-tw": [
+          "`'apple'` 和 `'apple2'`",
+          "`'apple'` 和 `'appleapple'`",
+          "兩個都會出現 TypeError",
+          "`'app le'` 和 `'apple apple'`"
+        ],
+        "en": [
+          "`'apple'` and `'apple2'`",
+          "`'apple'` and `'appleapple'`",
+          "A TypeError for both",
+          "`'app le'` and `'apple apple'`"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "字串加法 (Concatenation) 把兩個字串接起來，字串乘法 (Replication) 把同一個字串重複指定次數。",
+        "en": "Concatenation joins two strings; replication repeats one string a given number of times."
+      }
+    },
+    {
+      "id": "type-error",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "syntax-error-與-type-error",
+        "en": "syntaxerror-vs-typeerror"
+      },
+      "question": {
+        "zh-tw": "執行 `'apple' * 2.5` 會得到哪種錯誤？",
+        "en": "What error does `'apple' * 2.5` raise?"
+      },
+      "options": {
+        "zh-tw": [
+          "SyntaxError，因為寫法不合文法",
+          "不會出錯，結果是 `'appleapple'`",
+          "NameError",
+          "TypeError，因為字串乘法需要整數，資料類型對不上"
+        ],
+        "en": [
+          "A SyntaxError, because it's malformed",
+          "No error; it gives `'appleapple'`",
+          "A NameError",
+          "A TypeError, because string replication needs an integer"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "寫法本身沒問題，問題在放了錯的資料類型，所以是 TypeError；把字串重複 2.5 次本來就沒有合理的答案。SyntaxError 則是像引號沒成對這種「句子本身寫錯」。",
+        "en": "The syntax is fine; the wrong type went in, so it's a TypeError. Repeating a string 2.5 times has no sensible answer. A SyntaxError is a malformed sentence, like unpaired quotes."
+      }
+    },
+    {
+      "id": "assignment",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-中的變數",
+        "en": "variables-in-python"
+      },
+      "question": {
+        "zh-tw": "`spam = 42`、`num = 130`，接著執行 `spam = spam + num`。之後 `spam` 的值是？",
+        "en": "With `spam = 42` and `num = 130`, you run `spam = spam + num`. What is `spam` now?"
+      },
+      "options": {
+        "zh-tw": [
+          "42",
+          "172",
+          "130",
+          "報錯，因為等號兩邊不相等"
+        ],
+        "en": [
+          "42",
+          "172",
+          "130",
+          "An error, since both sides aren't equal"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "這裡的等號不是數學上的「相等」，而是賦值：Python 先算右邊的 `spam + num` 得到 172，再放回 spam 這個箱子，原本的 42 就被換掉了。",
+        "en": "The equals sign here is assignment, not equality: Python evaluates `spam + num` to 172, then puts it back into the spam box, replacing 42."
+      }
+    },
+    {
+      "id": "var-names",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "變數名稱",
+        "en": "variable-names"
+      },
+      "question": {
+        "zh-tw": "下列哪一個是合法的 Python 變數名稱？",
+        "en": "Which of these is a valid Python variable name?"
+      },
+      "options": {
+        "zh-tw": [
+          "`apple_abc1`",
+          "`3a`",
+          "`app le`",
+          "`apple!?`"
+        ],
+        "en": [
+          "`apple_abc1`",
+          "`3a`",
+          "`app le`",
+          "`apple!?`"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "變數名稱必須是一個字、不能有空格，只能用英文字母、數字和底線，而且不能以數字開頭。",
+        "en": "A variable name must be one word with no spaces, use only letters, digits and underscores, and not start with a digit."
+      }
+    }
+  ]
+}
