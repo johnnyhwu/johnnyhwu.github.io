@@ -93,64 +93,6 @@
         "zh-tw": "兩者都在「單台電腦」上：Concurrent 是 Task A 做一部分、切去做 Task B，再切回來；Parallel 則是真正一起跑。跨多台電腦的才是 Distributed Computing。",
         "en": "Both happen on one machine: concurrent does a bit of Task A, switches to Task B, and back; parallel genuinely runs them together. Spanning several machines is distributed computing."
       }
-    },
-    {
-      "id": "distributed-memory",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "同一時間執行的概念",
-        "en": "what-at-the-same-time-actually-means"
-      },
-      "question": {
-        "zh-tw": "在 Distributed Computing 中，每個節點有自己的處理器與記憶體，彼此透過網路溝通。",
-        "en": "In distributed computing, each node has its own processor and memory, and nodes talk over a network."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。Parallel Computing 通常是單台電腦的多個處理器共享記憶體來溝通；Distributed Computing 則是多台電腦各自擁有記憶體，靠網路交換資料。",
-        "en": "True. Parallel computing usually means processors in one machine communicating through shared memory; distributed computing means separate machines, each with its own memory, exchanging data over a network."
-      }
-    },
-    {
-      "id": "why-multicore",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "為什麼需要平行程式設計",
-        "en": "why-we-need-parallel-programming"
-      },
-      "question": {
-        "zh-tw": "為什麼產業從提升單核心時脈，轉向多核心設計？",
-        "en": "Why did the industry shift from raising single-core clock speeds to multi-core designs?"
-      },
-      "options": {
-        "zh-tw": [
-          "受到散熱與功耗等物理限制，單核心時脈很難再往上推",
-          "多核心比較便宜",
-          "單核心無法執行 Python",
-          "為了讓單線程程式跑得更快"
-        ],
-        "en": [
-          "Physical limits such as heat and power make clock rates hard to push further",
-          "Multi-core chips are cheaper",
-          "Single cores can't run Python",
-          "To make single-threaded programs faster"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "時脈撞到物理極限後，效能改由更多核心提供。程式如果還用單線程設計，等於把大部分硬體資源放著不用。",
-        "en": "Once clock rates hit physical limits, performance came from more cores. Single-threaded code leaves most of that hardware idle."
-      }
     }
   ]
 }

@@ -18,7 +18,7 @@ from pathlib import Path
 # CONTRACT (rendered by layouts/_partials/article-quiz.html, graded by assets/js/learning.js):
 #   {
 #     "version": 1,
-#     "questions": [                                       # 3-5 questions
+#     "questions": [                                       # 1-5 questions
 #       {
 #         "id": "kebab-case-id",                           # unique within the quiz
 #         "type": "mc" | "tf",
@@ -36,6 +36,7 @@ from pathlib import Path
 # that the quiz rendered with the right question count, and that no literal bold markers leaked.
 
 LANGS = ("zh-tw", "en")
+MIN_QUESTIONS, MAX_QUESTIONS = 1, 5  # fewer, core questions beat padding; see publish-post SKILL.md step 5b
 POSTS_DIR = Path("content/posts")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 VOID_TAGS = {"input", "br", "img", "hr", "meta", "link", "source", "wbr",
@@ -173,8 +174,8 @@ def validate_schema(post: str, data, errors: list[str]) -> list[dict]:
     if not isinstance(qs, list):
         errors.append(f"{post}: 'questions' must be a list")
         return []
-    if not 3 <= len(qs) <= 5:
-        errors.append(f"{post}: needs 3-5 questions, found {len(qs)}")
+    if not MIN_QUESTIONS <= len(qs) <= MAX_QUESTIONS:
+        errors.append(f"{post}: needs {MIN_QUESTIONS}-{MAX_QUESTIONS} questions, found {len(qs)}")
 
     seen: set[str] = set()
     allowed = {"id", "type", "sectionAnchor", "question", "options", "answer", "explanation"}

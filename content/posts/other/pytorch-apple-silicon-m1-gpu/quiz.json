@@ -9,27 +9,27 @@
         "en": "checking-your-macos-version"
       },
       "question": {
-        "zh-tw": "要在 PyTorch 使用 M1 GPU，為什麼 macOS 必須是 12.3 以上？",
-        "en": "Why does using the M1 GPU in PyTorch require macOS 12.3 or later?"
+        "zh-tw": "為什麼在 Mac 上用 PyTorch 的 GPU 加速，會對 macOS 版本有最低要求？",
+        "en": "Why does PyTorch GPU acceleration on a Mac come with a minimum macOS version?"
       },
       "options": {
         "zh-tw": [
-          "因為 Miniconda 只支援 12.3 以上",
-          "GPU 加速建立在 Apple 的 Metal Performance Shaders (MPS) 上，完整的 MPS 後端需要 macOS 12.3",
-          "因為 Python 3.8 需要",
-          "這只是建議，舊版也能用 GPU"
+          "因為 Miniconda 只支援新版 macOS",
+          "PyTorch 在 Mac 上的 GPU 加速建立在 Apple 的 Metal Performance Shaders (MPS) 上，完整的 MPS 後端要較新的 macOS 才提供",
+          "因為新版 Python 需要",
+          "這只是建議，舊版系統一樣能用 GPU"
         ],
         "en": [
-          "Because Miniconda only supports 12.3+",
-          "GPU acceleration runs on Apple's Metal Performance Shaders, and the full MPS backend needs macOS 12.3",
-          "Because Python 3.8 requires it",
-          "It's just a recommendation; older versions use the GPU too"
+          "Because Miniconda only supports recent macOS",
+          "PyTorch's Mac GPU acceleration is built on Apple's Metal Performance Shaders (MPS), and the full MPS backend only ships with newer macOS",
+          "Because newer Python requires it",
+          "It's only a recommendation; older systems use the GPU too"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "這不是隨便訂的門檻：PyTorch 在 Mac 上的 GPU 加速走 MPS，完整的 MPS 後端要 macOS 12.3 以上。可以用 `sw_vers` 查看版本。",
-        "en": "It's not arbitrary: PyTorch's Mac GPU acceleration goes through MPS, and the full MPS backend needs macOS 12.3+. Check with `sw_vers`."
+        "zh-tw": "框架的 GPU 加速永遠建立在底層驅動或 API 之上：Nvidia 是 CUDA，Mac 是 MPS。底層沒有提供，上層框架就用不了。所以遇到環境門檻時，先找出它背後依賴的是哪一層，再用 `sw_vers` 確認系統版本。",
+        "en": "A framework's GPU acceleration always sits on a lower-level driver or API: CUDA on Nvidia, MPS on a Mac. If that layer isn't there, the framework can't use the GPU. When you hit an environment requirement, find which layer it depends on, then check your version with `sw_vers`."
       }
     },
     {
@@ -88,37 +88,6 @@
       "explanation": {
         "zh-tw": "其他程式碼完全不用動，tensor 和模型一樣用 `.to(device)` 搬到裝置上。",
         "en": "Nothing else changes; tensors and the model still move to the device with `.to(device)`."
-      }
-    },
-    {
-      "id": "speedup",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "m1-cpu-vs-m1-gpu-1",
-        "en": "m1-cpu-vs-m1-gpu-1"
-      },
-      "question": {
-        "zh-tw": "在 MacBook Air 2020 上用 MNIST 測試，M1 GPU 比 M1 CPU 每個 epoch 的訓練時間少了大約多少？",
-        "en": "On a 2020 MacBook Air with MNIST, how much did the M1 GPU cut per-epoch training time compared to the M1 CPU?"
-      },
-      "options": {
-        "zh-tw": [
-          "約 37%",
-          "約 90%",
-          "幾乎沒有差別",
-          "GPU 反而比較慢"
-        ],
-        "en": [
-          "About 37%",
-          "About 90%",
-          "Almost no difference",
-          "The GPU was actually slower"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "CPU 每個 epoch 約 28.96 秒，GPU 約 18.26 秒，少了 36.95%。模型越大差距越明顯，VGG16 + CIFAR-10 在 M1 Pro 上省了約 44.54%。",
-        "en": "About 28.96 s per epoch on CPU vs 18.26 s on GPU, a 36.95% cut. Bigger models widen the gap: VGG16 on CIFAR-10 saved about 44.54% on an M1 Pro."
       }
     }
   ]

@@ -2,33 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "yarn-prereq",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "從安裝-nodejs-開始",
-        "en": "start-with-installing-nodejs"
-      },
-      "question": {
-        "zh-tw": "要使用 Yarn，電腦上必須先裝好 Node.js。",
-        "en": "You need Node.js installed before you can use Yarn."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。Yarn 是 Node.js 的套件管理工具，文章也是先用 `node -v` 確認版本，再透過 NPM 安裝 Yarn。",
-        "en": "True. Yarn is a package manager for Node.js; the article checks `node -v` first and then installs Yarn through NPM."
-      }
-    },
-    {
       "id": "yarnrc",
       "type": "mc",
       "sectionAnchor": {
@@ -60,63 +33,34 @@
       }
     },
     {
-      "id": "yarn-lock",
+      "id": "lockfile-purpose",
       "type": "mc",
       "sectionAnchor": {
         "zh-tw": "基本-yarn-command",
         "en": "basic-yarn-commands"
       },
       "question": {
-        "zh-tw": "在 Yarn 中，`yarn.lock` 對應到 NPM 的哪個檔案？",
-        "en": "Which NPM file does Yarn's `yarn.lock` correspond to?"
+        "zh-tw": "`yarn.lock`（以及 NPM 的 `package-lock.json`）最主要的用途是什麼？",
+        "en": "What is the main purpose of `yarn.lock` (and NPM's `package-lock.json`)?"
       },
       "options": {
         "zh-tw": [
-          "`package.json`",
-          "`.npmrc`",
-          "`node_modules`",
-          "`package-lock.json`"
+          "記錄專案名稱、作者等基本資訊",
+          "存放下載下來的套件原始碼",
+          "設定要使用全域或 local 的 Yarn 版本",
+          "鎖定每個套件（含間接相依）的確切版本，讓不同電腦、不同時間安裝出完全相同的套件組合"
         ],
         "en": [
-          "`package.json`",
-          "`.npmrc`",
-          "`node_modules`",
-          "`package-lock.json`"
+          "Record basic project info such as name and author",
+          "Store the downloaded package source code",
+          "Choose between the global and local Yarn version",
+          "Pin the exact version of every package, including transitive ones, so installs on any machine at any time produce the same set"
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "`package.json` 記錄專案資訊與相依套件，`yarn.lock` 則鎖定每個套件的確切版本，跟 NPM 的 `package-lock.json` 是同樣的角色。",
-        "en": "`package.json` records project info and dependencies, while `yarn.lock` pins each package's exact version, the same job as NPM's `package-lock.json`."
-      }
-    },
-    {
-      "id": "yarn-add",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "基本-yarn-command",
-        "en": "basic-yarn-commands"
-      },
-      "question": {
-        "zh-tw": "`yarn add package-name` 會做什麼？",
-        "en": "What does `yarn add package-name` do?"
-      },
-      "options": {
-        "zh-tw": [
-          "下載安裝指定套件，並同時更新 `package.json` 與 `yarn.lock`",
-          "安裝 `package.json` 裡列出的所有套件",
-          "建立新的 `package.json`"
-        ],
-        "en": [
-          "Downloads and installs that package, updating both `package.json` and `yarn.lock`",
-          "Installs every package listed in `package.json`",
-          "Creates a new `package.json`"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "安裝 `package.json` 所有套件的是 `yarn install`，建立 `package.json` 的是 `yarn init`。",
-        "en": "Installing everything in `package.json` is `yarn install`; creating `package.json` is `yarn init`."
+        "zh-tw": "`package.json` 通常只寫版本範圍，同一份設定隔幾個月重裝，可能裝到不同版本。lock 檔把實際解析出的版本鎖死，避免「在我電腦上可以跑」的問題，所以應該一起 commit。套件原始碼放在 `node_modules`，切換 Yarn 版本則是 `.yarnrc.yml` 的工作。",
+        "en": "`package.json` usually lists version ranges, so the same file can install different versions months later. The lock file pins what was actually resolved, preventing \"works on my machine\" bugs, so it belongs in version control. Package code lives in `node_modules`, and switching Yarn versions is `.yarnrc.yml`'s job."
       }
     }
   ]

@@ -93,33 +93,6 @@
         "zh-tw": "「WordPress 位址」與「網站位址」還是 http。解法有二：直接進 MySQL 把 `home` 與 `siteurl` 改成 https，或暫時註解掉 Nginx 的 HTTPS 設定，進後台改完再取消註解。",
         "en": "The WordPress Address and Site Address are still http. Either update `home` and `siteurl` to https in MySQL, or temporarily comment out the Nginx HTTPS lines, fix it in the dashboard, then restore them."
       }
-    },
-    {
-      "id": "server-name",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "在-nginx-中設定-domain",
-        "en": "configure-the-domain-in-nginx"
-      },
-      "question": {
-        "zh-tw": "執行 Certbot 之前，要先在 Nginx 設定檔的 `server_name` 加上自己的網域。",
-        "en": "Before running Certbot, you add your domain to `server_name` in the Nginx config file."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。打開 `/etc/nginx/sites-available/wordpress`，把網域加到 `server_name`，接著才用 `sudo certbot --nginx -d 你的網域` 申請憑證。",
-        "en": "True. Open `/etc/nginx/sites-available/wordpress`, add the domain to `server_name`, then request the certificate with `sudo certbot --nginx -d your-domain`."
-      }
     }
   ]
 }

@@ -67,8 +67,8 @@
         "en": "python-package-example"
       },
       "question": {
-        "zh-tw": "`project/main.py` 想使用 `project/tools/tool.py` 裡的 `sum_mul`，文章用的寫法是？",
-        "en": "`project/main.py` wants `sum_mul` from `project/tools/tool.py`. Which import does the article use?"
+        "zh-tw": "`main.py` 想使用 `tools/` 這個 Package 底下 `tool.py` 裡的 `sum_mul`，下列哪個寫法正確？",
+        "en": "`main.py` wants `sum_mul` from `tool.py` inside the `tools/` package. Which import works?"
       },
       "options": {
         "zh-tw": [
@@ -84,8 +84,8 @@
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "從 `tools` 這個 Package 引入 `tool` 這個 Module，再用 `.` 呼叫裡面的函式。引入 Module 的四種方法在 Package 裡一樣適用。",
-        "en": "Import the `tool` module from the `tools` package, then use `.` to call its function. The four import styles for modules work the same way with packages."
+        "zh-tw": "Package 只是多一層資料夾：從 `tools` 這個 Package 引入 `tool` 這個 Module，再用 `.` 呼叫裡面的函式。引入 Module 的寫法在 Package 裡一樣適用，只是路徑多了一層。",
+        "en": "A package just adds a folder level: import the `tool` module from the `tools` package, then use `.` to call its function. The usual module import styles work the same way with packages; the path simply gets one level deeper."
       }
     }
   ]

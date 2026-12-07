@@ -2,33 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "process-isolation",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "什麼是-distributed-memory-model",
-        "en": "what-is-the-distributed-memory-model"
-      },
-      "question": {
-        "zh-tw": "在 Distributed Memory Model 中，Process A 只要知道記憶體位址，就能直接讀取 Process B 的資料。",
-        "en": "In the distributed memory model, Process A can read Process B's data directly as long as it knows the memory address."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "錯誤。作業系統把每個 Process 視為獨立個體，各自擁有記憶體，這是 OS 層級的保護。Process 之間只能透過明確地傳遞訊息來溝通。",
-        "en": "False. The OS treats each process as an independent entity with its own memory, enforced at the OS level. Processes can only communicate by explicitly passing messages."
-      }
-    },
-    {
       "id": "explicit-comm",
       "type": "mc",
       "sectionAnchor": {
@@ -86,39 +59,8 @@
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "就像美術課上你拿著剪刀、同學拿著膠水，兩人都等對方先交出來，結果誰都動不了。",
-        "en": "It's like art class: you hold the scissors, your classmate holds the glue, and each waits for the other to hand theirs over first, so neither can move."
-      }
-    },
-    {
-      "id": "deadlock-fix",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "deadlock",
-        "en": "deadlock"
-      },
-      "question": {
-        "zh-tw": "文章用什麼方式解決這個 Deadlock？",
-        "en": "How does the article fix this deadlock?"
-      },
-      "options": {
-        "zh-tw": [
-          "改用 Shared Memory",
-          "加上一把 Lock",
-          "把 Processor 2 的 send 與 receive 順序對調，讓它先 receive 再 send",
-          "讓兩個 Processor 都只 receive"
-        ],
-        "en": [
-          "Switch to shared memory",
-          "Add a lock",
-          "Swap Processor 2's send and receive so it receives first, then sends",
-          "Have both processors only receive"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "兩邊的動作錯開後，Processor 1 的 send 一定有對應的 receive 在等，Deadlock 就不會發生。",
-        "en": "With the actions offset, Processor 1's send always finds a waiting receive, so the deadlock can't happen."
+        "zh-tw": "兩邊都在等對方先動，就像你拿著剪刀、同學拿著膠水，誰都不肯先交出來。解法是打破對稱：讓其中一方改成先 receive 再 send，每個 send 都有對應的 receive 在等，Deadlock 就消失了。設計 Message Passing 程式時，收送順序本身就是正確性的一部分。",
+        "en": "Each side waits for the other to move first, like you holding the scissors and a classmate holding the glue, neither willing to hand theirs over. The fix is to break the symmetry: let one side receive before it sends, so every send has a matching receive waiting. In message-passing code, the order of sends and receives is part of correctness."
       }
     },
     {

@@ -2,37 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "studio-role",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "amazon-sagemaker-studio",
-        "en": "amazon-sagemaker-studio"
-      },
-      "question": {
-        "zh-tw": "Amazon SageMaker Studio 最主要是什麼？",
-        "en": "What is Amazon SageMaker Studio, at its core?"
-      },
-      "options": {
-        "zh-tw": [
-          "一個只能做資料標註的工具",
-          "AWS 的雲端硬碟服務",
-          "一個已經訓練好、透過 API 呼叫的人臉辨識模型",
-          "專為機器學習打造的 IDE，把資料前處理、訓練到部署整合在同一個介面"
-        ],
-        "en": [
-          "A tool for data labelling only",
-          "AWS's cloud storage service",
-          "A pre-trained face recognition model called via API",
-          "An IDE built for machine learning that brings preprocessing, training and deployment into one interface"
-        ]
-      },
-      "answer": 3,
-      "explanation": {
-        "zh-tw": "SageMaker Studio 把原本分散在不同工具的步驟整合起來，還能自動整理實驗結果、提供內建模型與預建環境，並依硬體自動最佳化框架。",
-        "en": "SageMaker Studio unifies steps that used to be spread across tools, and also organises experiment results, ships built-in models and environments, and tunes frameworks for the hardware."
-      }
-    },
-    {
       "id": "model-parallelism",
       "type": "mc",
       "sectionAnchor": {
@@ -61,33 +30,6 @@
       "explanation": {
         "zh-tw": "Data Parallelism 切的是資料，每張 GPU 仍需放下整個模型；模型本身放不下時，就得用 Model Parallelism 把模型拆開。",
         "en": "Data parallelism splits the data, so every GPU must still hold the whole model. When the model itself doesn't fit, model parallelism splits it up."
-      }
-    },
-    {
-      "id": "few-lines",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "amazon-sagemaker-distributed-training",
-        "en": "amazon-sagemaker-distributed-training"
-      },
-      "question": {
-        "zh-tw": "使用 SageMaker Distributed Training，開發者只要在原本的訓練程式碼加上幾行，就能自動做分散式訓練。",
-        "en": "With SageMaker Distributed Training, adding a few lines to an existing training script is enough for automatic distributed training."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。資料怎麼切、梯度怎麼同步、節點怎麼溝通這些門檻，都由服務處理掉了，這正是它的賣點。",
-        "en": "True. Data splitting, gradient sync and node communication are handled for you, which is the whole selling point."
       }
     },
     {

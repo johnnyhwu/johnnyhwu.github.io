@@ -31,33 +31,6 @@
       }
     },
     {
-      "id": "netron",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "onnx-視覺化工具netron",
-        "en": "onnx-visualization-tool-netron"
-      },
-      "question": {
-        "zh-tw": "作者的經驗是 Netron 對 ONNX 的相容性最好，所以視覺化模型前會先轉成 ONNX。",
-        "en": "In the author's experience Netron works best with ONNX, so they convert models to ONNX before visualising them."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。Netron 支援多種框架，但對 PyTorch 與 TensorFlow 的支援仍在實驗階段；ONNX 最不容易出錯。",
-        "en": "True. Netron supports many frameworks, but PyTorch and TensorFlow support is still experimental; ONNX is the least error-prone."
-      }
-    },
-    {
       "id": "shape-inference-limit",
       "type": "mc",
       "sectionAnchor": {
@@ -65,8 +38,8 @@
         "en": "onnx-profile--shape-inference"
       },
       "question": {
-        "zh-tw": "ONNX 官方函式庫內建的 Shape Inference 有什麼限制，讓作者改用 onnx-tool？",
-        "en": "What limitation of the official ONNX shape inference made the author reach for onnx-tool?"
+        "zh-tw": "想讓 Netron 顯示模型每一層的輸出 shape，ONNX 官方內建的 Shape Inference 有什麼限制，讓人需要改用 onnx-tool 這類工具？",
+        "en": "To have Netron show every layer's output shape, what limitation of ONNX's built-in shape inference pushes you to a tool like onnx-tool?"
       },
       "options": {
         "zh-tw": [
@@ -86,35 +59,6 @@
       "explanation": {
         "zh-tw": "要讓 Netron 顯示所有中間運算的 shape，ONNX 檔裡必須有每個運算的輸出 shape。官方的方法遇到動態 shape 就沒輒，onnx-tool 則能處理。",
         "en": "For Netron to show every intermediate shape, the ONNX file must store each operation's output shape. The official method gives up on dynamic shapes; onnx-tool handles them."
-      }
-    },
-    {
-      "id": "profiling",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "onnx-profile--shape-inference",
-        "en": "onnx-profile--shape-inference"
-      },
-      "question": {
-        "zh-tw": "onnx-tool 的 Profiling 功能可以告訴你什麼？",
-        "en": "What does onnx-tool's profiling feature tell you?"
-      },
-      "options": {
-        "zh-tw": [
-          "模型在不同 GPU 上的訓練時間",
-          "訓練資料的類別分布",
-          "每個運算或整個模型的參數量 (Params)、MACs 與輸入輸出 shape"
-        ],
-        "en": [
-          "Training time on different GPUs",
-          "The class distribution of the training data",
-          "Params, MACs and input/output shapes per operation or for the whole model"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "Profiling 會列出參數量、乘加運算次數 (MACs) 與 shape，搭配 Netron 視覺化就能更完整地理解模型。",
-        "en": "Profiling lists parameter counts, multiply-accumulate operations and shapes. Combined with Netron, it gives a fuller picture of the model."
       }
     }
   ]

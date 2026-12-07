@@ -2,37 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "resnet-naming",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "查看-torchvision-中的模型",
-        "en": "checking-which-models-torchvision-offers"
-      },
-      "question": {
-        "zh-tw": "`dir(models)` 的輸出中，`ResNet` 和 `resnet101` 有什麼差別？",
-        "en": "In the output of `dir(models)`, how do `ResNet` and `resnet101` differ?"
-      },
-      "options": {
-        "zh-tw": [
-          "兩者完全相同，只是大小寫不同",
-          "`ResNet` 是已訓練好的權重，`resnet101` 是資料集",
-          "`ResNet` 是 Python class；`resnet101` 是 function，直接建立 101 層的 ResNet 變體",
-          "`resnet101` 代表訓練了 101 個 epoch"
-        ],
-        "en": [
-          "They're identical apart from capitalisation",
-          "`ResNet` is trained weights; `resnet101` is a dataset",
-          "`ResNet` is a Python class; `resnet101` is a function that builds a 101-layer variant directly",
-          "`resnet101` means it trained for 101 epochs"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "大寫開頭的是 class，小寫的是 function。函式名稱裡的數字是層數，層數越多模型通常越準，但推論也越慢。",
-        "en": "Capitalised names are classes; lowercase ones are functions. The number is the layer count: more layers usually means better accuracy but slower inference."
-      }
-    },
-    {
       "id": "output-1000",
       "type": "mc",
       "sectionAnchor": {
