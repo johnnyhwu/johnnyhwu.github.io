@@ -3,7 +3,7 @@ title: "Privacy Policy"
 date: 2026-12-03
 lastmod: 2026-12-07
 draft: false
-description: "Privacy and Cookie policy for DataSci Ocean, including optional Google / GitHub sign-in and progress sync, Kit newsletter subscriptions and Google AdSense disclosures."
+description: "Privacy and Cookie policy for DataSci Ocean, including optional Google / GitHub sign-in and progress sync, the article AI assistant, Kit newsletter subscriptions and Google AdSense disclosures."
 ---
 
 This Privacy Policy explains how **DataSci Ocean** (`https://datasciocean.com`) handles information when you visit this site.
@@ -21,11 +21,21 @@ You can choose to sign in with Google or GitHub so your "Mark as done" marks and
 - **What we store (the minimum):** the sign-in provider (Google or GitHub), the account identifier that provider gives us, your display name and avatar URL, and when you last signed in. **We do not store your email address.** Google is asked only for the basic profile (`openid profile`) and GitHub for no extra permissions at all; the provider access token is used once during sign-in to read those fields and is never stored.
 - **Learning progress:** once signed in, each post's done status and completion time, best quiz score and question count, whether you aced it, and the number of attempts are stored in this site's Cloudflare D1 database. On your first sign-in, progress already saved on that device is merged with your cloud progress (a union, so nothing from either side is lost).
 - **Cookies:** signing in sets one `HttpOnly`, `Secure`, `SameSite=Lax` session cookie (`dso_session`, domain `.datasciocean.com`, valid for 30 days). It only tells the site you are signed in, contains no personal details and is never used for advertising or tracking. During sign-in a second cookie, `dso_oauth_state`, protects against cross-site request forgery (CSRF) and expires within 10 minutes. Signing out clears the session cookie immediately.
-- **No chat content:** the usage table reserved for a future AI study assistant only records daily request and token counts, never conversation content.
-- **Deleting your data:** signing out keeps the progress in your browser. To delete your cloud account and progress, email us (Section 6) with the sign-in method and display name you used, and we will delete the account and all of its progress records.
+- **No chat content:** when you use the article AI assistant while signed in, the database only records how many questions you asked that day, never what was said (see Section 3).
+- **Deleting your data:** signing out keeps the progress in your browser. To delete your cloud account and progress, email us (Section 7) with the sign-in method and display name you used, and we will delete the account and all of its progress records.
 - The sign-in itself is also governed by the [Google Privacy Policy](https://policies.google.com/privacy) or the [GitHub General Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
-## 3. Newsletter Subscriptions (Kit)
+## 3. Article AI Assistant
+
+The "Ask AI" button on article pages lets you ask questions about that article. It is optional; not using it changes nothing about reading the site.
+
+- **Conversations are not stored:** your questions and the AI's answers only pass through this site's Cloudflare Worker. They are not written to the database or to logs, and not kept in your browser's localStorage; closing or reloading the page discards the conversation.
+- **Only a daily count:** to prevent abuse, the site keeps one "questions asked today" counter in Cloudflare D1. Signed-in readers are counted by their account id; anonymous visitors by an irreversible SHA-256 hash of "IP address + date + secret". **The raw IP address is never stored**, the hash changes every day, and the counters are deleted after 7 days.
+- **Human check:** anonymous questions may be checked with [Cloudflare Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/) to keep bots out; it does not set tracking cookies.
+- **AI model provider:** to produce an answer, your question, the last few turns of the conversation and the public text of the article are sent to the large language model API provider configured by the site (for example the Google Gemini API or another OpenAI-compatible service). The provider handles that data under its own terms, and free tiers may use it to improve their services, so **please do not include personal or sensitive information in your questions**.
+- AI answers can be wrong; the article itself is the reference.
+
+## 4. Newsletter Subscriptions (Kit)
 
 If you choose to subscribe via the newsletter form and confirm your address (double opt-in), your email address is stored and processed by **Kit** (`kit.com`) under the language list matching the site version you subscribed from (`zh-TW` or `en`).
 
@@ -33,7 +43,7 @@ If you choose to subscribe via the newsletter form and confirm your address (dou
 - Every email includes a one-click unsubscribe link so you can opt out at any time.
 - For more details on how Kit processes subscriber data, see the [Kit Privacy Policy](https://kit.com/privacy).
 
-## 4. Cookies & Google AdSense
+## 5. Cookies & Google AdSense
 
 This site uses **Google AdSense** to serve advertisements. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this site or other websites.
 
@@ -41,10 +51,10 @@ This site uses **Google AdSense** to serve advertisements. Third-party vendors, 
 - You may also opt out of third-party vendor cookies for personalized advertising at [www.aboutads.info](https://www.aboutads.info/choices/).
 - For more details on how Google uses information from partner sites, see [Google Privacy & Terms](https://policies.google.com/technologies/partner-sites).
 
-## 5. External Links
+## 6. External Links
 
 Articles on this site link to external resources such as arXiv, GitHub, YouTube, Spotify, and Apple Podcasts. We are not responsible for the privacy practices of those external sites.
 
-## 6. Contact
+## 7. Contact
 
 If you have questions about this Privacy Policy, please contact `l066858998@gmail.com`.

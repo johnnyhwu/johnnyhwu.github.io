@@ -19,6 +19,12 @@
  *     returnTo, the round-trip signs in, POST /api/progress/merge unions local + cloud progress into
  *     localStorage, Mark as Done / quiz results PUT /api/progress, the roadmap shows the synced state,
  *     and sign-out returns to anonymous
+ *   - v3 AI assistant: the "Ask AI" button never overlaps back-to-top / the TOC button; with the API down the
+ *     drawer opens with a soft offline notice; with a mocked api.datasciocean.com (quota + SSE) the drawer
+ *     (400px side panel on desktop, full-width bottom sheet on mobile) shows the free-trial quota, a quick
+ *     question chip streams a Markdown + KaTeX answer (HTML and javascript: links neutralised), follow-ups
+ *     send the history, 429 AUTH_REQUIRED shows the Google / GitHub card that opens #dso-auth-modal, and a
+ *     used-up quota shows the card straight away
  *   - 0 pageerror and 0 horizontal overflow everywhere
  *
  * Usage (after a build):  scripts/node.sh tests/check_learning_e2e.js --root public
@@ -140,6 +146,7 @@ async function mainScenario(browser, base, lang, width, theme) {
   await page.waitForTimeout(700);
 
   expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === theme, tag, `theme is not ${theme}`);
+  await chatOfflineCheck(page, tag);
   const nq = await page.locator('[data-quiz-q]').count();
   expect(nq >= 3 && nq <= 5, tag, `quiz should render 3-5 questions, found ${nq}`);
   expect(await page.locator('.article-quiz .katex').count() > 0, tag, 'inline KaTeX inside the quiz did not render');
@@ -520,6 +527,213 @@ async function ssoScenario(browser, base, progressLib, lang, width, theme) {
   console.log(`ok   ${tag}`);
 }
 
+/* ------------------------------------------------------------------ v3 AI assistant */
+function rectsOverlap(a, b) {
+  return a && b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+/* Floating buttons that are currently shown (visible class / not faded out). */
+async function fabRects(page) {
+  return page.evaluate(() => {
+    const out = {};
+    for (const [k, sel] of [['chat', '#dso-chat-fab'], ['top', '#dso-back-to-top'], ['toc', '#dso-toc-fab']]) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.5) continue;
+      const r = el.getBoundingClientRect();
+      out[k] = { x: r.x, y: r.y, width: r.width, height: r.height };
+    }
+    return out;
+  });
+}
+
+async function chatOfflineCheck(page, tag) {
+  const ctag = `${tag} chat-offline`;
+  expect(await page.locator('#dso-chat-fab').isVisible(), ctag, '"Ask AI" button should be visible on a post');
+  await page.locator('#dso-chat-fab').click();
+  await page.waitForFunction(() => document.getElementById('dso-chat').getAttribute('data-state') === 'offline', null, { timeout: 9000 }).catch(() => {});
+  expect(await page.locator('#dso-chat').getAttribute('data-state') === 'offline', ctag, 'unreachable API should put the drawer in the offline state');
+  expect(await page.locator('#dso-chat [data-chat-notice]').isVisible(), ctag, 'offline notice should be shown');
+  expect(await page.locator('#dso-chat [data-chat-input]').isDisabled(), ctag, 'input disabled while offline');
+  expect(await overflow(page) <= 1, ctag, 'horizontal overflow with the drawer open');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(350);
+  expect(!(await page.locator('#dso-chat').evaluate((el) => el.classList.contains('is-open'))), ctag, 'Escape should close the drawer');
+}
+
+/* Mock of the v3 Worker on api.datasciocean.com: anonymous reader, quota + SSE answers. */
+function createChatMock(startUsed = 0) {
+  const mock = {
+    used: startUsed,
+    limit: 2,
+    forceAuthRequired: false,
+    posts: [],
+    async handle(route, base) {
+      const req = route.request();
+      const u = new URL(req.url());
+      const origin = req.headers()['origin'] || base;
+      const cors = {
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Credentials': 'true',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
+        Vary: 'Origin',
+      };
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      const json = (data, status = 200) => route.fulfill({ status, headers: { ...cors, 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      if (u.pathname === '/auth/me') return json({ authenticated: false, user: null });
+      if (u.pathname === '/api/chat/quota') {
+        return json({ authenticated: false, limit: mock.limit, used: mock.used, remaining: Math.max(0, mock.limit - mock.used), enabled: true });
+      }
+      if (u.pathname === '/api/chat' && req.method() === 'POST') {
+        const body = JSON.parse(req.postData() || '{}');
+        mock.posts.push(body);
+        if (mock.forceAuthRequired || mock.used >= mock.limit) return json({ error: 'daily quota used up', code: 'AUTH_REQUIRED', remaining: 0, limit: mock.limit }, 429);
+        mock.used += 1;
+        const chunks = [
+          '**直覺**：Mem0 把對話濃縮成事實，',
+          '例如 \\(f(x) = x^2\\)。\n\n- 第一點\n- 第二點\n\n',
+          '<img src=x onerror="window.__dsoXss=1"> [壞連結](javascript:alert(1)) ',
+          '延伸閱讀：[Context Engineering](https://datasciocean.com/ai-concept/context-engineering/)',
+        ];
+        const sse = [`event: meta\ndata: ${JSON.stringify({ authenticated: false, limit: mock.limit, used: mock.used, remaining: mock.limit - mock.used })}\n\n`]
+          .concat(chunks.map((t) => `event: delta\ndata: ${JSON.stringify({ t })}\n\n`))
+          .concat(['event: done\ndata: {}\n\n'])
+          .join('');
+        return route.fulfill({ status: 200, headers: { ...cors, 'Content-Type': 'text/event-stream; charset=utf-8' }, body: sse });
+      }
+      return json({ error: 'not found' }, 404);
+    },
+  };
+  return mock;
+}
+
+async function chatScenario(browser, base, lang, width, theme) {
+  const prefix = lang === 'en' ? '/en' : '';
+  const tag = `${lang} ${width}px ${theme} AI chat`;
+  const mock = createChatMock(0);
+  const { context, page, errors } = await newScenario(browser, base, { width, theme, sso: mock });
+  await page.goto(`${base}${prefix}/${MAIN_POST}/`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+
+  // Floating buttons: all shown after scrolling, never overlapping.
+  await page.evaluate(() => window.scrollTo(0, 1800));
+  await page.waitForTimeout(500);
+  const fabs = await fabRects(page);
+  expect(!!fabs.chat && !!fabs.top, tag, `chat + back-to-top buttons should both be shown (${JSON.stringify(fabs)})`);
+  if (width < 1080) expect(!!fabs.toc, tag, 'TOC button shown below 1080px');
+  expect(!rectsOverlap(fabs.chat, fabs.top) && !rectsOverlap(fabs.chat, fabs.toc), tag, `"Ask AI" overlaps another floating button (${JSON.stringify(fabs)})`);
+  expect(fabs.chat && fabs.chat.x >= 0 && fabs.chat.x + fabs.chat.width <= width, tag, 'chat button inside the viewport');
+  expect(await overflow(page) <= 1, tag, 'horizontal overflow with the chat button');
+
+  // Open: side drawer (desktop) or bottom sheet (mobile), free-trial quota 2/2.
+  await page.locator('#dso-chat-fab').click();
+  await page.waitForFunction(() => document.getElementById('dso-chat').getAttribute('data-state') === 'ready', null, { timeout: 6000 }).catch(() => {});
+  await page.waitForTimeout(350);
+  const box = await page.locator('#dso-chat').boundingBox();
+  if (width >= 768) {
+    expect(box && Math.round(box.width) === 400 && Math.abs(box.x + box.width - width) <= 1 && box.y <= 1 && box.height >= 899, tag, `desktop drawer should be a 400px right panel (${JSON.stringify(box)})`);
+  } else {
+    expect(box && box.x <= 0.5 && Math.abs(box.width - width) <= 1 && Math.abs(box.y + box.height - 900) <= 1, tag, `mobile drawer should be a full-width bottom sheet (${JSON.stringify(box)})`);
+    expect(await page.locator('.chat-backdrop').isVisible(), tag, 'bottom sheet backdrop');
+  }
+  expect(await page.locator('#dso-chat-fab').evaluate((el) => getComputedStyle(el).opacity === '0'), tag, 'chat button hides while the drawer is open');
+  const quota1 = (await page.locator('#dso-chat [data-chat-quota]').textContent()).trim();
+  expect(quota1.includes('2/2') && (await page.locator('#dso-chat [data-chat-quota]').getAttribute('data-state')) === 'anon', tag, `free-trial quota label (${quota1})`);
+  expect(await page.locator('#dso-chat [data-chat-chip]').count() === 3, tag, '3 quick-question chips');
+  expect(await page.locator('#dso-chat [data-chat-login]').isHidden(), tag, 'no login card while the trial lasts');
+  expect(await overflow(page) <= 1, tag, 'horizontal overflow with the drawer open');
+
+  // Quick question -> streamed Markdown answer with KaTeX, sanitised.
+  const chip = page.locator('#dso-chat [data-chat-chip]').first();
+  const chipText = (await chip.textContent()).trim();
+  await chip.click();
+  await page.waitForFunction(() => {
+    const b = document.querySelectorAll('#dso-chat .chat-msg.is-assistant .chat-bubble');
+    const last = b[b.length - 1];
+    return last && !last.classList.contains('is-streaming') && last.querySelector('a');
+  }, null, { timeout: 8000 }).catch(() => {});
+  await page.waitForFunction(() => !!document.querySelector('#dso-chat .chat-bubble .katex'), null, { timeout: 6000 }).catch(() => {});
+  const ans = await page.evaluate(() => {
+    const b = Array.from(document.querySelectorAll('#dso-chat .chat-msg.is-assistant .chat-bubble')).pop();
+    return {
+      strong: !!b.querySelector('strong'),
+      items: b.querySelectorAll('li').length,
+      katex: !!b.querySelector('.katex'),
+      img: !!b.querySelector('img'),
+      links: Array.from(b.querySelectorAll('a')).map((a) => ({ href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel') })),
+      text: b.textContent,
+      xss: window.__dsoXss === 1,
+      userBubble: (Array.from(document.querySelectorAll('#dso-chat .chat-msg.is-user .chat-bubble')).pop() || {}).textContent,
+    };
+  });
+  expect(ans.userBubble === chipText, tag, 'the chip question is shown as the reader bubble');
+  expect(ans.strong && ans.items === 2, tag, `Markdown bold + list rendered (${JSON.stringify(ans)})`);
+  expect(ans.katex, tag, 'inline \\( \\) math rendered with KaTeX');
+  expect(!ans.img && !ans.xss && ans.text.includes('<img'), tag, 'raw HTML from the model is shown as text, never executed');
+  expect(ans.links.length === 1 && ans.links[0].href === 'https://datasciocean.com/ai-concept/context-engineering/', tag, `only the safe link survives (${JSON.stringify(ans.links)})`);
+  expect(ans.text.includes('壞連結') && !ans.links.some((l) => /javascript/i.test(l.href || '')), tag, 'javascript: link neutralised to plain text');
+  const post1 = mock.posts[0] || {};
+  expect(post1.slug === MAIN_POST && post1.lang === lang && post1.messages.length === 1 && post1.messages[0].content === chipText, tag, `POST /api/chat body (${JSON.stringify(post1).slice(0, 200)})`);
+  expect(Array.isArray(post1.related) && post1.related.length >= 1 && post1.related.every((r) => r.url.startsWith(`${prefix}/`)), tag, 'same-cluster related posts sent with the question');
+  expect((await page.locator('#dso-chat [data-chat-quota]').textContent()).includes('1/2'), tag, 'quota label updated from the SSE meta event');
+  expect(await page.locator('#dso-chat [data-chat-suggest]').isHidden(), tag, 'chips hide after the first question');
+
+  // 600-character limit: the textarea stops typing at 600, and the script refuses anything longer.
+  const inputEl = page.locator('#dso-chat [data-chat-input]');
+  await inputEl.fill('x'.repeat(650));
+  expect((await inputEl.inputValue()).length === 600 && (await page.locator('#dso-chat [data-chat-count]').textContent()).trim() === '600/600', tag, 'textarea capped at 600 characters');
+  await inputEl.evaluate((el) => { el.value = 'x'.repeat(601); el.dispatchEvent(new Event('input', { bubbles: true })); });
+  expect(await page.locator('#dso-chat [data-chat-send]').isDisabled(), tag, 'send disabled over 600 characters');
+
+  // Follow-up typed by hand: history is sent; the server answers 429 AUTH_REQUIRED -> login card.
+  mock.forceAuthRequired = true;
+  await inputEl.fill(lang === 'en' ? 'And how does it delete memories?' : '那它怎麼刪除記憶？');
+  await inputEl.press('Enter');
+  await page.waitForFunction(() => !document.querySelector('#dso-chat [data-chat-login]').hidden, null, { timeout: 6000 }).catch(() => {});
+  const post2 = mock.posts[1] || {};
+  expect(post2.messages && post2.messages.length === 3 && post2.messages[1].role === 'assistant', tag, `follow-up sends the previous round (${post2.messages && post2.messages.length})`);
+  expect(await page.locator('#dso-chat [data-chat-login]').isVisible(), tag, 'AUTH_REQUIRED shows the sign-in card');
+  expect(await page.locator('#dso-chat .chat-msg.is-error').count() === 1, tag, 'soft notice bubble for AUTH_REQUIRED');
+  expect(await inputEl.isDisabled(), tag, 'input disabled once the trial is used up');
+  expect((await page.locator('#dso-chat [data-chat-quota]').textContent()).includes('0/2'), tag, 'quota label shows 0/2');
+  expect(await overflow(page) <= 1, tag, 'horizontal overflow with the sign-in card');
+  const card = await page.locator('#dso-chat [data-chat-login]').boundingBox();
+  expect(card && card.x >= 0 && card.x + card.width <= width + 1, tag, `sign-in card fits (${JSON.stringify(card)})`);
+
+  // The card opens the shared #dso-auth-modal with a site-relative returnTo.
+  await page.locator('#dso-chat [data-chat-login-open="github"]').click();
+  await page.waitForTimeout(250);
+  expect(await page.evaluate(() => document.getElementById('dso-auth-modal').open), tag, 'sign-in card should open #dso-auth-modal');
+  const gh = await page.locator('#dso-auth-modal [data-auth-provider="github"]').getAttribute('href');
+  expect(gh === `${API_ORIGIN}/auth/github?returnTo=${encodeURIComponent(`${prefix}/${MAIN_POST}/`)}`, tag, `modal GitHub link (${gh})`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  expect(!(await page.evaluate(() => document.getElementById('dso-auth-modal').open)), tag, 'Escape closes the modal first');
+  expect(await page.locator('#dso-chat').evaluate((el) => el.classList.contains('is-open')), tag, 'drawer stays open behind the modal');
+
+  // Close button.
+  await page.locator('#dso-chat .chat-close').click();
+  await page.waitForTimeout(350);
+  expect(!(await page.locator('#dso-chat').evaluate((el) => el.classList.contains('is-open'))) && await page.locator('#dso-chat-fab').isVisible(), tag, 'close button closes the drawer and brings the button back');
+
+  // Reload with the trial already used: the card shows as soon as the drawer opens.
+  mock.used = 2;
+  mock.forceAuthRequired = false;
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  await page.locator('#dso-chat-fab').click();
+  await page.waitForFunction(() => !document.querySelector('#dso-chat [data-chat-login]').hidden, null, { timeout: 6000 }).catch(() => {});
+  expect(await page.locator('#dso-chat [data-chat-login]').isVisible(), tag, 'used-up trial shows the sign-in card right away');
+  expect(await page.locator('#dso-chat [data-chat-chip]').first().isDisabled(), tag, 'chips disabled when no question is left');
+  expect(await overflow(page) <= 1, tag, 'horizontal overflow (used-up state)');
+
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
 async function reducedMotionScenario(browser, base) {
   const tag = 'zh-tw 1440px light reduced-motion';
   const { context, page, errors } = await newScenario(browser, base, { width: 1440, theme: 'light', reducedMotion: true });
@@ -586,6 +800,9 @@ async function otherPostsScenario(browser, base) {
     for (const [lang, width, theme] of [['zh-tw', 1440, 'light'], ['en', 390, 'dark'], ['zh-tw', 390, 'light'], ['en', 1440, 'dark']]) {
       await ssoScenario(browser, base, progressLib, lang, width, theme);
     }
+    for (const [lang, width, theme] of [['zh-tw', 1440, 'light'], ['en', 1440, 'dark'], ['zh-tw', 390, 'dark'], ['en', 390, 'light']]) {
+      await chatScenario(browser, base, lang, width, theme);
+    }
     await reducedMotionScenario(browser, base);
     await otherPostsScenario(browser, base);
   } catch (e) {
@@ -597,5 +814,5 @@ async function otherPostsScenario(browser, base) {
     console.log(`\nFAILED (${failures.length} of ${checks} checks):\n` + failures.map((f) => '  - ' + f).join('\n'));
     process.exit(1);
   }
-  console.log(`\nOK: ${checks} learning checks passed (${QUIZ_POSTS.length} quiz posts; zh-TW + en, 1440px + 390px, light + dark, reduced motion, /roadmap/, SSO sync)`);
+  console.log(`\nOK: ${checks} learning checks passed (${QUIZ_POSTS.length} quiz posts; zh-TW + en, 1440px + 390px, light + dark, reduced motion, /roadmap/, SSO sync, AI assistant)`);
 })();

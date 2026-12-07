@@ -354,3 +354,73 @@ other = "Progress already on this device is merged in automatically, nothing is 
 
 [authPrivacyLink]
 other = "Privacy policy"
+
+# v3 article AI assistant (layouts/_partials/article-chat.html, assets/js/chat.js)
+[chatFab]
+other = "Ask AI"
+
+[chatOpen]
+other = "Open the AI assistant and ask about this article"
+
+[chatTitle]
+other = "AI Study Assistant"
+
+[chatIntro]
+other = "Hi! I have read this article. Ask me about any paragraph, equation or idea you want to understand better: I will explain the intuition and point you to related posts on this site when they help."
+
+[chatSuggest1]
+other = "Give me the core intuition in one sentence"
+
+[chatSuggest2]
+other = "Explain the key method with an everyday analogy"
+
+[chatSuggest3]
+other = "What are the limitations, and what should I read next?"
+
+[chatQuotaAnon]
+other = "Free trial: {remaining}/{limit} questions"
+
+[chatQuotaAuth]
+other = "{remaining}/{limit} questions left today"
+
+[chatQuotaLoading]
+other = "Checking today's allowance…"
+
+[chatThinking]
+other = "The assistant is thinking"
+
+[chatTooLong]
+other = "Questions are limited to 600 characters. Please shorten it a little."
+
+[chatOffline]
+other = "The AI assistant is unreachable right now. The article is not affected; please try again later."
+
+[chatDisabled]
+other = "The AI assistant is getting ready and will open soon."
+
+[chatError]
+other = "That answer did not go through and was not counted. Please try again."
+
+[chatTurnstileFailed]
+other = "The human check did not pass. Please send your question again."
+
+[chatAuthRequired]
+other = "You have used the free trial. Sign in to ask more questions every day."
+
+[chatQuotaExceeded]
+other = "You have used today's questions. See you tomorrow!"
+
+[chatLoginTitle]
+other = "Sign in to keep asking"
+
+[chatLoginLead]
+other = "The free trial is used up. Sign in with Google or GitHub for more questions every day, and your learning progress syncs across devices too."
+
+[chatPlaceholder]
+other = "Ask about this article…"
+
+[chatSend]
+other = "Send"
+
+[chatDisclaimer]
+other = "AI can make mistakes; the article is the reference. Chats are not stored."

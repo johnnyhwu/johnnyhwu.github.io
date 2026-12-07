@@ -19,12 +19,18 @@
  *   POST /auth/logout                                    -> clear the session cookie
  *   GET | PUT /api/progress, POST /api/progress/merge    -> signed-in progress table (D1 user_progress)
  *
+ * v3 (article AI assistant, see src/chat.js and src/llm-provider.js):
+ *   GET  /api/chat/quota                                 -> { authenticated, limit, used, remaining, enabled }
+ *   POST /api/chat                                       -> SSE answer grounded in the post (Turnstile + daily
+ *                                                           quota in D1 chat_usage; chat content never stored)
+ *
  * CORS: Origin must be in ALLOWED_ORIGIN (comma-separated; www. variant of the apex is implied) or
  * http://localhost:<port> / http://127.0.0.1:<port>; credentialed responses echo that exact origin.
  */
 
 import { handleAuth, getSessionUser } from './src/auth.js';
 import { handleProgress } from './src/progress.js';
+import { handleChat } from './src/chat.js';
 
 const MAX_LIKE_DELTA = 16;
 
@@ -60,7 +66,7 @@ export function isAllowedOrigin(origin, allowedOrigin) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const allowedOrigin = env.ALLOWED_ORIGIN || 'https://datasciocean.com';
     const origin = request.headers.get('Origin') || '';
@@ -96,7 +102,9 @@ export default {
       } catch (err) {
         return new Response(JSON.stringify({ error: 'database error' }), { status: 500, headers });
       }
-      const res = await handleProgress(request, env, cors, user);
+      const res = url.pathname.startsWith('/api/chat')
+        ? await handleChat(request, env, cors, user, ctx)
+        : await handleProgress(request, env, cors, user);
       return res || new Response(JSON.stringify({ error: 'not found' }), { status: 404, headers });
     }
 

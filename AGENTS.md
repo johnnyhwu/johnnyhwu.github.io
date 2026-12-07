@@ -24,10 +24,12 @@
 | `scripts/generate_og_images.js` | Playwright 產生雙語 `1200×630` 動態 OG 分享圖（`og-zh-tw.png` / `og-en.png`） |
 | `scripts/check_post_quality.py` / `check_links.py` / `check_layout.js` | 上線前自動化品質、連結、版面檢查 |
 | `scripts/validate_quiz.py` | 雙語 `quiz.json` 契約檢查（schema、3–5 題、雙語非空、單 `$`／未閉合粗體），`--public` 解析建置後 HTML 驗證每個 `sectionAnchor` 標題 id 真實存在 |
-| `tests/check_learning_e2e.js` | Playwright E2E：Quiz、Mark as Done、`/roadmap/`（zh-TW／en × 1440／390px × Light／Dark，0 pageerror、0 水平溢位）；API 不可達時的本機降級，以及 mock `api.datasciocean.com` 的 SSO 登入 modal → merge → PUT → 登出 |
+| `tests/check_learning_e2e.js` | Playwright E2E：Quiz、Mark as Done、`/roadmap/`（zh-TW／en × 1440／390px × Light／Dark，0 pageerror、0 水平溢位）；API 不可達時的本機降級，以及 mock `api.datasciocean.com` 的 SSO 登入 modal → merge → PUT → 登出；AI 助教抽屜開關、FAB 0 重疊、快捷提問、mock SSE 串流、`AUTH_REQUIRED` 登入卡片 |
 | `tests/check_worker_v2.js` | Worker 單元測試（`node:sqlite` 載入 `schema.sql` 模擬 D1、stub Google／GitHub）：舊路由不變、CORS 白名單、JWT、OAuth state／returnTo、`/auth/me`、logout、`/api/progress*` 聯集合併 |
+| `tests/check_worker_v3.js` | AI 助教 Worker 單元測試（mock D1＋mock LLM＋mock Turnstile）：匿名 2 題後 `AUTH_REQUIRED`、Turnstile 失敗攔截、登入後 `DAILY_QUOTA_AUTH`、失敗退還額度、600 字／4 輪上限、openai-compatible 與 gemini SSE 解析、`migrations/0003` 遷移、既有路由不變 |
 | `assets/js/learning.js` | 互動學習層：Progress Store（`localStorage['dso-learning-v1']`＋同步 adapter）、Quiz 判分、Mark as Done、學習地圖、`POST /event` 匿名埋點、選用 SSO 登入與雲端同步（`window.DSOAuth`） |
-| `cloudflare-worker/` | `metrics-worker.js`（CORS＋v1 計數路由）＋`src/auth.js`（OAuth／JWT／Cookie）＋`src/progress.js`（進度 API）＋`schema.sql`；部署步驟見 `cloudflare-worker/README.md` |
+| `assets/js/chat.js` ＆ `layouts/_partials/article-chat.html` | v3 文章 AI 助教：浮動「問 AI」按鈕＋側邊抽屜／Bottom Sheet、額度顯示、SSE 串流、安全 Markdown＋KaTeX（`window.DSOChat`） |
+| `cloudflare-worker/` | `metrics-worker.js`（CORS＋v1 計數路由）＋`src/auth.js`（OAuth／JWT／Cookie）＋`src/progress.js`（進度 API）＋`src/chat.js`（AI 助教額度／Turnstile／SSE）＋`src/llm-provider.js`（openai-compatible／gemini adapter）＋`schema.sql`＋`migrations/`；部署步驟見 `cloudflare-worker/README.md` |
 | `scripts/notify_indexnow.py` | GitHub Actions 部署後自動推送更新網址與 `llms.txt` 至 IndexNow API |
 | `layouts/` & `assets/` | 客製化編輯風 Hugo 主題（無外部 theme submodule） |
 | `data/clusters.yaml` & `data/gsc_hits.json` | 主題群聚關聯表與 GSC 歷史點擊基準 |
@@ -54,7 +56,14 @@
 - UX 鐵律：答錯只用柔和 amber 提示＋解析＋「回到原文段落」（2 秒柔光），**不可出現紅色叉叉**；全對才自動 Mark as Done（彩帶尊重 `prefers-reduced-motion` 與 `dso-sound-toggle`）；**滑到文末絕不自動標記**。
 - 公開學習地圖 `/roadmap/`、`/en/roadmap/`（`content/roadmap/`＋`layouts/roadmap/single.html`）：8 條路線直接讀 `data/clusters.yaml`，未入 cluster 的文章自動收進折疊區，因此新增文章時記得登記 cluster。
 - 進度預設只存本機 `localStorage['dso-learning-v1']`；**選用登入（v2）**：`params.toml [auth]` 的 `authEndpoint`／`apiEndpoint`（`https://api.datasciocean.com`）→ header 登入鈕／頭像選單（< 820px 移到行動版抽屜，避免 header 溢位）＋`#dso-auth-modal`（Google／GitHub）。載入時 `GET /auth/me`；登入後每個分頁 session 跑一次 `POST /api/progress/merge`（聯集：completed／quiz_aced 取 OR、quiz_best_score 取 max），之後 Mark as Done／Quiz 以 `PUT /api/progress`（keepalive，只送變更文章）同步。API 失敗一律靜默降級純本機模式，**絕不影響閱讀**；`/roadmap/` 的登入提示開 modal，已登入顯示雲端同步狀態。
-- SSO 安全鐵律：HttpOnly＋HMAC 簽章的 `dso_oauth_state` 防 CSRF、`returnTo` 只允許站內相對路徑、HS256 JWT（30 天）放 `dso_session`（`HttpOnly; Secure; SameSite=Lax; Domain=.datasciocean.com`）；`users` 只存 provider／provider uid／名稱／頭像，**不存 Email、不存 token**；`chat_usage`（v3 預留）只存每日計數，不存聊天內容。
+- SSO 安全鐵律：HttpOnly＋HMAC 簽章的 `dso_oauth_state` 防 CSRF、`returnTo` 只允許站內相對路徑、HS256 JWT（30 天）放 `dso_session`（`HttpOnly; Secure; SameSite=Lax; Domain=.datasciocean.com`）；`users` 只存 provider／provider uid／名稱／頭像，**不存 Email、不存 token**。
+
+### 文章 AI 助教（v3，方案 A）
+- 開關：`params.toml [chat]`（`enable`、公開的 `turnstileSiteKey`），端點沿用 `[auth].apiEndpoint`；只在 `posts` 單篇頁載入 `chat.js`。Worker 未設定 LLM（`enabled: false`）或 API 不可達時，抽屜只顯示柔和提示，**絕不拋 JS error、不影響閱讀**；額度只在第一次打開抽屜時才查詢（不增加一般瀏覽的請求）。
+- 額度：未登入 `DAILY_QUOTA_ANON`（預設 2，Turnstile 驗證＋`ip:<sha256(ip|day|salt)>`），用完回 `429 AUTH_REQUIRED` → 抽屜顯示 Google／GitHub 卡片，點擊呼叫 `window.DSOAuth.open('chat')` 開 `#dso-auth-modal`；登入 `DAILY_QUOTA_AUTH`（預設 10）。`chat_usage` 只存每日計數（`subject_key`／`day`／`requests`，7 天自動清除），**不存對話內容、不存原始 IP**；對話只在分頁記憶體中。
+- Context：Worker 讀 `SITE_ORIGIN/<en/>section/slug/index.md`（Hugo `MarkDown` 輸出，Cache API 1 小時、上限 16000 字）＋頁面傳入的同 cluster 相關文章（站內相對網址、最多 8 篇）；提問 ≤ 600 字、最多帶 4 輪歷史。前端 Markdown 一律先 escape，只放行 http(s) 與站內相對連結。
+- FAB 位置：桌面（≥ 1080px）在 `#dso-back-to-top` 正上方；< 1080px 疊在 `#dso-toc-fab` 上方，E2E 會檢查三顆按鈕 0 重疊。
+- 換 LLM 供應商只改 Worker `[vars]`（`LLM_PROVIDER`／`LLM_BASE_URL`／`LLM_MODEL`）與 `LLM_API_KEY` secret，前端不需變動。
 
 ### 技術 SEO / GEO 與圖片效能（自動生效）
 - **`/llms.txt` & `/llms-full.txt`**（中／英雙語）：由 `config/_default/{mediaTypes,outputFormats,outputs}.toml` 與 `layouts/home.llms*.txt` 自動產出，依分類直連每篇文章的 `.md` 純文字版；`layouts/robots.txt` 開放所有 AI 搜尋爬蟲。
@@ -67,7 +76,9 @@
 ### 外部服務（變更時同步更新 `content/privacy/index.*.md`）
 | 服務 | 用途 | 設定位置 |
 |---|---|---|
-| Cloudflare Workers + D1 | 無 Cookie 瀏覽、愛心與 UTM 跨管道導流彙整計數（`POST /hit`、`GET /utm-summary`）；互動學習匿名事件日彙整（`POST /event` 白名單 7 種事件、`GET /event-summary`，`events` 表）；選用 SSO 與進度同步（`/auth/*`、`/api/progress*`，`users`／`user_progress`／`chat_usage` 表，自訂網域 `api.datasciocean.com`） | `cloudflare-worker/`、`config/_default/params.toml` (`[metrics]`、`[auth]`) |
+| Cloudflare Workers + D1 | 無 Cookie 瀏覽、愛心與 UTM 跨管道導流彙整計數（`POST /hit`、`GET /utm-summary`）；互動學習匿名事件日彙整（`POST /event` 白名單 7 種事件、`GET /event-summary`，`events` 表）；選用 SSO 與進度同步（`/auth/*`、`/api/progress*`，`users`／`user_progress` 表，自訂網域 `api.datasciocean.com`）；AI 助教額度（`/api/chat*`，`chat_usage` 表只存每日計數） | `cloudflare-worker/`、`config/_default/params.toml` (`[metrics]`、`[auth]`、`[chat]`) |
+| Cloudflare Turnstile | 未登入訪客使用 AI 助教前的人機驗證（僅在提問時才載入） | Site key：`params.toml [chat] turnstileSiteKey`；Secret：`wrangler secret put TURNSTILE_SECRET_KEY` |
+| LLM API（免費方案，Gemini 或 OpenAI 相容端點） | AI 助教回答（傳送提問、最近幾輪對話與公開文章內容） | Worker `[vars]` `LLM_PROVIDER`／`LLM_BASE_URL`／`LLM_MODEL`＋`wrangler secret put LLM_API_KEY` |
 | Google／GitHub OAuth | 選用登入（Google `openid profile`、GitHub 無額外 scope） | Callback `https://api.datasciocean.com/auth/{google,github}/callback`；`wrangler secret put` 清單見 `cloudflare-worker/README.md` |
 | Kit (`kit.com`) | 中英雙語電子報訂閱 | `config/_default/params.*.toml` (`[newsletter]`) |
 | Google AdSense | 廣告聯播 | `config/_default/params.toml` (`[adsense]`)、`static/ads.txt` |
@@ -94,5 +105,5 @@
 
 - 開 PR 前務必先 `git fetch origin && git merge origin/main`；`AI-Research` submodule 指標只能指向 `AI-Research` `main` 上已存在的 commit。
 - **發文必跑驗證**（全部 exit 0）：`bash scripts/hugo.sh --gc --minify -d public`、`python3 scripts/check_links.py public`、`python3 scripts/check_post_quality.py <section>/<slug> --public public`、`python3 scripts/validate_quiz.py --post <section>/<slug> --public public`、`bash scripts/node.sh scripts/check_layout.js <section>/<slug> --root public`、`bash scripts/node.sh tests/check_learning_e2e.js --root public`。
-- **Worker 變更不自動上線**：改了 `cloudflare-worker/` 必跑 `bash scripts/node.sh tests/check_worker_v2.js`，只開 PR；`wrangler d1 execute`（套用 `schema.sql`）、`wrangler secret put` 與 `wrangler deploy` 需使用者明確同意後另行執行。
+- **Worker 變更不自動上線**：改了 `cloudflare-worker/` 必跑 `bash scripts/node.sh tests/check_worker_v2.js` 與 `bash scripts/node.sh tests/check_worker_v3.js`，只開 PR；`wrangler d1 execute`（套用 `schema.sql`／`migrations/*.sql`）、`wrangler secret put` 與 `wrangler deploy` 需使用者明確同意後另行執行。
 - **文件同步檢查點**：若本 PR 新增／移除 skill、腳本、外部服務或跨 repo 契約，必須在同一 PR 同步更新本檔 `AGENTS.md`（並於根目錄跑 `python3 scripts/audit_workspace.py`）。

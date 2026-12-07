@@ -354,3 +354,73 @@ other = "這台裝置上已有的進度會自動合併，不會遺失。"
 
 [authPrivacyLink]
 other = "隱私權政策"
+
+# v3 article AI assistant (layouts/_partials/article-chat.html, assets/js/chat.js)
+[chatFab]
+other = "問 AI"
+
+[chatOpen]
+other = "打開 AI 助教，針對這篇文章提問"
+
+[chatTitle]
+other = "AI 助教"
+
+[chatIntro]
+other = "嗨！我讀過這篇文章了。看不懂的段落、公式或概念都可以問我，我會盡量用直覺的方式解釋，並在適合時推薦站內延伸閱讀。"
+
+[chatSuggest1]
+other = "用一句話說出這篇的核心直覺"
+
+[chatSuggest2]
+other = "用生活化的比喻解釋關鍵方法"
+
+[chatSuggest3]
+other = "這個方法有什麼限制？接著該讀哪篇？"
+
+[chatQuotaAnon]
+other = "免費體驗 {remaining}/{limit} 題"
+
+[chatQuotaAuth]
+other = "今日剩餘 {remaining}/{limit} 題"
+
+[chatQuotaLoading]
+other = "正在確認今日額度…"
+
+[chatThinking]
+other = "AI 正在思考"
+
+[chatTooLong]
+other = "問題最多 600 字，請精簡一下再送出。"
+
+[chatOffline]
+other = "AI 助教暫時無法連線，文章內容不受影響，請稍後再試。"
+
+[chatDisabled]
+other = "AI 助教準備中，很快就會開放。"
+
+[chatError]
+other = "這次回答沒有成功，本題不會扣除額度，請再試一次。"
+
+[chatTurnstileFailed]
+other = "人機驗證沒有通過，請再送出一次。"
+
+[chatAuthRequired]
+other = "免費體驗額度已用完。登入後每天可以再問更多題。"
+
+[chatQuotaExceeded]
+other = "今天的提問額度已用完，明天再來繼續聊！"
+
+[chatLoginTitle]
+other = "登入，繼續向 AI 助教提問"
+
+[chatLoginLead]
+other = "免費體驗已用完。使用 Google 或 GitHub 一鍵登入，每天都有更多提問額度，學習進度也會跨裝置同步。"
+
+[chatPlaceholder]
+other = "針對這篇文章提問…"
+
+[chatSend]
+other = "送出"
+
+[chatDisclaimer]
+other = "AI 可能出錯，請以原文為準；對話內容不會被保存。"

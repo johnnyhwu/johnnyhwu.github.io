@@ -16,6 +16,13 @@ AUTH_ORIGIN = "https://api.datasciocean.com"
 COOKIE_DOMAIN = ".datasciocean.com"
 # Secrets (never in this file): wrangler secret put JWT_SECRET | GOOGLE_CLIENT_ID | GOOGLE_CLIENT_SECRET
 #                                                  | GITHUB_CLIENT_ID | GITHUB_CLIENT_SECRET
+# v3 article AI assistant (see README "v3"). The assistant stays off (quota answers enabled: false) until
+# LLM_MODEL and the LLM_API_KEY secret are set. Secrets: LLM_API_KEY | TURNSTILE_SECRET_KEY | CHAT_IP_SALT
+DAILY_QUOTA_ANON = "2"
+DAILY_QUOTA_AUTH = "10"
+# LLM_PROVIDER = "gemini"                  # or "openai-compatible"
+# LLM_BASE_URL = ""                        # gemini: optional; openai-compatible: e.g. https://api.groq.com/openai/v1
+# LLM_MODEL = ""                           # a free-tier model name of the chosen provider
 
 [[d1_databases]]
 binding = "DB"

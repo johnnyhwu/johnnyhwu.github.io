@@ -4,6 +4,7 @@
 {{- $bundleCSS := slice $tokens $main $comps | resources.Concat "css/dso.css" | minify | fingerprint -}}
 {{- $siteJS := resources.Get "js/site.js" | minify | fingerprint -}}
 {{- $learningJS := resources.Get "js/learning.js" | minify | fingerprint -}}
+{{- $hasChat := and .IsPage (eq .Section "posts") .Site.Params.chat.enable (ne (.Site.Params.auth.apiEndpoint | default "") "") -}}
 {{- $hasMath := and .IsPage (or (findRE `\$\$|\\\[|\\\(` .RawContent) (.Params.math)) -}}
 {{- $quizRes := false -}}
 {{- if .IsPage -}}{{- $quizRes = .Resources.GetMatch "quiz.json" -}}{{- end -}}
@@ -64,6 +65,8 @@
       metricsEndpoint: {{ .Site.Params.metrics.endpoint | default "" }},
       authEndpoint: {{ .Site.Params.auth.authEndpoint | default "" }},
       apiEndpoint: {{ .Site.Params.auth.apiEndpoint | default "" }},
+      chatEndpoint: {{ cond $hasChat (.Site.Params.auth.apiEndpoint | default "") "" }},
+      turnstileSiteKey: {{ cond $hasChat (.Site.Params.chat.turnstileSiteKey | default "") "" }},
       roadmapUrl: {{ "roadmap/" | relLangURL }},
       lang: {{ cond (eq .Site.Language.Lang "en") "en" "zh-tw" }},
       i18n: {
@@ -179,6 +182,10 @@
 
   <script defer src="{{ $siteJS.RelPermalink }}"></script>
   <script defer src="{{ $learningJS.RelPermalink }}"></script>
+  {{- if $hasChat }}
+  {{- $chatJS := resources.Get "js/chat.js" | minify | fingerprint }}
+  <script defer src="{{ $chatJS.RelPermalink }}"></script>
+  {{- end }}
 
   {{- if $hasMath }}
   <script defer src="/lib/katex/katex.min.js"></script>
