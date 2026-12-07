@@ -120,37 +120,6 @@
         "zh-tw": "Heroku 看不到你電腦上的虛擬環境，所以要把「裝什麼、怎麼跑、用哪個 Python」寫成檔案交出去。runtime.txt 的格式是 `python-3.9.7`，不是直接貼上 `python --version` 的輸出。",
         "en": "Heroku can't see your local environment, so you write out what to install, how to run, and which Python to use. runtime.txt uses the format `python-3.9.7`, not the raw `python --version` output."
       }
-    },
-    {
-      "id": "scale-dyno",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "step-6將-django-app-部署到-heroku",
-        "en": "step-6-deploy-the-django-app-to-heroku"
-      },
-      "question": {
-        "zh-tw": "`git push heroku master` 完成後，為什麼還要執行 `heroku ps:scale web=1`？",
-        "en": "After `git push heroku master` succeeds, why run `heroku ps:scale web=1`?"
-      },
-      "options": {
-        "zh-tw": [
-          "為了重新產生 requirements.txt",
-          "至少要開 1 個 dyno 來跑 app；dyno 數量是 0 時，app 根本沒有在執行",
-          "為了登入 Heroku",
-          "為了建立 local repo"
-        ],
-        "en": [
-          "To regenerate requirements.txt",
-          "You need at least one dyno to run the app; with zero, the app isn't running at all",
-          "To log in to Heroku",
-          "To create the local repo"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "Dyno 是 Heroku 用來執行 app 的容器。之後專案有改動，只要再 push 一次就會重新部署；裝了新套件則要記得重新產生 requirements.txt。",
-        "en": "A dyno is the container Heroku runs your app in. Later changes redeploy with another push; if you add packages, regenerate requirements.txt first."
-      }
     }
   ]
 }

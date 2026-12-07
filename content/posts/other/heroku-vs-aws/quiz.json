@@ -33,33 +33,6 @@
       }
     },
     {
-      "id": "runs-on-aws",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "dyno-是什麼",
-        "en": "what-is-a-dyno"
-      },
-      "question": {
-        "zh-tw": "部署到 Heroku 的程式碼，底層其實是跑在 AWS 的機器上。",
-        "en": "Code deployed to Heroku actually runs on AWS machines underneath."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。我們以為部署在 Heroku 上，但程式碼最後跑在 AWS 的機器上，這也是文章接著要問「為什麼不直接用 AWS」的原因。",
-        "en": "True. It feels like deploying to Heroku, but the code ends up on AWS hardware, which is why the article goes on to ask why not use AWS directly."
-      }
-    },
-    {
       "id": "paas-vs-iaas",
       "type": "mc",
       "sectionAnchor": {

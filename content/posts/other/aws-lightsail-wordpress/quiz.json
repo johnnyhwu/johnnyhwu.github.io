@@ -91,37 +91,6 @@
       }
     },
     {
-      "id": "db-user",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "在-mysql-中建立-wordpress-專屬的-database",
-        "en": "create-a-dedicated-database-for-wordpress-in-mysql"
-      },
-      "question": {
-        "zh-tw": "建立 MySQL 使用者時出現 `ERROR 1819 (HY000): Your password does not satisfy the current policy requirements`，代表什麼？",
-        "en": "Creating a MySQL user fails with `ERROR 1819 (HY000): Your password does not satisfy the current policy requirements`. What does it mean?"
-      },
-      "options": {
-        "zh-tw": [
-          "資料庫名稱重複",
-          "MySQL 沒有安裝成功",
-          "使用者名稱太長",
-          "密碼強度不夠，可以用 `SHOW VARIABLES LIKE 'validate_password%';` 查看要求"
-        ],
-        "en": [
-          "The database name is taken",
-          "MySQL didn't install",
-          "The username is too long",
-          "The password isn't strong enough; check the rules with `SHOW VARIABLES LIKE 'validate_password%';`"
-        ]
-      },
-      "answer": 3,
-      "explanation": {
-        "zh-tw": "前面跑 `mysql_secure_installation` 時把密碼驗證等級設成 STRONG (2)，所以新使用者的密碼也必須符合這個強度。",
-        "en": "Running `mysql_secure_installation` earlier set password validation to STRONG (2), so new users' passwords must meet that bar."
-      }
-    },
-    {
       "id": "static-ip",
       "type": "mc",
       "sectionAnchor": {

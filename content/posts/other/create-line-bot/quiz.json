@@ -33,64 +33,6 @@
       }
     },
     {
-      "id": "provider-container",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "step-2建立-provider",
-        "en": "step-2-create-a-provider"
-      },
-      "question": {
-        "zh-tw": "一個 Provider 底下只能建立一個 Channel。",
-        "en": "A Provider can hold only one Channel."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "錯誤。Provider 代表「提供服務的主體」，比較像一個容器，底下可以有很多個 Channel，之後要管理多個 Bot 會方便很多。",
-        "en": "False. A Provider represents the entity behind the service and works like a container that can hold many Channels, which makes managing several bots easier."
-      }
-    },
-    {
-      "id": "channel-type",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "step-3建立-channel",
-        "en": "step-3-create-a-channel"
-      },
-      "question": {
-        "zh-tw": "建立 LINE Bot 用的 Channel 時，類型要選哪一個？",
-        "en": "When creating the Channel for a LINE Bot, which type do you pick?"
-      },
-      "options": {
-        "zh-tw": [
-          "Messaging API",
-          "LINE Login",
-          "LIFF",
-          "Blockchain Service"
-        ],
-        "en": [
-          "Messaging API",
-          "LINE Login",
-          "LIFF",
-          "Blockchain Service"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "這個 Channel 就是 LINE Bot 本身。填寫的 Channel icon 和名稱會直接出現在使用者的 LINE 裡，最好一開始就填好真正要用的。",
-        "en": "That Channel is the LINE Bot itself. Its icon and name show up directly in users' LINE app, so fill in what you actually intend to use."
-      }
-    },
-    {
       "id": "auto-reply-webhook",
       "type": "mc",
       "sectionAnchor": {

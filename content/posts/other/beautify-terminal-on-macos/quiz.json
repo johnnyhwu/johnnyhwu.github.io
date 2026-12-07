@@ -33,37 +33,6 @@
       }
     },
     {
-      "id": "zsh-theme-line",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "步驟-3下載-zsh-主題",
-        "en": "step-3-install-a-zsh-theme"
-      },
-      "question": {
-        "zh-tw": "clone 完 Powerlevel10k 之後，要在 `~/.zshrc` 改哪一行才會套用這個主題？",
-        "en": "After cloning Powerlevel10k, which line in `~/.zshrc` do you change to apply it?"
-      },
-      "options": {
-        "zh-tw": [
-          "`ZSH_THEME=\"powerlevel10k/powerlevel10k\"`",
-          "`SHELL=powerlevel10k`",
-          "`export THEME=p10k`",
-          "`plugins=(powerlevel10k)`"
-        ],
-        "en": [
-          "`ZSH_THEME=\"powerlevel10k/powerlevel10k\"`",
-          "`SHELL=powerlevel10k`",
-          "`export THEME=p10k`",
-          "`plugins=(powerlevel10k)`"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "把原本的 `ZSH_THEME=\"robbyrussell\"` 換成 `powerlevel10k/powerlevel10k`。主題要放在 Oh My Zsh 的 `custom/themes` 資料夾，Oh My Zsh 才找得到。",
-        "en": "Swap the default `ZSH_THEME=\"robbyrussell\"` for `powerlevel10k/powerlevel10k`. The theme has to live in Oh My Zsh's `custom/themes` folder for it to be found."
-      }
-    },
-    {
       "id": "nerd-font",
       "type": "mc",
       "sectionAnchor": {

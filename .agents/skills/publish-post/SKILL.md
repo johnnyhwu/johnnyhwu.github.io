@@ -83,8 +83,13 @@ Every new post ships a single `quiz.json` in its bundle (`content/posts/<section
   "explanation":   { "zh-tw": "...", "en": "..." }
 } ] }
 ```
-- **3–5 questions** (aim for 4–5), `type` is `mc` (3–5 options) or `tf` (exactly 2 options, `正確／錯誤` · `True／False`); `answer` is the 0-based index. Vary the position of the correct option.
-- Test understanding of the article's real mechanisms, numbers and caveats — distractors should be plausible misreadings taken from the post itself (e.g. a neighbouring method), never trivia or trick wording. The explanation says why the answer is right **and** why the tempting wrong one is wrong.
+- **1–5 questions, sized to the post's density of core ideas — fewer beats padding.** A short single-technique post usually needs 1–3; a deep mechanism or engineering post 3–5. Never invent trivial questions to reach 5. `type` is `mc` (3–5 options) or `tf` (exactly 2 options, `正確／錯誤` · `True／False`); `answer` is the 0-based index. Vary the position of the correct option and keep option lengths comparable (the right answer should not be the only long one).
+- **Anti-overfit red lines.** Each question must still be worth answering a month later, without the article open:
+  - ✅ Ask about what a reader should take away: the core concept, the intuition behind a mechanism, the *why* and the trade-off, common real-world mistakes and misconceptions, and transferable engineering judgement (when to pick A over B, what to check first when X breaks).
+  - ❌ No specific experiment numbers, scores or speed-ups (e.g. "about 37% faster", "won within 4 epochs"); no hyper-specific constants or tiny parameters that do not change the reader's judgement (default pool sizes, version numbers, error codes, field names, keyboard shortcuts, which button saves the form).
+  - ❌ No questions about the author's local examples or document structure ("which three labels did the author's example use", "in section 3 of this post", "which way does the article fix it", "line 7 of the code"); rephrase the idea so it stands on its own.
+  - ❌ No fill-in-the-blank recall of exact wording, and no two questions testing the same idea.
+- Distractors should be plausible misreadings (e.g. a neighbouring concept), never trick wording. The explanation is warm and teaches: why the answer is right **and** why the tempting wrong one is wrong.
 - `sectionAnchor` is the **built heading id** of the section that answers the question, per language (zh ids keep CJK, e.g. `mem0-的記憶管理方式`; copy them from `public/<section>/<slug>/index.html` after a build).
 - Same text rules as the article: inline math only as `\\(...\\)` in JSON, no single `$` math, balanced `**` without full-width punctuation before CJK.
 - Run `python3 scripts/validate_quiz.py --post <section>/<slug> --public public` after the build (included in step 8).

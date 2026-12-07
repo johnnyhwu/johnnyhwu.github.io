@@ -33,34 +33,34 @@
       }
     },
     {
-      "id": "custom-dns",
+      "id": "name-server-delegation",
       "type": "mc",
       "sectionAnchor": {
         "zh-tw": "在-namecheap-中設定-name-servers",
         "en": "configuring-name-servers-in-namecheap"
       },
       "question": {
-        "zh-tw": "在 Namecheap 的 Name Servers 區塊要怎麼設定？",
-        "en": "How do you configure the Name Servers section in Namecheap?"
+        "zh-tw": "網域在 Namecheap 購買，但 DNS Record 建在 Lightsail。為什麼要在 Namecheap 把 Name Servers 改成 AWS 提供的位址？",
+        "en": "The domain was bought at Namecheap, but the DNS records live in Lightsail. Why switch Namecheap's name servers to the AWS ones?"
       },
       "options": {
         "zh-tw": [
-          "維持預設的 Namecheap BasicDNS",
-          "選擇「Custom DNS」，貼上在 Lightsail 看到的 4 個 AWS Name Server 位址，並按綠色勾勾儲存",
-          "直接填伺服器的 Public IP",
-          "刪除所有 Name Server"
+          "為了把網域的擁有權轉移給 AWS",
+          "讓註冊商把「這個網域該查哪裡」交給 AWS 的 Name Server，Lightsail 上設定的 A Record 才會生效",
+          "為了讓網站自動支援 HTTPS",
+          "為了讓伺服器的 Public IP 固定不變"
         ],
         "en": [
-          "Keep the default Namecheap BasicDNS",
-          "Choose Custom DNS, paste the four AWS name servers from Lightsail, and click the green checkmark to save",
-          "Enter the server's public IP directly",
-          "Delete every name server"
+          "To transfer ownership of the domain to AWS",
+          "So the registrar delegates lookups for the domain to AWS's name servers, letting the A record set up in Lightsail take effect",
+          "To give the site HTTPS automatically",
+          "To keep the server's public IP from changing"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "Lightsail 已經建好網域與伺服器的對應，還要讓買網域的註冊商把查詢交給 AWS 的 Name Server。記得按右上角的綠色勾勾才會儲存。",
-        "en": "Lightsail holds the domain-to-server mapping; the registrar must hand lookups to AWS's name servers. Click the green checkmark or the change won't save."
+        "zh-tw": "網域在哪裡買，和 DNS 由誰回答是兩件事。改 Name Servers 是把查詢「委派」給 AWS，網域的擁有權仍在 Namecheap。沒有這一步，Lightsail 上的 DNS Record 再正確也沒人會去查；固定 IP 靠的是 Static IP，HTTPS 則要另外申請憑證。",
+        "en": "Where you buy a domain and who answers its DNS queries are separate things. Changing the name servers delegates lookups to AWS; ownership stays with Namecheap. Without this step, nobody consults the Lightsail records however correct they are; a fixed IP comes from a static IP, and HTTPS needs its own certificate."
       }
     },
     {

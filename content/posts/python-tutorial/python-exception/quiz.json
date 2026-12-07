@@ -9,25 +9,25 @@
         "en": "why-handle-errors-in-python"
       },
       "question": {
-        "zh-tw": "倒數程式在使用者輸入 0 時，如果沒有做任何錯誤處理，會發生什麼事？",
-        "en": "In the reciprocal program, what happens if the user enters 0 and there's no error handling?"
+        "zh-tw": "程式在執行中遇到 `1/0` 這類錯誤，而且沒有任何錯誤處理，會發生什麼事？",
+        "en": "A running program hits an error such as `1/0`, and there is no error handling at all. What happens?"
       },
       "options": {
         "zh-tw": [
-          "程式印出 0 後繼續等待下一個輸入",
-          "計算 `1/0` 時拋出錯誤，整個程式中斷，不再接受輸入",
-          "Python 自動把 0 換成 1 再計算"
+          "印出錯誤訊息後，自動跳過那一行繼續往下執行",
+          "拋出例外，整個程式立刻中斷，後面的程式碼都不會執行",
+          "Python 自動把分母換成 1 再計算"
         ],
         "en": [
-          "It prints 0 and waits for the next input",
-          "`1/0` raises an error and the whole program stops, accepting no more input",
-          "Python quietly replaces 0 with 1 and carries on"
+          "It prints a warning, skips that line and carries on",
+          "An exception is raised and the whole program stops; nothing after it runs",
+          "Python quietly replaces the denominator with 1 and carries on"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "0 不能當分母，`1/0` 會在執行時拋出錯誤；沒處理的話整個程式就停下來，這正是要學錯誤處理的原因。",
-        "en": "0 can't be a denominator, so `1/0` raises an error at runtime. Unhandled, it stops the entire program, which is exactly why error handling matters."
+        "zh-tw": "沒被處理的例外會一路往外拋，直到讓整個程式停下來。這正是錯誤處理的價值：一個使用者輸入錯誤，不該讓整個服務當掉。Python 不會「自動跳過」出錯的那一行，想要繼續執行，就得自己用 `try`／`except` 接住。",
+        "en": "An unhandled exception propagates outward until it stops the whole program. That is the point of error handling: one bad input shouldn't bring the whole service down. Python never silently skips the failing line; if you want to keep going, you catch it yourself with `try`/`except`."
       }
     },
     {

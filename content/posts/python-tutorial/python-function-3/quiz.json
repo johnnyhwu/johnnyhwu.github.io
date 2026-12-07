@@ -60,35 +60,6 @@
       }
     },
     {
-      "id": "sibling-scope",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "在-local-scope-中的程式碼不可以存取其他-local-scope-中的變數-local-variable",
-        "en": "code-in-a-local-scope-may-not-access-another-local-scopes-variables"
-      },
-      "question": {
-        "zh-tw": "`say_hello2()` 想讀取 `say_hello1()` 裡的 `text1`。如果先呼叫 `say_hello1()` 再呼叫 `say_hello2()`，結果會是？",
-        "en": "`say_hello2()` tries to read `text1` from inside `say_hello1()`. If you call `say_hello1()` first and then `say_hello2()`, what happens?"
-      },
-      "options": {
-        "zh-tw": [
-          "順利印出 `hello1`，因為順序對了",
-          "印出 `None`",
-          "一樣出現 NameError，因為 `say_hello1()` 執行完 `text1` 就消失了，而且兩個 Local Scope 本來就互不相通"
-        ],
-        "en": [
-          "It prints `hello1`, because the order is right",
-          "It prints `None`",
-          "It still raises a NameError: `text1` vanished when `say_hello1()` finished, and the two local scopes can't see each other anyway"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "問題不在呼叫順序。每個函式的 Local Scope 彼此獨立，`say_hello2()` 根本看不到 `say_hello1()` 裡發生什麼事。",
-        "en": "Call order isn't the issue. Each function's local scope is independent, so `say_hello2()` can't see inside `say_hello1()` at all."
-      }
-    },
-    {
       "id": "same-name",
       "type": "mc",
       "sectionAnchor": {

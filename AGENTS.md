@@ -23,7 +23,7 @@
 | `scripts/hugo.sh` & `scripts/node.sh` | 專案本地 Hugo (`0.164.0`) 與 Node 22 + Playwright/Chromium 啟動器（全安裝於 `.tools/`） |
 | `scripts/generate_og_images.js` | Playwright 產生雙語 `1200×630` 動態 OG 分享圖（`og-zh-tw.png` / `og-en.png`） |
 | `scripts/check_post_quality.py` / `check_links.py` / `check_layout.js` | 上線前自動化品質、連結、版面檢查 |
-| `scripts/validate_quiz.py` | 雙語 `quiz.json` 契約檢查（schema、3–5 題、雙語非空、單 `$`／未閉合粗體），`--public` 解析建置後 HTML 驗證每個 `sectionAnchor` 標題 id 真實存在 |
+| `scripts/validate_quiz.py` | 雙語 `quiz.json` 契約檢查（schema、1–5 題、雙語題數對齊、雙語非空、單 `$`／未閉合粗體），`--public` 解析建置後 HTML 驗證每個 `sectionAnchor` 標題 id 真實存在 |
 | `tests/check_learning_e2e.js` | Playwright E2E：Quiz、Mark as Done、`/roadmap/`（zh-TW／en × 1440／390px × Light／Dark，0 pageerror、0 水平溢位）；API 不可達時的本機降級，以及 mock `api.datasciocean.com` 的 SSO 登入 modal → merge → PUT → 登出；AI 助教抽屜開關、FAB 0 重疊、快捷提問、mock SSE 串流、`AUTH_REQUIRED` 登入卡片 |
 | `tests/check_worker_v2.js` | Worker 單元測試（`node:sqlite` 載入 `schema.sql` 模擬 D1、stub Google／GitHub）：舊路由不變、CORS 白名單、JWT、OAuth state／returnTo、`/auth/me`、logout、`/api/progress*` 聯集合併 |
 | `tests/check_worker_v3.js` | AI 助教 Worker 單元測試（mock D1＋mock LLM＋mock Turnstile）：匿名 2 題後 `AUTH_REQUIRED`、Turnstile 失敗攔截、登入後 `DAILY_QUOTA_AUTH`、失敗退還額度、600 字／4 輪上限、openai-compatible 與 gemini SSE 解析、`migrations/0003` 遷移、既有路由不變 |
@@ -51,7 +51,8 @@
 - **Companion Media Front Matter**：由根目錄 `distribute` 回補 `youtubeVideos`（`[{ title, url, duration }]`）與 `podcastUrl`/`podcastEpisodes`，`layouts/posts/single.html` 自動渲染導覽條。
 
 ### 互動學習層（Quiz／Mark as Done／Learning Roadmap）
-- **每篇新文章必附雙語 `quiz.json`**（bundle 根目錄，單一檔案涵蓋 `zh-tw` 與 `en`，3–5 題 `mc`／`tf`）：契約與出題規範見 `.agents/skills/publish-post/SKILL.md` 步驟 5b，`scripts/validate_quiz.py` 為唯一驗證器。`sectionAnchor` 必須是建置後該語系頁面的真實標題 id。
+- **每篇新文章必附雙語 `quiz.json`**（bundle 根目錄，單一檔案涵蓋 `zh-tw` 與 `en`，1–5 題 `mc`／`tf`）：契約與出題規範見 `.agents/skills/publish-post/SKILL.md` 步驟 5b，`scripts/validate_quiz.py` 為唯一驗證器。`sectionAnchor` 必須是建置後該語系頁面的真實標題 id。
+- **Quiz 品質原則（寧缺勿濫、反 Overfit）**：題數依文章核心觀念密度決定（短文／單一技巧 1–3 題、深度文 3–5 題），不為湊滿 5 題硬出瑣碎題。好題目考讀者真正該帶走的核心觀念、原理直覺、Why／Trade-off、常見實務誤區與可遷移的工程判斷力（過一個月再看仍有價值）；**禁止**考特定實驗數字／分數、作者局部冷門舉例或段落編號（「本文第三節…」）、逐字挖空或無關緊要的小參數（預設值、版本號、錯誤碼、快捷鍵），也不重複考同一觀念。
 - 渲染：`layouts/_partials/article-quiz.html`（文末）＋`layouts/_partials/done-button.html`（左側 `.reaction-card` 與文末 `.reaction-bar` 雙處同步）；文章卡片 `post-card.html` 顯示「含測驗／已精讀」。
 - UX 鐵律：答錯只用柔和 amber 提示＋解析＋「回到原文段落」（2 秒柔光），**不可出現紅色叉叉**；全對才自動 Mark as Done（彩帶尊重 `prefers-reduced-motion` 與 `dso-sound-toggle`）；**滑到文末絕不自動標記**。
 - 公開學習地圖 `/roadmap/`、`/en/roadmap/`（`content/roadmap/`＋`layouts/roadmap/single.html`）：8 條路線直接讀 `data/clusters.yaml`，未入 cluster 的文章自動收進折疊區，因此新增文章時記得登記 cluster。

@@ -91,63 +91,34 @@
       }
     },
     {
-      "id": "reply-token",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "step-5新增-callback-function",
-        "en": "step-5-add-the-callback-function"
-      },
-      "question": {
-        "zh-tw": "關於 `event.reply_token`，下列哪個說法正確？",
-        "en": "Which statement about `event.reply_token` is correct?"
-      },
-      "options": {
-        "zh-tw": [
-          "是一次性的，只能用一次，而且很快就會過期，收到事件後要盡快回覆",
-          "可以無限次使用，用來主動推播訊息",
-          "就是 Channel access token 的別名"
-        ],
-        "en": [
-          "It's single-use and expires quickly, so reply as soon as you receive the event",
-          "It can be reused indefinitely to push messages",
-          "It's just another name for the Channel access token"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "Reply token 綁定這一則事件，用一次就失效。主動推播訊息不是靠 reply token。",
-        "en": "A reply token is tied to that one event and is spent after a single use. Proactive push messages don't use it."
-      }
-    },
-    {
-      "id": "no-reply-debug",
+      "id": "debug-first-step",
       "type": "mc",
       "sectionAnchor": {
         "zh-tw": "step-6將-django-重新部署到-heroku-上",
         "en": "step-6-redeploy-django-to-heroku"
       },
       "question": {
-        "zh-tw": "部署後傳訊息給 Bot 卻沒有回應，下列哪一個「不是」文章提到的常見原因？",
-        "en": "After deploying, the bot doesn't reply. Which of these is NOT one of the common causes the article lists?"
+        "zh-tw": "Bot 部署後傳訊息卻沒有任何回應，最有效率的第一步排查是什麼？",
+        "en": "After deploying, the bot never replies. What is the most efficient first debugging step?"
       },
       "options": {
         "zh-tw": [
-          "Webhook 的「Use webhook」開關沒有打開",
-          "Webhook URL 結尾少了 `callback`",
-          "Channel Secret 或 access token 貼錯",
-          "手機的 LINE 版本太舊"
+          "直接重寫一次 callback 的程式碼",
+          "把 Channel Secret 與 access token 都重新產生",
+          "先看伺服器 log，確認 LINE 的請求到底有沒有進到 Django",
+          "換一支手機再試一次"
         ],
         "en": [
-          "The \"Use webhook\" toggle wasn't switched on",
-          "The Webhook URL is missing `callback` at the end",
-          "The Channel Secret or access token was pasted wrong",
-          "The phone's LINE app is too old"
+          "Rewrite the callback code from scratch",
+          "Regenerate both the Channel Secret and the access token",
+          "Check the server logs first to see whether LINE's requests reach Django at all",
+          "Try again from another phone"
         ]
       },
-      "answer": 3,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "文章列出的三個常見原因是：沒開 Use webhook、URL 少了 `callback`、金鑰貼錯。建議先看 Heroku logs，確認請求到底有沒有進到 Django。",
-        "en": "The three causes listed are the Use webhook toggle, a missing `callback`, and wrong credentials. Check the Heroku logs first to see whether requests reach Django at all."
+        "zh-tw": "先用 log 把問題切成兩半：請求根本沒進來，就去查 Webhook 開關或 URL（例如少了 `callback`）；請求有進來卻失敗，才去看簽章驗證或金鑰是否貼錯。先定位、再修正，比盲目重寫或重產金鑰省事得多。",
+        "en": "Logs split the problem in half: if no request arrives, check the webhook toggle or the URL (e.g. a missing `callback`); if requests arrive but fail, look at signature checks or pasted credentials. Locating the fault first beats blindly rewriting code or regenerating keys."
       }
     }
   ]

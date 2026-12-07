@@ -2,37 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "bridge",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "computer-architecture-所扮演的角色",
-        "en": "the-role-of-computer-architecture"
-      },
-      "question": {
-        "zh-tw": "Computer Architecture 在整個電腦系統中扮演什麼角色？",
-        "en": "What role does computer architecture play in a computer system?"
-      },
-      "options": {
-        "zh-tw": [
-          "只負責作業系統的設計",
-          "連接上層應用 (Application) 與底層技術 (Technology) 的橋樑，同時影響軟體與硬體的發展",
-          "只負責電晶體的物理製程",
-          "只和編譯器有關"
-        ],
-        "en": [
-          "It only covers operating system design",
-          "It's the bridge between applications above and technology below, shaping both software and hardware",
-          "It only covers transistor fabrication",
-          "It only concerns compilers"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "它負責 Instruction Set Architecture、Microarchitecture 與 Register-Transfer Level。硬體進步需要更好的架構來發揮效能，軟體想加速特定運算也需要架構設計對應的指令。",
-        "en": "It covers the ISA, microarchitecture and register-transfer level. Hardware advances need better architecture to pay off, and software that wants faster workloads needs matching instructions."
-      }
-    },
-    {
       "id": "isa-vs-micro",
       "type": "mc",
       "sectionAnchor": {
@@ -101,22 +70,22 @@
       },
       "options": {
         "zh-tw": [
-          "MIPS（RISC）指令一律 32 bits；x86（CISC）指令長度可從 1 byte 到 17 bytes",
-          "所有 ISA 的指令都是 64 bits",
-          "x86 是固定長度，MIPS 是可變長度",
+          "RISC 家族的 ISA 通常是固定長度，CISC 家族通常是可變長度",
+          "所有 ISA 的指令長度都一樣",
+          "RISC 通常是可變長度，CISC 通常是固定長度",
           "指令長度由作業系統決定"
         ],
         "en": [
-          "MIPS (RISC) instructions are all 32 bits; x86 (CISC) instructions range from 1 to 17 bytes",
-          "Every ISA uses 64-bit instructions",
-          "x86 is fixed-width and MIPS is variable-length",
+          "RISC ISAs are usually fixed-width, while CISC ISAs are usually variable-length",
+          "Every ISA uses the same instruction length",
+          "RISC is usually variable-length and CISC usually fixed-width",
           "The operating system decides instruction length"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "RISC 家族的 ISA 通常是 Fixed Width，CISC 家族通常是 Variable Length。指令編碼 (Instruction Encoding) 本身就是 ISA 要定義的基本資訊之一。",
-        "en": "RISC ISAs are typically fixed-width and CISC ISAs variable-length. Instruction encoding is one of the basic things an ISA defines."
+        "zh-tw": "指令編碼 (Instruction Encoding) 是 ISA 要定義的基本資訊之一。RISC（例如 MIPS）用固定長度換來簡單、好管線化的解碼；CISC（例如 x86）用可變長度換來更緊湊、表達力更強的指令，代價是解碼比較複雜。",
+        "en": "Instruction encoding is one of the basic things an ISA defines. RISC (e.g. MIPS) trades flexibility for fixed-width instructions that are simple to decode and pipeline; CISC (e.g. x86) uses variable lengths for denser, more expressive instructions at the cost of harder decoding."
       }
     }
   ]

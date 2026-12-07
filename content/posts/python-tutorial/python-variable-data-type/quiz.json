@@ -29,37 +29,6 @@
       }
     },
     {
-      "id": "string-ops",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "字串的基本運算",
-        "en": "basic-string-operations"
-      },
-      "question": {
-        "zh-tw": "`'app' + 'le'` 和 `'apple' * 2` 的結果分別是？",
-        "en": "What do `'app' + 'le'` and `'apple' * 2` produce?"
-      },
-      "options": {
-        "zh-tw": [
-          "`'apple'` 和 `'apple2'`",
-          "`'apple'` 和 `'appleapple'`",
-          "兩個都會出現 TypeError",
-          "`'app le'` 和 `'apple apple'`"
-        ],
-        "en": [
-          "`'apple'` and `'apple2'`",
-          "`'apple'` and `'appleapple'`",
-          "A TypeError for both",
-          "`'app le'` and `'apple apple'`"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "字串加法 (Concatenation) 把兩個字串接起來，字串乘法 (Replication) 把同一個字串重複指定次數。",
-        "en": "Concatenation joins two strings; replication repeats one string a given number of times."
-      }
-    },
-    {
       "id": "type-error",
       "type": "mc",
       "sectionAnchor": {

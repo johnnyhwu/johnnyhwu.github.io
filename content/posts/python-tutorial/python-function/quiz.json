@@ -67,8 +67,8 @@
         "en": "functions-with-return-values-in-python"
       },
       "question": {
-        "zh-tw": "`fourth_function` 在 `return` 之後還寫了一行 `print('under return keyword')`，這行會怎樣？",
-        "en": "`fourth_function` has a `print('under return keyword')` line after its `return`. What happens to that line?"
+        "zh-tw": "函式裡在 `return` 之後又寫了一行 `print(...)`，這行會怎樣？",
+        "en": "A function has a `print(...)` line written after its `return`. What happens to that line?"
       },
       "options": {
         "zh-tw": [
@@ -98,8 +98,8 @@
         "en": "nonetype-and-none-in-python"
       },
       "question": {
-        "zh-tw": "沒有寫 `return` 的 `first_function()`，把它的執行結果存進 `output`，`output` 會是什麼？",
-        "en": "`first_function()` has no `return`. If you store its result in `output`, what is `output`?"
+        "zh-tw": "一個只有 `print('Hello World')`、沒有寫 `return` 的函式，把它的執行結果存進 `output`，`output` 會是什麼？",
+        "en": "A function only contains `print('Hello World')` and has no `return`. If you store its result in `output`, what is `output`?"
       },
       "options": {
         "zh-tw": [
