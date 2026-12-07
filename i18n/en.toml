@@ -153,3 +153,142 @@ other = "Prefer an RSS reader?"
 
 [newsletterRssLink]
 other = "Subscribe via RSS"
+
+# --- Interactive learning (quiz / mark as done / roadmap) ---
+[quizBadge]
+other = "Quick Quiz"
+
+[quizTitle]
+other = "Finished reading? Check what stuck"
+
+[quizIntro]
+other = "{{ . }} questions, no grades and no leaderboard. Each miss comes with an explanation and a link back to the section that covers it."
+
+[quizSubmit]
+other = "Check answers"
+
+[quizRetry]
+other = "Try again"
+
+[quizAnswered]
+other = "Answered"
+
+[quizTrue]
+other = "True"
+
+[quizFalse]
+other = "False"
+
+[quizCorrect]
+other = "Correct"
+
+[quizReview]
+other = "There's an easy-to-miss detail here"
+
+[quizJump]
+other = "Back to the section"
+
+[quizBackToQuiz]
+other = "Back to quiz"
+
+[quizScore]
+other = "{score} / {total} correct"
+
+[quizScoreHint]
+other = "Read the explanations above, then try again whenever you like."
+
+[quizPerfect]
+other = "Perfect score! You've got the key ideas"
+
+[quizPerfectHint]
+other = "This post is now marked as done and shows up on your learning roadmap."
+
+[quizShareTitle]
+other = "Share your result"
+
+[quizShareText]
+other = "I aced the quiz for \"{title}\" on DataSci Ocean ({score}/{total})! Give it a try:"
+
+[quizShareCopy]
+other = "Copy text"
+
+[quizShareCopied]
+other = "Copied"
+
+[quizNextTitle]
+other = "Next in this topic"
+
+[quizNextAllDone]
+other = "You've finished every post in this topic. Pick a new track on the roadmap!"
+
+[quizOpenRoadmap]
+other = "Open roadmap"
+
+[doneMark]
+other = "Mark as done"
+
+[doneDone]
+other = "Completed"
+
+[doneAced]
+other = "★ Quiz Aced"
+
+[doneHint]
+other = "Tap when you've finished; progress shows up on the roadmap"
+
+[cardDone]
+other = "Done"
+
+[cardHasQuiz]
+other = "Quiz"
+
+[roadmapOverviewDone]
+other = "Posts completed"
+
+[roadmapOverviewAced]
+other = "Quizzes aced"
+
+[roadmapOverviewQuizzes]
+other = "Quizzes available"
+
+[roadmapSyncText]
+other = "Your progress is stored in this browser for now. Sign in with Google or GitHub to keep it across devices."
+
+[roadmapSyncGoogle]
+other = "Sign in with Google"
+
+[roadmapSyncGithub]
+other = "Sign in with GitHub"
+
+[roadmapSyncSoon]
+other = "Cross-device sync arrives in v2. Thanks for your interest! Your progress is still saved safely on this device."
+
+[roadmapTracks]
+other = "Topic Tracks"
+
+[roadmapContinue]
+other = "Continue"
+
+[roadmapStart]
+other = "Start the first post"
+
+[roadmapTrackDone]
+other = "Track complete"
+
+[roadmapPostsCount]
+other = "{{ . }} posts"
+
+[roadmapOthers]
+other = "Other posts ({{ . }}, not yet in a topic track)"
+
+[roadmapLegendTodo]
+other = "Not read"
+
+[roadmapLegendNext]
+other = "Suggested next"
+
+[roadmapLegendDone]
+other = "Done"
+
+[roadmapLegendAced]
+other = "Quiz aced"

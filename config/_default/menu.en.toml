@@ -60,6 +60,14 @@
 #   title = ""
 #   weight = 7
 [[main]]
+  identifier = "roadmap"
+  pre = ""
+  post = ""
+  name = "Roadmap"
+  url = "/roadmap/"
+  title = ""
+  weight = 4
+[[main]]
   identifier = "about"
   pre = ""
   post = ""

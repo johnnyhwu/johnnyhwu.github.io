@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "what-dpo-removes",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "dpodirect-preference-optimization",
+        "en": "dpo-direct-preference-optimization"
+      },
+      "question": {
+        "zh-tw": "相較於傳統 RLHF（PPO），DPO 省掉了哪兩樣東西？",
+        "en": "Compared with classic RLHF (PPO), which two things does DPO remove?"
+      },
+      "options": {
+        "zh-tw": [
+          "Reference Model，以及偏好資料集",
+          "獨立訓練的 Reward Model，以及強化學習的訓練過程",
+          "SFT 階段，以及 tokenizer",
+          "KL 限制，以及 \\(\\beta\\) 參數"
+        ],
+        "en": [
+          "The reference model, and the preference dataset",
+          "A separately trained reward model, and the reinforcement-learning training loop",
+          "The SFT stage, and the tokenizer",
+          "The KL constraint, and the \\(\\beta\\) parameter"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "DPO 直接用 `(prompt, chosen, rejected)` 偏好資料、以監督式學習的方式訓練，不需要 Reward Model，也不用跑不穩定的 PPO。偏好資料與 Reference Model 都還在，KL 限制也以機率比的形式保留了下來。",
+        "en": "DPO trains directly on `(prompt, chosen, rejected)` pairs in a supervised way, with no reward model and no unstable PPO. The preference data and the reference model are still there, and the KL constraint survives as a probability ratio."
+      }
+    },
+    {
+      "id": "reference-ratio",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "dpodirect-preference-optimization",
+        "en": "dpo-direct-preference-optimization"
+      },
+      "question": {
+        "zh-tw": "DPO Loss 裡，策略模型 \\(\\pi_{\\theta}\\) 的機率都要除以參考模型 \\(\\pi_{\\text{ref}}\\) 的機率。這個設計對應 RLHF 的哪一部分？",
+        "en": "In the DPO loss, the policy \\(\\pi_{\\theta}\\)'s probabilities are divided by those of the reference model \\(\\pi_{\\text{ref}}\\). Which part of RLHF does this correspond to?"
+      },
+      "options": {
+        "zh-tw": [
+          "KL Divergence 限制：不讓模型在學習時偏離原本的自己太遠",
+          "Reward Model 對回答的打分",
+          "PPO 的 clipping 機制",
+          "Critic 模型提供的 value baseline"
+        ],
+        "en": [
+          "The KL-divergence constraint: keep the model from drifting too far from its original self",
+          "The reward model's score for each response",
+          "PPO's clipping mechanism",
+          "The value baseline from the critic model"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "除以 \\(\\pi_{\\text{ref}}\\) 呼應 RLHF 目標函數中的 KL 限制，避免 \\(\\pi_{\\theta}\\) 和原本的模型差太多；讓 \\(y_w\\) 機率變高、\\(y_l\\) 變低的那部分，才對應「拿到較大的 Reward」。",
+        "en": "Dividing by \\(\\pi_{\\text{ref}}\\) mirrors the KL term in the RLHF objective, keeping \\(\\pi_{\\theta}\\) close to the original model. Pushing \\(y_w\\) up and \\(y_l\\) down is the part that corresponds to earning a higher reward."
+      }
+    },
+    {
+      "id": "beta-meaning",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "dpo-實戰使用-trl-dpotrainer-與--調參重點",
+        "en": "practical-example-hugging-face-trl-dpotrainer--tuning"
+      },
+      "question": {
+        "zh-tw": "\\(\\beta\\) 越大，模型被綁在 \\(\\pi_{\\text{ref}}\\) 附近的約束越強，回答較保守、風格改變也較小。",
+        "en": "The larger \\(\\beta\\) is, the more tightly the model is held near \\(\\pi_{\\text{ref}}\\), so it stays conservative and its style changes less."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。\\(\\beta\\) 越大越保守；\\(\\beta\\) 越小，模型會更激進地拉開 \\(y_w\\) 與 \\(y_l\\) 的差距，太小時容易過擬合偏好資料。實務上多從 `0.1` 開始試。",
+        "en": "True. A larger \\(\\beta\\) is more conservative; a smaller \\(\\beta\\) pushes \\(y_w\\) and \\(y_l\\) apart more aggressively and can overfit the preference data when too small. In practice people usually start at `0.1`."
+      }
+    },
+    {
+      "id": "margin-trap",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "dpo-實戰使用-trl-dpotrainer-與--調參重點",
+        "en": "practical-example-hugging-face-trl-dpotrainer--tuning"
+      },
+      "question": {
+        "zh-tw": "訓練時看到 `rewards/margins` 持續上升，但 `chosen` 的 log-prob 也一路下降。最可能是什麼情況？",
+        "en": "During training, `rewards/margins` keeps rising while the `chosen` log-prob keeps falling. What is most likely happening?"
+      },
+      "options": {
+        "zh-tw": [
+          "訓練非常順利，margin 上升就代表模型越來越好",
+          "\\(\\beta\\) 設得太大，模型被鎖死在參考模型附近",
+          "chosen 和 rejected 的機率同時下降，只是 rejected 掉得更快，生成品質可能正在崩壞",
+          "資料集太小，模型還沒開始收斂"
+        ],
+        "en": [
+          "Training is going great; a rising margin always means a better model",
+          "\\(\\beta\\) is too large, so the model is locked near the reference model",
+          "Both chosen and rejected probabilities are falling, rejected just falls faster, and generation quality may be collapsing",
+          "The dataset is too small and training hasn't started converging"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "這是 DPO 最常見的陷阱：margin 看似上升，其實兩邊機率一起掉。遇到時應該降低學習率，或回頭檢查資料品質，不能只看 margin。",
+        "en": "This is the classic DPO trap: the margin looks healthy while both probabilities sink. Lower the learning rate or check data quality instead of trusting the margin alone."
+      }
+    },
+    {
+      "id": "when-online-rl-wins",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "2-什麼情況下-dpo-會輸給-ppo-或-grpo",
+        "en": "2-when-does-ppo-or-grpo-outperform-dpo"
+      },
+      "question": {
+        "zh-tw": "在什麼情況下，PPO 或 GRPO 這類 Online RL 通常比 DPO 更有優勢？",
+        "en": "When do online RL methods such as PPO or GRPO usually have the edge over DPO?"
+      },
+      "options": {
+        "zh-tw": [
+          "手上只有靜態的偏好資料，而且算力有限",
+          "以風格調整或安全對齊為主要目標",
+          "想要盡量節省 GPU 記憶體",
+          "需要多步試錯、對錯可以自動驗證的任務，例如數學競賽題或用單元測試驅動的程式生成"
+        ],
+        "en": [
+          "You only have static preference data and limited compute",
+          "The goal is mainly style adjustment or safety alignment",
+          "You want to save as much GPU memory as possible",
+          "Tasks that need multi-step trial and error with automatically verifiable answers, such as competition math or unit-test-driven coding"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "DPO 是 Offline 方法，只能從預先準備好的資料對學習，無法在訓練中自己生成新解法、即時拿到回饋。其他三個選項恰好是 DPO 的主場。",
+        "en": "DPO is offline: it learns only from pre-collected pairs and can't generate new attempts and get feedback during training. The other three options are exactly where DPO shines."
+      }
+    }
+  ]
+}

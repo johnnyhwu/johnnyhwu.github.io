@@ -3,7 +3,17 @@
 {{- $comps := resources.Get "css/components.css" -}}
 {{- $bundleCSS := slice $tokens $main $comps | resources.Concat "css/dso.css" | minify | fingerprint -}}
 {{- $siteJS := resources.Get "js/site.js" | minify | fingerprint -}}
+{{- $learningJS := resources.Get "js/learning.js" | minify | fingerprint -}}
 {{- $hasMath := and .IsPage (or (findRE `\$\$|\\\[|\\\(` .RawContent) (.Params.math)) -}}
+{{- $quizRes := false -}}
+{{- if .IsPage -}}{{- $quizRes = .Resources.GetMatch "quiz.json" -}}{{- end -}}
+{{- if and $quizRes (not $hasMath) (findRE `\\\\\(|\$\$` $quizRes.Content) -}}
+  {{- $hasMath = true -}}
+{{- end -}}
+{{- $postKey := "" -}}
+{{- if and .IsPage (eq .Section "posts") .File -}}
+  {{- $postKey = strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .File.Dir "\\" "/")) -}}
+{{- end -}}
 {{- $hasMermaid := .Store.Get "hasMermaid" -}}
 {{- $metricsSlug := "" -}}
 {{- if and .IsPage (eq .Section "posts") -}}
@@ -51,7 +61,27 @@
   <script>
     window.DSO_CONFIG = {
       searchIndex: {{ "index.json" | relLangURL }},
-      metricsEndpoint: {{ .Site.Params.metrics.endpoint | default "" }}
+      metricsEndpoint: {{ .Site.Params.metrics.endpoint | default "" }},
+      lang: {{ cond (eq .Site.Language.Lang "en") "en" "zh-tw" }},
+      i18n: {
+        quizAnswered: {{ T "quizAnswered" }},
+        quizCorrect: {{ T "quizCorrect" }},
+        quizReview: {{ T "quizReview" }},
+        quizScore: {{ T "quizScore" }},
+        quizScoreHint: {{ T "quizScoreHint" }},
+        quizPerfect: {{ T "quizPerfect" }},
+        quizPerfectHint: {{ T "quizPerfectHint" }},
+        quizShareText: {{ T "quizShareText" }},
+        quizShareCopy: {{ T "quizShareCopy" }},
+        quizShareCopied: {{ T "quizShareCopied" }},
+        quizBackToQuiz: {{ T "quizBackToQuiz" }},
+        doneMark: {{ T "doneMark" }},
+        doneDone: {{ T "doneDone" }},
+        roadmapContinue: {{ T "roadmapContinue" }},
+        roadmapStart: {{ T "roadmapStart" }},
+        roadmapTrackDone: {{ T "roadmapTrackDone" }},
+        roadmapSyncSoon: {{ T "roadmapSyncSoon" }}
+      }
     };
   </script>
 </head>
@@ -59,7 +89,7 @@
 {{- with hugo.Data.gsc_hits -}}
   {{- $baseHits = index . $.RelPermalink | default 0 -}}
 {{- end -}}
-<body{{ with $metricsSlug }} data-metrics-slug="{{ . }}"{{ end }}{{ if gt $baseHits 0 }} data-base-hits="{{ $baseHits }}"{{ end }}>
+<body{{ with $metricsSlug }} data-metrics-slug="{{ . }}"{{ end }}{{ with $postKey }} data-post-key="{{ . }}"{{ end }}{{ if gt $baseHits 0 }} data-base-hits="{{ $baseHits }}"{{ end }}>
   {{- if and .IsPage (eq .Section "posts") }}
   <div id="dso-reading-progress" class="reading-progress" aria-hidden="true"></div>
   {{- end }}
@@ -109,6 +139,7 @@
   </dialog>
 
   <script defer src="{{ $siteJS.RelPermalink }}"></script>
+  <script defer src="{{ $learningJS.RelPermalink }}"></script>
 
   {{- if $hasMath }}
   <script defer src="/lib/katex/katex.min.js"></script>
@@ -117,14 +148,17 @@
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       if (typeof renderMathInElement === 'function') {
-        renderMathInElement(document.querySelector('.content') || document.body, {
+        var mathOpts = {
           delimiters: [
             { left: '$$', right: '$$', display: true },
             { left: '\\[', right: '\\]', display: true },
             { left: '\\(', right: '\\)', display: false }
           ],
           throwOnError: false
-        });
+        };
+        var mathRoots = document.querySelectorAll('.content, .article-quiz');
+        if (mathRoots.length === 0) renderMathInElement(document.body, mathOpts);
+        mathRoots.forEach(function (el) { renderMathInElement(el, mathOpts); });
         window.dispatchEvent(new Event('dso:mathrendered'));
       }
     });

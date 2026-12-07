@@ -59,6 +59,14 @@
 #   title = ""
 #   weight = 7
 [[main]]
+  identifier = "roadmap"
+  pre = ""
+  post = ""
+  name = "學習地圖"
+  url = "/roadmap/"
+  title = ""
+  weight = 4
+[[main]]
   identifier = "about"
   pre = ""
   post = ""

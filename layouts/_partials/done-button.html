@@ -1,0 +1,10 @@
+{{- /* Mark-as-Done toggle. Several copies on one page stay in sync through assets/js/learning.js (Progress Store). */ -}}
+{{- $variant := .variant | default "side" -}}
+<button type="button" class="done-btn done-btn-{{ $variant }}" data-done-btn aria-pressed="false" title="{{ T "doneHint" }}">
+  <svg class="done-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle class="done-ring" cx="12" cy="12" r="9.5"/>
+    <path class="done-check" d="m7.5 12.3 3 3 6-6.3"/>
+  </svg>
+  <span class="done-label" data-done-label>{{ T "doneMark" }}</span>
+  <span class="done-star" data-done-star hidden>{{ T "doneAced" }}</span>
+</button>
