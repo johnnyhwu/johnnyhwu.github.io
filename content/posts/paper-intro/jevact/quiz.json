@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "what-gets-gated",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "觸發分流只有寫入與放棄會被檢查",
+        "en": "routing-only-writes-and-give-ups-get-checked"
+      },
+      "question": {
+        "zh-tw": "JevAct 的閘門會檢查哪些動作？",
+        "en": "Which actions does JevAct's gate check?"
+      },
+      "options": {
+        "zh-tw": [
+          "只有寫入型工具呼叫，以及放棄或轉接真人",
+          "agent 的每一則輸出",
+          "只有查詢類工具呼叫",
+          "只有最終回覆"
+        ],
+        "en": [
+          "Only write calls and giving up or handing off to a human",
+          "Every agent output",
+          "Only read-only tool calls",
+          "Only the final reply"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "說錯一句話下一輪還能更正，但寫入與放棄難以挽回。一般回覆與查詢呼叫照 ReAct 原樣直接執行，不進任何 gate。",
+        "en": "A wrong sentence can be corrected next turn, but writes and give-ups are hard to undo. Ordinary replies and read calls run straight through, as in ReAct, without any gate."
+      }
+    },
+    {
+      "id": "kev-threshold",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "kev-只在-95-有把握時才說不",
+        "en": "kev-says-no-only-when-it-is-95-sure"
+      },
+      "question": {
+        "zh-tw": "Kev 對「使用者有沒有明確確認要取消？」給出 \\(P(\\text{是}) = 0.20\\)。在 write gate 的門檻下，這題怎麼判？",
+        "en": "Kev gives \\(P(\\text{yes}) = 0.20\\) for 'Did the user explicitly confirm the cancellation?'. Under the write gate's threshold, how is it judged?"
+      },
+      "options": {
+        "zh-tw": [
+          "擋下，因為低於 0.5",
+          "交給人工複查",
+          "放行，因為只有 \\(P(\\text{是}) \\le 0.05\\) 才算「否」",
+          "重新問 Kev 一次"
+        ],
+        "en": [
+          "Blocked, since it's below 0.5",
+          "Sent to human review",
+          "Allowed, since only \\(P(\\text{yes}) \\le 0.05\\) counts as 'no'",
+          "Kev is asked again"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Kev 要有 95% 以上把握認為「不是」才會擋。這樣寧可放過「大概沒確認」的情況，也不錯擋正確的動作。",
+        "en": "Kev must be at least 95% sure the answer is 'no' to block. The design would rather let a 'probably not confirmed' case through than block a correct action."
+      }
+    },
+    {
+      "id": "calculator-precision",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "計算機寧可漏報也不誤報",
+        "en": "the-calculator-would-rather-miss-than-raise-a-false-alarm"
+      },
+      "question": {
+        "zh-tw": "計算機（derive 函式）只要紀錄不完整，就會保守地回報違規並擋下動作。",
+        "en": "Whenever the records are incomplete, the calculator (derive function) plays it safe by reporting a violation and blocking the action."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。計算機只在紀錄確定違規時才回報；缺紀錄、規則牽涉使用者說了什麼，或程式拋出例外，一律不報，留給 Kev。因為計算機一回報就直接擋下，誤報的代價很高。",
+        "en": "False. The calculator reports only when the records definitely show a violation. Missing records, rules about what the user said, or exceptions are all treated as no violation and left to Kev, because a calculator report blocks immediately and false alarms are costly."
+      }
+    },
+    {
+      "id": "not-discussed",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "最關鍵的規則沒談過不算已排除",
+        "en": "the-key-rule-not-discussed-is-not-ruled-out"
+      },
+      "question": {
+        "zh-tw": "放棄前清單中，「若使用者在國外，開啟漫遊」這一步應該怎麼寫成檢查題？",
+        "en": "How should the pre-hand-off checklist phrase 'turn on roaming if the user is abroad' as a check?"
+      },
+      "options": {
+        "zh-tw": [
+          "漫遊已開，或使用者沒在國外",
+          "前提不成立的逃生口只能寫成「對話已確認前提不成立」，沒問過就算未完成",
+          "只要對話沒提到國外就算完成",
+          "直接刪除有前提的步驟"
+        ],
+        "en": [
+          "Roaming is on, or the user isn't abroad",
+          "The escape clause must read 'the conversation confirmed the condition doesn't hold', so never asking means not done",
+          "It counts as done if the conversation never mentions being abroad",
+          "Drop conditional steps entirely"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "第一種寫法下，只要沒人提到國外，看起來就像已處理，agent 會錯誤地放行轉接。沒談過不等於已排除。",
+        "en": "With the first phrasing, the step looks handled whenever nobody mentions being abroad, so the agent is wrongly allowed to hand off. Not discussed doesn't mean ruled out."
+      }
+    },
+    {
+      "id": "credit-split",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "功勞拆解大部分是計算機的功勞",
+        "en": "credit-split-most-of-it-goes-to-the-calculator"
+      },
+      "question": {
+        "zh-tw": "在 Airline、GPT-4.1 的消融中，完整 JevAct 從 50.0 提升到 72.0。這 22 點的功勞主要屬於誰？",
+        "en": "In the Airline ablation with GPT-4.1, full JevAct rose from 50.0 to 72.0. Who earns most of those 22 points?"
+      },
+      "options": {
+        "zh-tw": [
+          "Kev 的題目",
+          "安慰劑組多給的重來機會",
+          "放棄前清單",
+          "計算機（程式檢查），單獨就貢獻 18 點"
+        ],
+        "en": [
+          "Kev's questions",
+          "The extra retry from the placebo",
+          "The pre-hand-off checklist",
+          "The calculator (code checks), which alone contributes 18 points"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "Kev 在計算機之上只再多 4 點，約 50 題中的 2 題，落在雜訊範圍內。另一個限制是：從政策編出的題目看不到使用者的具體要求，最多只能抓到約 58% 的錯誤呼叫。",
+        "en": "Kev adds only 4 points on top of the calculator, about 2 of 50 tasks, within noise. Another limit: questions compiled from policy can't see the user's specific request, so they catch at most about 58% of wrong calls."
+      }
+    }
+  ]
+}

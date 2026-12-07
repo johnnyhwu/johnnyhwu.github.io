@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "btm-limitation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "branch-train-mix-想解決什麼問題",
+        "en": "what-problem-does-branch-train-mix-aim-to-solve"
+      },
+      "question": {
+        "zh-tw": "Branch-Train-Merge（BTM）雖然讓各 GPU 可以非同步訓練，但留下了什麼問題？",
+        "en": "Branch-Train-Merge (BTM) lets GPUs train asynchronously, but what problem does it leave behind?"
+      },
+      "options": {
+        "zh-tw": [
+          "訓練完得到的是多個模型，難以再做 SFT 或 RLHF 等後續訓練",
+          "GPU 之間仍需頻繁同步梯度",
+          "每個 Expert 都會看到全部的訓練資料",
+          "推論時無法使用 Router"
+        ],
+        "en": [
+          "Training ends with several separate models, which makes follow-up training like SFT or RLHF hard",
+          "GPUs still need to sync gradients frequently",
+          "Every expert sees the full training set",
+          "A router can't be used at inference time"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "BTM 訓練出多個獨立的 Domain Expert，推論時再用 Router 合併輸出分布，但最後仍是多個模型。BTX 的目標是保有非同步訓練的好處，最後只得到一個模型。",
+        "en": "BTM trains several independent domain experts and merges their output distributions with a router at inference, but you still end up with multiple models. BTX keeps the asynchronous training and ends with a single model."
+      }
+    },
+    {
+      "id": "mix-ffn",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "branch-train-mix-方法介紹branch--train--mix",
+        "en": "introducing-the-branch-train-mix-method-branch--train--mix"
+      },
+      "question": {
+        "zh-tw": "在 MiX 階段，BTX 如何處理各 Domain Expert 的 FFN 與其他層（如 Self-Attention、Embedding）？",
+        "en": "In the MiX stage, how does BTX combine each domain expert's FFN layers versus the other layers such as self-attention and embeddings?"
+      },
+      "options": {
+        "zh-tw": [
+          "全部層都取平均",
+          "FFN 取平均，其他層組成 MoE",
+          "FFN 組成 MoE Layer，其他層取權重平均",
+          "只保留表現最好的 Expert 的所有層"
+        ],
+        "en": [
+          "Average every layer",
+          "Average the FFNs and turn the other layers into MoE",
+          "Turn the FFNs into an MoE layer and average the weights of the other layers",
+          "Keep all layers from the single best expert"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "作者認為 FFN 最具領域特性，所以用 MoE Layer 保留每個 Expert 的 FFN；其他層較不具領域特性，直接把參數取平均。",
+        "en": "The authors see the FFN as the most domain-specialized layer, so each expert's FFN is kept inside an MoE layer, while the less specialized layers simply have their weights averaged."
+      }
+    },
+    {
+      "id": "load-balancing-loss",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "branch-train-mix-方法介紹branch--train--mix",
+        "en": "introducing-the-branch-train-mix-method-branch--train--mix"
+      },
+      "question": {
+        "zh-tw": "BTX 的 Router 加上 Auxiliary Loss 是為了處理什麼問題？",
+        "en": "What problem is the auxiliary loss on BTX's router meant to address?"
+      },
+      "options": {
+        "zh-tw": [
+          "Expert 之間的參數衝突",
+          "梯度爆炸",
+          "Token 過度集中在少數 Expert 的負載不均問題",
+          "推論時的延遲過高"
+        ],
+        "en": [
+          "Parameter conflicts between experts",
+          "Exploding gradients",
+          "Load imbalance, where tokens pile onto a few experts",
+          "High inference latency"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "使用 Token Choice Routing 必須處理 Expert Load Balancing。Auxiliary Loss 是每個 Expert 被選中的平均次數 u 與平均機率 p 乘積的總和，會和 Language Modeling Loss 加總一起更新模型。",
+        "en": "Token-choice routing needs expert load balancing. The auxiliary loss sums, over experts, the product of each expert's average selection count u and average routing probability p, and it is added to the language modeling loss."
+      }
+    },
+    {
+      "id": "sparse-upcycling-special-case",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "實驗結果",
+        "en": "experimental-results"
+      },
+      "question": {
+        "zh-tw": "Google 的 Sparse Upcycling 可以看成 BTX 的特殊情況：跳過 Branch-Train，只做 MiX。",
+        "en": "Google's Sparse Upcycling can be seen as a special case of BTX that skips Branch-Train and does only the MiX step."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。Sparse Upcycling 直接把同一個模型擴成 MoE，沒有先分支到不同領域資料上獨立訓練，因此相當於只有 X（MiX）的 BTX。",
+        "en": "True. Sparse Upcycling turns one model directly into an MoE without first branching and training on separate domain data, so it is BTX with only the X (MiX) step."
+      }
+    },
+    {
+      "id": "catastrophic-forgetting",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實驗結果",
+        "en": "experimental-results"
+      },
+      "question": {
+        "zh-tw": "Table 1 顯示 Math 與 Code Expert 在一般知識上的表現比原本的 Llama-2 7B 還差，這反映了什麼現象？",
+        "en": "Table 1 shows the Math and Code experts doing worse on general knowledge than the original Llama-2 7B. What does this reflect?"
+      },
+      "options": {
+        "zh-tw": [
+          "Catastrophic Forgetting：專注訓練領域知識讓模型遺忘原有的一般能力",
+          "Router 選錯 Expert",
+          "訓練資料被汙染",
+          "模型規模太小"
+        ],
+        "en": [
+          "Catastrophic forgetting: training on one domain erodes the model's general abilities",
+          "The router picked the wrong expert",
+          "Contaminated training data",
+          "The model is too small"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "單獨的 Domain Expert 會出現災難性遺忘，但混合後的 BTX 模型在 Math、Code 進步的同時，Knowledge、Reasoning、MMLU 也沒有退步。",
+        "en": "Individual domain experts suffer catastrophic forgetting, but the mixed BTX model improves on math and code while holding its ground on knowledge, reasoning, and MMLU."
+      }
+    }
+  ]
+}

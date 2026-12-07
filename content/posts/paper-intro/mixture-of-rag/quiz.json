@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "h-rcl",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "heterogeneous-document-representation",
+        "en": "heterogeneous-document-representation"
+      },
+      "question": {
+        "zh-tw": "MixRAG 的 H-RCL 如何處理一張 \\(M\\) 行 \\(N\\) 列的層級表格？",
+        "en": "How does MixRAG's H-RCL handle a hierarchical table with \\(M\\) rows and \\(N\\) columns?"
+      },
+      "options": {
+        "zh-tw": [
+          "結合每個儲存格左側與頂部的標題路徑，讓 LLM 生成 \\(M + N\\) 段行摘要與列摘要",
+          "直接轉成 Markdown 當一塊文本",
+          "只產生一段整表摘要",
+          "把表格轉成圖片"
+        ],
+        "en": [
+          "Combine each cell's left and top header paths and have an LLM write \\(M + N\\) row and column summaries",
+          "Flatten it into one Markdown text block",
+          "Produce one whole-table summary only",
+          "Convert the table to an image"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "一個「100」如果失去「2023 年 → Q1」「營收 → 產品 X」這些座標路徑，對 Embedding 模型就沒有意義。H-RCL 把座標寫進自然語言，消融中 HiT@1 從整表摘要的 36.27% 升到 54.10%。",
+        "en": "A '100' stripped of its header paths ('2023 → Q1', 'Revenue → Product X') means nothing to an embedding model. H-RCL writes those coordinates into natural language, and in the ablation HiT@1 rose from 36.27% with a whole-table summary to 54.10%."
+      }
+    },
+    {
+      "id": "bm25-table-summary",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "heterogeneous-document-representation",
+        "en": "heterogeneous-document-representation"
+      },
+      "question": {
+        "zh-tw": "MixRAG 完全拋棄了整表摘要，BM25 與 Embedding 都只使用 H-RCL Chunks。",
+        "en": "MixRAG drops whole-table summaries entirely, so both BM25 and embeddings use only H-RCL chunks."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。Embedding 使用 H-RCL Chunks，BM25 則保留一份整表摘要。若把「Revenue」這類詞拆進幾十個 H-RCL 句子，會打亂 BM25 的詞頻，造成關鍵詞過度聚合的偏差。",
+        "en": "False. Embeddings use H-RCL chunks, but BM25 keeps one whole-table summary. Spreading a word like 'Revenue' across dozens of H-RCL sentences would distort BM25 term frequencies."
+      }
+    },
+    {
+      "id": "two-stage-retrieval",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "cross-modal-retrieval-module",
+        "en": "cross-modal-retrieval-module"
+      },
+      "question": {
+        "zh-tw": "MixRAG 第一階段用 BM25 與 Embedding 檢索到 Chunks 之後，回傳給下游的是什麼？",
+        "en": "After MixRAG's first stage retrieves chunks with BM25 and embeddings, what does it pass downstream?"
+      },
+      "options": {
+        "zh-tw": [
+          "檢索到的句子本身",
+          "只有分數最高的單一 Chunk",
+          "所有文檔",
+          "回溯這些 Chunks 所屬的父文檔，取聯集去重後的 Top-K 候選文檔"
+        ],
+        "en": [
+          "The retrieved sentences themselves",
+          "Only the single highest-scoring chunk",
+          "Every document",
+          "The parent documents of those chunks, merged and deduplicated into the top-K candidates"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "回傳整篇文檔才能保留上下文。第二階段再在文檔內部做微型向量檢索，過濾低於閾值 \\(\\theta\\) 的雜訊，最後由 LLM 選出最佳文檔 \\(D^*\\)。",
+        "en": "Returning whole documents preserves context. Stage two then runs a small vector search inside each document to drop noise below threshold \\(\\theta\\), and an LLM picks the best document \\(D^*\\)."
+      }
+    },
+    {
+      "id": "recap",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "multi-step-reasoning-module",
+        "en": "multi-step-reasoning-module"
+      },
+      "question": {
+        "zh-tw": "RECAP 策略中，計算結果是怎麼得到的？",
+        "en": "In the RECAP strategy, how is a calculation's result obtained?"
+      },
+      "options": {
+        "zh-tw": [
+          "LLM 自己心算",
+          "LLM 只把公式寫在 ## 符號之間，由外層 Python 腳本用 Regex 擷取並 eval() 算出精確值",
+          "LLM 寫出完整的 Python 程式來解題",
+          "多次呼叫 LLM 投票"
+        ],
+        "en": [
+          "The LLM does the arithmetic itself",
+          "The LLM writes only the formula between ## markers, and an outer Python script captures it with a regex and computes it with eval()",
+          "The LLM writes a full Python program",
+          "Several LLM calls vote"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "邏輯與計算解耦，只需一次 API 呼叫。RECAP 的 Exact Match 達 64.66%，勝過 CoT（46.87%）與 PoT（61.90%）；PoT 寫出的程式在雜訊多的文檔中容易因變數命名錯誤而崩潰。",
+        "en": "Separating logic from arithmetic needs just one API call. RECAP's exact match hit 64.66%, beating CoT (46.87%) and PoT (61.90%), whose generated code tends to crash on variable-name errors in noisy documents."
+      }
+    }
+  ]
+}

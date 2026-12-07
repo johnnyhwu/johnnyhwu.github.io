@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "single-attempt",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "痛點分析為什麼現有的-agent學不會教訓",
+        "en": "pain-point-analysis-why-cant-existing-agents-learn-lessons"
+      },
+      "question": {
+        "zh-tw": "ExpeL、AutoGuide 這類基於軌跡對比的方法，最不切實際的假設是什麼？",
+        "en": "What is the most unrealistic assumption behind trajectory-comparison methods like ExpeL and AutoGuide?"
+      },
+      "options": {
+        "zh-tw": [
+          "假設 Agent 能存取模型權重",
+          "假設任務一定有標準答案",
+          "假設同一個任務可以反覆嘗試，以對比成功與失敗的軌跡",
+          "假設環境中只有一個工具"
+        ],
+        "en": [
+          "That the agent can access model weights",
+          "That every task has a reference answer",
+          "That the same task can be attempted repeatedly to contrast successful and failed runs",
+          "That the environment has only one tool"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "真實場景（例如幫主管寄信、改資料庫）往往不可逆，只有一次機會。ERL 只需要單次嘗試的軌跡就能反思出經驗。",
+        "en": "Real tasks like emailing your manager or editing a database are often irreversible, so you get only one shot. ERL extracts lessons from a single attempt."
+      }
+    },
+    {
+      "id": "trigger-action",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "結構化輸出的威力trigger---action",
+        "en": "the-power-of-structured-output-trigger---action"
+      },
+      "question": {
+        "zh-tw": "ERL 的啟發式規則為什麼要強制寫成「Trigger → Action」的條件式格式？",
+        "en": "Why does ERL force its heuristics into a conditional trigger → action format?"
+      },
+      "options": {
+        "zh-tw": [
+          "方便用 SQL 查詢",
+          "因為 System Prompt 只接受這種格式",
+          "既能壓縮資訊、節省 Token，又和 ReAct 的思考—行動迴圈契合，Agent 遇到符合的情境就能想起該做什麼",
+          "為了讓人類比較容易審核"
+        ],
+        "en": [
+          "So they can be queried with SQL",
+          "Because the system prompt only accepts this format",
+          "It compresses information to save tokens and fits the ReAct think-act loop, so the agent recalls the right action when a matching situation comes up",
+          "To make human review easier"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "例如把「寄信給 Sergei 失敗」昇華成「只有名字時，先查通訊錄再寄信」。案例因此變成可泛化的法則，在 Thought 階段遇到觸發條件就能直接套用。",
+        "en": "For example, 'failed to email Sergei' becomes 'when you only have a name, look up the contact before emailing'. A specific case turns into a general rule that kicks in during the thought step."
+      }
+    },
+    {
+      "id": "llm-retrieval",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "任務拆解與-llm-智慧檢索",
+        "en": "task-decomposition-and-intelligent-llm-retrieval"
+      },
+      "question": {
+        "zh-tw": "ERL 的 LLM 檢索器在為經驗池中的規則打分時，考慮了哪些面向？",
+        "en": "When ERL's LLM retriever scores rules in the experience pool, what does it consider?"
+      },
+      "options": {
+        "zh-tw": [
+          "任務相似度、經驗多樣性與內容資訊量",
+          "只看與任務的 Embedding 相似度",
+          "只看規則被使用過的次數",
+          "只看規則建立的時間"
+        ],
+        "en": [
+          "Task similarity, diversity of the selected rules, and how informative each rule is",
+          "Only embedding similarity to the task",
+          "Only how often a rule has been used",
+          "Only when the rule was created"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "作者發現單純 Embedding 比對效果不好，改由 LLM 先拆解任務，再從相似度、多樣性與資訊量三方面打 0 到 100 分，取 Top-20。",
+        "en": "The authors found plain embedding matching worked poorly, so the LLM first breaks the task down, then scores rules 0-100 on similarity, diversity, and informativeness, keeping the top 20."
+      }
+    },
+    {
+      "id": "zero-overhead",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "注入上下文與零干擾執行",
+        "en": "context-injection-and-zero-interference-execution"
+      },
+      "question": {
+        "zh-tw": "和 AutoGuide 一樣，ERL 在 Agent 執行的每一步都會重新檢索相關經驗。",
+        "en": "Like AutoGuide, ERL re-retrieves relevant experience at every step of the agent's execution."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。ERL 只在任務開始前檢索一次，把 Top-k 規則放進 System Prompt，之後的 ReAct 迴圈不再額外檢索，因此執行期幾乎沒有額外開銷。每一步都檢索是 AutoGuide 的做法，成本與延遲都高。",
+        "en": "False. ERL retrieves once before the task starts and places the top-k rules in the system prompt; the ReAct loop then runs with no further retrieval, so execution adds almost no overhead. Retrieving every step is AutoGuide's costly approach."
+      }
+    },
+    {
+      "id": "erl-limits",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "結論",
+        "en": "conclusion"
+      },
+      "question": {
+        "zh-tw": "文中指出 ERL 目前的檢索方式最主要的擴展性問題是什麼？",
+        "en": "What is the main scalability problem with ERL's current retrieval approach?"
+      },
+      "options": {
+        "zh-tw": [
+          "Embedding 模型太舊",
+          "規則格式太複雜",
+          "無法在 Gaia2 以外的環境運作",
+          "採用 Full-Context Prompting，要把整個經驗池交給 LLM 評分，經驗一多 Token 成本與延遲就失控"
+        ],
+        "en": [
+          "The embedding model is outdated",
+          "The rule format is too complex",
+          "It can't run outside Gaia2",
+          "It uses full-context prompting, handing the entire pool to the LLM for scoring, so cost and latency explode as experience grows"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "一百多條還能靠 Prompt Caching 撐住，上萬條就不行了。作者建議改成兩階段檢索：先用 Embedding 或 BM25 粗篩，再由 LLM 精細 Rerank。",
+        "en": "A hundred or so rules is manageable with prompt caching, but tens of thousands is not. The suggested fix is two-stage retrieval: a cheap embedding or BM25 pass, then LLM reranking."
+      }
+    }
+  ]
+}

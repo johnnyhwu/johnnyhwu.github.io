@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "agent-three-abilities",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "什麼是-llm-agent",
+        "en": "what-is-an-llm-agent"
+      },
+      "question": {
+        "zh-tw": "依照文中引用的 Survey，一個 Agent 至少要具備哪三種能力？",
+        "en": "According to the survey cited in the post, which three abilities must an agent have at minimum?"
+      },
+      "options": {
+        "zh-tw": [
+          "Perception、Think、Act",
+          "Memory、Planning、Reflection",
+          "Retrieval、Generation、Evaluation",
+          "Persona、Role、Debate"
+        ],
+        "en": [
+          "Perception, think, act",
+          "Memory, planning, reflection",
+          "Retrieval, generation, evaluation",
+          "Persona, role, debate"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Perception 是理解輸入，Think 是推理與規劃，Act 是採取行動。作者的例子中，模型能主動用 Web Browser 或 Code Interpreter 解題時，才算真正成為 Agent。",
+        "en": "Perception means understanding the input, think means reasoning and planning, and act means taking actions. In the author's example, the model only counts as an agent once it uses a web browser or code interpreter on its own."
+      }
+    },
+    {
+      "id": "multi-agent-fit",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "llm-agent-的-findings",
+        "en": "findings-on-llm-agents"
+      },
+      "question": {
+        "zh-tw": "Survey 的結論是：Multi-Agent 框架比較適合有標準答案的 Question-Answering，Single Agent 則適合需要討論的評估任務。",
+        "en": "The survey concludes that multi-agent frameworks suit QA with clear answers, while single agents suit evaluation tasks that need discussion."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤，剛好相反。Single Agent 適合答案明確的簡單任務；Multi-Agent 適合需要回饋與討論、沒有標準答案的任務，例如評估（LLM-as-a-Judge）或軟體開發。",
+        "en": "False, it's the other way around. Single agents fit simpler tasks with clear answers; multi-agent setups fit tasks that need feedback and discussion and lack a single right answer, such as evaluation (LLM-as-a-Judge) or software development."
+      }
+    },
+    {
+      "id": "why-llm-evaluator",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "chateval-想要解決的問題",
+        "en": "the-problem-chateval-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "ChatEval 想改善的是傳統評估方式的哪些問題？",
+        "en": "Which problems with traditional evaluation does ChatEval set out to fix?"
+      },
+      "options": {
+        "zh-tw": [
+          "模型的參數量太大無法部署",
+          "訓練資料不足",
+          "人工評估又慢又貴，而 ROUGE、BLEU 等 N-Gram 指標又常與人類偏好不一致",
+          "Benchmark 題目外洩"
+        ],
+        "en": [
+          "Models are too large to deploy",
+          "There isn't enough training data",
+          "Human evaluation is slow and expensive, while n-gram metrics like ROUGE and BLEU often disagree with human preferences",
+          "Benchmark questions have leaked"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "ChatEval 希望找到更有效率、更低成本、又更符合人類偏好的評估方式，做法是讓多個 LLM 組成評審團互相辯論以取得共識。",
+        "en": "ChatEval looks for a faster, cheaper evaluation that tracks human preferences better, by having several LLMs act as a jury that debates its way to a consensus."
+      }
+    },
+    {
+      "id": "one-by-one",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "chateval-介紹--communication-between-agent",
+        "en": "introduction-to-chateval--communication-between-agents"
+      },
+      "question": {
+        "zh-tw": "三種溝通方式中，哪一種是後發言的 Agent 能在同一輪裡看到前面 Agent 的發言？",
+        "en": "In which of the three communication modes can a later agent see earlier agents' remarks within the same round?"
+      },
+      "options": {
+        "zh-tw": [
+          "Simultaneous-Talk",
+          "One-by-One",
+          "Simultaneous-Talk-with-Summarizer"
+        ],
+        "en": [
+          "Simultaneous-Talk",
+          "One-by-One",
+          "Simultaneous-Talk-with-Summarizer"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "One-by-One 依序發言，Bob 能看到 Alice 的看法，Carol 能看到前兩人的看法。Simultaneous 系列則是同時發言，要等下一輪才看得到其他人的內容（或其摘要）。消融實驗中 One-by-One 表現最好。",
+        "en": "In One-by-One, agents speak in turn, so Bob sees Alice's view and Carol sees both. The simultaneous modes only reveal others' remarks (or a summary) in the next round. One-by-One performed best in the ablation."
+      }
+    },
+    {
+      "id": "agents-and-rounds",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "chateval-的實驗結果",
+        "en": "chatevals-experimental-results"
+      },
+      "question": {
+        "zh-tw": "作者的實驗發現，Agent 數量與討論輪數大約多少就能得到好的共識？",
+        "en": "How many agents and discussion rounds did the experiments find were enough to reach a good consensus?"
+      },
+      "options": {
+        "zh-tw": [
+          "2 個 Agent、5 輪",
+          "5 個 Agent、5 輪",
+          "10 個 Agent、1 輪",
+          "3 個 Agent、2 輪"
+        ],
+        "en": [
+          "2 agents, 5 rounds",
+          "5 agents, 5 rounds",
+          "10 agents, 1 round",
+          "3 agents, 2 rounds"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "出乎作者意料，並不需要很多 Agent 討論很多次，3 個 Agent 討論 2 輪就足夠。另外，替每個 Agent 設定不同 Persona（Diverse Role）也是作者特別強調的關鍵。",
+        "en": "Surprisingly, you don't need many agents or many rounds: 3 agents over 2 rounds is enough. The authors also stress giving each agent a distinct persona (diverse roles)."
+      }
+    }
+  ]
+}

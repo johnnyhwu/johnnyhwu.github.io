@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "two-stages",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "本篇論文想要解決的問題",
+        "en": "the-problem-this-paper-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "把 LLM 訓練成 MLLM 的第一階段（Pre-Training）通常在做什麼？",
+        "en": "What does the first stage (pre-training) of turning an LLM into an MLLM usually do?"
+      },
+      "options": {
+        "zh-tw": [
+          "用大量 Image Captioning 資料訓練 Connector，把影像 Embedding 對齊到 LLM 的詞向量空間",
+          "用 Instruction-Following 資料微調整個 LLM",
+          "從頭訓練 Visual Encoder",
+          "只訓練 LLM 的 Output Head"
+        ],
+        "en": [
+          "Train the connector on lots of image-caption data to align image embeddings with the LLM's word-embedding space",
+          "Fine-tune the whole LLM on instruction-following data",
+          "Train the visual encoder from scratch",
+          "Train only the LLM's output head"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "第一階段讓 LLM 初步看懂圖像，但還只能描述圖片；第二階段才用 Instruction-Following 資料微調，讓模型能依 Prompt 回答。",
+        "en": "Stage one gives the LLM a basic grasp of images, but it can only describe them. Stage two fine-tunes on instruction-following data so it can respond to prompts."
+      }
+    },
+    {
+      "id": "forgetting-tradeoff",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "本篇論文想要解決的問題",
+        "en": "the-problem-this-paper-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "在第二階段一起微調 LLM（如 LLaVA 的做法）通常表現較好，但容易發生 Catastrophic Forgetting，讓原本的對話能力下降。",
+        "en": "Fine-tuning the LLM in stage two (as LLaVA does) usually performs better but risks catastrophic forgetting of the model's original conversational ability."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。因此訓練資料中常需加入 Language-Only 資料。若只微調 Connector（如 MiniGPT4），對話能力保得住，回答卻沒那麼精確。",
+        "en": "True. That's why language-only data is often mixed in. Tuning only the connector (as MiniGPT4 does) preserves conversation but gives less precise answers."
+      }
+    },
+    {
+      "id": "domain-adaptation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "tuning-layernorm-in-attention",
+        "en": "tuning-layernorm-in-attention"
+      },
+      "question": {
+        "zh-tw": "作者為什麼認為只調整 LayerNorm 就可能有效？",
+        "en": "Why did the authors think tuning only LayerNorm might work?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 LayerNorm 參數最多",
+          "因為 LayerNorm 負責處理影像",
+          "他們把 LLM 變成 MLLM 視為從文字領域到多模態領域的 Domain Adaptation，而過去研究顯示調整 Normalization Layer 能有效適應 Domain Shift",
+          "因為其他層無法微調"
+        ],
+        "en": [
+          "Because LayerNorm has the most parameters",
+          "Because LayerNorm processes images",
+          "They framed LLM-to-MLLM as domain adaptation from text to multimodal, and prior work shows tuning normalization layers handles domain shift well",
+          "Because other layers can't be fine-tuned"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "實作上非常簡單：第二階段只把 LLM 中 LayerNorm 參數的 requires_grad 設為 True。",
+        "en": "The implementation is trivial: in stage two, set requires_grad to True only for the LLM's LayerNorm parameters."
+      }
+    },
+    {
+      "id": "layernorm-simp",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實驗結果",
+        "en": "experimental-results"
+      },
+      "question": {
+        "zh-tw": "實驗中的「LayerNorm-simp.」設定和「LayerNorm」設定差在哪？",
+        "en": "How does the 'LayerNorm-simp.' setting differ from the 'LayerNorm' setting in the experiments?"
+      },
+      "options": {
+        "zh-tw": [
+          "LayerNorm-simp. 額外微調了 LoRA",
+          "LayerNorm-simp. 使用較小的模型",
+          "LayerNorm-simp. 只微調 LayerNorm，不再一起微調 Connector、Word Embedding 與 Output Head",
+          "兩者完全相同"
+        ],
+        "en": [
+          "LayerNorm-simp. also tunes LoRA",
+          "LayerNorm-simp. uses a smaller model",
+          "LayerNorm-simp. tunes only LayerNorm, without also tuning the connector, word embeddings, and output head",
+          "They're identical"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "即使只調 LayerNorm，在部分 Benchmark 上仍與 Full Fine-Tuning 一樣好甚至更好，GPU 記憶體用量也小很多。",
+        "en": "Even tuning LayerNorm alone matched or beat full fine-tuning on some benchmarks, with far lower GPU memory use."
+      }
+    },
+    {
+      "id": "layer-similarity",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實驗結果",
+        "en": "experimental-results"
+      },
+      "question": {
+        "zh-tw": "作者如何解釋只微調 LayerNorm 為什麼有效？",
+        "en": "How did the authors explain why tuning only LayerNorm works?"
+      },
+      "options": {
+        "zh-tw": [
+          "只調 LayerNorm 的模型，各層表徵之間的相似度較低，代表表達能力更強",
+          "因為它訓練得比較久",
+          "因為它使用了更多資料",
+          "因為它的學習率比較大"
+        ],
+        "en": [
+          "With only LayerNorm tuned, representations across layers are less similar, indicating more expressive power",
+          "Because it trained longer",
+          "Because it used more data",
+          "Because its learning rate was higher"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "層與層的表徵越不相似，模型越能捕捉資料中的多樣 Pattern。作者也從訓練時的 Gradient Variance 角度提供了另一種解釋。",
+        "en": "Less similar layer representations mean the model can capture more varied patterns. The authors also offer an explanation based on gradient variance during training."
+      }
+    }
+  ]
+}

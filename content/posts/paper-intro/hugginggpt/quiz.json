@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "llm-as-controller",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "hugginggpt-的方法概念",
+        "en": "hugginggpts-method-concept"
+      },
+      "question": {
+        "zh-tw": "HuggingGPT 中 LLM 扮演什麼角色？",
+        "en": "What role does the LLM play in HuggingGPT?"
+      },
+      "options": {
+        "zh-tw": [
+          "負責直接處理影像與語音的多模態模型",
+          "只負責最後的文字摘要",
+          "作為 Controller，負責任務規劃、挑選模型、執行與彙整回應，實際工作交給 Hugging Face 上的專家模型",
+          "負責訓練其他模型"
+        ],
+        "en": [
+          "A multimodal model that processes images and audio itself",
+          "Only the final text summarizer",
+          "A controller that plans tasks, selects models, runs them, and composes the response, delegating the actual work to expert models on Hugging Face",
+          "The trainer for other models"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "LLM 只能處理文字，能力也不如領域專家模型。HuggingGPT 讓 LLM 當協調者，走 Task Planning、Model Selection、Task Execution、Response Generation 四步。",
+        "en": "An LLM handles only text and is weaker than specialist models. HuggingGPT makes it the coordinator across four steps: task planning, model selection, task execution, and response generation."
+      }
+    },
+    {
+      "id": "planning-prompt",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "hugginggpt-1-step-task-planning",
+        "en": "hugginggpt-1-step-task-planning"
+      },
+      "question": {
+        "zh-tw": "Task Planning 的 Prompt 中，作者特別使用了哪兩種技巧？",
+        "en": "Which two techniques did the authors use in the task-planning prompt?"
+      },
+      "options": {
+        "zh-tw": [
+          "Chain-of-Thought 與 Self-Consistency",
+          "RAG 與 Reranking",
+          "Specification-based Instruction 與 Demonstration-based Parsing",
+          "Fine-tuning 與 RLHF"
+        ],
+        "en": [
+          "Chain-of-thought and self-consistency",
+          "RAG and reranking",
+          "Specification-based instruction and demonstration-based parsing",
+          "Fine-tuning and RLHF"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "前者規定每個 Task 是包含 task、id、dep、args 四個欄位的 JSON；後者用 In-Context 範例示範如何拆解。Prompt 裡還放了 Chat Logs，讓模型參考過去對話，降低單一 Query 的歧義。",
+        "en": "The first specifies that each task is a JSON object with task, id, dep, and args fields; the second shows worked examples in context. The prompt also includes chat logs so the model can resolve ambiguity in a single query."
+      }
+    },
+    {
+      "id": "resource-dependency",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "hugginggpt-3-step-task-execution",
+        "en": "hugginggpt-3-step-task-execution"
+      },
+      "question": {
+        "zh-tw": "HuggingGPT 怎麼處理 Task 之間的 Resource Dependency？",
+        "en": "How does HuggingGPT handle resource dependencies between tasks?"
+      },
+      "options": {
+        "zh-tw": [
+          "在 Task Planning 時，讓 args 用 -task_id（例如 -0）標明這個參數來自哪個 Task 的輸出",
+          "所有 Task 一律依序執行",
+          "讓使用者手動指定順序",
+          "在 Response Generation 階段才處理"
+        ],
+        "en": [
+          "During planning, args use -task_id (such as -0) to mark which task's output feeds this argument",
+          "Every task simply runs in sequence",
+          "The user sets the order manually",
+          "It's handled only at response generation"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "依賴關係在規劃時就寫進 Task List，執行時就知道某個 Task 要等哪個 Task 的輸出才能開始。",
+        "en": "Dependencies are written into the task list during planning, so at execution time each task knows whose output it must wait for."
+      }
+    },
+    {
+      "id": "logit-bias",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "實驗結果",
+        "en": "experimental-results"
+      },
+      "question": {
+        "zh-tw": "作者把「{」和「}」兩個 Token 的 logit_bias 設為 0.2，是為了讓 LLM 更穩定地輸出 JSON 格式。",
+        "en": "The authors set the logit_bias of the '{' and '}' tokens to 0.2 so the LLM would output JSON format more reliably."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。logit_bias 在 Softmax 之前加到特定 Token 的 Logit 上，正值會提高被取樣的機率，負值則降低。",
+        "en": "True. Logit bias is added to a token's logit before the softmax; a positive value raises its sampling probability and a negative value lowers it."
+      }
+    },
+    {
+      "id": "planning-reliance",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實驗結果",
+        "en": "experimental-results"
+      },
+      "question": {
+        "zh-tw": "從 Table 3 到 5 的 Task Planning 實驗，作者得出什麼觀察？",
+        "en": "What does the author conclude from the task-planning experiments in Tables 3-5?"
+      },
+      "options": {
+        "zh-tw": [
+          "開源模型在所有規劃任務上都勝過 GPT-3.5",
+          "HuggingGPT 提出了專門提升規劃能力的新演算法",
+          "Graph Task 比 Single Task 簡單",
+          "規劃表現幾乎完全仰賴 LLM 本身的能力，當時 GPT-3.5 完勝其他開源模型"
+        ],
+        "en": [
+          "Open-source models beat GPT-3.5 on every planning task",
+          "HuggingGPT introduced a new algorithm specifically for better planning",
+          "Graph tasks are easier than single tasks",
+          "Planning depends almost entirely on the LLM's own ability, and GPT-3.5 easily beat the open-source models of the time"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "除了兩種 Prompt 技巧之外，HuggingGPT 沒有提出提升規劃能力的特別方法，所以表現取決於底層 LLM。它的主要貢獻是提出一套完整的 Single Agent 框架。",
+        "en": "Apart from its two prompting techniques, HuggingGPT adds nothing special for planning, so results depend on the underlying LLM. Its main contribution is laying out a complete single-agent framework."
+      }
+    }
+  ]
+}

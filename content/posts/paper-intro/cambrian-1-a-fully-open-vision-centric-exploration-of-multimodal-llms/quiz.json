@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "benchmark-visual-disabled",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "分析-1哪些-benchmark-是真的在衡量-vlm-的視覺能力",
+        "en": "analysis-1-which-benchmarks-truly-measure-vlms-visual-capabilities"
+      },
+      "question": {
+        "zh-tw": "在 SQA-I、MMMU 與 MathVista 上，VLM 有沒有看到圖片，分數幾乎一樣。這代表什麼？",
+        "en": "On SQA-I, MMMU, and MathVista, a VLM scores about the same whether or not it sees the image. What does this tell us?"
+      },
+      "options": {
+        "zh-tw": [
+          "這些 Benchmark 的圖片品質太差",
+          "VLM 的 Visual Encoder 壞掉了",
+          "這些 Benchmark 的題目太簡單",
+          "這些 Benchmark 衡量的主要是語言能力，而不是視覺能力"
+        ],
+        "en": [
+          "The images in these benchmarks are low quality",
+          "The VLM's visual encoder is broken",
+          "The questions in these benchmarks are too easy",
+          "These benchmarks mostly measure language ability, not vision"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "作者比較 Visual Enabled、Visual Disabled 與 Random Guess 三種情況。若有無圖片分數差不多，代表分數高可能只是 LLM 比較強，而不是看圖能力好。",
+        "en": "The authors compare visual-enabled, visual-disabled, and random-guess scores. If the image makes no difference, a high score may just reflect a stronger LLM, not better vision."
+      }
+    },
+    {
+      "id": "clip-ocr",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "分析-2不同類型的-visual-encoder-如何影響-vlm-的視覺能力",
+        "en": "analysis-2-how-different-types-of-visual-encoders-affect-vlms-visual-capabilities"
+      },
+      "question": {
+        "zh-tw": "為什麼 CLIP 這類 Language-Supervised 模型在 OCR 相關任務上勝過 DINO 這類 Self-Supervised 模型？",
+        "en": "Why do language-supervised models like CLIP beat self-supervised models like DINO on OCR-related tasks?"
+      },
+      "options": {
+        "zh-tw": [
+          "CLIP 使用了 ConvNet 架構",
+          "CLIP 訓練時就學到大量圖片與文字的對應關係，比較擅長理解圖中文字",
+          "CLIP 支援更高的輸入解析度",
+          "DINO 只能處理灰階圖片"
+        ],
+        "en": [
+          "CLIP uses a ConvNet architecture",
+          "CLIP learns image-text relationships during training, so it reads text in images better",
+          "CLIP supports a higher input resolution",
+          "DINO only handles grayscale images"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Language-Supervised 模型訓練時同時看圖與文字，Self-Supervised 模型只看過圖片。作者也提醒，CLIP 的訓練資料通常多很多，這可能也是它表現較好的原因之一。",
+        "en": "Language-supervised models see images and text together during training, while self-supervised models only see images. The authors also note that CLIP models usually train on far more data, which may partly explain the gap."
+      }
+    },
+    {
+      "id": "two-stage-training",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "分析-3vlm-的訓練方式--one-stage-vs-two-stage",
+        "en": "analysis-3-vlm-training-methods--one-stage-vs-two-stage"
+      },
+      "question": {
+        "zh-tw": "Figure 5 顯示，跳過 Pre-Training 直接 Fine-Tune（0M）的表現和兩階段訓練差不多，所以先 Pre-Train Connector 沒有必要。",
+        "en": "Figure 5 shows that skipping pre-training and fine-tuning directly (0M) performs about as well as two-stage training, so pre-training the connector is unnecessary."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。0M 在各類 Visual Encoder 與 Benchmark 上都相對較差。先 Pre-Train Connector 有幫助，Adapter Data 越多越好，Pre-Training 時把 Visual Encoder 一起解凍訓練還能再進一步提升。",
+        "en": "False. The 0M setting is weaker across encoders and benchmarks. Pre-training the connector helps, more adapter data helps further, and unfreezing the visual encoder during pre-training adds another boost."
+      }
+    },
+    {
+      "id": "sva-design",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "分析-5vlm-中新的-connector-design--spatial-vision-aggregator-sva",
+        "en": "analysis-5-new-connector-design-in-vlm--spatial-vision-aggregator-sva"
+      },
+      "question": {
+        "zh-tw": "Spatial Vision Aggregator（SVA）和分析 4 中「內插成 576 個 Token 再 Concatenate」的做法相比，有哪些設計上的差異？",
+        "en": "Compared with Analysis 4's approach of interpolating every encoder to 576 tokens and concatenating, what does the Spatial Vision Aggregator (SVA) do differently?"
+      },
+      "options": {
+        "zh-tw": [
+          "用固定大小、可學習的 Query 對各 Encoder 做 Cross-Attention，每個 Query 只看空間上對應的區域，並在 LLM 多層中重複整合",
+          "只保留解析度最高的 Visual Encoder",
+          "把所有 Visual Token 直接接在文字 Token 後面",
+          "改用平均池化把所有特徵壓成一個向量"
+        ],
+        "en": [
+          "Use fixed-size learnable queries that cross-attend to each encoder, each query looking only at its spatially matching region, repeated across multiple LLM layers",
+          "Keep only the highest-resolution visual encoder",
+          "Append all visual tokens directly after the text tokens",
+          "Average-pool every feature into a single vector"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "內插會流失資訊，直接 Concatenate 又把每個 Encoder 視為同等重要。SVA 讓可學習的 Query 自行分配重要性、保留空間關係，固定大小也避免維度隨 Encoder 數量膨脹，並放進 LLM 各層以免一次 Cross-Attention 消化不完。",
+        "en": "Interpolation loses information, and plain concatenation weighs every encoder equally. SVA's learnable queries assign importance themselves and preserve spatial layout, the fixed size keeps dimensions from growing with more encoders, and repeating it inside the LLM avoids cramming everything into one cross-attention pass."
+      }
+    },
+    {
+      "id": "answer-machine",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "分析-6透過-system-prompt-控制-vlm-的輸出內容",
+        "en": "analysis-6-controlling-vlm-output-content-via-system-prompts"
+      },
+      "question": {
+        "zh-tw": "VLM 訓練完容易變成只給簡短答案的「Answer Machine」。作者怎麼解決？",
+        "en": "After training, the VLM tends to become an answer machine that only gives short replies. How do the authors fix this?"
+      },
+      "options": {
+        "zh-tw": [
+          "把簡短答案的樣本全部刪除",
+          "推論時強制設定最少輸出長度",
+          "依照答案長度替各資料集加上對應的 System Prompt，例如「Answer the question using a single word or phrase.」，讓模型學會依指示調整輸出",
+          "改用 RLHF 重新訓練"
+        ],
+        "en": [
+          "Delete every short-answer sample",
+          "Force a minimum output length at inference",
+          "Add a matching system prompt to each dataset based on answer length, such as 'Answer the question using a single word or phrase.', so the model learns to follow it",
+          "Retrain with RLHF"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "問題出在 Cambrian-7M 中大量的 VQA 樣本答案都很短。替它們加上明確的 System Prompt 後，模型學到「簡短」是被指示的行為，推論時就能依不同 System Prompt 調整回答方式。",
+        "en": "The cause is the many short VQA answers in Cambrian-7M. Tagging them with explicit system prompts teaches the model that brevity is an instructed behavior, so at inference it adapts to whatever system prompt it gets."
+      }
+    }
+  ]
+}

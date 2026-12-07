@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "reset-to-h0",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "一問題背景開放世界的兩道牆",
+        "en": "1-background-two-walls-of-the-open-world"
+      },
+      "question": {
+        "zh-tw": "HARNESS² 面對每個新任務時，執行外殼從哪裡出發？跨任務累積的又是什麼？",
+        "en": "Where does HARNESS² start the execution harness for each new task, and what carries over across tasks?"
+      },
+      "options": {
+        "zh-tw": [
+          "直接繼承上一題改好的執行外殼",
+          "每題都從離線搜尋出的單一靜態外殼出發",
+          "每題重置回乾淨的初始外殼 \\(H_0\\)，跨任務只累積經過實證檢驗的改殼經驗庫",
+          "每題重頭來過，什麼都不保留"
+        ],
+        "en": [
+          "It inherits the harness edited on the previous task",
+          "It starts from one static harness found by offline search",
+          "It resets to a clean initial harness \\(H_0\\) each time; only an evidence-backed experience library carries over",
+          "It starts from scratch and keeps nothing"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "直接繼承執行外殼（如 TTHE）會讓特化補丁在分布偏移時變成雜訊，每題重頭來過（如 Harness Scaling）則會重複踩坑。HARNESS² 把「解任務的外殼」和「學改殼的外殼」分開。",
+        "en": "Inheriting the execution harness (like TTHE) turns task-specific patches into noise when the distribution shifts, while starting fresh every time (like Harness Scaling) repeats old mistakes. HARNESS² separates the harness that solves tasks from the one that learns to edit."
+      }
+    },
+    {
+      "id": "propose-probe-compose",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "31-任務層遞迴對比式改進步驟propose--probe--compose",
+        "en": "31-task-level-recursion-propose--probe--compose"
+      },
+      "question": {
+        "zh-tw": "在 Propose 階段，HARNESS² 為什麼要拆成 INV 通則派與 DOM 領域派兩條提案？",
+        "en": "Why does HARNESS² split the propose step into an INV (general) track and a DOM (domain) track?"
+      },
+      "options": {
+        "zh-tw": [
+          "避免把通用流程疏失和專業領域缺漏混在一起亂改，並讓兩種修改可以各自實跑對比",
+          "為了平行化以節省時間",
+          "因為兩種提案需要不同的模型",
+          "為了產生更長的 System Prompt"
+        ],
+        "en": [
+          "To avoid mixing general process slips with domain knowledge gaps, and to let each kind of edit be tested separately",
+          "To parallelize and save time",
+          "Because each track needs a different model",
+          "To produce a longer system prompt"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "兩派提案放回同一凍結模型實跑（Probe），再由 Compose 依證據合成；證據不足時鼓勵直接選 KEEP_BASE。消融中把分軌換成通用編輯器，JobBench 掉了 3.7 分。",
+        "en": "Both proposals are run on the same frozen model (probe), then composed based on the evidence, with KEEP_BASE encouraged when evidence is thin. Replacing the split with a generic editor cost 3.7 points on JobBench in the ablation."
+      }
+    },
+    {
+      "id": "selector-blind-spot",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "33-最後一關盲選裁判final-selector與渲染盲區",
+        "en": "33-final-blind-selector--rendering-blind-spots"
+      },
+      "question": {
+        "zh-tw": "盲選裁判可以看到每個候選的外殼、軌跡與分數，因此一定會選出分數最高的候選。",
+        "en": "The blind selector sees each candidate's harness, trajectory, and score, so it always picks the highest-scoring candidate."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。裁判只看得到任務、原始素材與渲染成 Markdown（可能被截斷）的匿名候選成品。論文坦承在某題裡裁判放掉 95 分的版本，選了外觀最簡潔的 55 分版本。",
+        "en": "False. The selector sees only the task, the source material, and anonymized candidate outputs rendered as (possibly truncated) Markdown. The paper admits that on one task it passed over a 95-point candidate for a cleaner-looking 55-point one."
+      }
+    },
+    {
+      "id": "confounded",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "34-改殼層遞迴經驗反思器與-append-only-經驗庫",
+        "en": "34-harnessing-level-recursion-reflection--safe-reuse"
+      },
+      "question": {
+        "zh-tw": "經驗反思器在什麼情況下會把某個元件標記為 confounded？",
+        "en": "When does the experience reflector mark a component as confounded?"
+      },
+      "options": {
+        "zh-tw": [
+          "該元件讓分數下降",
+          "該元件沒有被盲選裁判選中",
+          "該元件來自其他領域的經驗庫",
+          "同時改了多個元件，無法分離出這個元件的功勞"
+        ],
+        "en": [
+          "When the component lowered the score",
+          "When the selector didn't pick it",
+          "When it came from another domain's library",
+          "When several components changed at once and its contribution can't be isolated"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "老實承認無法歸因，比瞎猜因果更好；錯誤的因果會毒害之後所有任務。只有具備紮實行為對比證據時，才會提煉一條可遷移教訓，否則輸出 NO_ENTRY。",
+        "en": "Admitting you can't attribute is better than guessing, since false causality poisons every later task. A transferable lesson is written only with solid behavioral evidence; otherwise the output is NO_ENTRY."
+      }
+    },
+    {
+      "id": "skills-scripts-matter",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "42-最具工程價值的消融實驗",
+        "en": "42-ablations-skills--scripts-dominate-prompts"
+      },
+      "question": {
+        "zh-tw": "元件消融實驗中，拔除哪一類元件造成的傷害最重？",
+        "en": "In the component ablation, removing which kind of component hurt the most?"
+      },
+      "options": {
+        "zh-tw": [
+          "所有 Prompt 類元件",
+          "按需載入的 Skills（C6）",
+          "Guardrails",
+          "子代理編排"
+        ],
+        "en": [
+          "All prompt-type components",
+          "On-demand skills (C6)",
+          "Guardrails",
+          "Sub-agent orchestration"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "拔除 Skills 平均掉 5.3 分，拔除 Scripts 掉 3.7 分，拔除全部 Prompt 類元件只掉 1.5 分。這打破了「調 Agent 就是不斷加長 System Prompt」的迷思。",
+        "en": "Removing skills cost 5.3 points on average and scripts 3.7, while removing all prompt-type components cost only 1.5. That breaks the myth that tuning an agent means making the system prompt ever longer."
+      }
+    }
+  ]
+}

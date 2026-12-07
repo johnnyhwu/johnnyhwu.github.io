@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "cascade-rule",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "論文怎麼問問題",
+        "en": "how-the-paper-frames-the-question"
+      },
+      "question": {
+        "zh-tw": "論文的串接流程中，什麼時候會把題目轉給 GPT-6 重判？",
+        "en": "In the paper's cascade, when is an item escalated to GPT-6?"
+      },
+      "options": {
+        "zh-tw": [
+          "JEV 的信心 \\(q\\) 高於門檻 \\(\\tau\\) 時",
+          "每一題都由兩者判完再投票",
+          "隨機抽樣 20% 的題目",
+          "JEV 的信心 \\(q\\) 低於門檻 \\(\\tau\\) 時"
+        ],
+        "en": [
+          "When JEV's confidence \\(q\\) is above the threshold \\(\\tau\\)",
+          "Both judge every item and then vote",
+          "A random 20% of items",
+          "When JEV's confidence \\(q\\) falls below the threshold \\(\\tau\\)"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "JEV 先判每一題，把最大的標籤機率當成信心 \\(q\\)。\\(q\\) 達到門檻就直接採用 JEV 的判決，否則交給 GPT-6 獨立重判，並以它的判決取代。",
+        "en": "JEV judges every item and uses its largest label probability as confidence \\(q\\). If \\(q\\) meets the threshold, JEV's verdict stands; otherwise GPT-6 rejudges independently and its verdict replaces JEV's."
+      }
+    },
+    {
+      "id": "cost-gap",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "三個痛點",
+        "en": "three-pain-points"
+      },
+      "question": {
+        "zh-tw": "論文量到 GPT-6 每千次判斷的費用約是 JEV 的 277 倍，中位延遲約是 13 倍。",
+        "en": "The paper measured GPT-6 costing about 277 times as much per thousand judgments as JEV, with roughly 13 times the median latency."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。GPT-6 每千次約 12.182 美元、1.89 秒；JEV 約 0.044 美元、0.15 秒。每換一個檢查點或評一批新回答，這筆帳都要重付。",
+        "en": "True. GPT-6 costs about $12.182 per thousand and takes 1.89 seconds; JEV costs about $0.044 and takes 0.15 seconds. That bill recurs with every new checkpoint or batch of responses."
+      }
+    },
+    {
+      "id": "auroc-meaning",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "auroc用排隊看懂它",
+        "en": "auroc-understanding-it-by-lining-up"
+      },
+      "question": {
+        "zh-tw": "在這篇論文的脈絡中，AUROC 衡量的是什麼？",
+        "en": "In this paper's context, what does AUROC measure?"
+      },
+      "options": {
+        "zh-tw": [
+          "判官整體的準確度",
+          "信心能不能把錯題排在對題前面",
+          "機率數字跟實際答對率差多少",
+          "每題的平均費用"
+        ],
+        "en": [
+          "The judge's overall accuracy",
+          "Whether confidence ranks the wrong items ahead of the right ones",
+          "How far the probabilities are from the actual hit rate",
+          "The average cost per item"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "AUROC 是排序指標，0.5 等於亂猜。第三個選項是校準，兩者互相獨立：\\(q\\) 適合排序誰比較可能錯，不適合直接讀成答對機率。",
+        "en": "AUROC is a ranking measure, and 0.5 equals guessing. The third option is calibration, which is independent: \\(q\\) is good for ranking who's likely wrong, not for reading as a probability of being right."
+      }
+    },
+    {
+      "id": "temperature-scaling",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "為什麼不改準確度與-auroc",
+        "en": "why-accuracy-and-auroc-dont-change"
+      },
+      "question": {
+        "zh-tw": "二選一的判官做溫度縮放（Temperature Scaling）後，下列哪一項會改變？",
+        "en": "After temperature scaling a two-label judge, which of these changes?"
+      },
+      "options": {
+        "zh-tw": [
+          "校準程度（例如 ECE）",
+          "準確度",
+          "AUROC",
+          "各題的排序"
+        ],
+        "en": [
+          "Calibration (such as ECE)",
+          "Accuracy",
+          "AUROC",
+          "The ranking of items"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "溫度縮放只把 logit 差等比例拉伸或壓縮，不會讓任何一題跨過 0.5，也不會改變題目之間的先後順序，所以準確度與 AUROC 不變，只有機率數字變得更準。",
+        "en": "Temperature scaling stretches or shrinks the logit gap proportionally, so no item crosses 0.5 and the order of items is unchanged. Accuracy and AUROC stay the same; only the probabilities become better calibrated."
+      }
+    },
+    {
+      "id": "reference-free",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "沒有參考答案的文章是什麼意思為什麼信心會失效",
+        "en": "what-reference-free-means-and-why-confidence-fails"
+      },
+      "question": {
+        "zh-tw": "在 RewardBench 上，串接以 27% 的費用略勝 GPT-6；但在什麼樣的任務上，JEV 的信心幾乎失效（AUROC 約 0.498）？",
+        "en": "On RewardBench the cascade slightly beat GPT-6 at 27% of the cost. On what kind of task did JEV's confidence nearly fail (AUROC about 0.498)?"
+      },
+      "options": {
+        "zh-tw": [
+          "答案可以直接從文字讀出的任務",
+          "題目很短的任務",
+          "判官手上沒有證據或參考答案可以核對的任務",
+          "有多個標籤的任務"
+        ],
+        "en": [
+          "Tasks where the answer can be read off the text",
+          "Tasks with short questions",
+          "Tasks where the judge has no evidence or reference answer to check against",
+          "Tasks with many labels"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "信心很高不代表可靠，尤其在判官沒有東西可核對時。判斷判官能不能用，先問答案能不能被讀出來或核對。",
+        "en": "High confidence doesn't mean reliability, especially when the judge has nothing to check against. To decide whether a judge is usable, first ask whether the answer can be read off or verified."
+      }
+    }
+  ]
+}

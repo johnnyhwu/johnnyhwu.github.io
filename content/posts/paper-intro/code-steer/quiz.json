@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "gpt4o-medium-difficulty",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "openai-gpt-4o-code-execution-vs-textual-output",
+        "en": "openai-gpt-4o-code-execution-vs-textual-output"
+      },
+      "question": {
+        "zh-tw": "在數字乘法與 Game 24 任務中，GPT-4o 在哪一種難度的題目上最容易出錯？",
+        "en": "On number multiplication and Game 24, at which difficulty level is GPT-4o most likely to fail?"
+      },
+      "options": {
+        "zh-tw": [
+          "最簡單的題目，因為它會過度使用程式碼",
+          "最困難的題目，因為它不會使用 Code Interpreter",
+          "所有難度的表現都一樣",
+          "中等難度的題目，因為它仍自信地用文字推理"
+        ],
+        "en": [
+          "The easiest problems, because it overuses code",
+          "The hardest problems, because it never uses the code interpreter",
+          "It performs the same at every difficulty",
+          "Medium-difficulty problems, because it still confidently reasons in text"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "GPT-4o 簡單題用文字推理答對、困難題知道要寫程式，但中等難度（例如 4 位數乘法）仍很有自信地用文字推理而答錯。GPT-3.5-turbo 則一律寫程式，在這類任務上反而表現更好。",
+        "en": "GPT-4o gets easy problems right in text and knows to use code on hard ones, but on medium problems such as 4-digit multiplication it confidently sticks to text and gets them wrong. GPT-3.5-turbo always writes code, so it actually does better on these tasks."
+      }
+    },
+    {
+      "id": "forcing-code",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "openai-gpt-4o-code-execution-vs-textual-output",
+        "en": "openai-gpt-4o-code-execution-vs-textual-output"
+      },
+      "question": {
+        "zh-tw": "只要在 Prompt 中要求模型一定要用 Code 推理，就能確保它在這類運算任務上答對。",
+        "en": "As long as the prompt requires the model to reason with code, it is guaranteed to get these computation tasks right."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。模型可能自認文字推理就能解決，結果寫出「像文字一樣」、沒有真正運算的程式碼，最後答案仍然錯誤。",
+        "en": "False. The model may believe text reasoning is enough and write code that reads like text and doesn't really compute anything, so the answer is still wrong."
+      }
+    },
+    {
+      "id": "code-not-always-better",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實驗結果",
+        "en": "experimental-results"
+      },
+      "question": {
+        "zh-tw": "在 14 種任務的大規模實驗中，有些任務用 Code Execution 推理反而不如文字推理。下列哪一項是文中提到的原因？",
+        "en": "In the 14-task experiment, code-based reasoning sometimes lost to text reasoning. Which of these is a reason the post gives?"
+      },
+      "options": {
+        "zh-tw": [
+          "程式碼執行時間太長而超時",
+          "Code 限制了 LLM 能輸出的 Token，進而限制了它的思考",
+          "任務的測試樣本太少，結果不穩定",
+          "Code Interpreter 只支援 Python 2"
+        ],
+        "en": [
+          "Code execution took too long and timed out",
+          "Code limits the tokens the LLM can output, which limits its thinking",
+          "Too few test samples made results unstable",
+          "The code interpreter only supports Python 2"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "文中的兩個原因是：任務要考慮的面向太多、程式碼沒有涵蓋完整；以及程式碼限制了輸出的 Token、限制了思考。每個任務都有超過 300 個樣本，隨機變異可以忽略。",
+        "en": "The two reasons are: some tasks have too many aspects for the code to cover, and code restricts the output tokens and therefore the thinking. Each task has over 300 samples, so random variance is negligible."
+      }
+    },
+    {
+      "id": "code-text-sum",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實驗結果-1",
+        "en": "experimental-results-1"
+      },
+      "question": {
+        "zh-tw": "作者提出的三種方法中，哪一種整體表現最好？",
+        "en": "Of the three methods the authors propose, which performed best overall?"
+      },
+      "options": {
+        "zh-tw": [
+          "Code + Text + Sum.：同時用程式與文字各推理一次，再讓 LLM 綜合兩個答案",
+          "Code Interpreter+",
+          "Self-estimate Score：先讓 LLM 給兩種推理方式打分，再用分數高的方式"
+        ],
+        "en": [
+          "Code + Text + Sum.: reason once with code and once with text, then have an LLM combine the two answers",
+          "Code Interpreter+",
+          "Self-estimate Score: have the LLM score both reasoning modes, then use the higher-scoring one"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "與其讓 LLM 只挑一種推理方式，不如同時考慮兩種推理的結果再總結，這是 Table 1 與 Table 2 中表現最好的方法。",
+        "en": "Rather than having the LLM pick one reasoning mode, considering both results and then summarizing worked best in Tables 1 and 2."
+      }
+    }
+  ]
+}

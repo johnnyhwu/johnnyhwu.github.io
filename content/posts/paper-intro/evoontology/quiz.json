@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "evidence-vs-constraint",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "evidence-和-constraint-差在哪用卡牌合法性案例走一次",
+        "en": "evidence-versus-constraint-walked-through-a-card-legality-case"
+      },
+      "question": {
+        "zh-tw": "在卡牌合法性的例子中，「legalities.status 實際觀測到的值分佈（Banned、Legal、Restricted 等）」屬於 Content Layer 的哪一種節點？",
+        "en": "In the card-legality example, which Content Layer node type is 'the observed value distribution of legalities.status (Banned, Legal, Restricted, and so on)'?"
+      },
+      "options": {
+        "zh-tw": [
+          "Term",
+          "Evidence",
+          "Mapping",
+          "Constraint"
+        ],
+        "en": [
+          "Term",
+          "Evidence",
+          "Mapping",
+          "Constraint"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Evidence 是實際探測資料拿到的原始觀測，證明聲明真的有資料撐腰。Constraint 回答「應該怎麼用」，例如 status 為 Banned 且 format 等於目標賽制才算被禁用；Mapping 則是把概念接到 legalities.status 這個欄位。",
+        "en": "Evidence is the raw observation from actually probing the data, proving a claim is backed by real data. A Constraint says how a concept should be used, such as banned only when status is Banned and format matches the target; a Mapping links the concept to the legalities.status column."
+      }
+    },
+    {
+      "id": "manifest-only",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "tool-layeragent-唯一碰得到的窗口manifest-加-browse-與-resolve",
+        "en": "the-tool-layer-the-agents-only-window-a-manifest-plus-browse-and-resolve"
+      },
+      "question": {
+        "zh-tw": "EvoOntology 的 Tool Layer 中，唯一會直接放進 prompt 的是什麼？",
+        "en": "In EvoOntology's Tool Layer, what is the only thing placed directly into the prompt?"
+      },
+      "options": {
+        "zh-tw": [
+          "一份精簡的 manifest，說明有哪些資料源與工具怎麼用",
+          "整個 Content Layer 的知識圖",
+          "Schema Layer 的完整規則",
+          "所有 Evidence 的原始資料"
+        ],
+        "en": [
+          "A compact manifest listing the data sources and how to use the tools",
+          "The entire Content Layer graph",
+          "The full Schema Layer rules",
+          "All the raw evidence data"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "這正是相對於 semantic layer 的改進：只把使用說明放進 prompt，實際知識留在 ontology 裡，由 agent 用 browse 與 resolve 主動查詢。",
+        "en": "That's the improvement over a semantic layer: only the usage guide goes in the prompt, the knowledge stays in the ontology, and the agent queries it with browse and resolve."
+      }
+    },
+    {
+      "id": "cold-start-blind-spot",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "workload-driven-冷啟動的盲點沒被問過就永遠學不到",
+        "en": "the-workload-driven-blind-spot-what-was-never-asked-is-never-learned"
+      },
+      "question": {
+        "zh-tw": "EvoOntology 的冷啟動完全從 workload 的查詢反推概念，所以 workload 從沒問過的概念，之後也很難被學到。",
+        "en": "EvoOntology's cold start infers concepts purely from workload queries, so concepts the workload never asks about are unlikely to be learned later."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。propose 完全是 bottom-up。沒被問過的概念不會出現在執行軌跡裡，演化迴圈也沒機會補上，而論文沒有拿 schema-driven 冷啟動來對照。",
+        "en": "True. Propose is purely bottom-up. Concepts never asked about never appear in trajectories, so the evolution loop can't fill them in, and the paper never compares against a schema-driven cold start."
+      }
+    },
+    {
+      "id": "gate-ablation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "ablationgatemappingstool-層各自貢獻多少",
+        "en": "ablations-what-the-gate-mappings-and-the-tool-layer-each-contribute"
+      },
+      "question": {
+        "zh-tw": "在 DDR-Bench 的消融實驗中，演化迴圈的四個步驟裡拿掉哪一個掉分最多？",
+        "en": "In the DDR-Bench ablation, removing which of the four evolution-loop steps costs the most?"
+      },
+      "options": {
+        "zh-tw": [
+          "Diagnose",
+          "Attribution",
+          "Gate（驗證閘門）",
+          "Patch stage"
+        ],
+        "en": [
+          "Diagnose",
+          "Attribution",
+          "Gate (validation gate)",
+          "Patch stage"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "拿掉 Gate 掉 11.2 分，最多：沒有閘門，壞的修補進得來、出不去。Gate 要求候選在相同驗證集、相同設定下贏過父版本至少 \\(\\tau\\) 分才轉正。",
+        "en": "Removing the gate costs 11.2 points, the most: without it, bad patches get in and never leave. The gate requires a candidate to beat its parent by at least \\(\\tau\\) on the same validation set under identical settings."
+      }
+    },
+    {
+      "id": "cross-backbone",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "跨-backbone-遷移換底層模型ontology-幾乎要重新演化",
+        "en": "transfer-across-backbones-switch-the-model-and-the-ontology-nearly-has-to-evolve-again"
+      },
+      "question": {
+        "zh-tw": "把某個 backbone 演化出的 ontology 交給另一個 backbone 使用，結果如何？",
+        "en": "What happens when an ontology evolved for one backbone is handed to a different backbone?"
+      },
+      "options": {
+        "zh-tw": [
+          "表現幾乎不變，可以建一次到處用",
+          "表現全面下滑，平均掉 6.6 到 10.9 分，換模型幾乎要重新演化",
+          "只有 Claude 之間可以互用",
+          "表現反而提升"
+        ],
+        "en": [
+          "Performance barely changes, so you can build once and use anywhere",
+          "Performance drops across the board, by 6.6 to 10.9 points on average, so switching models nearly means re-evolving",
+          "Only Claude models can share ontologies",
+          "Performance actually improves"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "不同 backbone 演化出的 Term 集合重疊度沒有任何一對超過 0.62，兩個 Claude 之間只有 0.55。這是部署時的實質成本，論文摘要並未強調。",
+        "en": "No pair of backbones shares more than 0.62 of its evolved terms, and the two Claude models overlap only 0.55. That's a real deployment cost the abstract doesn't emphasize."
+      }
+    }
+  ]
+}

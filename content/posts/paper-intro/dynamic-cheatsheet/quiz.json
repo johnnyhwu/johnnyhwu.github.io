@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "black-box-memory",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "dynamic-cheatsheet-想解決的問題",
+        "en": "the-problem-dynamic-cheatsheet-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "Dynamic Cheatsheet 讓 LLM 在 Inference 階段持續學習，靠的是什麼方式？",
+        "en": "How does Dynamic Cheatsheet let an LLM keep learning at inference time?"
+      },
+      "options": {
+        "zh-tw": [
+          "在每次 Inference 後用 Gradient Descent 微調權重",
+          "換用更大的模型",
+          "訓練一個額外的 Reward Model",
+          "改變 LLM 的 Input Context，把過去的經驗放進 Context"
+        ],
+        "en": [
+          "Fine-tune the weights with gradient descent after each inference",
+          "Switch to a bigger model",
+          "Train an extra reward model",
+          "Change the LLM's input context by putting past experience into it"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "這個方法定位在 Black-Box LLM 上，不動權重，而是透過一個不斷演化的 Non-Parametric Memory 來調整輸入，屬於 Context Engineering 的技術。",
+        "en": "It targets black-box LLMs and never touches the weights. Instead, an evolving non-parametric memory reshapes the input, which puts it in the context engineering family."
+      }
+    },
+    {
+      "id": "dc-cu-key",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "dc-cumulative-dc-cu",
+        "en": "dc-cumulative-dc-cu"
+      },
+      "question": {
+        "zh-tw": "文中認為 DC-Cumulative 能不能成功，關鍵在於哪一點？",
+        "en": "According to the post, what does DC-Cumulative's success hinge on?"
+      },
+      "options": {
+        "zh-tw": [
+          "Embedding 模型的品質",
+          "LLM 在 Memory Curation 階段能否判斷剛才的回答是否正確，進而合理更新 Memory",
+          "Memory 的容量上限",
+          "Top-K 的 K 值設定"
+        ],
+        "en": [
+          "The quality of the embedding model",
+          "Whether the LLM can tell, during memory curation, if its answer was correct and update the memory sensibly",
+          "The memory's size limit",
+          "The choice of K in top-K"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "DC-Cu 的 Memory Curation 要從回答中萃取 Insight、刪改錯誤或過時的資訊並保持精簡。如果 LLM 判斷不出自己答對沒有，Memory 就會被錯誤資訊汙染。DC-Cu 本身沒有用到 Embedding 檢索。",
+        "en": "DC-Cu's curation extracts insights, fixes or removes wrong or stale entries, and keeps things concise. If the LLM can't tell whether it was right, the memory gets polluted. DC-Cu itself doesn't use embedding retrieval."
+      }
+    },
+    {
+      "id": "dc-rs-order",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "dc-with-retrieval--synthesis-dc-rs",
+        "en": "dc-with-retrieval--synthesis-dc-rs"
+      },
+      "question": {
+        "zh-tw": "DC-RS 相較 DC-Cu，在流程順序上做了什麼關鍵調整？",
+        "en": "What key change in step order does DC-RS make compared with DC-Cu?"
+      },
+      "options": {
+        "zh-tw": [
+          "先檢索與目前 Query 最相似的 Top-K 範例並更新 Memory，再產生回答",
+          "先產生回答，再檢索相似範例",
+          "完全拿掉 Memory Curation",
+          "改由人類撰寫 Memory"
+        ],
+        "en": [
+          "Retrieve the top-K examples most similar to the current query and update the memory first, then generate the answer",
+          "Generate the answer first, then retrieve similar examples",
+          "Drop memory curation entirely",
+          "Have humans write the memory"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "DC-Cu 產生回答時用的 Memory 其實是針對上一題更新的，而且 Curation 只能參考前一組 Input-Output。DC-RS 改成先 Retrieval、再 Curation、最後 Generation，解決這兩個缺點。",
+        "en": "In DC-Cu, the memory used for answering was updated for the previous query, and curation only sees the last input-output pair. DC-RS retrieves first, curates second, and generates last to fix both issues."
+      }
+    },
+    {
+      "id": "full-history",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "result",
+        "en": "results"
+      },
+      "question": {
+        "zh-tw": "實驗顯示，把所有過去的 Input-Output 直接累積在 Context 中（Full-History Appending），能穩定勝過不放任何經驗的 Baseline Prompting。",
+        "en": "The experiments show that simply appending all past input-output pairs to the context (Full-History Appending) reliably beats baseline prompting with no past experience."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。FH 不僅沒有顯著提升，有時還比 BL 更差。這說明檢索真正相似的經驗、並把它們整理成精簡可泛化的 Insight，才是關鍵。",
+        "en": "False. FH didn't help much and was sometimes worse than BL. Retrieving genuinely similar experience and distilling it into concise, general insights is what matters."
+      }
+    }
+  ]
+}
