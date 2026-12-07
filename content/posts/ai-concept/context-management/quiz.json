@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "quadratic-cost",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "無狀態模型的複利帳單",
+        "en": "a-stateless-models-compounding-bill"
+      },
+      "question": {
+        "zh-tw": "ReAct 每一輪都把推理、動作與觀察接到歷史後面。任務長度加倍時，總讀取量大約會怎麼變？",
+        "en": "ReAct appends reasoning, action and observation to the history every turn. When the task length doubles, roughly what happens to the total tokens read?"
+      },
+      "options": {
+        "zh-tw": [
+          "也加倍，因為每輪只多讀一點",
+          "接近變成四倍，因為每輪長度約 \\( O(t) \\)，加總是 \\( O(T^2) \\)",
+          "不變，因為 Prompt Caching 會吸收重複讀取"
+        ],
+        "en": [
+          "It doubles too, since each turn only reads a bit more",
+          "It roughly quadruples, since each turn is about \\( O(t) \\) long and the sum is \\( O(T^2) \\)",
+          "It stays the same, because prompt caching absorbs the repeated reads"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "一個 token 的真實成本是「大小 × 剩餘輪數」，而 \\( L_t \\) 本身會長大，所以總量是二次方成長。Prompt Caching 只降低單價，不會減少 token 數量。",
+        "en": "A token's real cost is size × remaining turns, and \\( L_t \\) itself keeps growing, so the total grows quadratically. Prompt caching only lowers the unit price; it does not reduce the token count."
+      }
+    },
+    {
+      "id": "offload-vs-compact",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "五選一決策表",
+        "en": "the-five-way-decision-table"
+      },
+      "question": {
+        "zh-tw": "一份很大的 log，之後還需要逐字找出某行錯誤訊息。依五選一決策表應該怎麼處理？",
+        "en": "A large log will later need an exact error line pulled out of it. Following the five-way decision table, what should you do?"
+      },
+      "options": {
+        "zh-tw": [
+          "壓成摘要，省下空間",
+          "存到檔案，context 只留指標，需要時再 grep",
+          "原地編輯，只改其中一小處"
+        ],
+        "en": [
+          "Compress it into a summary to save space",
+          "Offload it to a file, keep only a pointer in context, and grep when needed",
+          "Edit it in place, changing only a small part"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "判斷順序是先問「之後要不要原文」：要原文就不能碰任何有損操作。很大又要原文，就存檔留指標，因為摘要有損、存檔無損。原地編輯適用於結構固定、常常小改的內容，例如數獨棋盤。",
+        "en": "The first question is whether you will need the original: if so, nothing lossy is allowed. Large and needed verbatim means offload with a pointer, because summaries lose data and files do not. In-place editing is for fixed structures that change a little at a time, like a Sudoku board."
+      }
+    },
+    {
+      "id": "redundancy-compression",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "壓之前先問有沒有明確的當下查詢",
+        "en": "before-compressing-is-there-a-concrete-current-query"
+      },
+      "question": {
+        "zh-tw": "要壓縮 system prompt、CLAUDE.md 或 Skill 這類長駐規則時，安全的作法是什麼？",
+        "en": "When compressing long-lived rules such as a system prompt, CLAUDE.md or a skill, what is the safe approach?"
+      },
+      "options": {
+        "zh-tw": [
+          "只能去重：合併重複講同一件事的規則，最好在寫入時就整理（Zip-on-Write）",
+          "依今天的任務刪掉無關的規則，例如今天做代數就刪掉階乘規則",
+          "用 LLMLingua 這類 relevance-based 方法按相關性砍"
+        ],
+        "en": [
+          "Only deduplicate: merge rules that say the same thing, ideally tidying up at write time (Zip-on-Write)",
+          "Drop whatever today's task does not need, for example cutting factorial rules on an algebra day",
+          "Cut by relevance with a method like LLMLingua"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "長駐規則沒有明確的當下查詢，必須對所有未來任務都成立，所以絕不能按相關性刪：今天刪了階乘規則，明天遇到階乘題就爆。Relevance-based 壓縮只適用於有明確當下問題的內容，例如某次工具回傳的長結果。",
+        "en": "Long-lived rules have no concrete current query and must hold for every future task, so they must never be cut by relevance: drop the factorial rule today and a factorial problem breaks tomorrow. Relevance-based compression only fits content tied to a concrete question, such as one long tool result."
+      }
+    },
+    {
+      "id": "skillzip-average",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "壓縮的真實帳單",
+        "en": "the-real-bill-for-compression"
+      },
+      "question": {
+        "zh-tw": "SkillZip 的宏平均準確率從 0.570 微升到 0.577，代表 9 個測試設定在壓縮後全部沒有退步。",
+        "en": "SkillZip's macro-average accuracy rising from 0.570 to 0.577 means none of the 9 settings got worse after compression."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。逐設定拆開看，9 個設定裡有 4 個其實退步，最差的是 Kimi-K2.6 在 BFCL-V4 從 0.772 掉到 0.747。平均的小幅上升掩蓋了將近一半設定在退步，所以壓完要逐設定檢查。",
+        "en": "False. Broken down by setting, 4 of the 9 actually regressed, the worst being Kimi-K2.6 on BFCL-V4 falling from 0.772 to 0.747. The small average gain hides that nearly half the settings got worse, so check each one after compressing."
+      }
+    },
+    {
+      "id": "kv-cache-position",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "改錯位置kv-cache-全毀",
+        "en": "edit-in-the-wrong-place-and-the-kv-cache-is-gone"
+      },
+      "question": {
+        "zh-tw": "每一輪都在 system prompt 開頭更新一個「目前時間」欄位，為什麼特別傷？",
+        "en": "Why is updating a \"current time\" field at the top of the system prompt every turn especially costly?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為時間格式會讓模型混淆",
+          "因為 system prompt 有長度上限",
+          "因為從第一個不同的 token 開始全部要重新 prefill，改開頭等於整段重算，理論計算量可達只追加的約 7.7 倍"
+        ],
+        "en": [
+          "Because time formats confuse the model",
+          "Because the system prompt has a length limit",
+          "Because everything from the first changed token onward must be re-prefilled; editing the start recomputes the whole thing, up to about 7.7× the compute of appending"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Prefix Cache 只能沿用和上次完全相同的開頭。改在開頭就沒有任何 prefix 可沿用，所以 context 應該依變動頻率排列：最穩定的放前面、常變的放最後。",
+        "en": "The prefix cache can only reuse a start identical to last time. Editing the very beginning leaves nothing to reuse, which is why context should be ordered by change frequency: most stable first, most volatile last."
+      }
+    }
+  ]
+}

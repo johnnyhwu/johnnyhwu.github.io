@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "weekend-threshold",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "用簡單的例子理解-perceptron-的運作",
+        "en": "understanding-the-perceptron-through-a-simple-example"
+      },
+      "question": {
+        "zh-tw": "週末出遊的例子中 w1 = 3、w2 = 6、w3 = 3、threshold = 5。如果下雨 (x1 = 0)、有異性同行 (x2 = 1)、沒車可搭 (x3 = 0)，Perceptron 會輸出什麼？",
+        "en": "In the weekend-trip example, w1 = 3, w2 = 6, w3 = 3 and the threshold is 5. If it rains (x1 = 0), someone you would like to meet is coming (x2 = 1) and there is no ride (x3 = 0), what does the perceptron output?"
+      },
+      "options": {
+        "zh-tw": [
+          "0，因為三個條件中有兩個不符合",
+          "1，因為加權總和 6 大於門檻 5",
+          "0.6，因為 6 除以 10"
+        ],
+        "en": [
+          "0, because two of the three conditions fail",
+          "1, because the weighted sum of 6 exceeds the threshold of 5",
+          "0.6, because 6 divided by 10"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "加權總和是 0 × 3 + 1 × 6 + 0 × 3 = 6，超過門檻 5，所以輸出 1（決定要去）。Perceptron 的輸出是二元的，不是比例；也不是看有幾個條件成立，而是看加權總和。",
+        "en": "The weighted sum is 0 × 3 + 1 × 6 + 0 × 3 = 6, above the threshold of 5, so the output is 1 (go). A perceptron's output is binary, not a ratio, and it depends on the weighted sum, not on how many conditions are met."
+      }
+    },
+    {
+      "id": "bias-meaning",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "簡化-perceptron-的數學算式",
+        "en": "simplifying-the-perceptrons-mathematics"
+      },
+      "question": {
+        "zh-tw": "把 threshold 移到不等式左邊改寫成 bias 之後，bias 代表這個 Neuron 有多容易被激活（輸出 1）。",
+        "en": "Once the threshold is moved to the left side and rewritten as the bias, the bias tells you how easily the neuron fires (outputs 1)."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。bias 就是 −threshold：bias 是很大的正數時，幾乎不管輸入是什麼都會輸出 1；是很小的負數時就很可能輸出 0。",
+        "en": "True. The bias is just the negative threshold: a large positive bias makes the output 1 for almost any input, while a very negative one makes 0 likely."
+      }
+    },
+    {
+      "id": "nand-truth-table",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "perceptron-相當於-nand-gate",
+        "en": "a-perceptron-is-equivalent-to-a-nand-gate"
+      },
+      "question": {
+        "zh-tw": "權重都是 −2、bias 為 3 的兩輸入 Perceptron，輸入 11 時會輸出什麼？",
+        "en": "A two-input perceptron with both weights at −2 and a bias of 3 receives the input 11. What does it output?"
+      },
+      "options": {
+        "zh-tw": [
+          "1，因為 3 大於 0",
+          "1，和輸入 00 時一樣",
+          "0，因為 (−2) + (−2) + 3 = −1"
+        ],
+        "en": [
+          "1, because 3 is greater than 0",
+          "1, the same as for input 00",
+          "0, because (−2) + (−2) + 3 = −1"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "只有輸入 11 時總和會變成 −1，輸出 0；00、01、10 的總和都是正的，輸出 1。這四種情況的真值表和 NAND Gate 完全相同。",
+        "en": "Only input 11 drives the sum down to −1, giving 0; 00, 01 and 10 all stay positive and give 1. Those four cases match the NAND gate's truth table exactly."
+      }
+    },
+    {
+      "id": "learning-algorithm",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "perceptron-可以表達任何的運算",
+        "en": "a-perceptron-can-express-any-computation"
+      },
+      "question": {
+        "zh-tw": "既然 Perceptron 網路能表達任何運算，卻又「只是 NAND Gate 的化身」，文中認為真正讓它拉開差距的是什麼？",
+        "en": "If a network of perceptrons can compute anything yet is \"just a NAND gate in disguise,\" what does the post say really sets it apart?"
+      },
+      "options": {
+        "zh-tw": [
+          "Learning Algorithm，讓網路自己把 weight 與 bias 調到對的位置",
+          "把網路疊到非常多層",
+          "把輸入改成 RGB 三個 Channel"
+        ],
+        "en": [
+          "A learning algorithm that lets the network tune its own weights and biases",
+          "Stacking the network very deep",
+          "Switching the input to three RGB channels"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "NAND Gate 的參數得由人手動設定；有了 Learning Algorithm，整個網路能自己調整參數，這才是 Perceptron 不只是邏輯閘的關鍵。層數多寡本身不會讓它學會東西。",
+        "en": "A NAND gate's settings are fixed by hand; with a learning algorithm the whole network adjusts its own parameters, which is what makes it more than a logic gate. Depth alone does not make it learn."
+      }
+    }
+  ]
+}

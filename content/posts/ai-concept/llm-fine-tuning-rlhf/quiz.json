@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "clm-vs-mlm",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "第一階段訓練self-supervised-pre-training",
+        "en": "stage-1-self-supervised-pre-training"
+      },
+      "question": {
+        "zh-tw": "給 LLM 看前 N 個 Token、要它預測第 N+1 個 Token，這是哪一種預訓練任務？",
+        "en": "Showing an LLM the first N tokens and asking it to predict token N+1 is which pre-training task?"
+      },
+      "options": {
+        "zh-tw": [
+          "Masked Language Modeling (MLM)，填空題",
+          "Causal Language Modeling (CLM)，文字接龍",
+          "Supervised Fine-Tuning"
+        ],
+        "en": [
+          "Masked language modeling (MLM): fill in the blank",
+          "Causal language modeling (CLM): continue the text",
+          "Supervised fine-tuning"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "CLM 是文字接龍，根據前文預測下一個 Token；MLM 則是把句中某些 Token 遮起來讓模型填空。兩者都用大量未標註資料，屬於 Self-Supervised Pre-Training。",
+        "en": "CLM is next-token prediction from the preceding text; MLM masks tokens inside a sentence and asks the model to fill them in. Both use unlabelled data and belong to self-supervised pre-training."
+      }
+    },
+    {
+      "id": "sft-purpose",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "第二階段訓練supervised-fine-tuning",
+        "en": "stage-2-supervised-fine-tuning"
+      },
+      "question": {
+        "zh-tw": "依文中的觀點，Supervised Fine-Tuning 的初衷比較接近什麼？",
+        "en": "In the post's view, what is supervised fine-tuning mainly for?"
+      },
+      "options": {
+        "zh-tw": [
+          "教模型大量的新知識",
+          "壓縮模型參數以加快推論",
+          "Preference Learning：告訴模型在某個 Prompt 下，人類比較偏好哪種 Response"
+        ],
+        "en": [
+          "Teaching the model lots of new knowledge",
+          "Compressing the parameters to speed up inference",
+          "Preference learning: telling the model which response humans prefer for a given prompt"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Pre-trained LLM 是文字接龍大師，「如何製作披薩」後面接「for 生日宴會」也說得通；SFT 用 [Prompt, Response] 資料告訴它我們偏好「第一步：你需要…」這種回答。知識主要在預訓練階段就學到了。",
+        "en": "A pre-trained LLM will happily continue \"how to make a pizza\" with \"for a birthday party\"; SFT uses [prompt, response] pairs to show it we prefer \"Step one: you need…\". The knowledge itself was mostly learned in pre-training."
+      }
+    },
+    {
+      "id": "reward-loss",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "第三階段訓練reinforcement-learning-from-human-feedback",
+        "en": "stage-3-reinforcement-learning-from-human-feedback"
+      },
+      "question": {
+        "zh-tw": "訓練 Reward Model 時，Minimize 文中的 Loss Function 實際上是在做什麼？",
+        "en": "When training the reward model, what does minimizing the post's loss function actually do?"
+      },
+      "options": {
+        "zh-tw": [
+          "拉大 winning_reward 與 losing_reward 的差值，讓好回答分數更高、差回答分數更低",
+          "讓 winning_reward 與 losing_reward 盡量相等",
+          "讓 Reward Model 的參數與 SFT LLM 越遠越好"
+        ],
+        "en": [
+          "Widen the gap between winning_reward and losing_reward, so good answers score higher and bad ones lower",
+          "Make winning_reward and losing_reward as equal as possible",
+          "Push the reward model's parameters as far from the SFT LLM as possible"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Loss 前面有負號，最小化它等於最大化 Sigmoid 裡兩個 Reward 的差值。Reward Model 反而常以 SFT LLM 的參數初始化，確保它至少有同等的文字理解能力。",
+        "en": "The loss has a leading minus sign, so minimizing it maximizes the sigmoid of the reward difference. The reward model is in fact usually initialized from the SFT LLM so it understands text at least as well."
+      }
+    },
+    {
+      "id": "kl-term",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "第三階段訓練reinforcement-learning-from-human-feedback",
+        "en": "stage-3-reinforcement-learning-from-human-feedback"
+      },
+      "question": {
+        "zh-tw": "RLHF 目標式中的 KL Divergence 項，是為了避免模型為了衝高 Reward 而學會 Reward Hacking、和 SFT LLM 偏離太遠。",
+        "en": "The KL divergence term in the RLHF objective keeps the model from reward hacking and drifting too far from the SFT LLM."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。Reference LLM \\( \\pi_{ref} \\) 就是 SFT LLM；KL 項讓 \\( \\pi_{\\theta} \\) 不能離它太遠，避免模型固定輸出某種能騙到高分的模式，而沒有真正學到人類偏好。",
+        "en": "True. The reference model \\( \\pi_{ref} \\) is the SFT LLM; the KL term keeps \\( \\pi_{\\theta} \\) close to it so the model cannot settle on some pattern that games the reward model without learning what humans actually prefer."
+      }
+    },
+    {
+      "id": "sft-vs-rlhf",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "reinforcement-learning-from-human-feedback-為什麼能夠提升-supervised-fine-tuned-llm-的表現",
+        "en": "why-can-reinforcement-learning-from-human-feedback-improve-the-performance-of-a-supervised-fine-tuned-llm"
+      },
+      "question": {
+        "zh-tw": "文中如何直觀解釋 RLHF 比只做 SFT 更好？",
+        "en": "How does the post intuitively explain why RLHF beats SFT alone?"
+      },
+      "options": {
+        "zh-tw": [
+          "RLHF 用的資料量比 SFT 多很多",
+          "RLHF 會重新做一次預訓練",
+          "SFT 只告訴模型哪個回答「才是正確」，RLHF 則透過 Reward 告訴模型回答「有多正確」，連差的回答也會得到回饋"
+        ],
+        "en": [
+          "RLHF uses far more data than SFT",
+          "RLHF redoes pre-training",
+          "SFT only says which response is correct, while RLHF's reward says how correct a response is, and even bad responses get feedback"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "SFT 只示範正確答案；RLHF 讓模型有機會輸出較差的回答、拿到較低的 Reward，從而學會分辨好壞。文中沒有說 RLHF 資料量更大，也不會重做預訓練。",
+        "en": "SFT only demonstrates correct answers; RLHF lets the model produce weaker answers, receive lower rewards and learn the difference. The post never claims RLHF uses more data, and it does not redo pre-training."
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "why-test-data",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "模型評估的概念",
+        "en": "the-idea-behind-model-evaluation"
+      },
+      "question": {
+        "zh-tw": "模型評估時為什麼要刻意使用模型從沒看過的測試資料？",
+        "en": "Why does model evaluation deliberately use test data the model has never seen?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為測試資料的筆數通常比訓練資料多",
+          "為了抓出只把答案背起來、沒有真正學會的模型",
+          "因為訓練資料在訓練完成後就會被刪除"
+        ],
+        "en": [
+          "Because the test set is usually larger than the training set",
+          "To catch models that memorized the answers instead of actually learning",
+          "Because the training data is deleted once training finishes"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "就像用沒寫過的考卷檢驗練習成果，用沒看過的資料才分得出模型是真的學會，還是只把訓練資料背下來 (Overfitting)。測試資料多寡與是否刪除訓練資料都不是重點。",
+        "en": "Like grading with an exam you have never practiced on, unseen data is the only way to tell real learning from memorizing the training set (overfitting). The size of the test set and deleting training data are beside the point."
+      }
+    },
+    {
+      "id": "overfitting-def",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "模型評估的概念",
+        "en": "the-idea-behind-model-evaluation"
+      },
+      "question": {
+        "zh-tw": "模型在訓練階段表現亮眼、評估階段卻慘不忍睹，這種狀況稱為 Overfitting。",
+        "en": "A model that shines during training but falls apart during evaluation is said to be overfitting."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。Overfitting 代表模型沒有真正學到解決問題的方法，只是把訓練資料的答案記了下來，一換成沒看過的資料就露餡。",
+        "en": "True. Overfitting means the model never learned how to solve the problem; it memorized the training answers, which falls apart as soon as it sees new data."
+      }
+    },
+    {
+      "id": "mae-calc",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "回歸任務常用的指標",
+        "en": "common-metrics-for-regression-tasks"
+      },
+      "question": {
+        "zh-tw": "回歸模型對兩筆樣本的預測誤差分別是 +2 與 −4。這兩筆的 MAE 是多少？",
+        "en": "A regression model's errors on two samples are +2 and −4. What is the MAE over these two samples?"
+      },
+      "options": {
+        "zh-tw": [
+          "−1",
+          "3",
+          "10"
+        ],
+        "en": [
+          "−1",
+          "3",
+          "10"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "MAE 先把每筆誤差取絕對值再平均：(2 + 4) / 2 = 3。直接平均正負誤差會得到 −1，正負互相抵消；10 則是 MSE 的算法（先平方再平均：(4 + 16) / 2）。",
+        "en": "MAE takes the absolute value of each error, then averages: (2 + 4) / 2 = 3. Averaging the signed errors gives −1 because they cancel out; 10 is the MSE (square first, then average: (4 + 16) / 2)."
+      }
+    },
+    {
+      "id": "accuracy-for-classification",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "分類任務常用的指標",
+        "en": "common-metrics-for-classification-tasks"
+      },
+      "question": {
+        "zh-tw": "100 張圖片的分類模型分對了 92 張。文中用哪個指標描述這個結果？",
+        "en": "An image classifier gets 92 out of 100 images right. Which metric does the post use to describe that?"
+      },
+      "options": {
+        "zh-tw": [
+          "Mean Square Error (MSE)",
+          "Mean Absolute Error (MAE)",
+          "Accuracy，數值為 92%"
+        ],
+        "en": [
+          "Mean Square Error (MSE)",
+          "Mean Absolute Error (MAE)",
+          "Accuracy, at 92%"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "分類任務的每張圖片只有對或錯，把分對的張數除以總數就是 Accuracy。MAE 與 MSE 是用來衡量回歸任務中預測值和正確答案差多少的指標。",
+        "en": "In classification each image is simply right or wrong, so correct predictions divided by the total gives Accuracy. MAE and MSE measure how far a regression prediction is from the true value."
+      }
+    }
+  ]
+}

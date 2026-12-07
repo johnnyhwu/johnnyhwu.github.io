@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "random-variable",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "機率的表示法-notation",
+        "en": "probability-notation"
+      },
+      "question": {
+        "zh-tw": "在擲骰子的例子中，\\( X = \\{1, 2, 3, 4, 5, 6\\} \\) 與 \\( P(X=1) \\) 分別代表什麼？",
+        "en": "In the dice example, what do \\( X = \\{1, 2, 3, 4, 5, 6\\} \\) and \\( P(X=1) \\) each represent?"
+      },
+      "options": {
+        "zh-tw": [
+          "\\( X \\) 是擲出 1 的機率，\\( P(X=1) \\) 是所有可能結果",
+          "\\( X \\) 是描述所有可能結果的隨機變數，\\( P(X=1) \\) 是擲出 1 的機率",
+          "兩者都是隨機變數，只是寫法不同"
+        ],
+        "en": [
+          "\\( X \\) is the probability of rolling a 1, and \\( P(X=1) \\) is the set of outcomes",
+          "\\( X \\) is the random variable describing every possible outcome, and \\( P(X=1) \\) is the probability of rolling a 1",
+          "Both are random variables, just written differently"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "隨機變數 \\( X \\) 負責描述事件的所有可能結果，\\( P(\\ldots) \\) 則描述其中某個結果發生的機率。先把這兩個符號讀順，後面的公式才看得懂。",
+        "en": "The random variable \\( X \\) lists every possible outcome, while \\( P(\\ldots) \\) gives the probability of one of them. Reading these two symbols fluently is what makes the later formulas easy."
+      }
+    },
+    {
+      "id": "marginal-six",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "三種基本的機率類型",
+        "en": "three-basic-types-of-probability"
+      },
+      "question": {
+        "zh-tw": "從一副 52 張的撲克牌中抽出一張 6，這是哪一種機率？數值是多少？",
+        "en": "Drawing a 6 from a 52-card deck: which type of probability is this, and what is its value?"
+      },
+      "options": {
+        "zh-tw": [
+          "Joint Probability，2/52",
+          "Conditional Probability，4/26",
+          "Marginal Probability，4/52"
+        ],
+        "en": [
+          "Joint probability, 2/52",
+          "Conditional probability, 4/26",
+          "Marginal probability, 4/52"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "只看單一事件「抽到 6」，是邊際機率；52 張中有 4 張 6，所以是 4/52。2/52 是「是 6 又是紅色」的聯合機率，要兩個條件同時成立。",
+        "en": "A single event, \"draw a 6,\" is a marginal probability: 4 sixes out of 52 cards gives 4/52. 2/52 is the joint probability of \"a 6 and red,\" which needs both conditions at once."
+      }
+    },
+    {
+      "id": "conditional-denominator",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "三種基本的機率類型",
+        "en": "three-basic-types-of-probability"
+      },
+      "question": {
+        "zh-tw": "計算「已知抽到紅色牌時，抽到數字 4」的機率時，分母仍然是整副牌的 52 張。",
+        "en": "When computing the probability of drawing a 4 given that the card is red, the denominator is still the full 52-card deck."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。條件機率的關鍵就是分母變了：既然已知是紅色，考慮範圍就從 52 張縮小到 26 張紅色牌，其中數字 4 有 2 張，所以是 2/26。",
+        "en": "False. The key to conditional probability is that the denominator changes: once the card is known to be red, only the 26 red cards count, and 2 of them are 4s, giving 2/26."
+      }
+    },
+    {
+      "id": "multiplication-rule",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "把三種機率串起來乘法法則",
+        "en": "tying-the-three-together-the-multiplication-rule"
+      },
+      "question": {
+        "zh-tw": "乘法法則把三種機率串在一起。下列哪一條是文中的式子？",
+        "en": "The multiplication rule ties the three types together. Which formula does the post give?"
+      },
+      "options": {
+        "zh-tw": [
+          "\\( P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} \\)",
+          "\\( P(A \\mid B) = P(A) + P(B) \\)",
+          "\\( P(A \\cap B) = \\frac{P(A)}{P(B)} \\)"
+        ],
+        "en": [
+          "\\( P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} \\)",
+          "\\( P(A \\mid B) = P(A) + P(B) \\)",
+          "\\( P(A \\cap B) = \\frac{P(A)}{P(B)} \\)"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "已知 B 發生，等於把世界縮小成 B 圓圈，A 還能發生的只剩重疊區域，所以用 \\( P(A \\cap B) \\) 除以 \\( P(B) \\)。撲克牌驗算：(2/52) ÷ (26/52) = 2/26。",
+        "en": "Knowing B happened shrinks the world to circle B, where A can only occur in the overlap, so you divide \\( P(A \\cap B) \\) by \\( P(B) \\). Card check: (2/52) ÷ (26/52) = 2/26."
+      }
+    }
+  ]
+}

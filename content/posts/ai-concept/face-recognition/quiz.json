@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "task-type",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-1定義問題",
+        "en": "step-1-define-the-problem"
+      },
+      "question": {
+        "zh-tw": "把房門人臉辨識系統定義成「圖片屬於類別 A 或類別 B」，它屬於哪一種任務？",
+        "en": "If the door-lock face recognition system is framed as \"this image is class A or class B,\" what kind of task is it?"
+      },
+      "options": {
+        "zh-tw": [
+          "監督式學習中的分類 (Classification)",
+          "監督式學習中的回歸 (Regression)",
+          "非監督式學習中的分群 (Clustering)"
+        ],
+        "en": [
+          "Supervised classification",
+          "Supervised regression",
+          "Unsupervised clustering"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "圖片的類別是事先標注好的，所以是監督式學習；輸出是類別而不是連續數值，所以是分類。這個判斷也決定了評估時看準確率而不是誤差值。",
+        "en": "The images are labelled in advance, so it is supervised learning; the output is a category, not a continuous number, so it is classification. That also decides that evaluation looks at accuracy rather than an error value."
+      }
+    },
+    {
+      "id": "augmentation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-2建立資料集",
+        "en": "step-2-prepare-dataset"
+      },
+      "question": {
+        "zh-tw": "從零訓練人臉辨識模型時資料量不夠，文中建議用什麼方法緩解過擬合？",
+        "en": "When there is not enough data to train the face model from scratch, what does the post suggest to ease overfitting?"
+      },
+      "options": {
+        "zh-tw": [
+          "把彩色圖片轉成黑白，只留一個 Channel",
+          "把 Testing Dataset 也拿去訓練",
+          "用 Data Augmentation 把既有圖片旋轉、翻轉、裁切、調亮度，變出更多樣本"
+        ],
+        "en": [
+          "Convert color images to black and white, keeping one channel",
+          "Add the test set to the training data",
+          "Use data augmentation: rotate, flip, crop and re-light existing images to create more samples"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Data Augmentation 用既有圖片變出更多樣的訓練樣本，讓模型不容易把資料背起來。把測試資料拿去訓練會讓評估失去意義，就像讓學生考剛對過答案的考卷。",
+        "en": "Data augmentation spins more varied samples out of existing images so the model is less likely to memorize them. Training on the test set ruins evaluation, like letting students sit an exam they just checked the answers to."
+      }
+    },
+    {
+      "id": "why-neural-network",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "step-3模型訓練",
+        "en": "step-3-model-training"
+      },
+      "question": {
+        "zh-tw": "人臉辨識改用神經網路的原因，是它能自己從原始像素學出特徵，不需要人類先寫好眼距、輪廓這類規則。",
+        "en": "The face task switches to a neural network because it learns features from raw pixels by itself, without humans first writing rules about eye spacing or face shape."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。傳統模型需要人類先整理出有意義的特徵，但人臉加上角度與光線變化，手寫規則寫不完；神經網路（尤其是擅長萃取邊緣、輪廓的 CNN）能自己學出這些特徵。",
+        "en": "True. Traditional models need humans to hand-craft meaningful features, but faces under changing angles and lighting are impossible to describe by rule. Neural networks, especially CNNs that extract edges and contours, learn those features themselves."
+      }
+    },
+    {
+      "id": "accuracy-trap",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "step-4模型評估",
+        "en": "step-4-model-evaluate"
+      },
+      "question": {
+        "zh-tw": "如果攝影機畫面大多數時間是空的，為什麼只看 Accuracy 會被騙？",
+        "en": "If the camera sees an empty doorway most of the time, why can accuracy alone be misleading?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 Accuracy 只能用在回歸任務",
+          "因為一個永遠回答「不是你」的模型 Accuracy 也能很高，但你永遠進不了房間",
+          "因為 Accuracy 需要先算出 ROC Curve"
+        ],
+        "en": [
+          "Because accuracy only applies to regression",
+          "Because a model that always answers \"not you\" can score high accuracy, yet you could never get into your room",
+          "Because accuracy requires computing the ROC curve first"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "類別 B 佔絕大多數時，什麼都不學的模型也能靠一直猜 B 拿到高 Accuracy，但它毫無用處。這正是需要 Confusion Matrix、Precision、Recall 等指標的原因。",
+        "en": "When class B dominates, a model that learns nothing can score high accuracy by always guessing B, yet it is useless. That is why metrics such as the confusion matrix, precision and recall exist."
+      }
+    }
+  ]
+}

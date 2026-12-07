@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "rank-of-rgb-image",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "純量-scalar向量-vector矩陣-matrix-與張量-tensor",
+        "en": "scalars-vectors-matrices-and-tensors"
+      },
+      "question": {
+        "zh-tw": "一張 RGB 圖片以（高、寬、通道）的形狀儲存。用「軸數」來看，它是幾階 (Rank) 的 Tensor？",
+        "en": "An RGB image is stored with the shape (height, width, channels). Counting axes, what rank of tensor is it?"
+      },
+      "options": {
+        "zh-tw": [
+          "Rank-1，因為它只是一串像素值",
+          "Rank-2，因為圖片本身是平面的",
+          "Rank-3，因為取出一個數字需要三個索引"
+        ],
+        "en": [
+          "Rank-1, because it is just a list of pixel values",
+          "Rank-2, because an image is flat",
+          "Rank-3, because pulling out one number takes three indices"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "取出一個數字需要幾個索引，Rank 就是多少。RGB 圖片要指定高、寬、通道三個索引，所以是 Rank-3。「圖片是平面的」只看到畫面，忽略了通道這個軸。",
+        "en": "Rank equals the number of indices you need to pull out one number. An RGB image needs height, width and channel, so it is rank-3. \"An image is flat\" only looks at the picture and forgets the channel axis."
+      }
+    },
+    {
+      "id": "vector-both-1d-and-5d",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "維度-dimension軸的個數-or-向量中元素的個數",
+        "en": "dimension-axis-count-or-element-count"
+      },
+      "question": {
+        "zh-tw": "說 `[1, 2, 3, 4, 5]` 是「1 維」或「5 維」，兩種說法都對。",
+        "en": "Calling `[1, 2, 3, 4, 5]` \"1-dimensional\" and calling it \"5-dimensional\" are both correct."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。兩種說法數的東西不一樣：它只有一個軸，所以是 Rank-1、1 維的 Tensor；同時它有 5 個元素，落在 5 維的向量空間裡，所以也是 5 維向量。",
+        "en": "True. The two claims count different things: it has one axis, so it is a rank-1, 1-dimensional tensor; it also has five elements and lives in a 5-dimensional vector space, so it is a 5-dimensional vector too."
+      }
+    },
+    {
+      "id": "mnist-784",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "維度-dimension軸的個數-or-向量中元素的個數",
+        "en": "dimension-axis-count-or-element-count"
+      },
+      "question": {
+        "zh-tw": "一張 28 × 28 的 MNIST 圖片攤平成向量後，文中說它是「784 維向量」。這裡的 784 維指的是什麼？",
+        "en": "Once a 28 × 28 MNIST image is flattened, the post calls it a \"784-dimensional vector.\" What does 784 count here?"
+      },
+      "options": {
+        "zh-tw": [
+          "這個向量有 784 個軸",
+          "這個向量有 784 個元素，所以處在 784 維的向量空間",
+          "這個向量的 shape 中有 784 個元素，所以是 Rank-784 的 Tensor"
+        ],
+        "en": [
+          "The vector has 784 axes",
+          "The vector has 784 elements, so it lives in a 784-dimensional vector space",
+          "Its shape has 784 entries, so it is a rank-784 tensor"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "攤平後只剩一個軸（Rank-1），784 是元素的數量，也就是它所在向量空間的維度。把 784 當成軸數或 Rank，正是把 Dimension 的兩種意義搞混了。",
+        "en": "After flattening there is only one axis (rank-1); 784 is the element count, i.e. the dimension of the vector space it lives in. Treating 784 as an axis count or rank is exactly the mix-up the post warns about."
+      }
+    },
+    {
+      "id": "framework-dimension",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "維度-dimension軸的個數-or-向量中元素的個數",
+        "en": "dimension-axis-count-or-element-count"
+      },
+      "question": {
+        "zh-tw": "在 NumPy、PyTorch 這類框架裡看到 dimension（例如 `ndim`），通常指的是哪一種意義？",
+        "en": "When a framework like NumPy or PyTorch talks about dimension (for example `ndim`), which meaning does it usually have?"
+      },
+      "options": {
+        "zh-tw": [
+          "向量中的元素數量",
+          "向量空間的維度",
+          "Tensor 的軸數，也就是 shape 與 rank 那一種"
+        ],
+        "en": [
+          "The number of elements in a vector",
+          "The dimension of a vector space",
+          "The tensor's axis count: the shape-and-rank kind"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "文中的判斷方式是看上下文在談資料的「形狀」還是「內容」。框架裡的 dimension 多半講形狀，也就是軸數；在線性代數的脈絡中才多半指向量空間的維度。",
+        "en": "The post's rule of thumb is to ask whether the context is about the data's shape or its content. In frameworks, dimension usually means shape, i.e. axis count; in linear algebra it usually means the dimension of the vector space."
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "perceptron-flip",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "perceptron-帶來的問題",
+        "en": "the-problem-the-perceptron-brings"
+      },
+      "question": {
+        "zh-tw": "由 Perceptron 組成的網路為什麼很難穩定地學習？",
+        "en": "Why does a network of perceptrons struggle to learn steadily?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為 Perceptron 不能有 bias",
+          "因為微調一個 weight 就可能讓某個輸出從 0 翻成 1，一路影響下去，修好一張圖卻弄壞一片",
+          "因為 Perceptron 的輸出永遠是 0.5"
+        ],
+        "en": [
+          "Because perceptrons cannot have a bias",
+          "Because nudging one weight can flip an output from 0 to 1 and ripple onward, fixing one image while breaking many others",
+          "Because a perceptron always outputs 0.5"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Perceptron 的輸出只有 0 或 1，沒有灰色地帶，參數微調可能讓輸出直接翻面並傳遞到後面的層，學習無從累積。Perceptron 當然有 bias，輸出也不是 0.5。",
+        "en": "A perceptron only outputs 0 or 1, so a tiny tweak can flip it and the flip propagates through later layers; nothing accumulates. Perceptrons do have a bias, and they never output 0.5."
+      }
+    },
+    {
+      "id": "large-z",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "sigmoid-neuron-與-perceptron-的相似之處",
+        "en": "where-the-sigmoid-neuron-and-the-perceptron-are-alike"
+      },
+      "question": {
+        "zh-tw": "當 \\( z = w \\cdot x + b \\) 是一個很大的正數時，Sigmoid Neuron 的輸出會趨近於多少？",
+        "en": "When \\( z = w \\cdot x + b \\) is a large positive number, what does the sigmoid neuron's output approach?"
+      },
+      "options": {
+        "zh-tw": [
+          "0",
+          "0.5",
+          "1"
+        ],
+        "en": [
+          "0",
+          "0.5",
+          "1"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "\\( z \\) 很大時 \\( e^{-z} \\) 趨近於 0，\\( \\sigma(z) \\) 趨近於 1，和 Perceptron 的行為一致。只有 \\( z \\) 落在中間那段時，兩者才明顯不同。",
+        "en": "For large \\( z \\), \\( e^{-z} \\) goes to 0, so \\( \\sigma(z) \\) approaches 1, just like a perceptron. The two only differ noticeably when \\( z \\) sits in the middle range."
+      }
+    },
+    {
+      "id": "step-function-degenerates",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "sigmoid-函數最重要的特性平滑",
+        "en": "the-sigmoid-functions-most-important-property-smoothness"
+      },
+      "question": {
+        "zh-tw": "如果把 Sigmoid Neuron 中的 \\( \\sigma \\) 換成 Step 函數，它就會退化成 Perceptron。",
+        "en": "If you replace the \\( \\sigma \\) in a sigmoid neuron with a step function, it degenerates into a perceptron."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。Sigmoid 函數就是 Step 函數的平滑版；換回 Step 函數，輸出又變回 0 或 1。正是這份平滑，讓 \\( \\Delta \\text{output} \\) 與 \\( \\Delta w \\)、\\( \\Delta b \\) 呈線性關係。",
+        "en": "True. The sigmoid is a smoothed step function; swap the step back in and the output is 0 or 1 again. That smoothness is what makes \\( \\Delta \\text{output} \\) linear in \\( \\Delta w \\) and \\( \\Delta b \\)."
+      }
+    },
+    {
+      "id": "interpret-output",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "如何解讀-sigmoid-neuron-的輸出",
+        "en": "how-to-interpret-a-sigmoid-neurons-output"
+      },
+      "question": {
+        "zh-tw": "判斷「是不是數字 9」的 Sigmoid Neuron 輸出 0.4，依文中的解讀方式代表什麼？",
+        "en": "A sigmoid neuron that decides \"is this a 9?\" outputs 0.4. Following the post, what does that mean?"
+      },
+      "options": {
+        "zh-tw": [
+          "它認為這張圖不是數字 9，因為 0.4 小於門檻 0.5",
+          "它認為這張圖是數字 9，因為輸出大於 0",
+          "輸出無法解讀，必須先換回 Perceptron"
+        ],
+        "en": [
+          "It thinks the image is not a 9, because 0.4 is below the 0.5 threshold",
+          "It thinks the image is a 9, because the output is above 0",
+          "The output is uninterpretable until you switch back to a perceptron"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "輸出必定落在 0 到 1 之間，剛好符合機率的性質，因此拿 0.5 當分類門檻：0.4 低於 0.5，代表「不是 9」。只要大於 0 就算是 9 會讓幾乎所有輸出都被判成 9。",
+        "en": "The output always lies between 0 and 1, like a probability, so 0.5 serves as the threshold: 0.4 is below it, meaning \"not a 9.\" Treating anything above 0 as a 9 would label almost every image a 9."
+      }
+    }
+  ]
+}

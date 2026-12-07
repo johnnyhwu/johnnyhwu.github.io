@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "reasoning-trap",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "llm-應用的組合語言時代-四大底層參數的痛點剖析",
+        "en": "the-assembly-language-era-of-llm-applications-analyzing-four-low-level-parameter-pain-points"
+      },
+      "question": {
+        "zh-tw": "文中所說的 Reasoning Effort Trap 指的是什麼狀況？",
+        "en": "What does the post mean by the \"reasoning effort trap\"?"
+      },
+      "options": {
+        "zh-tw": [
+          "把 max_tokens 設太低，推理過程被截斷",
+          "對「今天天氣如何」這類簡單問題開 High Reasoning，產生冗長思考鏈，Token 消耗暴增約 5 倍",
+          "所有應用都用 \"You are a helpful assistant\" 這種通用提示詞"
+        ],
+        "en": [
+          "Setting max_tokens too low so the reasoning gets truncated",
+          "Turning on high reasoning for a trivial question like \"what's the weather today,\" producing a long chain of thought and roughly 5× the tokens",
+          "Using a generic \"You are a helpful assistant\" prompt everywhere"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Reasoning Effort Trap 是把推理強度開錯：簡單問題也跑長篇 CoT，白白燒掉算力。max_tokens 截斷與通用提示詞是另外兩個痛點（Max Tokens Guessing 與 Inefficient Generic Prompts）。",
+        "en": "The trap is mis-setting reasoning effort: trivial questions get a long chain of thought and burn compute. Truncation from max_tokens and generic prompts are two separate pain points (Max Tokens Guessing and Inefficient Generic Prompts)."
+      }
+    },
+    {
+      "id": "model-auto",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "semantic-router-核心設計哲學-model-auto-與高階語言編譯器",
+        "en": "semantic-router-core-design-philosophy-model-auto-and-the-high-level-language-compiler"
+      },
+      "question": {
+        "zh-tw": "開發者在請求中聲明 `model: \"auto\"` 後，Router 會做哪些事？",
+        "en": "Once a developer sends `model: \"auto\"`, what does the router do?"
+      },
+      "options": {
+        "zh-tw": [
+          "把請求平均分配給後端每一個模型",
+          "只把模型名稱換成 Llama-3.1-8B，其餘參數不變",
+          "分析 Prompt 意圖、挑選最合適的專家模型，並注入領域提示詞與動態的 reasoning_effort、max_tokens"
+        ],
+        "en": [
+          "Spread requests evenly across every backend model",
+          "Swap the model name to Llama-3.1-8B and leave everything else alone",
+          "Analyze the prompt's intent, pick the best expert model, and inject a domain prompt plus dynamic reasoning_effort and max_tokens"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Router 扮演「編譯器」：毫秒內判斷意圖、選模型，並在轉發前做參數注入。文中實測在準確率不變的前提下，平均 Token 用量能壓到原本的 20%。",
+        "en": "The router acts as a compiler: within milliseconds it classifies intent, picks a model and injects parameters before forwarding. The post reports average token use dropping to 20% of the original at the same accuracy."
+      }
+    },
+    {
+      "id": "why-modernbert",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "semantic-router-技術選型-為何是-rustcandle-與-modernbert",
+        "en": "semantic-router-technical-stack-why-rust-candle-and-modernbert"
+      },
+      "question": {
+        "zh-tw": "為什麼 Router 選用 ModernBERT 而不是傳統 BERT 做意圖分類？",
+        "en": "Why does the router use ModernBERT rather than classic BERT for intent classification?"
+      },
+      "options": {
+        "zh-tw": [
+          "ModernBERT 支援 8K 上下文並採用 Flash Attention，能讀完含程式碼與 JSON 的長請求",
+          "ModernBERT 是用 Rust 寫成的，不需要 Python",
+          "ModernBERT 會直接產生最終回答，省下後端 LLM"
+        ],
+        "en": [
+          "ModernBERT handles 8K context and uses Flash Attention, so it can read long requests full of code and JSON",
+          "ModernBERT is written in Rust and needs no Python",
+          "ModernBERT writes the final answer itself, skipping the backend LLM"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "傳統 BERT 只有 512 tokens，長 Prompt 會被截斷語義；ModernBERT 的 8K 上下文讓 Router 能完整讀完請求再分類。「零 Python 依賴」說的是 Candle 框架，不是 ModernBERT。",
+        "en": "Classic BERT tops out at 512 tokens and truncates long prompts; ModernBERT's 8K window lets the router read the whole request before classifying. \"No Python dependency\" describes the Candle framework, not ModernBERT."
+      }
+    },
+    {
+      "id": "compression-forward",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "長文本與品質防護-nlp-壓縮與-token-level-truth",
+        "en": "long-context-and-quality-protection-nlp-compression-and-token-level-truth"
+      },
+      "question": {
+        "zh-tw": "Prompt Compression 壓縮後，送到後端 LLM 的也是壓縮過的「語義骨架」。",
+        "en": "After prompt compression, the backend LLM also receives the compressed \"semantic skeleton.\""
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。三段式漏斗壓縮只用在 Router 的決策階段，用來降低路由延遲；傳給後端 LLM 的依然是完整的 Request。",
+        "en": "False. The three-stage compression funnel is only used for the router's own decision, to cut routing latency; the backend LLM still gets the full request."
+      }
+    },
+    {
+      "id": "zero-copy",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "agentic-ai-的終極形態-clawos-階層式記憶體與共享資源",
+        "en": "the-ultimate-form-of-agentic-ai-clawos-hierarchical-memory-and-shared-resources"
+      },
+      "question": {
+        "zh-tw": "ClawOS 的 L1 工作記憶體如何讓 Agent B 接手 Agent A 已讀完的 10 萬字合約？",
+        "en": "How does ClawOS's L1 working memory let Agent B pick up a 100,000-word contract Agent A has already read?"
+      },
+      "options": {
+        "zh-tw": [
+          "把合約重新壓縮成摘要再傳給 Agent B",
+          "傳遞指向共享 KV Cache 的 Context Pointer，達成 Zero-Copy Context Sharing",
+          "把 Agent A 的上下文 Page Out 到 Redis，再讓 Agent B 重讀一次"
+        ],
+        "en": [
+          "Re-compress the contract into a summary and pass that to Agent B",
+          "Pass a context pointer to the shared KV cache: zero-copy context sharing",
+          "Page Agent A's context out to Redis and have Agent B re-read it"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "L1 直接傳遞記憶體指標，Agent B 不必重新處理整份合約，Token 成本趨近於零。Page Out 到主記憶體或 Redis 是 L2/L3 處理不活躍 Agent 的機制，不是交接用的。",
+        "en": "L1 hands over a memory pointer, so Agent B never re-processes the contract and token cost approaches zero. Paging out to main memory or Redis is the L2/L3 mechanism for idle agents, not for hand-offs."
+      }
+    }
+  ]
+}
