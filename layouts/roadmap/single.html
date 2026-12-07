@@ -28,12 +28,12 @@
         </div>
       </div>
 
-      <div class="rm-sync" role="note">
-        <svg class="rm-sync-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
-        <p class="rm-sync-text">{{ T "roadmapSyncText" }}</p>
+      <div class="rm-sync" role="note" data-rm-sync>
+        <svg class="rm-sync-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path class="rm-sync-check" d="m9.5 14 2 2 3.5-4"/></svg>
+        <p class="rm-sync-text" data-rm-sync-text>{{ T "roadmapSyncText" }}</p>
         <div class="rm-sync-actions">
-          <button type="button" class="rm-sync-btn" data-login-cta="google">{{ T "roadmapSyncGoogle" }}</button>
-          <button type="button" class="rm-sync-btn" data-login-cta="github">{{ T "roadmapSyncGithub" }}</button>
+          <button type="button" class="rm-sync-btn" data-login-cta="roadmap" data-auth-open="roadmap" aria-haspopup="dialog">{{ T "roadmapSyncCta" }}</button>
+          <span class="rm-sync-status" data-rm-sync-status role="status" hidden></span>
         </div>
         <p class="rm-sync-toast" data-rm-sync-toast role="status" hidden></p>
       </div>

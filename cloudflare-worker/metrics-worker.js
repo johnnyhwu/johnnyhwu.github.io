@@ -11,7 +11,20 @@
  *                                       -> Count one anonymous learning event (whitelisted names only) in the
  *                                          daily `events` aggregate; no IP / User-Agent / cookie is stored
  *   GET  /event-summary?days=28         -> Read aggregated learning events (by_event, by_slug) for analytics
+ *
+ * v2 (optional sign-in + progress sync, see src/auth.js and src/progress.js):
+ *   GET  /auth/google | /auth/github [?returnTo=/path]   -> OAuth consent redirect (state cookie = CSRF guard)
+ *   GET  /auth/google/callback | /auth/github/callback   -> session JWT cookie, 302 back to the site
+ *   GET  /auth/me                                        -> { authenticated, user }
+ *   POST /auth/logout                                    -> clear the session cookie
+ *   GET | PUT /api/progress, POST /api/progress/merge    -> signed-in progress table (D1 user_progress)
+ *
+ * CORS: Origin must be in ALLOWED_ORIGIN (comma-separated; www. variant of the apex is implied) or
+ * http://localhost:<port> / http://127.0.0.1:<port>; credentialed responses echo that exact origin.
  */
+
+import { handleAuth, getSessionUser } from './src/auth.js';
+import { handleProgress } from './src/progress.js';
 
 const MAX_LIKE_DELTA = 16;
 
@@ -33,13 +46,17 @@ function sanitizeUtm(value, maxLen = 64) {
   return (value || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, maxLen);
 }
 
-function isAllowedOrigin(origin, allowedOrigin) {
+const LOCAL_ORIGIN_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
+
+export function isAllowedOrigin(origin, allowedOrigin) {
   if (!origin) return false;
-  if (origin === allowedOrigin) return true;
-  if (allowedOrigin === 'https://datasciocean.com' && origin === 'https://www.datasciocean.com') {
-    return true;
+  const list = String(allowedOrigin || '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);
+  for (const allowed of list) {
+    if (origin === allowed) return true;
+    const apex = allowed.match(/^https:\/\/([^/:]+)$/);
+    if (apex && !apex[1].startsWith('www.') && origin === `https://www.${apex[1]}`) return true;
   }
-  return origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:');
+  return LOCAL_ORIGIN_RE.test(origin);
 }
 
 export default {
@@ -48,23 +65,39 @@ export default {
     const allowedOrigin = env.ALLOWED_ORIGIN || 'https://datasciocean.com';
     const origin = request.headers.get('Origin') || '';
     const originAllowed = isAllowedOrigin(origin, allowedOrigin);
-    const corsOrigin = originAllowed ? origin : allowedOrigin;
+    const corsOrigin = originAllowed ? origin : allowedOrigin.split(',')[0].trim();
 
     const headers = {
       'Access-Control-Allow-Origin': corsOrigin,
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
       'Vary': 'Origin',
     };
+    if (originAllowed) headers['Access-Control-Allow-Credentials'] = 'true';
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers });
     }
 
-    if (request.method === 'POST' && origin && !originAllowed) {
+    if ((request.method === 'POST' || request.method === 'PUT') && origin && !originAllowed) {
       return new Response(JSON.stringify({ error: 'forbidden origin' }), { status: 403, headers });
+    }
+
+    const cors = { headers, originAllowed };
+    if (url.pathname.startsWith('/auth/')) {
+      return handleAuth(request, env, cors);
+    }
+    if (url.pathname.startsWith('/api/')) {
+      let user = null;
+      try {
+        user = await getSessionUser(request, env);
+      } catch (err) {
+        return new Response(JSON.stringify({ error: 'database error' }), { status: 500, headers });
+      }
+      const res = await handleProgress(request, env, cors, user);
+      return res || new Response(JSON.stringify({ error: 'not found' }), { status: 404, headers });
     }
 
     if (request.method === 'GET' && url.pathname.endsWith('/utm-summary')) {

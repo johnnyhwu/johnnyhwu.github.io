@@ -3,18 +3,29 @@ title: "Privacy Policy"
 date: 2026-12-03
 lastmod: 2026-12-07
 draft: false
-description: "Privacy and Cookie policy for DataSci Ocean, including Kit newsletter subscriptions and Google AdSense disclosures."
+description: "Privacy and Cookie policy for DataSci Ocean, including optional Google / GitHub sign-in and progress sync, Kit newsletter subscriptions and Google AdSense disclosures."
 ---
 
 This Privacy Policy explains how **DataSci Ocean** (`https://datasciocean.com`) handles information when you visit this site.
 
 ## 1. Information We Collect
 
-DataSci Ocean is a static technical blog. We do not offer user accounts and do not ask for your name, phone number, or postal address. Local browser storage (`localStorage`) is used only to remember your interface preferences such as light/dark theme, sound toggle, and article likes, alongside a cookie-free, PII-free counter for aggregate article views, likes, and anonymous referral parameter (UTM) counts.
+DataSci Ocean is a static technical blog. Every post is fully readable without an account, and we never ask for your phone number, postal address or email address (the only exception is the optional sign-in in Section 2, which is entirely your choice). Local browser storage (`localStorage`) is used only to remember your interface preferences such as light/dark theme, sound toggle, and article likes, alongside a cookie-free, PII-free counter for aggregate article views, likes, and anonymous referral parameter (UTM) counts.
 
-Your "Mark as done" status, end-of-article quiz results and learning roadmap progress are stored only in your browser's localStorage (`dso-learning-v1`) and are never uploaded; clearing this site's browser data deletes them. To improve the learning features, the site also keeps anonymous daily counts of a few interactions (such as starting or finishing a quiz, marking a post as done, or clicking a share or sign-in button). Only the event name, article path and language are recorded, never your IP address, User-Agent, cookies or anything that identifies you.
+By default, your "Mark as done" status, end-of-article quiz results and learning roadmap progress are stored only in your browser's localStorage (`dso-learning-v1`) and are not uploaded; clearing this site's browser data deletes them. They are synced to the cloud only after you choose to sign in (see Section 2). To improve the learning features, the site also keeps anonymous daily counts of a few interactions (such as starting or finishing a quiz, marking a post as done, or clicking a share or sign-in button). Only the event name, article path and language are recorded, never your IP address, User-Agent, cookies or anything that identifies you.
 
-## 2. Newsletter Subscriptions (Kit)
+## 2. Optional Sign-in (Google / GitHub) and Progress Sync
+
+You can choose to sign in with Google or GitHub so your "Mark as done" marks and quiz scores follow you across devices. Signing in is entirely optional; nothing on the site requires it.
+
+- **What we store (the minimum):** the sign-in provider (Google or GitHub), the account identifier that provider gives us, your display name and avatar URL, and when you last signed in. **We do not store your email address.** Google is asked only for the basic profile (`openid profile`) and GitHub for no extra permissions at all; the provider access token is used once during sign-in to read those fields and is never stored.
+- **Learning progress:** once signed in, each post's done status and completion time, best quiz score and question count, whether you aced it, and the number of attempts are stored in this site's Cloudflare D1 database. On your first sign-in, progress already saved on that device is merged with your cloud progress (a union, so nothing from either side is lost).
+- **Cookies:** signing in sets one `HttpOnly`, `Secure`, `SameSite=Lax` session cookie (`dso_session`, domain `.datasciocean.com`, valid for 30 days). It only tells the site you are signed in, contains no personal details and is never used for advertising or tracking. During sign-in a second cookie, `dso_oauth_state`, protects against cross-site request forgery (CSRF) and expires within 10 minutes. Signing out clears the session cookie immediately.
+- **No chat content:** the usage table reserved for a future AI study assistant only records daily request and token counts, never conversation content.
+- **Deleting your data:** signing out keeps the progress in your browser. To delete your cloud account and progress, email us (Section 6) with the sign-in method and display name you used, and we will delete the account and all of its progress records.
+- The sign-in itself is also governed by the [Google Privacy Policy](https://policies.google.com/privacy) or the [GitHub General Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+
+## 3. Newsletter Subscriptions (Kit)
 
 If you choose to subscribe via the newsletter form and confirm your address (double opt-in), your email address is stored and processed by **Kit** (`kit.com`) under the language list matching the site version you subscribed from (`zh-TW` or `en`).
 
@@ -22,7 +33,7 @@ If you choose to subscribe via the newsletter form and confirm your address (dou
 - Every email includes a one-click unsubscribe link so you can opt out at any time.
 - For more details on how Kit processes subscriber data, see the [Kit Privacy Policy](https://kit.com/privacy).
 
-## 3. Cookies & Google AdSense
+## 4. Cookies & Google AdSense
 
 This site uses **Google AdSense** to serve advertisements. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this site or other websites.
 
@@ -30,10 +41,10 @@ This site uses **Google AdSense** to serve advertisements. Third-party vendors, 
 - You may also opt out of third-party vendor cookies for personalized advertising at [www.aboutads.info](https://www.aboutads.info/choices/).
 - For more details on how Google uses information from partner sites, see [Google Privacy & Terms](https://policies.google.com/technologies/partner-sites).
 
-## 4. External Links
+## 5. External Links
 
 Articles on this site link to external resources such as arXiv, GitHub, YouTube, Spotify, and Apple Podcasts. We are not responsible for the privacy practices of those external sites.
 
-## 5. Contact
+## 6. Contact
 
 If you have questions about this Privacy Policy, please contact `l066858998@gmail.com`.

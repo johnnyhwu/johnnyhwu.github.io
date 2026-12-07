@@ -31,6 +31,37 @@
         {{- end }}
       {{- end }}
 
+      {{- if .Site.Params.auth.authEndpoint }}
+      <div class="auth-slot" data-auth-slot data-auth-state="anonymous">
+        <button type="button" class="icon-btn auth-login-btn" data-auth-open="header" aria-haspopup="dialog" aria-label="{{ T "authSignIn" }}" title="{{ T "authSignIn" }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span class="auth-login-label">{{ T "authSignIn" }}</span>
+        </button>
+        <div class="auth-user" data-auth-user hidden>
+          <button type="button" class="auth-avatar-btn" data-auth-avatar aria-haspopup="menu" aria-expanded="false" aria-controls="dso-auth-menu" aria-label="{{ T "authAccountMenu" }}">
+            <img class="auth-avatar-img" data-auth-avatar-img alt="" width="28" height="28" referrerpolicy="no-referrer" hidden>
+            <span class="auth-avatar-initial" data-auth-avatar-initial aria-hidden="true"></span>
+            <span class="auth-sync-dot" data-auth-sync-dot aria-hidden="true"></span>
+          </button>
+          <div class="auth-menu" id="dso-auth-menu" role="menu" data-auth-menu hidden>
+            <div class="auth-menu-head">
+              <span class="auth-menu-name" data-auth-name></span>
+              <span class="auth-menu-provider" data-auth-provider-label></span>
+            </div>
+            <a class="auth-menu-item" role="menuitem" href="{{ "roadmap/" | relLangURL }}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg>
+              {{ T "authMyRoadmap" }}
+            </a>
+            <div class="auth-menu-status" role="status" data-auth-sync-status>{{ T "authSyncIdle" }}</div>
+            <button type="button" class="auth-menu-item auth-menu-logout" role="menuitem" data-auth-logout>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+              {{ T "authSignOut" }}
+            </button>
+          </div>
+        </div>
+      </div>
+      {{- end }}
+
       <button type="button" id="dso-sound-toggle" class="icon-btn" aria-label="Toggle sound effects" title="Sound">
         <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
         <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
@@ -49,6 +80,31 @@
 </header>
 
 <div id="dso-mobile-drawer" class="mobile-drawer">
+  {{- if .Site.Params.auth.authEndpoint }}
+  <div class="auth-slot auth-slot-drawer" data-auth-slot data-auth-state="anonymous">
+    <button type="button" class="drawer-auth-login" data-auth-open="drawer" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+      <span>{{ T "roadmapSyncCta" }}</span>
+    </button>
+    <div class="auth-user drawer-auth-user" data-auth-user hidden>
+      <div class="drawer-auth-head">
+        <span class="auth-avatar-btn drawer-auth-avatar" aria-hidden="true">
+          <img class="auth-avatar-img" data-auth-avatar-img alt="" width="28" height="28" referrerpolicy="no-referrer" hidden>
+          <span class="auth-avatar-initial" data-auth-avatar-initial></span>
+          <span class="auth-sync-dot" data-auth-sync-dot></span>
+        </span>
+        <span class="drawer-auth-meta">
+          <span class="auth-menu-name" data-auth-name></span>
+          <span class="drawer-auth-status" role="status" data-auth-sync-status>{{ T "authSyncIdle" }}</span>
+        </span>
+      </div>
+      <div class="drawer-auth-actions">
+        <a class="drawer-auth-link" href="{{ "roadmap/" | relLangURL }}">{{ T "authMyRoadmap" }}</a>
+        <button type="button" class="drawer-auth-link" data-auth-logout>{{ T "authSignOut" }}</button>
+      </div>
+    </div>
+  </div>
+  {{- end }}
   {{- range .Site.Menus.main }}
     <a href="{{ .URL | relLangURL }}">{{ .Name }}</a>
   {{- end }}

@@ -574,6 +574,13 @@ bundle = false
 [metrics]
   endpoint = "https://datasciocean-metrics.datasciocean.workers.dev"
 
+# v2 optional Google / GitHub sign-in + cross-device progress sync (same Worker, custom domain so the
+# HttpOnly session cookie is first-party on .datasciocean.com). If the API is unreachable the site
+# silently stays in local-only (localStorage) mode. Leave both empty to hide the sign-in UI entirely.
+[auth]
+  authEndpoint = "https://api.datasciocean.com"
+  apiEndpoint = "https://api.datasciocean.com"
+
 # Google AdSense publisher ID (matches static/ads.txt). Leave empty to disable.
 [adsense]
   client = "ca-pub-4670030831550253"
