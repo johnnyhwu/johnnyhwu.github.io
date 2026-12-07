@@ -24,11 +24,11 @@
 | `scripts/generate_og_images.js` | Playwright 產生雙語 `1200×630` 動態 OG 分享圖（`og-zh-tw.png` / `og-en.png`） |
 | `scripts/check_post_quality.py` / `check_links.py` / `check_layout.js` | 上線前自動化品質、連結、版面檢查 |
 | `scripts/validate_quiz.py` | 雙語 `quiz.json` 契約檢查（schema、1–5 題、雙語題數對齊、雙語非空、單 `$`／未閉合粗體），`--public` 解析建置後 HTML 驗證每個 `sectionAnchor` 標題 id 真實存在 |
-| `tests/check_learning_e2e.js` | Playwright E2E：Quiz、Mark as Done、`/roadmap/`（zh-TW／en × 1440／390px × Light／Dark，0 pageerror、0 水平溢位）；API 不可達時的本機降級，以及 mock `api.datasciocean.com` 的 SSO 登入 modal → merge → PUT → 登出；AI 助教抽屜開關、FAB 0 重疊、快捷提問、mock SSE 串流、`AUTH_REQUIRED` 登入卡片 |
+| `tests/check_learning_e2e.js` | Playwright E2E：Quiz、Mark as Done、`/roadmap/`（zh-TW／en × 1440／390px × Light／Dark，0 pageerror、0 水平溢位）；API 不可達時的本機降級，以及 mock `api.datasciocean.com` 的 SSO 登入 modal → merge → PUT → 登出；AI 助教抽屜開關、FAB 0 重疊、快捷提問、mock SSE 串流、`AUTH_REQUIRED` 登入卡片；4 種慶祝特效逐一觸發＋清理、隨機連續不重複、全對結果卡（徽章／下一篇縮圖）、文末桌機／手機分工與學習地圖連結（語系前綴、不可巢狀於 `<button>`） |
 | `tests/check_worker_v2.js` | Worker 單元測試（`node:sqlite` 載入 `schema.sql` 模擬 D1、stub Google／GitHub）：舊路由不變、CORS 白名單、JWT、OAuth state／returnTo、`/auth/me`、logout、`/api/progress*` 聯集合併 |
 | `tests/check_metrics_unify.js` | 中英共用計數單元測試：`canonicalMetricsSlug()` 剝除 `en/`、`/hit`／`/like`／`/metrics` 中英寫入同一列，以及 `migrations/0004_unify_zh_en_metrics.sql` 三情境（中英皆有／僅 en／僅 zh）加總無遺失、`utm_hits` 合併、重跑 idempotent |
 | `tests/check_worker_v3.js` | AI 助教 Worker 單元測試（mock D1＋mock LLM＋mock Turnstile）：匿名 2 題後 `AUTH_REQUIRED`、Turnstile 失敗攔截、登入後 `DAILY_QUOTA_AUTH`、失敗退還額度、600 字／4 輪上限、openai-compatible 與 gemini SSE 解析、`migrations/0003` 遷移、既有路由不變 |
-| `assets/js/learning.js` | 互動學習層：Progress Store（`localStorage['dso-learning-v1']`＋同步 adapter）、Quiz 判分、Mark as Done、學習地圖、`POST /event` 匿名埋點、選用 SSO 登入與雲端同步（`window.DSOAuth`） |
+| `assets/js/learning.js` | 互動學習層：Progress Store（`localStorage['dso-learning-v1']`＋同步 adapter）、Quiz 判分、Mark as Done、學習地圖、`POST /event` 匿名埋點、選用 SSO 登入與雲端同步（`window.DSOAuth`）、全對慶祝特效（`window.DSOCelebrate(name?)`） |
 | `assets/js/chat.js` ＆ `layouts/_partials/article-chat.html` | v3 文章 AI 助教：浮動「問 AI」按鈕＋側邊抽屜／Bottom Sheet、額度顯示、SSE 串流、安全 Markdown＋KaTeX（`window.DSOChat`） |
 | `cloudflare-worker/` | `metrics-worker.js`（CORS＋v1 計數路由）＋`src/auth.js`（OAuth／JWT／Cookie）＋`src/progress.js`（進度 API）＋`src/chat.js`（AI 助教額度／Turnstile／SSE）＋`src/llm-provider.js`（openai-compatible／gemini adapter）＋`schema.sql`＋`migrations/`；部署步驟見 `cloudflare-worker/README.md` |
 | `scripts/notify_indexnow.py` | GitHub Actions 部署後自動推送更新網址與 `llms.txt` 至 IndexNow API |
@@ -55,7 +55,8 @@
 - **每篇新文章必附雙語 `quiz.json`**（bundle 根目錄，單一檔案涵蓋 `zh-tw` 與 `en`，1–5 題 `mc`／`tf`）：契約與出題規範見 `.agents/skills/publish-post/SKILL.md` 步驟 5b，`scripts/validate_quiz.py` 為唯一驗證器。`sectionAnchor` 必須是建置後該語系頁面的真實標題 id。
 - **Quiz 品質原則（寧缺勿濫、反 Overfit）**：題數依文章核心觀念密度決定（短文／單一技巧 1–3 題、深度文 3–5 題），不為湊滿 5 題硬出瑣碎題。好題目考讀者真正該帶走的核心觀念、原理直覺、Why／Trade-off、常見實務誤區與可遷移的工程判斷力（過一個月再看仍有價值）；**禁止**考特定實驗數字／分數、作者局部冷門舉例或段落編號（「本文第三節…」）、逐字挖空或無關緊要的小參數（預設值、版本號、錯誤碼、快捷鍵），也不重複考同一觀念。
 - 渲染：`layouts/_partials/article-quiz.html`（文末）＋`layouts/_partials/done-button.html`（左側 `.reaction-card` 與文末 `.reaction-bar` 雙處同步）；文章卡片 `post-card.html` 顯示「含測驗／已精讀」。
-- UX 鐵律：答錯只用柔和 amber 提示＋解析＋「回到原文段落」（2 秒柔光），**不可出現紅色叉叉**；全對才自動 Mark as Done（彩帶尊重 `prefers-reduced-motion` 與 `dso-sound-toggle`）；**滑到文末絕不自動標記**。
+- 文末分工：桌機（≥ 1080px）`.reaction-bar` 只放已精讀 checkpoint 卡（含「前往學習地圖」連結，`<a>` 與 `<button>` 並排）＋分享列，愛心與瀏覽數交給左側 `.reaction-card`；< 1080px 另顯示精簡愛心列（`.reaction-mobile-only`）。全對結果卡三層：慶祝標頭（已精讀徽章）→ 分享 CTA → 同 cluster 下一篇預覽卡（縮圖取自該篇 `featuredImagePreview`／`featuredImage`）。
+- UX 鐵律：答錯只用柔和 amber 提示＋解析＋「回到原文段落」（2 秒柔光），**不可出現紅色叉叉**；全對才自動 Mark as Done（隨機播放 confetti／sparkle／bubbles／shimmer 4 種特效之一、不連續重複〔`localStorage['dso-celebrate-last']`〕，尊重 `prefers-reduced-motion` 與 `dso-sound-toggle`）；**滑到文末絕不自動標記**。
 - 公開學習地圖 `/roadmap/`、`/en/roadmap/`（`content/roadmap/`＋`layouts/roadmap/single.html`）：8 條路線直接讀 `data/clusters.yaml`，未入 cluster 的文章自動收進折疊區，因此新增文章時記得登記 cluster。
 - 進度預設只存本機 `localStorage['dso-learning-v1']`；**選用登入（v2）**：`params.toml [auth]` 的 `authEndpoint`／`apiEndpoint`（`https://api.datasciocean.com`）→ header 登入鈕／頭像選單（< 820px 移到行動版抽屜，避免 header 溢位）＋`#dso-auth-modal`（Google／GitHub）。載入時 `GET /auth/me`；登入後每個分頁 session 跑一次 `POST /api/progress/merge`（聯集：completed／quiz_aced 取 OR、quiz_best_score 取 max），之後 Mark as Done／Quiz 以 `PUT /api/progress`（keepalive，只送變更文章）同步。API 失敗一律靜默降級純本機模式，**絕不影響閱讀**；`/roadmap/` 的登入提示開 modal，已登入顯示雲端同步狀態。
 - SSO 安全鐵律：HttpOnly＋HMAC 簽章的 `dso_oauth_state` 防 CSRF、`returnTo` 只允許站內相對路徑、HS256 JWT（30 天）放 `dso_session`（`HttpOnly; Secure; SameSite=Lax; Domain=.datasciocean.com`）；`users` 只存 provider／provider uid／名稱／頭像，**不存 Email、不存 token**。
