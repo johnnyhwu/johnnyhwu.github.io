@@ -13,6 +13,12 @@
  *     the post done (both buttons, with the Quiz Aced star), and offers share + next post
  *   - Mark as Done toggles by hand, and /roadmap/ reflects progress (counts, nodes, CTA)
  *   - anonymous events go to POST /event (intercepted here; nothing reaches production)
+ *   - v2 sign-in: with the API unreachable the sign-in UI hides itself and the roadmap CTA only shows a
+ *     soft notice (local-only mode); with a mocked api.datasciocean.com (the Worker's real progress.js merge
+ *     logic) the header login opens #dso-auth-modal, the Google / GitHub links carry a site-relative
+ *     returnTo, the round-trip signs in, POST /api/progress/merge unions local + cloud progress into
+ *     localStorage, Mark as Done / quiz results PUT /api/progress, the roadmap shows the synced state,
+ *     and sign-out returns to anonymous
  *   - 0 pageerror and 0 horizontal overflow everywhere
  *
  * Usage (after a build):  scripts/node.sh tests/check_learning_e2e.js --root public
@@ -68,7 +74,9 @@ function expect(cond, tag, msg) {
 
 /* One isolated browser context per scenario: fresh localStorage, theme preset, external hosts blocked,
    and the metrics Worker stubbed so /event beacons are recorded instead of hitting production. */
-async function newScenario(browser, base, { width, theme, reducedMotion }) {
+const API_ORIGIN = 'https://api.datasciocean.com';
+
+async function newScenario(browser, base, { width, theme, reducedMotion, sso }) {
   const context = await browser.newContext({
     viewport: { width, height: 900 },
     colorScheme: theme,
@@ -85,7 +93,8 @@ async function newScenario(browser, base, { width, theme, reducedMotion }) {
       if (/\/event\?/.test(u)) events.push(new URL(u).searchParams.get('event'));
       return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"ok":true,"hits":0,"likes":0}' });
     }
-    return route.abort();
+    if (sso && u.startsWith(API_ORIGIN + '/')) return sso.handle(route, base);
+    return route.abort(); // includes api.datasciocean.com when no mock: the site must fall back to local-only
   });
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
@@ -271,9 +280,13 @@ async function roadmapScenario(page, base, prefix, tag) {
   expect(r.nextNode === CLUSTER_NEXT && r.ctaHref && r.ctaHref.includes(`/${CLUSTER_NEXT}/`), rtag, `"continue" should point to ${CLUSTER_NEXT} (got ${r.ctaHref}, next ${r.nextNode})`);
   expect(await overflow(page) <= 1, rtag, 'horizontal overflow');
 
-  await page.locator('[data-login-cta="google"]').click();
+  // API unreachable (aborted in this scenario): sign-in UI hidden, CTA shows a soft local-only notice.
+  expect(await page.evaluate(() => document.documentElement.getAttribute('data-dso-auth')) === 'offline', rtag, 'unreachable API should switch to local-only (offline) mode');
+  expect(await page.evaluate(() => Array.from(document.querySelectorAll('[data-auth-slot]')).every((el) => el.hidden)), rtag, 'header / drawer sign-in should hide itself when the API is unreachable');
+  await page.locator('[data-login-cta="roadmap"]').click();
   await page.waitForTimeout(200);
-  expect(await page.locator('[data-rm-sync-toast]').isVisible(), rtag, 'login CTA should show the "coming in v2" notice');
+  expect(await page.locator('[data-rm-sync-toast]').isVisible(), rtag, 'login CTA should show the "sign-in unavailable" notice when the API is down');
+  expect(!(await page.evaluate(() => document.getElementById('dso-auth-modal').open)), rtag, 'sign-in modal must not open when the API is down');
   await page.locator('[data-rm-others] summary').click();
   await page.waitForTimeout(200);
   expect(await overflow(page) <= 1, rtag, 'horizontal overflow with "other posts" expanded');
@@ -285,6 +298,226 @@ async function roadmapScenario(page, base, prefix, tag) {
   await page.waitForTimeout(300);
   const after = await page.evaluate(() => parseInt(document.querySelector('[data-rm-done-count]').textContent, 10));
   expect(after === 0, rtag, `done count should drop to 0 after un-marking (got ${after})`);
+}
+
+/* Mock of the v2 Worker on api.datasciocean.com. Uses the Worker's own progress.js merge helpers so the
+   browser sees exactly the union the real POST /api/progress/merge would return. */
+function createSsoMock(progressLib, remotePosts) {
+  const remote = new Map();
+  Object.entries(remotePosts).forEach(([k, v]) => remote.set(k, progressLib.normalizeEntry(v)));
+  const mock = {
+    authed: false,
+    calls: [],
+    remote,
+    user: { id: 'u-test-1', provider: 'google', name: 'Ada Lovelace', avatar: '' },
+    async handle(route, base) {
+      const req = route.request();
+      const u = new URL(req.url());
+      const method = req.method();
+      const origin = req.headers()['origin'] || base;
+      const cors = {
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Credentials': 'true',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
+        Vary: 'Origin',
+      };
+      if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      let body = null;
+      try { body = req.postData() ? JSON.parse(req.postData()) : null; } catch (e) { body = req.postData(); }
+      mock.calls.push({ method, path: u.pathname, query: u.search, body, origin: req.headers()['origin'] || '' });
+      const json = (data, status = 200) => route.fulfill({ status, headers: { ...cors, 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const sso = u.pathname.match(/^\/auth\/(google|github)$/);
+      if (sso) {
+        // Stand-in for the provider round-trip: the real Worker checks state, sets the cookie, then 302s back.
+        mock.authed = true;
+        mock.user.provider = sso[1];
+        mock.lastReturnTo = u.searchParams.get('returnTo');
+        return route.fulfill({ status: 302, headers: { Location: base + mock.lastReturnTo } });
+      }
+      if (u.pathname === '/auth/me') return json({ authenticated: mock.authed, user: mock.authed ? mock.user : null });
+      if (u.pathname === '/auth/logout') { mock.authed = false; return json({ ok: true }); }
+      if (!mock.authed) return json({ error: 'not signed in' }, 401);
+      const wire = () => {
+        const posts = {};
+        [...remote.keys()].sort().forEach((k) => { posts[k] = progressLib.toWire(remote.get(k)); });
+        return posts;
+      };
+      if (u.pathname === '/api/progress/merge' && method === 'POST') {
+        Object.entries((body && body.posts) || {}).forEach(([k, v]) => {
+          if (!progressLib.isValidPostKey(k)) return;
+          const e = progressLib.normalizeEntry(v);
+          if (e) remote.set(k, progressLib.mergeEntry(e, remote.get(k) || null));
+        });
+        const posts = wire();
+        return json({ posts, count: Object.keys(posts).length, merged: true });
+      }
+      if (u.pathname === '/api/progress' && method === 'PUT') {
+        Object.entries((body && body.posts) || {}).forEach(([k, v]) => {
+          const e = progressLib.normalizeEntry(v);
+          const prev = remote.get(k);
+          if (e) remote.set(k, prev ? { ...e, best: Math.max(e.best, prev.best), aced: e.aced || prev.aced } : e);
+        });
+        return json({ ok: true, saved: Object.keys((body && body.posts) || {}).length });
+      }
+      if (u.pathname === '/api/progress' && method === 'GET') return json({ posts: wire() });
+      return json({ error: 'not found' }, 404);
+    },
+  };
+  return mock;
+}
+
+async function ssoScenario(browser, base, progressLib, lang, width, theme) {
+  const prefix = lang === 'en' ? '/en' : '';
+  const tag = `${lang} ${width}px ${theme} SSO`;
+  const REMOTE_ONLY = CLUSTER_NEXT;
+  const sso = createSsoMock(progressLib, {
+    // Progress made on "another device", already in D1.
+    [REMOTE_ONLY]: { done: true, doneAt: '2026-11-01T08:00:00.000Z', quiz: { best: 3, total: 3, perfect: true, attempts: 1 } },
+    [MAIN_POST]: { done: false, doneAt: null, quiz: { best: 1, total: 4, perfect: false, attempts: 1 } },
+  });
+  const { context, page, errors } = await newScenario(browser, base, { width, theme, sso });
+  // >= 820px: header button + avatar dropdown; < 820px: the same controls at the top of the mobile drawer.
+  const narrow = width < 820;
+  const slotSel = narrow ? '.auth-slot-drawer' : '.header-actions > .auth-slot';
+  const openDrawer = async () => {
+    if (!narrow) return;
+    if (!(await page.locator('#dso-mobile-drawer').evaluate((el) => el.classList.contains('open')))) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.locator('#dso-mobile-menu-btn').click();
+      await page.waitForTimeout(150);
+    }
+  };
+  const postUrl = `${base}${prefix}/${MAIN_POST}/`;
+  await page.goto(postUrl, { waitUntil: 'load' });
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-dso-auth') === 'anonymous', null, { timeout: 5000 }).catch(() => {});
+  expect(await page.evaluate(() => document.documentElement.getAttribute('data-dso-auth')) === 'anonymous', tag, 'reader should start anonymous');
+  const loginBtn = page.locator(narrow ? '[data-auth-open="drawer"]' : '[data-auth-open="header"]');
+  if (narrow) expect(await page.locator('.header-actions > .auth-slot').isHidden(), tag, 'small screens keep the v1 header buttons only');
+  await openDrawer();
+  expect(await loginBtn.isVisible(), tag, `${narrow ? 'drawer' : 'header'} sign-in button should be visible`);
+  expect(await page.locator(`${slotSel} [data-auth-user]`).isHidden(), tag, 'account box hidden while anonymous');
+  expect(await overflow(page) <= 1, tag, 'horizontal overflow with the sign-in button in the header');
+
+  // Anonymous Mark as Done stays local: no PUT.
+  await page.locator('.done-btn-bar').scrollIntoViewIfNeeded();
+  await page.locator('.done-btn-bar').click();
+  await page.waitForTimeout(900);
+  expect(((await store(page, MAIN_POST)) || {}).done, tag, 'anonymous Mark as Done saved locally');
+  expect(!sso.calls.some((c) => c.path.startsWith('/api/')), tag, 'anonymous readers must not call /api/progress');
+
+  // Header button opens the modal with Google / GitHub links carrying a site-relative returnTo.
+  await openDrawer();
+  await loginBtn.click();
+  await page.waitForTimeout(250);
+  expect(await page.evaluate(() => document.getElementById('dso-auth-modal').open), tag, 'sign-in modal did not open');
+  const rt = encodeURIComponent(`${prefix}/${MAIN_POST}/`);
+  const hrefs = await page.locator('#dso-auth-modal [data-auth-provider]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(hrefs.length === 2 && hrefs[0] === `${API_ORIGIN}/auth/google?returnTo=${rt}` && hrefs[1] === `${API_ORIGIN}/auth/github?returnTo=${rt}`, tag, `provider links (${hrefs.join(' , ')})`);
+  const box = await page.locator('#dso-auth-modal').boundingBox();
+  expect(box && box.x >= 0 && box.x + box.width <= width + 1, tag, `modal fits the viewport (${JSON.stringify(box)})`);
+  expect(await overflow(page) <= 1, tag, 'horizontal overflow with the modal open');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+  expect(!(await page.evaluate(() => document.getElementById('dso-auth-modal').open)), tag, 'Escape should close the modal');
+
+  // Sign in with Google (mocked round-trip) -> back on the same post -> merge.
+  await openDrawer();
+  await loginBtn.click();
+  await page.waitForTimeout(150);
+  await Promise.all([
+    page.waitForURL(postUrl, { timeout: 8000 }),
+    page.locator('#dso-auth-modal [data-auth-provider="google"]').click(),
+  ]);
+  expect(sso.lastReturnTo === `${prefix}/${MAIN_POST}/`, tag, `returnTo sent to the Worker (${sso.lastReturnTo})`);
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-dso-sync') === 'synced', null, { timeout: 8000 }).catch(() => {});
+  expect(await page.evaluate(() => document.documentElement.getAttribute('data-dso-auth')) === 'signed-in', tag, 'should be signed in after the round-trip');
+  const merges = sso.calls.filter((c) => c.path === '/api/progress/merge');
+  expect(merges.length === 1, tag, `exactly one merge right after sign-in (got ${merges.length})`);
+  expect(merges[0] && merges[0].body.posts[MAIN_POST] && merges[0].body.posts[MAIN_POST].done === true, tag, 'merge sent the local progress');
+  expect(merges[0] && merges[0].origin === base, tag, `merge sent the page Origin (${merges[0] && merges[0].origin})`);
+  const local = await page.evaluate(() => JSON.parse(localStorage.getItem('dso-learning-v1') || '{}').posts || {});
+  expect(local[REMOTE_ONLY] && local[REMOTE_ONLY].done && local[REMOTE_ONLY].quiz && local[REMOTE_ONLY].quiz.perfect, tag, `cloud-only progress merged into localStorage (${JSON.stringify(local[REMOTE_ONLY])})`);
+  expect(local[MAIN_POST] && local[MAIN_POST].done, tag, 'local progress survives the merge (done = local || remote)');
+  expect(sso.remote.get(MAIN_POST).completed === true, tag, 'local progress uploaded to the cloud');
+  await openDrawer();
+  expect(await page.locator(`${slotSel} [data-auth-user]`).isVisible() && await loginBtn.isHidden(), tag, 'sign-in button should switch to the account box');
+  expect((await page.locator(`${slotSel} [data-auth-avatar-initial]`).textContent()).trim() === 'A', tag, 'avatar initial fallback');
+  expect(await overflow(page) <= 1, tag, 'horizontal overflow when signed in');
+
+  if (!narrow) {
+    await page.locator('[data-auth-avatar]').click();
+    await page.waitForTimeout(150);
+    expect(await page.locator('[data-auth-menu]').isVisible(), tag, 'avatar menu should open');
+  }
+  expect((await page.locator(`${slotSel} [data-auth-name]`).textContent()).includes('Ada Lovelace'), tag, 'account box shows the display name');
+  expect(await page.locator(`${slotSel} [data-auth-sync-status]`).getAttribute('data-state') === 'synced', tag, 'account box shows the synced status');
+  expect(((await page.locator(`${slotSel} a[href$="/roadmap/"]`).getAttribute('href')) || '').includes(`${prefix}/roadmap/`), tag, 'account box links to the learning roadmap');
+  const menuBox = await page.locator(narrow ? `${slotSel} [data-auth-user]` : '[data-auth-menu]').boundingBox();
+  expect(menuBox && menuBox.x >= 0 && menuBox.x + menuBox.width <= width + 1, tag, `account box fits the viewport (${JSON.stringify(menuBox)})`);
+  if (!narrow) await page.keyboard.press('Escape');
+
+  // Later changes PUT /api/progress (only the changed post).
+  const bar = page.locator('.done-btn-bar');
+  await bar.scrollIntoViewIfNeeded();
+  await bar.click(); // un-mark
+  await page.waitForTimeout(1100);
+  let puts = sso.calls.filter((c) => c.method === 'PUT' && c.path === '/api/progress');
+  expect(puts.length >= 1 && Object.keys(puts[puts.length - 1].body.posts).join() === MAIN_POST && puts[puts.length - 1].body.posts[MAIN_POST].done === false, tag, `un-mark should PUT just this post (${JSON.stringify(puts.map((p) => p.body))})`);
+  await bar.click(); // mark again
+  await page.waitForTimeout(1100);
+  puts = sso.calls.filter((c) => c.method === 'PUT' && c.path === '/api/progress');
+  expect(puts.length >= 2 && puts[puts.length - 1].body.posts[MAIN_POST].done === true, tag, 'mark should PUT done: true');
+
+  await page.locator('#dso-quiz').scrollIntoViewIfNeeded();
+  await answerQuiz(page, []);
+  await page.locator('[data-quiz-submit]').click();
+  await page.waitForTimeout(1300);
+  puts = sso.calls.filter((c) => c.method === 'PUT' && c.path === '/api/progress');
+  const lastQuiz = puts.length ? puts[puts.length - 1].body.posts[MAIN_POST] : null;
+  expect(lastQuiz && lastQuiz.quiz && lastQuiz.quiz.perfect === true, tag, `quiz result should PUT the perfect score (${JSON.stringify(lastQuiz)})`);
+  expect(sso.remote.get(MAIN_POST).aced === true, tag, 'cloud copy marks the quiz aced');
+
+  // Roadmap: synced state, no second merge within the same tab session.
+  await page.goto(`${base}${prefix}/roadmap/`, { waitUntil: 'load' });
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-dso-auth') === 'signed-in', null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(200);
+  const rm = await page.evaluate(() => ({
+    done: parseInt(document.querySelector('[data-rm-done-count]').textContent, 10),
+    aced: parseInt(document.querySelector('[data-rm-aced-count]').textContent, 10),
+    synced: document.querySelector('[data-rm-sync]').classList.contains('is-synced'),
+    text: document.querySelector('[data-rm-sync-text]').textContent,
+  }));
+  expect(rm.done === 2 && rm.aced === 2, tag, `roadmap counts local + cloud progress (done ${rm.done}, aced ${rm.aced})`);
+  expect(rm.synced && rm.text.includes('Ada Lovelace'), tag, `roadmap shows the synced state (${rm.text})`);
+  expect(await page.locator('[data-login-cta="roadmap"]').isHidden() && await page.locator('[data-rm-sync-status]').isVisible(), tag, 'roadmap CTA replaced by the sync status');
+  expect(sso.calls.filter((c) => c.path === '/api/progress/merge').length === 1, tag, 'no extra merge on later pages of the same session');
+  expect(await overflow(page) <= 1, tag, 'horizontal overflow on the signed-in roadmap');
+
+  // Sign out.
+  if (narrow) await openDrawer();
+  else await page.locator('[data-auth-avatar]').click();
+  await page.locator(`${slotSel} [data-auth-logout]`).click();
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-dso-auth') === 'anonymous', null, { timeout: 5000 }).catch(() => {});
+  expect(sso.calls.some((c) => c.method === 'POST' && c.path === '/auth/logout'), tag, 'logout should POST /auth/logout');
+  await openDrawer();
+  expect(await loginBtn.isVisible() && await page.locator(`${slotSel} [data-auth-user]`).isHidden(), tag, 'account box returns to the sign-in button');
+  expect(!(await page.locator('[data-rm-sync]').evaluate((el) => el.classList.contains('is-synced'))) && await page.locator('[data-login-cta="roadmap"]').isVisible(), tag, 'roadmap returns to the sign-in prompt');
+  expect(((await store(page, MAIN_POST)) || {}).done, tag, 'local progress is kept after sign-out');
+  await page.locator('[data-login-cta="roadmap"]').click();
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => document.getElementById('dso-auth-modal').open), tag, 'roadmap CTA opens the sign-in modal');
+  const putsBefore = sso.calls.filter((c) => c.method === 'PUT').length;
+  await page.keyboard.press('Escape');
+  await page.goto(postUrl, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  await page.locator('.done-btn-bar').click();
+  await page.waitForTimeout(900);
+  expect(sso.calls.filter((c) => c.method === 'PUT').length === putsBefore, tag, 'no PUT after sign-out');
+
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
 }
 
 async function reducedMotionScenario(browser, base) {
@@ -349,6 +582,10 @@ async function otherPostsScenario(browser, base) {
         }
       }
     }
+    const progressLib = await import(path.join(__dirname, '..', 'cloudflare-worker', 'src', 'progress.js'));
+    for (const [lang, width, theme] of [['zh-tw', 1440, 'light'], ['en', 390, 'dark'], ['zh-tw', 390, 'light'], ['en', 1440, 'dark']]) {
+      await ssoScenario(browser, base, progressLib, lang, width, theme);
+    }
     await reducedMotionScenario(browser, base);
     await otherPostsScenario(browser, base);
   } catch (e) {
@@ -360,5 +597,5 @@ async function otherPostsScenario(browser, base) {
     console.log(`\nFAILED (${failures.length} of ${checks} checks):\n` + failures.map((f) => '  - ' + f).join('\n'));
     process.exit(1);
   }
-  console.log(`\nOK: ${checks} learning checks passed (${QUIZ_POSTS.length} quiz posts; zh-TW + en, 1440px + 390px, light + dark, reduced motion, /roadmap/)`);
+  console.log(`\nOK: ${checks} learning checks passed (${QUIZ_POSTS.length} quiz posts; zh-TW + en, 1440px + 390px, light + dark, reduced motion, /roadmap/, SSO sync)`);
 })();

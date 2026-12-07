@@ -2,8 +2,20 @@ name = "datasciocean-metrics"
 main = "metrics-worker.js"
 compatibility_date = "2026-12-01"
 
+# Keep the existing *.workers.dev URL (params.toml [metrics].endpoint) alive and also serve the
+# v2 sign-in + progress API on api.datasciocean.com, which shares cookies with datasciocean.com.
+workers_dev = true
+routes = [
+  { pattern = "api.datasciocean.com", custom_domain = true },
+]
+
 [vars]
 ALLOWED_ORIGIN = "https://datasciocean.com"
+SITE_ORIGIN = "https://datasciocean.com"
+AUTH_ORIGIN = "https://api.datasciocean.com"
+COOKIE_DOMAIN = ".datasciocean.com"
+# Secrets (never in this file): wrangler secret put JWT_SECRET | GOOGLE_CLIENT_ID | GOOGLE_CLIENT_SECRET
+#                                                  | GITHUB_CLIENT_ID | GITHUB_CLIENT_SECRET
 
 [[d1_databases]]
 binding = "DB"
