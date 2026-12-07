@@ -1,7 +1,7 @@
 /* ==========================================================================
    DataSci Ocean — Interactive Learning (v1 + v2 sign-in sync)
    Progress Store (localStorage 'dso-learning-v1' + sync adapters), Mark as Done,
-   end-of-article Quiz, confetti, quiz sharing, next-post pick, /roadmap/ page,
+   end-of-article Quiz, perfect-score celebrations (4 canvas effects), quiz sharing, next-post pick, /roadmap/ page,
    anonymous event beacons (POST /event on the metrics Worker), and the optional
    Google / GitHub sign-in that merges local progress with Cloudflare D1
    (GET /auth/me, POST /api/progress/merge, PUT /api/progress). If the API is
@@ -244,14 +244,140 @@
     } catch (e) {}
   }
 
-  function confetti() {
+  /* Perfect-score celebration: one of four light canvas effects, picked at random but never the same one
+     twice in a row (last pick kept in localStorage). Every effect runs ~2s, then removes its canvas.
+     html[data-dso-confetti] = playing | done | skipped (reduced motion); html[data-dso-celebration] = name. */
+  const CELEBRATIONS = ['confetti', 'sparkle', 'bubbles', 'shimmer'];
+  const CELEBRATE_KEY = 'dso-celebrate-last';
+  const PALETTE = {
+    ocean: ['#076876', '#52b8b2', '#dda642', '#e5b354', '#0f766e', '#f4f0e8', '#be2b49'],
+    gold: ['#dda642', '#c88f2a', '#e5b354', '#f6d58c'],
+    sea: ['#52b8b2', '#7fd3cf', '#076876', '#a9e4e0']
+  };
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function pickCelebration() {
+    let last = null;
+    try { last = localStorage.getItem(CELEBRATE_KEY); } catch (e) {}
+    const pool = CELEBRATIONS.filter((n) => n !== last);
+    const name = pool[Math.floor(Math.random() * pool.length)];
+    try { localStorage.setItem(CELEBRATE_KEY, name); } catch (e) {}
+    return name;
+  }
+
+  function star(ctx, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      const rr = i % 2 === 0 ? r : r * 0.32;
+      ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Each factory gets the viewport size and returns { draw(ctx, t01, dt) }.
+  const EFFECTS = {
+    // 1. Ocean confetti: two cannons from the lower corners.
+    confetti(W, H) {
+      const count = W < 600 ? 90 : 150;
+      const parts = [];
+      for (let i = 0; i < count; i++) {
+        const fromLeft = i % 2 === 0;
+        parts.push({ x: fromLeft ? -10 : W + 10, y: H * rand(0.55, 0.85), vx: (fromLeft ? 1 : -1) * rand(4, 11), vy: -rand(9, 17),
+          w: rand(5, 11), h: rand(3, 7), r: Math.random() * Math.PI, vr: rand(-0.18, 0.18), c: PALETTE.ocean[i % 7] });
+      }
+      return { draw(ctx, t, k) {
+        parts.forEach((p) => {
+          p.vy += 0.32 * k; p.vx *= Math.pow(0.985, k); p.x += p.vx * k; p.y += p.vy * k; p.r += p.vr * k;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+        });
+      } };
+    },
+    // 2. Stardust burst: three staggered fireworks of twinkling four-point stars.
+    sparkle(W, H) {
+      const bursts = [[0.28, 0.32, 0], [0.72, 0.28, 0.12], [0.5, 0.45, 0.24]];
+      const parts = [];
+      const per = W < 600 ? 30 : 46;
+      bursts.forEach(([bx, by, delay], b) => {
+        for (let i = 0; i < per; i++) {
+          const a = (i / per) * Math.PI * 2 + rand(-0.1, 0.1);
+          const sp = rand(3, 9.5);
+          parts.push({ x: W * bx, y: H * by, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, delay, size: rand(3.5, 7.5),
+            c: (b === 1 ? PALETTE.sea : PALETTE.gold)[i % 4], tw: rand(0, 6) });
+        }
+      });
+      return { draw(ctx, t, k) {
+        parts.forEach((p) => {
+          if (t < p.delay) return;
+          p.vx *= Math.pow(0.965, k); p.vy = p.vy * Math.pow(0.965, k) + 0.06 * k; p.x += p.vx * k; p.y += p.vy * k; p.tw += 0.35 * k;
+          const life = Math.pow(Math.max(0, 1 - (t - p.delay) / (1 - p.delay)), 0.5);
+          ctx.save(); ctx.globalAlpha *= life * (0.55 + 0.45 * Math.abs(Math.sin(p.tw)));
+          ctx.translate(p.x, p.y); ctx.fillStyle = p.c; star(ctx, p.size * (0.6 + life * 0.6)); ctx.restore();
+        });
+      } };
+    },
+    // 3. Ocean bubbles: translucent bubbles rising and wobbling from the bottom edge.
+    bubbles(W, H) {
+      const count = W < 600 ? 38 : 64;
+      const parts = [];
+      for (let i = 0; i < count; i++) {
+        parts.push({ x: rand(0, W), y: H + rand(10, H * 0.5), r: rand(5, W < 600 ? 16 : 22), vy: -rand(4, 9),
+          ph: rand(0, 6), amp: rand(0.4, 1.6), c: PALETTE.sea[i % 4] });
+      }
+      return { draw(ctx, t, k) {
+        parts.forEach((p) => {
+          p.y += p.vy * k; p.ph += 0.08 * k; p.x += Math.sin(p.ph) * p.amp * k;
+          ctx.save(); ctx.translate(p.x, p.y);
+          ctx.globalAlpha *= 0.28; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha /= 0.28; ctx.globalAlpha *= 0.85; ctx.strokeStyle = p.c; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-p.r * 0.38, -p.r * 0.38, Math.max(1.2, p.r * 0.2), 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+      } };
+    },
+    // 4. Golden wave shimmer: brass meteors sweeping across with a glittering wake.
+    shimmer(W, H) {
+      const count = W < 600 ? 11 : 18;
+      const meteors = [];
+      const dust = [];
+      for (let i = 0; i < count; i++) {
+        meteors.push({ x: rand(-W * 0.4, W * 0.5), y: rand(-H * 0.15, H * 0.45), v: rand(13, 21), len: rand(90, 190), delay: rand(0, 0.35), c: PALETTE.gold[i % 3] });
+      }
+      return { draw(ctx, t, k) {
+        const dx = Math.cos(0.5);
+        const dy = Math.sin(0.5);
+        meteors.forEach((m) => {
+          if (t < m.delay) return;
+          m.x += dx * m.v * k; m.y += dy * m.v * k;
+          const g = ctx.createLinearGradient(m.x, m.y, m.x - dx * m.len, m.y - dy * m.len);
+          g.addColorStop(0, m.c); g.addColorStop(1, 'rgba(221,166,66,0)');
+          ctx.strokeStyle = g; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - dx * m.len, m.y - dy * m.len); ctx.stroke();
+          ctx.fillStyle = '#fff4d6'; ctx.beginPath(); ctx.arc(m.x, m.y, 2.6, 0, Math.PI * 2); ctx.fill();
+          if (Math.random() < 0.5 * k) dust.push({ x: m.x - dx * rand(0, m.len * 0.6), y: m.y - dy * rand(0, m.len * 0.6), life: 1, s: rand(1.5, 3.5) });
+        });
+        for (let i = dust.length - 1; i >= 0; i--) {
+          const d = dust[i];
+          d.life -= 0.03 * k; d.y += 0.4 * k;
+          if (d.life <= 0) { dust.splice(i, 1); continue; }
+          ctx.save(); ctx.globalAlpha *= d.life; ctx.translate(d.x, d.y); ctx.fillStyle = '#f6d58c'; star(ctx, d.s); ctx.restore();
+        }
+      } };
+    }
+  };
+
+  function celebrate(forced) {
+    const name = CELEBRATIONS.indexOf(forced) >= 0 ? forced : pickCelebration();
+    root.setAttribute('data-dso-celebration', name);
     if (prefersReducedMotion()) {
       root.setAttribute('data-dso-confetti', 'skipped');
-      return;
+      return name;
     }
     const canvas = document.createElement('canvas');
     canvas.className = 'dso-confetti';
     canvas.setAttribute('aria-hidden', 'true');
+    canvas.setAttribute('data-effect', name);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = window.innerWidth;
     const H = window.innerHeight;
@@ -260,50 +386,26 @@
     document.body.appendChild(canvas);
     root.setAttribute('data-dso-confetti', 'playing');
     const ctx = canvas.getContext('2d');
-    if (!ctx) { canvas.remove(); return; }
+    if (!ctx) { canvas.remove(); root.setAttribute('data-dso-confetti', 'done'); return name; }
     ctx.scale(dpr, dpr);
-    const colors = ['#076876', '#52b8b2', '#dda642', '#e5b354', '#0f766e', '#f4f0e8', '#be2b49'];
-    const count = W < 600 ? 90 : 150;
-    const parts = [];
-    for (let i = 0; i < count; i++) {
-      const fromLeft = i % 2 === 0;
-      parts.push({
-        x: fromLeft ? -10 : W + 10,
-        y: H * (0.55 + Math.random() * 0.3),
-        vx: (fromLeft ? 1 : -1) * (4 + Math.random() * 7),
-        vy: -(9 + Math.random() * 8),
-        w: 5 + Math.random() * 6,
-        h: 3 + Math.random() * 4,
-        r: Math.random() * Math.PI,
-        vr: (Math.random() - 0.5) * 0.35,
-        c: colors[i % colors.length]
-      });
-    }
+    const fx = EFFECTS[name](W, H);
     const start = performance.now();
     const DURATION = 2000;
+    let prev = start;
     function frame(now) {
       const elapsed = now - start;
+      const k = Math.min(3, Math.max(0.2, (now - prev) / 16.67)); // frame-rate independent step
+      prev = now;
       ctx.clearRect(0, 0, W, H);
-      const fade = elapsed > DURATION - 500 ? Math.max(0, (DURATION - elapsed) / 500) : 1;
-      ctx.globalAlpha = fade;
-      parts.forEach((p) => {
-        p.vy += 0.32;
-        p.vx *= 0.985;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.r += p.vr;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.r);
-        ctx.fillStyle = p.c;
-        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        ctx.restore();
-      });
+      ctx.globalAlpha = elapsed > DURATION - 500 ? Math.max(0, (DURATION - elapsed) / 500) : 1;
+      try { fx.draw(ctx, Math.min(1, elapsed / DURATION), k); } catch (e) { canvas.remove(); root.setAttribute('data-dso-confetti', 'done'); return; }
       if (elapsed < DURATION) requestAnimationFrame(frame);
       else { canvas.remove(); root.setAttribute('data-dso-confetti', 'done'); }
     }
     requestAnimationFrame(frame);
+    return name;
   }
+  window.DSOCelebrate = celebrate;
 
   /* ------------------------------------------------------------------------
      4. Mark as Done buttons (sidebar card + end-of-article bar, kept in sync)
@@ -498,6 +600,14 @@
       if (hintEl) hintEl.textContent = perfect ? t('quizPerfectHint') : t('quizScoreHint');
       if (resultEl) resultEl.hidden = false;
       if (perfectEl) perfectEl.hidden = !perfect;
+      const eyebrow = quiz.querySelector('[data-quiz-eyebrow]');
+      if (eyebrow) {
+        eyebrow.hidden = !perfect;
+        const es = eyebrow.querySelector('[data-quiz-eyebrow-score]');
+        if (es) es.textContent = `${score} / ${total}`;
+      }
+      const badge = quiz.querySelector('[data-quiz-done-badge]');
+      if (badge) badge.hidden = !perfect;
 
       if (perfect) {
         track('quiz_perfect', { slug: key, value: total });
@@ -505,7 +615,7 @@
         else renderDoneButtons();
         setupShare(score, total);
         setupNext();
-        confetti();
+        celebrate();
         chime();
       } else {
         const firstReview = quiz.querySelector('.quiz-q.is-review');
@@ -576,7 +686,32 @@
       const allDone = quiz.querySelector('[data-quiz-next-done]');
       if (pick && nextBox && nextLink) {
         nextLink.href = pick.url;
-        nextLink.textContent = pick.title + ' →';
+        const titleEl = nextLink.querySelector('[data-quiz-next-title]');
+        if (titleEl) titleEl.textContent = pick.title;
+        else nextLink.textContent = pick.title + ' →';
+        const thumb = nextLink.querySelector('[data-quiz-next-thumb]');
+        if (thumb) {
+          thumb.textContent = '';
+          if (pick.img) {
+            const img = document.createElement('img');
+            img.src = pick.img;
+            img.alt = '';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            thumb.appendChild(img);
+          }
+          // Banner-like or near-square covers would be cropped badly by a 16:9 cover fit: letterbox them.
+          const r = (pick.ratio || 0) / 100;
+          thumb.classList.toggle('is-contain', !!r && (r > 2.3 || r < 1.4));
+          nextLink.classList.toggle('has-thumb', !!pick.img);
+        }
+        const chip = nextLink.querySelector('[data-quiz-next-chip]');
+        if (chip) chip.hidden = !pick.quiz;
+        const minEl = nextLink.querySelector('[data-quiz-next-min]');
+        if (minEl) {
+          const tpl = minEl.getAttribute('data-tpl') || '';
+          minEl.textContent = pick.min && tpl ? tpl.replace('0', String(pick.min)) : '';
+        }
         nextBox.hidden = false;
         if (allDone) allDone.hidden = true;
         if (!nextLink.dataset.bound) {
