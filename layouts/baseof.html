@@ -16,9 +16,11 @@
   {{- $postKey = strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .File.Dir "\\" "/")) -}}
 {{- end -}}
 {{- $hasMermaid := .Store.Get "hasMermaid" -}}
+{{- /* Canonical metrics key: zh-TW and en versions of a post share one counter (no "en/" prefix). */ -}}
+{{- $canonicalPath := replaceRE `^/en/` "/" .RelPermalink -}}
 {{- $metricsSlug := "" -}}
 {{- if and .IsPage (eq .Section "posts") -}}
-  {{- $metricsSlug = strings.TrimSuffix "/" (strings.TrimPrefix "/" .RelPermalink) -}}
+  {{- $metricsSlug = strings.TrimSuffix "/" (strings.TrimPrefix "/" $canonicalPath) -}}
 {{- end -}}
 <!DOCTYPE html>
 <html lang="{{ .Site.Language.Params.locale | default .Site.Language.Lang }}" data-theme="light">
@@ -101,7 +103,7 @@
 </head>
 {{- $baseHits := 0 -}}
 {{- with hugo.Data.gsc_hits -}}
-  {{- $baseHits = index . $.RelPermalink | default 0 -}}
+  {{- $baseHits = index . $canonicalPath | default 0 -}}
 {{- end -}}
 <body{{ with $metricsSlug }} data-metrics-slug="{{ . }}"{{ end }}{{ with $postKey }} data-post-key="{{ . }}"{{ end }}{{ if gt $baseHits 0 }} data-base-hits="{{ $baseHits }}"{{ end }}>
   {{- if and .IsPage (eq .Section "posts") }}
