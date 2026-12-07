@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "exam-analogy",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "raft-想解決的問題",
+        "en": "the-problem-raft-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "在作者的考試比喻中，單純的 Supervised Fine-Tuning 像是哪一種情況？",
+        "en": "In the authors' exam analogy, what does plain supervised fine-tuning resemble?"
+      },
+      "options": {
+        "zh-tw": [
+          "考前沒讀書，考試時帶參考書現場翻",
+          "考前把參考書背下來，但考試時不能帶書",
+          "考前讀過書，考試時也能翻書",
+          "既沒讀書也沒帶書"
+        ],
+        "en": [
+          "Not studying, but bringing the book into the exam to look things up",
+          "Memorizing the book beforehand but not being allowed to bring it in",
+          "Studying beforehand and bringing the book too",
+          "Neither studying nor bringing the book"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "SFT 是考前把內容背起來、考試時沒書可翻；In-Context Learning + RAG 則是帶書但沒讀過。RAFT 想讓模型兩者兼得。",
+        "en": "SFT is memorizing the book but leaving it at home; In-Context Learning + RAG is bringing the book without having read it. RAFT wants both."
+      }
+    },
+    {
+      "id": "distractor-only",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "raft-所提出方法",
+        "en": "the-method-proposed-by-raft"
+      },
+      "question": {
+        "zh-tw": "RAFT 刻意讓 (1 − P)% 的訓練問題只搭配 Distractor Document、完全沒有 Golden Document，目的是什麼？",
+        "en": "Why does RAFT deliberately pair (1 − P)% of training questions with only distractor documents and no golden document?"
+      },
+      "options": {
+        "zh-tw": [
+          "讓模型學會「記住」答案，而不是每題都只從文件裡找",
+          "為了減少訓練資料的 Token 數",
+          "因為 Golden Document 太難取得",
+          "讓模型學會拒絕回答"
+        ],
+        "en": [
+          "So the model learns to memorize answers instead of always looking them up in the documents",
+          "To cut the number of training tokens",
+          "Because golden documents are too hard to obtain",
+          "So the model learns to refuse to answer"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "作者強調，這部分全是干擾文件的問題，是為了讓模型學會記住答案；同時也讓模型練習不被無關文件影響。Figure 5 顯示最佳表現不在 100% 都給 Golden Document 的設定。",
+        "en": "The authors say these distractor-only questions teach the model to memorize answers, while also training it to ignore irrelevant documents. Figure 5 shows the best results don't come from giving a golden document 100% of the time."
+      }
+    },
+    {
+      "id": "dsf-rag-drop",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "raft-的實驗結果",
+        "en": "raft-experimental-results"
+      },
+      "question": {
+        "zh-tw": "實驗中，經過 Domain-Specific Fine-tuning 的 Llama 2（DSF）再搭配 RAG，表現一定會比不搭配 RAG 更好。",
+        "en": "In the experiments, adding RAG to the domain-fine-tuned Llama 2 (DSF) always improved its results."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。DSF+RAG 反而比 DSF 更差。因為 DSF 只學了 Question → Answer 的映射，從沒學過從 Context 中擷取資訊，所以就算給了文件也用不上。",
+        "en": "False. DSF+RAG actually did worse than DSF, because DSF only learned question-to-answer mappings and never learned to pull information from context, so the retrieved documents went unused."
+      }
+    },
+    {
+      "id": "cot-answers",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "raft-的實驗結果",
+        "en": "raft-experimental-results"
+      },
+      "question": {
+        "zh-tw": "根據 Table 2，訓練資料中的 Answer 怎麼寫能進一步提升表現？",
+        "en": "According to Table 2, how should training answers be written to boost performance?"
+      },
+      "options": {
+        "zh-tw": [
+          "越短越好，只寫最終答案",
+          "只寫 Yes 或 No",
+          "用 Chain-of-Thought 風格包含推理過程，並引用文件內容",
+          "全部改寫成程式碼"
+        ],
+        "en": [
+          "As short as possible, final answer only",
+          "Just Yes or No",
+          "Chain-of-thought style, with the reasoning and quotes from the documents",
+          "Rewritten entirely as code"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "包含 Reasoning Step 並引用 Context 內容的 CoT 風格答案能明顯提升表現，而且用強大的 LLM 就能自動生成這類答案。",
+        "en": "CoT-style answers with reasoning steps and citations from the context clearly help, and a strong LLM can generate them automatically."
+      }
+    }
+  ]
+}

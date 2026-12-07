@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "why-split",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "plan-and-act-框架",
+        "en": "the-plan-and-act-framework"
+      },
+      "question": {
+        "zh-tw": "PLAN-AND-ACT 為什麼要把 Planner 與 Executor 拆成兩個角色？",
+        "en": "Why does PLAN-AND-ACT split the work between a Planner and an Executor?"
+      },
+      "options": {
+        "zh-tw": [
+          "為了讓兩個模型可以平行執行、縮短延遲",
+          "讓單一模型同時做長程規劃與低階動作，認知負擔太重，容易做出次佳或不一致的決策",
+          "因為 Web 環境不允許同一個模型讀取 HTML",
+          "為了減少訓練資料的需求"
+        ],
+        "en": [
+          "So two models can run in parallel and cut latency",
+          "Doing long-horizon planning and low-level actions in one model is too heavy a cognitive load and leads to poor or inconsistent decisions",
+          "Because the web environment won't let one model read HTML",
+          "To reduce the amount of training data needed"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "論文明講：單一模型要同時做長程規劃，又要為計畫的每個部分執行多個低階動作，負擔太重，常導致次佳決策或行為不一致。",
+        "en": "The paper states it directly: one model doing long-horizon planning plus many low-level actions per step carries a heavy cognitive load that often leads to suboptimal or inconsistent behavior."
+      }
+    },
+    {
+      "id": "dynamic-planning-cost",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "dynamic-planning",
+        "en": "dynamic-planning"
+      },
+      "question": {
+        "zh-tw": "在 PLAN-AND-ACT 中，Executor 每執行一個 Action，Planner 就會 Replan 一次，這讓計畫更即時，但也拉高運算成本與等待時間。",
+        "en": "In PLAN-AND-ACT, the Planner replans after every single Executor action, which keeps the plan current but raises compute cost and response time."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。每一步都 Replan 能應付網頁突然跳出廣告這類變化，但成本也大幅增加。文章認為「多久或在什麼條件下才 Replan」是值得研究的平衡問題。",
+        "en": "True. Replanning every step copes with surprises like a sudden pop-up, but it's expensive. The post sees when or how often to replan as an open trade-off."
+      }
+    },
+    {
+      "id": "grounded-plan",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "生成-planner-的訓練資料grounded-plan-generation",
+        "en": "generating-planner-training-data-grounded-plan-generation"
+      },
+      "question": {
+        "zh-tw": "Grounded Plan Generation 是怎麼產生 Planner 的訓練資料？",
+        "en": "How does grounded plan generation produce training data for the Planner?"
+      },
+      "options": {
+        "zh-tw": [
+          "讓 Teacher LLM 只看使用者 Query 直接寫出 Plan",
+          "讓人工標註者手寫 Plan",
+          "讓 Teacher LLM 扮演 Reverse Engineer，把已成功的 Execution Trajectory 反推成 Structured Plan，並標註每步對應的 Action",
+          "用 ORM 直接生成 Plan"
+        ],
+        "en": [
+          "Have the teacher LLM write a plan from the user query alone",
+          "Have human annotators write plans by hand",
+          "Have the teacher LLM reverse-engineer successful execution trajectories into structured plans, tagging each step with its actions",
+          "Have the ORM generate plans directly"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "只看 Query 寫 Plan 的 Teacher 沒接觸過環境，容易和實際執行結果不對齊。反推既有 Trajectory 並標上對應 Action，Plan 才真正落地在環境上。",
+        "en": "A teacher writing plans from the query alone never touched the environment, so its plans drift from what actually happens. Reverse-engineering real trajectories, with actions tagged per step, keeps plans grounded."
+      }
+    },
+    {
+      "id": "plan-expansion",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "生成更多的-planner-的訓練資料synthetic-plan-expansion",
+        "en": "generating-more-planner-training-data-synthetic-plan-expansion"
+      },
+      "question": {
+        "zh-tw": "為什麼需要 Synthetic Plan Expansion 來擴充 Planner 的資料？",
+        "en": "Why is synthetic plan expansion needed for Planner data?"
+      },
+      "options": {
+        "zh-tw": [
+          "一條有 8 步的成功 Trajectory 對 Executor 是 8 筆樣本，對 Planner 卻只有 1 筆，而且很多 Trajectory 本身就失敗",
+          "Planner 的資料太多，需要壓縮",
+          "Executor 不需要任何訓練資料",
+          "GPT-4o 無法產生 Plan"
+        ],
+        "en": [
+          "A successful 8-step trajectory gives the Executor 8 samples but the Planner only one, and many trajectories fail outright",
+          "There is too much Planner data and it needs compressing",
+          "The Executor needs no training data",
+          "GPT-4o can't produce plans"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Teacher 產生的 Trajectory 有大量失敗，成功的每條也只能換成 1 個 Plan。所以作者拿既有 Query-Plan Pair 當種子，讓 GPT-4o 生成更多 Pair。",
+        "en": "Many teacher trajectories fail, and each success yields only one plan. So the authors seed GPT-4o with existing query-plan pairs to generate more."
+      }
+    },
+    {
+      "id": "base-planner-drop",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實驗結果",
+        "en": "experimental-results"
+      },
+      "question": {
+        "zh-tw": "Executor 經過 Fine-tune 後，再搭配未訓練的 Base Planner，成功率反而從 36.36 掉到 17.16。作者的解釋是？",
+        "en": "With a fine-tuned Executor, adding an untrained Base Planner dropped success from 36.36 to 17.16. How do the authors explain it?"
+      },
+      "options": {
+        "zh-tw": [
+          "Base Planner 的 Context Window 太小",
+          "Fine-tune 後的 Executor 偏好特定形式的 Plan，和未訓練的 Planner 不對齊",
+          "WebArena-Lite 的測試集有錯誤",
+          "Dynamic Replanning 被關掉了"
+        ],
+        "en": [
+          "The Base Planner's context window is too small",
+          "The fine-tuned Executor prefers a particular plan style and no longer matches the untrained Planner",
+          "WebArena-Lite's test set is buggy",
+          "Dynamic replanning was switched off"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "訓練過的 Executor 已經習慣特定格式的 Plan，和原始 Planner 的輸出不對齊。後來 Planner 只用 1113 筆官方資料微調也改善有限（過擬合），要加上合成資料、Dynamic Replanning 與 CoT 才大幅提升。",
+        "en": "The trained Executor expects a certain plan format that the raw Planner doesn't produce. Fine-tuning the Planner on just 1,113 official samples barely helped (overfitting); big gains came only with synthetic data, dynamic replanning and CoT."
+      }
+    }
+  ]
+}

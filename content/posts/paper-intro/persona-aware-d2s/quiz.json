@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "four-models",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "監督微調sft-f",
+        "en": "supervised-fine-tuning-sft-f"
+      },
+      "question": {
+        "zh-tw": "Persona-Aware-D2S 訓練了單一個條件式模型，把受眾與長度當成 Prompt 裡的條件。",
+        "en": "Persona-Aware-D2S trains a single conditional model and passes audience and length as conditions in the prompt."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。論文為四種 Persona 組合（專家／非專家 × 長／短）各訓練一個獨立模型。這也是文章認為架構無法擴展的主因：多加一個 Persona 維度，模型數量就要乘法成長。",
+        "en": "False. The paper trains a separate model for each of the four persona combinations (expert/non-expert × long/short). That's the post's main scalability complaint: adding another persona dimension multiplies the number of models."
+      }
+    },
+    {
+      "id": "section-filter",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "第一步高-recall-的章節過濾器不動用-llm",
+        "en": "step-one-a-high-recall-section-filter-no-llm-involved"
+      },
+      "question": {
+        "zh-tw": "Stage 2 第一步的章節過濾器是怎麼找出每張投影片對應的章節？",
+        "en": "How does Stage 2's first-step section filter find the section for each slide title?"
+      },
+      "options": {
+        "zh-tw": [
+          "直接把整篇論文丟給 GPT-3.5 挑句子",
+          "先用 Fuzzy Match 比對標題與章節名稱，沒有章節過門檻時才改用 Sentence-BERT 算語意相似度",
+          "只用 BM25 檢索",
+          "請人工標註每張投影片的來源章節"
+        ],
+        "en": [
+          "Feed the whole paper to GPT-3.5 and let it pick sentences",
+          "Fuzzy-match the title against section headings first, and fall back to Sentence-BERT similarity only if nothing clears the threshold",
+          "Use BM25 retrieval only",
+          "Have annotators label each slide's source section"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "先用便宜的字面比對，失敗才動用語意模型，不需要呼叫 LLM。文章認為這套兩段式檢索是整篇最值得直接借鑑的設計。",
+        "en": "Cheap literal matching comes first and the semantic model is only a fallback, with no LLM calls. The post calls this two-step retrieval the most reusable idea in the paper."
+      }
+    },
+    {
+      "id": "filter-tradeoff",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "省下的-api-成本代價是什麼",
+        "en": "what-the-saved-api-cost-actually-costs"
+      },
+      "question": {
+        "zh-tw": "論文的輕量候選過濾把 GPT 呼叫壓到約 1 次，代價是什麼？",
+        "en": "The paper's lightweight filter cuts GPT calls to about one. What does that cost?"
+      },
+      "options": {
+        "zh-tw": [
+          "Recall 只有約 78.89%，被濾掉的相關內容後續 Stage 再也看不到",
+          "Precision 降到 0",
+          "Stage 3 需要多呼叫八次 LLM",
+          "必須改用更大的 Reward Model"
+        ],
+        "en": [
+          "Recall drops to about 78.89%, and filtered-out content never reaches later stages",
+          "Precision falls to zero",
+          "Stage 3 needs eight extra LLM calls",
+          "A much larger reward model becomes necessary"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "幾乎用整篇論文要約 8.2 次呼叫、Recall 100%；輕量過濾只要約 1 次，Recall 78.89%。因為篩選不可逆，那約 21% 的相關內容是永久消失。",
+        "en": "Using nearly the whole paper takes about 8.2 calls for 100% recall; the light filter takes about one call at 78.89%. Since filtering is irreversible, that roughly 21% of relevant content is gone for good."
+      }
+    },
+    {
+      "id": "dt-borrowing",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "decision-transformer把強化學習包裝成序列預測",
+        "en": "decision-transformer-packaging-reinforcement-learning-as-sequence-prediction"
+      },
+      "question": {
+        "zh-tw": "文章為什麼說 Persona-Aware-D2S 對 Decision Transformer 是「不完整的挪用」？",
+        "en": "Why does the post call Persona-Aware-D2S's use of Decision Transformer an incomplete borrowing?"
+      },
+      "options": {
+        "zh-tw": [
+          "它沒有使用 Transformer 架構",
+          "它把 Return-to-go 改成負數",
+          "它用 PPO 取代了監督學習",
+          "它只借了 Reward-conditioning 的技巧，但任務是單步生成，沒有 Decision Transformer 真正擅長的多步驟軌跡"
+        ],
+        "en": [
+          "It doesn't use a transformer",
+          "It makes return-to-go negative",
+          "It replaces supervised learning with PPO",
+          "It only borrows reward conditioning; the task is single-step generation, with none of the multi-step trajectories DT is built for"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "Decision Transformer 的威力在於多步驟、有前後因果的序列決策。這裡是 Prompt 進、大綱出的單步生成，沒有軌跡概念，只借到了表層技巧。",
+        "en": "Decision Transformer shines on multi-step decisions where each choice affects later rewards. Here a prompt goes in and an outline comes out in one step, with no trajectory, so only the surface trick carries over."
+      }
+    },
+    {
+      "id": "stage3-ablation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "stage-3摘要與邏輯重排",
+        "en": "stage-3-summarization-and-logical-reordering"
+      },
+      "question": {
+        "zh-tw": "Stage 3「摘要＋重排」的消融實驗顯示了什麼？",
+        "en": "What did the ablation of Stage 3's summarize-and-reorder step show?"
+      },
+      "options": {
+        "zh-tw": [
+          "Coverage 大幅下降",
+          "Readability 與 Coherence 提升，Coverage 與 Relevance 幾乎不變",
+          "所有指標都沒有變化",
+          "Relevance 大幅提升，但 Readability 下降"
+        ],
+        "en": [
+          "Coverage dropped sharply",
+          "Readability and coherence improved while coverage and relevance barely changed",
+          "Nothing changed on any metric",
+          "Relevance rose sharply but readability fell"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Readability +1.0、Coherence +0.5，Coverage 只差 -0.05、Relevance 不變。Stage 3 不需訓練、成本最低，文章認為是全篇投入產出比最好的部分。",
+        "en": "Readability +1.0 and coherence +0.5, with coverage at -0.05 and relevance unchanged. Stage 3 needs no training and costs little, which the post calls the best return on effort in the paper."
+      }
+    }
+  ]
+}

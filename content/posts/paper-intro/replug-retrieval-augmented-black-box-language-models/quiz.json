@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "black-box-focus",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "replug-想解決的問題",
+        "en": "the-problem-replug-aims-to-solve"
+      },
+      "question": {
+        "zh-tw": "REPLUG 和過去多數 RAG 方法最大的不同在於訓練哪個元件？",
+        "en": "What does REPLUG train, unlike most earlier RAG methods?"
+      },
+      "options": {
+        "zh-tw": [
+          "凍結 Retriever，只訓練 LLM",
+          "LLM 與 Retriever 都凍結，什麼都不訓練",
+          "把 LLM 當成只能呼叫 API 的黑盒子，改為訓練 Retriever",
+          "只訓練 Sentence Embedding 的 Tokenizer"
+        ],
+        "en": [
+          "It freezes the retriever and trains only the LLM",
+          "It freezes both and trains nothing",
+          "It treats the LLM as an API-only black box and trains the retriever instead",
+          "It trains only the embedding model's tokenizer"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "過去多是凍結 Retriever、訓練 LLM。但 SOTA LLM 大多只能透過 API 存取，REPLUG 因此反過來，只訓練 Retriever。",
+        "en": "Earlier work usually froze the retriever and trained the LLM. Since most top LLMs are API-only, REPLUG flips it and trains only the retriever."
+      }
+    },
+    {
+      "id": "inference-ensemble",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "replug-所提出的方法-1inference-time",
+        "en": "the-method-proposed-by-replug-1-inference-time"
+      },
+      "question": {
+        "zh-tw": "REPLUG 在 Inference Time 怎麼同時利用 K 篇文件？",
+        "en": "At inference time, how does REPLUG use K documents at once?"
+      },
+      "options": {
+        "zh-tw": [
+          "把 K 篇文件全部串接成一個長 Context",
+          "每篇文件各自和 Query 輸入 LLM，再依文件與 Query 的相似度加權，把 K 個 Next Token 分佈 Ensemble 起來",
+          "只挑相似度最高的一篇",
+          "讓 LLM 先摘要 K 篇文件再回答"
+        ],
+        "en": [
+          "Concatenate all K documents into one long context",
+          "Feed each document with the query separately, then ensemble the K next-token distributions weighted by document-query similarity",
+          "Use only the single most similar document",
+          "Have the LLM summarize the K documents first"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "分開輸入可避免 Context 超長，每個輸出分佈的權重來自該文件和 Query 的相似度。作者另外認為 Context Window 越來越大後，這招的效益可能有限。",
+        "en": "Feeding documents separately avoids overlong contexts, with each distribution weighted by its document's similarity to the query. The post adds that growing context windows may shrink this trick's value."
+      }
+    },
+    {
+      "id": "lsr-loss",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "replug-所提出的方法-2training-time",
+        "en": "the-method-proposed-by-replug-2-training-time"
+      },
+      "question": {
+        "zh-tw": "REPLUG LSR 訓練 Retriever 時，Loss 是怎麼定義的？",
+        "en": "How is the loss defined when REPLUG LSR trains the retriever?"
+      },
+      "options": {
+        "zh-tw": [
+          "Retrieval Likelihood 與 LM Likelihood 之間的 KL Divergence",
+          "LLM 生成答案的 Cross-Entropy",
+          "Query 與文件 Embedding 的 Cosine 距離",
+          "人工標註的相關性分數與預測的 MSE"
+        ],
+        "en": [
+          "The KL divergence between the retrieval likelihood and the LM likelihood",
+          "Cross-entropy on the LLM's generated answer",
+          "Cosine distance between query and document embeddings",
+          "MSE against human relevance labels"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Retrieval Likelihood 來自相似度的 Softmax；LM Likelihood 來自 LLM 看了各文件後對正確 Token（例如 \"Apple\"）的機率。讓兩者越接近越好，所以用 KL Divergence 當 Loss，也就是 LLM-Supervised。",
+        "en": "Retrieval likelihood is a softmax over similarities; LM likelihood is how likely the LLM finds the correct token (say, \"Apple\") given each document. Minimizing the KL divergence between them is the LLM-supervised signal."
+      }
+    },
+    {
+      "id": "stale-embeddings",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "replug-所提出的方法-2training-time",
+        "en": "the-method-proposed-by-replug-2-training-time"
+      },
+      "question": {
+        "zh-tw": "Retriever 更新後，資料庫裡預先算好的文件 Embedding 會過期，所以 REPLUG 每更新 Retriever T 次就重新計算所有文件的 Embedding。",
+        "en": "Once the retriever updates, the precomputed document embeddings go stale, so REPLUG re-embeds every document after every T retriever updates."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。文件 Embedding 是用舊版 Retriever 算的，作者選擇每 T 次更新後整批重算。",
+        "en": "True. The stored embeddings came from the old retriever, so the authors recompute them all every T updates."
+      }
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "wiki-not-rolled-back",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "三層各管什麼誰能改誰會被整組退回",
+        "en": "the-three-layers-what-each-can-change-and-what-gets-rolled-back"
+      },
+      "question": {
+        "zh-tw": "WikiSkill 的三層架構中，哪一層在提案被拒絕時也絕不重置？",
+        "en": "In WikiSkill's three layers, which one is never reset even when a proposal is rejected?"
+      },
+      "options": {
+        "zh-tw": [
+          "Skill Layer",
+          "Wiki Layer：持續累積整理過的 Pattern、Log 與提案影響紀錄",
+          "三層都會一起回滾",
+          "沒有任何一層會保留"
+        ],
+        "en": [
+          "The skill layer",
+          "The wiki layer: it keeps accumulating curated patterns, logs and proposal-impact records",
+          "All three roll back together",
+          "None of them persist"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Skill Layer 可逆，沒通過驗證就整組退回；Raw Layer 只新增原始軌跡；Wiki Layer 夾在中間，讓每一輪修改都能站在累積的證據上。",
+        "en": "The skill layer is reversible and rolls back as a whole on failure; the raw layer only appends traces; the wiki in between lets every round build on accumulated evidence."
+      }
+    },
+    {
+      "id": "skill-delete",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "三個最容易搞錯的規則誰能刪誰能改誰只能加",
+        "en": "three-rules-people-get-wrong-what-can-be-deleted-edited-or-only-appended"
+      },
+      "question": {
+        "zh-tw": "Skill Proposer 可以直接刪除某個表現不好的 Skill。",
+        "en": "The skill proposer can directly delete an underperforming skill."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。Skill Proposer 的輸出只有新建、修改、不動作三種。看起來像刪除的情況，其實是 Gating & Rollback 把整個 Skill 集合退回上一版。",
+        "en": "False. The proposer can only create, modify or do nothing. What looks like deletion is gating and rollback reverting the whole skill set to the previous version."
+      }
+    },
+    {
+      "id": "walkthrough",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "走一遍一個-skill-怎麼被-wiki-一步步塑造出來",
+        "en": "a-walk-through-how-a-wiki-shaped-one-skill-step-by-step"
+      },
+      "question": {
+        "zh-tw": "在 ALFWorld 的案例中，第 0 輪被拒絕的 goal-directed-action 提案後來發揮了什麼作用？",
+        "en": "In the ALFWorld example, what became of the rejected goal-directed-action proposal from round 0?"
+      },
+      "options": {
+        "zh-tw": [
+          "被完全遺忘",
+          "在第 1 輪原封不動地重新提交",
+          "拒絕紀錄留在 skill-impact.md，讓第 1 輪改提更具體的 break-repetition-loop 並通過驗證",
+          "導致整個 Wiki 被清空"
+        ],
+        "en": [
+          "It was forgotten entirely",
+          "It was resubmitted unchanged in round 1",
+          "Its rejection stayed in skill-impact.md, so round 1 proposed the more concrete break-repetition-loop, which passed",
+          "It wiped the whole wiki"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "PURPOSE.md 一行就交代來龍去脈：前一版太抽象被拒，這版改用具體的動作模式。第 4 輪又依新的 Pattern 修改了這個 Skill。",
+        "en": "PURPOSE.md sums it up in one line: the earlier version was too abstract, so this one uses concrete action patterns. In round 4 the skill was revised again from new patterns."
+      }
+    },
+    {
+      "id": "ablation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "給-skill-proposer-看-wiki-多-150-分給訓練時的-agent-看反而扣分",
+        "en": "wiki-access-for-the-skill-proposer-adds-150-points-for-the-training-time-agent-it-costs-points"
+      },
+      "question": {
+        "zh-tw": "Gemini-3.5-Flash 的消融實驗顯示，Wiki 存取權該給誰？",
+        "en": "According to the Gemini-3.5-Flash ablation, who should get wiki access?"
+      },
+      "options": {
+        "zh-tw": [
+          "只給 Skill Proposer：平均從 48.7% 升到 63.7%；連訓練時的 Inference Agent 也給，反而降到 60.9%",
+          "兩者都給效果最好",
+          "只給 Inference Agent",
+          "兩者都不給最好"
+        ],
+        "en": [
+          "Only the skill proposer: average rose from 48.7% to 63.7%; also giving it to the training-time inference agent dropped it to 60.9%",
+          "Both, for the best result",
+          "Only the inference agent",
+          "Neither"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "論文假設 Inference Agent 看到 Wiki 會直接抄答案，讓訓練 Trace 失真。另外，「結構化 Wiki 比扁平清單好」這個主張並沒有對應的對照組直接驗證。",
+        "en": "The paper hypothesizes that an inference agent with wiki access copies answers from it, distorting the training traces. Separately, the claim that a structured wiki beats a flat list has no direct control experiment."
+      }
+    },
+    {
+      "id": "scaling",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "模型越大skill-演化的收益越大",
+        "en": "the-bigger-the-model-the-more-skill-evolution-pays"
+      },
+      "question": {
+        "zh-tw": "在 Qwen 系列上，WikiSkill 的效益和模型規模有什麼關係？",
+        "en": "How does WikiSkill's benefit relate to model size in the Qwen family?"
+      },
+      "options": {
+        "zh-tw": [
+          "模型越大效益越小",
+          "與規模無關",
+          "只有最小的模型有進步",
+          "模型越大效益越大（平均 +12.3、+17.5、+23.9 分），且 9B 加上 WikiSkill 能超過沒用 Skill 的 27B"
+        ],
+        "en": [
+          "Bigger models gain less",
+          "Size doesn't matter",
+          "Only the smallest model improves",
+          "Bigger models gain more (+12.3, +17.5, +23.9 on average), and 9B with WikiSkill beats 27B without skills"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "論文說 Skill 演化與模型規模是互補的：強模型更能執行精細的 Skill，好的 Skill 也能讓小模型縮小差距。",
+        "en": "The paper calls skill evolution and model scale complementary: stronger models can run more elaborate skills, and good skills help smaller models close the gap."
+      }
+    }
+  ]
+}

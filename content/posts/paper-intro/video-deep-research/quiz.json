@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "double-ablation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "雙重消融測試",
+        "en": "double-ablation-test"
+      },
+      "question": {
+        "zh-tw": "VideoDR 的雙重消融測試中，「只給問題和搜尋工具、不給影片」就能答對的樣本會怎麼處理？",
+        "en": "In VideoDR's double ablation, what happens to a sample a person can answer from the question and search alone, without the video?"
+      },
+      "options": {
+        "zh-tw": [
+          "保留，因為代表題目夠清楚",
+          "刪除，因為問題洩題，缺乏視覺依賴性",
+          "改成純文字題",
+          "降低難度後保留"
+        ],
+        "en": [
+          "Keep it, since the question is clear",
+          "Delete it: the question leaks information and doesn't depend on the video",
+          "Turn it into a text-only question",
+          "Keep it at a lower difficulty"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "另一項唯影片測試則刪掉不上網就答得出來的題。兩項都通過的樣本才同時依賴影片錨點與網路證據，最終只留 100 題。",
+        "en": "The video-only test likewise drops questions answerable without the web. Only samples passing both depend on video anchors and web evidence; 100 remain."
+      }
+    },
+    {
+      "id": "workflow",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "paradigm-a-workflow",
+        "en": "paradigm-a-workflow"
+      },
+      "question": {
+        "zh-tw": "Workflow 範式的關鍵操作是什麼？",
+        "en": "What is the key move in the workflow paradigm?"
+      },
+      "options": {
+        "zh-tw": [
+          "每次搜尋前都重新讀一次原始影片",
+          "用 RAG 檢索影片幀",
+          "先把影片的關鍵視覺線索寫成結構化文字，接著丟棄原始影片，只用文字去搜尋",
+          "讓模型自主決定何時停止"
+        ],
+        "en": [
+          "Re-read the raw video before every search",
+          "Retrieve video frames with RAG",
+          "Write the key visual clues into structured text, discard the raw video, then search using only that text",
+          "Let the model decide when to stop"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "這種「先筆記、後搜尋」的做法把視覺訊息固化成文字。Agent 範式則把影片 Token 留在 Context 開頭，搜尋結果不斷附加在尾部。",
+        "en": "This note-first approach freezes visual information into text. The agent paradigm keeps video tokens at the start of the context and keeps appending search results."
+      }
+    },
+    {
+      "id": "agent-mixed",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "agent-並非萬靈丹",
+        "en": "agent-is-not-a-panacea"
+      },
+      "question": {
+        "zh-tw": "實驗顯示，所有模型從 Workflow 切換到 Agent 模式後準確率都會提升。",
+        "en": "The experiments show every model improves when switching from workflow to agent mode."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。Gemini-1.5 Pro 從 69% 升到 76%，但 MiniCPM-V 4.5 從 25% 跌到 16%。對弱模型來說，Workflow 的結構化文字是穩定的錨點。",
+        "en": "False. Gemini-1.5 Pro rose from 69% to 76%, but MiniCPM-V 4.5 fell from 25% to 16%. For weaker models, the workflow's structured text is a stable anchor."
+      }
+    },
+    {
+      "id": "goal-drift",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "目標漂移-長影片的詛咒",
+        "en": "goal-drift-the-curse-of-long-videos"
+      },
+      "question": {
+        "zh-tw": "文章所說的 Goal Drift（目標漂移）是什麼原因造成的？",
+        "en": "What causes the goal drift the post describes?"
+      },
+      "options": {
+        "zh-tw": [
+          "Agent 對話越拉越長，模型對開頭影片 Token 的注意力被稀釋，忘了關鍵視覺線索、被網路資訊帶偏",
+          "影片解析度太低",
+          "搜尋引擎回傳錯誤網址",
+          "模型沒有搜尋工具"
+        ],
+        "en": [
+          "As the agent's context grows, attention to the video tokens at the start gets diluted, so the model forgets key visual clues and is led astray by web text",
+          "Low video resolution",
+          "The search engine returns broken URLs",
+          "The model has no search tool"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "影片越長越明顯，例如 Qwen3-Omni 在短影片 38%、長影片只剩 20%。錯誤分析中占比最高的 Categorical Error（一開始就找錯對象）也印證了視覺錨點的丟失。",
+        "en": "It worsens with length: Qwen3-Omni scored 38% on short videos but 20% on long ones. The most common error type, categorical errors (searching for the wrong entity), confirms lost visual anchors."
+      }
+    },
+    {
+      "id": "efficiency",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "效率分析-忙碌不代表有效",
+        "en": "efficiency-analysis-busy-does-not-mean-effective"
+      },
+      "question": {
+        "zh-tw": "效率分析帶來什麼啟示？",
+        "en": "What does the efficiency analysis teach?"
+      },
+      "options": {
+        "zh-tw": [
+          "搜尋次數越多，準確率越高",
+          "思考步數越少越好",
+          "閉源模型都搜尋得比較少",
+          "停下來反思搜到的資訊是否吻合影片畫面，比盲目增加搜尋次數更關鍵"
+        ],
+        "en": [
+          "More searches mean higher accuracy",
+          "Fewer thinking steps are better",
+          "Closed models always search less",
+          "Pausing to check whether results match the video matters more than piling on searches"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "部分開源模型在 Agent 模式下搜尋次數激增，準確率卻下降；表現最好的 Gemini 則有明顯更多的 Thinking Steps。",
+        "en": "Some open models searched far more in agent mode yet scored lower, while the best performer, Gemini, took noticeably more thinking steps."
+      }
+    }
+  ]
+}

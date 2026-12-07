@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "routing-collapse",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "現有兩條路線卡在哪",
+        "en": "where-the-two-existing-approaches-get-stuck"
+      },
+      "question": {
+        "zh-tw": "文中所說的「路由崩潰」（Routing Collapse）是指什麼現象？",
+        "en": "What does the post mean by routing collapse?"
+      },
+      "options": {
+        "zh-tw": [
+          "編排器當機、無法輸出任何決定",
+          "不管題目難易，幾乎每次都把工作派給同一個模型，例如 Router-R1 有 98.02% 呼叫集中在 Llama-3.1-70B",
+          "模型池中的模型全部被移除",
+          "路由器把每題平均分給所有模型"
+        ],
+        "en": [
+          "The orchestrator crashes and outputs nothing",
+          "Nearly every call goes to the same model regardless of difficulty, e.g. Router-R1 sending 98.02% of calls to Llama-3.1-70B",
+          "All models get removed from the pool",
+          "The router splits every question evenly across all models"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "RL 訓練的編排器容易只押單一選項：Router-R1 98.02% 叫 Llama-3.1-70B，ToolOrchestra 的 Search 99.7% 叫 GPT-5-mini、Answer 97.9% 叫 GPT-5，池子裡更便宜也夠用的模型幾乎閒置。",
+        "en": "RL-trained orchestrators tend to bet on one option: Router-R1 sends 98.02% of calls to Llama-3.1-70B, and ToolOrchestra sends 99.7% of search to GPT-5-mini and 97.9% of answers to GPT-5, leaving cheaper capable models idle."
+      }
+    },
+    {
+      "id": "handbook-components",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "手冊長什麼樣子",
+        "en": "what-the-handbook-looks-like"
+      },
+      "question": {
+        "zh-tw": "技能手冊的三種元件中，哪一個負責回答「這種能力誰做得好、要花多少錢」？",
+        "en": "Of the handbook's three components, which answers \"who is good at this skill and what does it cost\"?"
+      },
+      "options": {
+        "zh-tw": [
+          "模式切換洞察",
+          "技能註冊表",
+          "Agent 檔案（各技能預估勝率、模式成本、路由訊號、優缺點摘要）",
+          "驗證集"
+        ],
+        "en": [
+          "Mode-switch insights",
+          "The skill registry",
+          "Agent profiles (per-skill win rates, per-mode cost, routing signals, strengths and weaknesses)",
+          "The validation set"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "左欄的模式切換洞察回答「該進哪個模式」，中欄的技能註冊表回答「需要哪種能力」，右欄的 Agent 檔案回答「誰做得好、花多少錢」。編排器每次派工就是由左到右查一遍。",
+        "en": "Mode-switch insights say which mode to enter, the skill registry says what capability is needed, and agent profiles say who does it well and at what cost. Each routing decision reads left to right."
+      }
+    },
+    {
+      "id": "granularity",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "第三步帕累托篩選挑出貼合編排器的粒度",
+        "en": "step-3-pareto-selection-to-match-the-orchestrator"
+      },
+      "question": {
+        "zh-tw": "SkillOrchestra 的發現是：技能切得越細，對任何編排器的派工效果都越好。",
+        "en": "SkillOrchestra finds that finer-grained skills always improve routing, whatever the orchestrator."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。最佳粒度取決於編排器的推理能力。像 Qwen2.5-3B 這種小編排器容易把「邏輯約束驗證」誤判成「數值逼近」而派錯人，所以要用帕累托篩選，挑出目標編排器剛好消化得了的粒度。",
+        "en": "False. The best granularity depends on the orchestrator. A small one like Qwen2.5-3B may mistake logical-constraint checking for numerical approximation and route badly, so Pareto selection picks the depth that particular orchestrator can handle."
+      }
+    },
+    {
+      "id": "frames-result",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "主實驗又準又省",
+        "en": "main-results-more-accurate-and-cheaper"
+      },
+      "question": {
+        "zh-tw": "在 FRAMES 上，以 Qwen3-8B 當編排器的 SkillOrchestra 表現如何？",
+        "en": "How did SkillOrchestra with a Qwen3-8B orchestrator do on FRAMES?"
+      },
+      "options": {
+        "zh-tw": [
+          "準確率 84.3%、花費 72.7 美元，全場最準也最省",
+          "準確率最高，但花費是 Gemini 3 Pro 的兩倍",
+          "花費最低，但準確率輸給 ToolOrchestra",
+          "和 GPT-5 編排器打平"
+        ],
+        "en": [
+          "84.3% accuracy at 72.7 USD, the most accurate and cheapest overall",
+          "The most accurate but twice Gemini 3 Pro's cost",
+          "The cheapest but less accurate than ToolOrchestra",
+          "Tied with a GPT-5 orchestrator"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "比 ToolOrchestra（76.3%／92.7 美元）高 8.0 個百分點、省 21.6%；也贏過 Gemini 3 Pro（78.9%／1729.3 美元），花費只有它的約 4%。",
+        "en": "It beats ToolOrchestra (76.3% / 92.7 USD) by 8.0 points at 21.6% lower cost, and Gemini 3 Pro (78.9% / 1729.3 USD) at about 4% of its cost."
+      }
+    },
+    {
+      "id": "ablation-split",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "消融實驗每個元件負責什麼",
+        "en": "ablation-what-each-component-does"
+      },
+      "question": {
+        "zh-tw": "消融實驗顯示 SkillOrchestra 各元件的分工是？",
+        "en": "What division of labor does the ablation reveal among SkillOrchestra's components?"
+      },
+      "options": {
+        "zh-tw": [
+          "所有元件都只影響準確率",
+          "帕累托篩選負責省錢，探索負責準確率",
+          "拿掉手冊幾乎沒有影響",
+          "探索加精煉負責止血省錢（122.9 降到 3.4 美元），細粒度技能加帕累托篩選把準確率推上去（79.3% 到 85.0%）"
+        ],
+        "en": [
+          "Every component affects only accuracy",
+          "Pareto selection saves money while discovery drives accuracy",
+          "Removing the handbook barely matters",
+          "Discovery plus refinement cut cost (122.9 to 3.4 USD), while fine-grained skills plus Pareto selection lift accuracy (79.3% to 85.0%)"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "完整系統其實比 No Selection 貴（9.3 對 3.4 美元），用一點成本換 5.7 個百分點。No FG Skills 掉分則說明要先有細粒度選項，篩選才挑得出適合的深度。",
+        "en": "The full system costs more than No Selection (9.3 vs 3.4 USD), trading a little money for 5.7 points. The No FG Skills drop shows fine-grained options must exist for selection to pick the right depth."
+      }
+    }
+  ]
+}
