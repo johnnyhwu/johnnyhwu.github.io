@@ -2,37 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "noise-images",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "競賽簡介",
-        "en": "competition-overview"
-      },
-      "question": {
-        "zh-tw": "主辦單位為什麼在 10,000 張測試圖之外，又混入 290,000 張額外的圖片？",
-        "en": "Why did the organisers mix 290,000 extra images in with the 10,000 test images?"
-      },
-      "options": {
-        "zh-tw": [
-          "為了讓訓練資料更多",
-          "防止參賽者手動標註測試集作弊；這些多出來的圖片根本不計分",
-          "因為原本的測試集品質太差",
-          "為了增加類別數量"
-        ],
-        "en": [
-          "To provide more training data",
-          "To stop participants cheating by hand-labelling the test set; the extra images aren't scored at all",
-          "Because the original test set was poor quality",
-          "To add more categories"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "參賽者無從得知哪些才是「真正」的測試圖，所以你提交的預測中有一大部分其實只是不計分的雜訊。",
-        "en": "Participants can't tell which images are the real test set, so much of what you submit is unscored noise."
-      }
-    },
-    {
       "id": "norm-stats",
       "type": "mc",
       "sectionAnchor": {
@@ -40,8 +9,8 @@
         "en": "step-3-preprocessing-the-image-data"
       },
       "question": {
-        "zh-tw": "這個專案做 Normalization 時，mean 和 standard deviation 是怎麼來的？",
-        "en": "Where did this project's normalisation mean and standard deviation come from?"
+        "zh-tw": "自己從頭訓練一個影像分類模型時，Normalization 用的 mean 與 standard deviation 比較合理的來源是？",
+        "en": "When training an image classifier from scratch, where should the normalisation mean and standard deviation sensibly come from?"
       },
       "options": {
         "zh-tw": [
@@ -59,8 +28,8 @@
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "先把所有圖片轉成 tensor 堆疊起來，再針對 3 個 channel 各自算出平均與標準差，最後放進 `transforms.Normalize`。",
-        "en": "All images are turned into tensors and stacked, then the mean and std are computed for each of the 3 channels and passed to `transforms.Normalize`."
+        "zh-tw": "從頭訓練時，用自己訓練資料針對每個 channel (RGB) 算出的統計量，才符合這份資料真實的數值分布；而且只用訓練資料計算，避免偷看到驗證或測試資料。直接沿用 ImageNet 的數值，是在使用 ImageNet 預訓練模型時才比較合理。",
+        "en": "Training from scratch, per-channel (RGB) statistics computed from your own training data match its real value distribution, and using only the training split avoids peeking at validation or test data. Reusing ImageNet's numbers makes more sense when you fine-tune an ImageNet-pretrained model."
       }
     },
     {
@@ -129,27 +98,27 @@
         "en": "step-10-replacing-dropout-with-batchnorm-cnnbatchnorm"
       },
       "question": {
-        "zh-tw": "比較 CNNDropout 與 CNNBatchNorm 的結果，下列哪個說法正確？",
-        "en": "Comparing CNNDropout and CNNBatchNorm, which statement is correct?"
+        "zh-tw": "模型 Overfitting 時加入 Dropout，結果兩條 loss 曲線的差距縮小了，但整體 loss 仍偏高。這代表什麼？下一步常見的選擇是？",
+        "en": "Adding Dropout to an overfitting model narrows the gap between the two loss curves, but overall loss stays high. What does that mean, and what is a common next step?"
       },
       "options": {
         "zh-tw": [
-          "Dropout 讓 loss 降得最低",
-          "兩者效果完全一樣",
-          "BatchNorm 會加重 Overfitting",
-          "Dropout 抑制了 Overfitting 但整體 loss 偏高；BatchNorm 同時控制 Overfitting 又加速收斂，4 個 epoch 就贏過另外兩個模型"
+          "Overfitting 被壓下來，但預測能力沒有變好；常改用 BatchNorm，它同時能抑制 Overfitting 又能加速收斂",
+          "代表 Dropout 失效了，應該把 Dropout 比例調到 0.9",
+          "代表資料有類別不平衡，應該重新抽樣",
+          "這是理想結果，不需要再調整"
         ],
         "en": [
-          "Dropout achieved the lowest loss",
-          "They performed identically",
-          "BatchNorm made overfitting worse",
-          "Dropout curbed overfitting but left loss high; BatchNorm controlled overfitting and sped up convergence, beating both other models within 4 epochs"
+          "Overfitting is curbed but predictive power hasn't improved; a common move is BatchNorm, which regularises and speeds up convergence",
+          "Dropout has failed, so raise the dropout rate to 0.9",
+          "The classes are imbalanced, so resample the data",
+          "This is the ideal outcome; nothing more to tune"
         ]
       },
-      "answer": 3,
+      "answer": 0,
       "explanation": {
-        "zh-tw": "BatchNorm 放在每個卷積層之後、ReLU 之前。最後用遷移學習微調 DenseNet，只花 5 個 epoch 兩條 loss 就都接近 0。",
-        "en": "BatchNorm sits after each convolution and before the ReLU. Fine-tuning DenseNet with transfer learning then brought both losses close to 0 in just 5 epochs."
+        "zh-tw": "「差距縮小」只說明模型不再死背訓練資料，不代表它學得更好。正則化太強反而會讓模型整體表現偏弱，把 Dropout 調得更高只會更糟。實務上常以 BatchNorm 取代 Dropout，而資料量不大時，從預訓練模型做 Transfer Learning 通常更有效。",
+        "en": "A narrower gap only means the model stopped memorising; it doesn't mean it learned better. Too much regularisation weakens the model overall, so a higher dropout rate makes it worse. In practice BatchNorm often replaces Dropout, and with limited data, transfer learning from a pretrained model usually helps most."
       }
     }
   ]

@@ -33,37 +33,6 @@
       }
     },
     {
-      "id": "import-alias",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "四種引入-module-的方法",
-        "en": "four-ways-to-import-a-module"
-      },
-      "question": {
-        "zh-tw": "想用簡短的名字 `t` 來呼叫 `tool` 裡的 `sum_mul`，應該怎麼寫？",
-        "en": "You want to call `sum_mul` from `tool` using the short name `t`. How do you write it?"
-      },
-      "options": {
-        "zh-tw": [
-          "`import tool as t`，然後 `t.sum_mul(1, 2, 3)`",
-          "`from tool import t`",
-          "`import t from tool`",
-          "`from t import tool`"
-        ],
-        "en": [
-          "`import tool as t`, then `t.sum_mul(1, 2, 3)`",
-          "`from tool import t`",
-          "`import t from tool`",
-          "`from t import tool`"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "`as` 關鍵字可以替 Module 取別名，之後打字比較省事。這也是文章最推薦的兩種引入方式之一。",
-        "en": "The `as` keyword gives a module an alias and saves typing later. It's one of the two import styles the article recommends most."
-      }
-    },
-    {
       "id": "star-import-risk",
       "type": "mc",
       "sectionAnchor": {

@@ -5,10 +5,15 @@ Usage:
   1. In Google Search Console -> Performance -> Search results -> Date: Last 16 months -> Export CSV.
   2. Unzip and pass Pages.csv to this script:
        python3 scripts/import_gsc_hits.py /path/to/Pages.csv
+  Re-canonicalize the existing data/gsc_hits.json in place (no CSV needed):
+       python3 scripts/import_gsc_hits.py --canonicalize-existing
 
-The script normalizes URLs to site-relative paths (e.g. "/paper-intro/dpo/"),
-aggregates clicks across query/fragment variants, and writes data/gsc_hits.json
-which Hugo automatically injects as historical base view counts on each post.
+The script normalizes URLs to language-neutral site-relative paths: the zh-TW page
+("/paper-intro/dpo/") and its en version ("/en/paper-intro/dpo/") share one key, the
+path without the "/en" prefix, and their clicks are summed (the site shows one shared
+view / heart counter per post). Clicks are also aggregated across query/fragment
+variants. Hugo looks up data/gsc_hits.json with the same canonical path
+(layouts/baseof.html, layouts/posts/single.html) as the historical base view count.
 """
 from __future__ import annotations
 
@@ -19,20 +24,51 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 
+def canonical_path(path: str) -> str | None:
+    """Drop any leading "/en" language prefix so both language versions share one key."""
+    if not path.endswith("/"):
+        path += "/"
+    while path.lower().startswith("/en/"):
+        path = path[3:]
+    if not path or path == "/":
+        return None
+    return path
+
+
 def normalize_path(url: str) -> str | None:
     parsed = urlparse(url.strip())
     path = parsed.path
     if not path or path == "/":
         return None
-    if not path.endswith("/"):
-        path += "/"
-    return path
+    return canonical_path(path)
+
+
+def write_hits(hits: dict[str, int]) -> int:
+    out_path = Path(__file__).resolve().parent.parent / "data" / "gsc_hits.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sorted_hits = dict(sorted(hits.items(), key=lambda kv: (-kv[1], kv[0])))
+    out_path.write_text(json.dumps(sorted_hits, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Wrote {len(sorted_hits)} page paths ({sum(sorted_hits.values()):,} total clicks) to {out_path}")
+    return 0
+
+
+def canonicalize_existing() -> int:
+    data_path = Path(__file__).resolve().parent.parent / "data" / "gsc_hits.json"
+    current = json.loads(data_path.read_text(encoding="utf-8"))
+    hits: dict[str, int] = {}
+    for raw_path, clicks in current.items():
+        path = canonical_path(raw_path)
+        if path and int(clicks) > 0:
+            hits[path] = hits.get(path, 0) + int(clicks)
+    return write_hits(hits)
 
 
 def main() -> int:
     if len(sys.argv) < 2:
-        print("Usage: python3 scripts/import_gsc_hits.py /path/to/Pages.csv", file=sys.stderr)
+        print("Usage: python3 scripts/import_gsc_hits.py /path/to/Pages.csv | --canonicalize-existing", file=sys.stderr)
         return 2
+    if sys.argv[1] == "--canonicalize-existing":
+        return canonicalize_existing()
 
     csv_path = Path(sys.argv[1])
     if not csv_path.exists():
@@ -60,12 +96,7 @@ def main() -> int:
             if clicks > 0:
                 hits[path] = hits.get(path, 0) + clicks
 
-    out_path = Path(__file__).resolve().parent.parent / "data" / "gsc_hits.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    sorted_hits = dict(sorted(hits.items(), key=lambda kv: (-kv[1], kv[0])))
-    out_path.write_text(json.dumps(sorted_hits, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Wrote {len(sorted_hits)} page paths ({sum(sorted_hits.values()):,} total clicks) to {out_path}")
-    return 0
+    return write_hits(hits)
 
 
 if __name__ == "__main__":

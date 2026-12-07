@@ -413,6 +413,18 @@
     let totalHits = baseHits;
 
     try {
+      // data-metrics-slug is language-neutral (zh-TW and en share one counter). Fold the reader's own likes
+      // stored under the old per-language key (e.g. "dso-likes:en/paper-intro/mem0") into the shared key once.
+      const pageSlug = window.location.pathname.replace(/^\/+|\/+$/g, '');
+      if (pageSlug && pageSlug !== metricsSlug) {
+        const legacyLikeKey = 'dso-likes:' + pageSlug;
+        const legacyLikes = parseInt(localStorage.getItem(legacyLikeKey) || '0', 10) || 0;
+        if (legacyLikes > 0) {
+          const current = parseInt(localStorage.getItem(likeKey) || '0', 10) || 0;
+          localStorage.setItem(likeKey, String(Math.min(MAX_USER_LIKES, Math.max(current, legacyLikes))));
+        }
+        localStorage.removeItem(legacyLikeKey);
+      }
       userLikes = parseInt(localStorage.getItem(likeKey) || '0', 10) || 0;
       totalLikes = userLikes;
       if (!metricsApi) {

@@ -15,21 +15,21 @@
       "options": {
         "zh-tw": [
           "直接在主 Event Loop 中執行",
-          "派發到 AnyIO Thread Pool 的工作執行緒（預設上限 40 個）",
+          "派發到 AnyIO Thread Pool 的工作執行緒",
           "為每個 request 開一個新的 Process",
           "由 Uvicorn 排隊，一次只執行一個 request"
         ],
         "en": [
           "Directly on the main event loop",
-          "On a worker thread from the AnyIO thread pool (40 threads by default)",
+          "On a worker thread from the AnyIO thread pool",
           "In a brand-new process per request",
           "Queued by Uvicorn so only one request runs at a time"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "`async def` 跑在主執行緒的 Event Loop 上；同步的 `def` 若直接放進 Event Loop 會卡住整個服務，所以 Starlette 會把它委派給 Thread Pool。多 Process 要靠 `--workers N`。",
-        "en": "`async def` runs on the main thread's event loop; a sync `def` would block that loop, so Starlette hands it to the thread pool. Multiple processes only come from `--workers N`."
+        "zh-tw": "`async def` 跑在主執行緒的 Event Loop 上；同步的 `def` 若直接放進 Event Loop 會卡住整個服務，所以 Starlette 會把它委派給 Thread Pool。這也意味著同步 Endpoint 會被多個執行緒同時執行，共享物件的狀態就得小心。多 Process 則要靠 `--workers N`。",
+        "en": "`async def` runs on the main thread's event loop; a sync `def` would block that loop, so Starlette hands it to the thread pool. That also means sync endpoints run on several threads at once, so shared object state needs care. Multiple processes only come from `--workers N`."
       }
     },
     {

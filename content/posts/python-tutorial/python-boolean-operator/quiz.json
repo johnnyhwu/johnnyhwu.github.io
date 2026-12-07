@@ -60,37 +60,6 @@
       }
     },
     {
-      "id": "or-truth",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "布林運算子",
-        "en": "boolean-operators"
-      },
-      "question": {
-        "zh-tw": "`False or True` 的結果是什麼？",
-        "en": "What does `False or True` evaluate to?"
-      },
-      "options": {
-        "zh-tw": [
-          "True",
-          "False",
-          "報錯，因為兩邊的值不同",
-          "None"
-        ],
-        "en": [
-          "True",
-          "False",
-          "An error, because the two sides differ",
-          "None"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "`or` 只要其中一個是 True 就回傳 True，只有兩邊都是 False 時才回傳 False。",
-        "en": "`or` returns True if either side is True, and False only when both sides are False."
-      }
-    },
-    {
       "id": "nested-eval",
       "type": "mc",
       "sectionAnchor": {

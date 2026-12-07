@@ -2,37 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "while-check-count",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "python-中的-while-loop",
-        "en": "while-loops-in-python"
-      },
-      "question": {
-        "zh-tw": "`num = 0`、`while num < 3:` 裡面印出 num 並把 num 加 1。迴圈條件總共被判斷幾次？",
-        "en": "With `num = 0` and `while num < 3:` printing num and adding 1 each time, how many times is the loop condition evaluated?"
-      },
-      "options": {
-        "zh-tw": [
-          "3 次",
-          "2 次",
-          "4 次",
-          "無限多次"
-        ],
-        "en": [
-          "3",
-          "2",
-          "4",
-          "Infinitely many"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "迴圈內的程式碼跑 3 次，但條件會判斷 4 次：第 4 次 num 已經是 3，條件不成立才離開迴圈。多出來的那一次判斷就是決定要不要離開的關鍵。",
-        "en": "The body runs 3 times, but the condition is checked 4 times: on the 4th check num is 3, the condition fails, and the loop exits. That extra check is what ends the loop."
-      }
-    },
-    {
       "id": "break-vs-continue",
       "type": "mc",
       "sectionAnchor": {

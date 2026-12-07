@@ -2,7 +2,7 @@
 {{- $hasToc := and (ne .Params.toc false) (gt (len .TableOfContents) 40) -}}
 {{- $baseHits := 0 -}}
 {{- with hugo.Data.gsc_hits -}}
-  {{- $baseHits = index . $.RelPermalink | default 0 -}}
+  {{- $baseHits = index . (replaceRE `^/en/` "/" $.RelPermalink) | default 0 -}}
 {{- end -}}
 {{- $showHits := or (gt $baseHits 0) (ne (.Site.Params.metrics.endpoint | default "") "") -}}
 {{- $cover := "" -}}

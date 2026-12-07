@@ -118,33 +118,6 @@
         "zh-tw": "函式執行時建立自己的 Local Scope，執行完就連同裡面的變數一起銷毀。只有 Global Variable 會活到整個程式結束。",
         "en": "A function creates its local scope when it runs and destroys it, variables and all, when it finishes. Only global variables live until the program ends."
       }
-    },
-    {
-      "id": "scope-count",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "local-scope-與-global-scope",
-        "en": "local-scope-and-global-scope"
-      },
-      "question": {
-        "zh-tw": "一支程式可以有很多個 Local Scope，但只會有一個 Global Scope。",
-        "en": "A program can have many local scopes but only one global scope."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。每個函式都會形成自己的 Local Scope，但函式之外的部分統統屬於同一個 Global Scope。",
-        "en": "True. Each function forms its own local scope, but everything outside functions belongs to the single global scope."
-      }
     }
   ]
 }

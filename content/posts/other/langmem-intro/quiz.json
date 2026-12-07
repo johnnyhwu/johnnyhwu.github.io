@@ -60,37 +60,6 @@
       }
     },
     {
-      "id": "triage",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "triage-的實做",
-        "en": "triage-implementation"
-      },
-      "question": {
-        "zh-tw": "Triage 會把收到的信件分成哪三類？",
-        "en": "Which three categories does triage sort incoming emails into?"
-      },
-      "options": {
-        "zh-tw": [
-          "ignore、notify、respond",
-          "spam、inbox、archive",
-          "urgent、normal、low",
-          "reply、forward、delete"
-        ],
-        "en": [
-          "ignore, notify, respond",
-          "spam, inbox, archive",
-          "urgent, normal, low",
-          "reply, forward, delete"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "ignore 是直接忽略；notify 是有重要資訊但不用回；respond 才需要回覆。作者用 `pydantic` 定義 Router 的結構化輸出，方便後續處理。",
-        "en": "ignore means skip it, notify means important but no reply needed, and respond means reply. The author defines the router's structured output with `pydantic` to make downstream handling easier."
-      }
-    },
-    {
       "id": "namespace",
       "type": "mc",
       "sectionAnchor": {
@@ -129,27 +98,27 @@
         "en": "procedural-memory-implementation"
       },
       "question": {
-        "zh-tw": "使用者回饋「Always sign your emails `John Doe`」之後，`create_multi_prompt_optimizer` 做了什麼？",
-        "en": "After the user's feedback \"Always sign your emails `John Doe`\", what did `create_multi_prompt_optimizer` do?"
+        "zh-tw": "使用者回饋「以後回信都要署名」，Agent 透過 Procedural Memory 學會這件事。它實際上改變了什麼？",
+        "en": "A user says \"always sign your emails\", and the agent learns it through procedural memory. What actually changes?"
       },
       "options": {
         "zh-tw": [
-          "新增一筆 Semantic Memory 記錄 John Doe 是誰",
-          "重新訓練 LLM 的權重",
-          "依據回饋與 `when_to_update` 判斷要改哪個 Prompt，再依 `update_instruction` 更新：`main_agent` 的指令加上了簽名要求",
-          "把這封信加進 Episodic Memory 的 Few-Shot Examples"
+          "新增一筆 Semantic Memory，記錄使用者的名字",
+          "重新微調 LLM 的權重",
+          "把這封信加進 Episodic Memory 當 Few-Shot Example",
+          "依回饋改寫存放在 Memory 中的 System Prompt（指令），之後的回信都照新指令執行"
         ],
         "en": [
-          "Added a semantic memory recording who John Doe is",
-          "Retrained the LLM's weights",
-          "Used the feedback and `when_to_update` to choose which prompt to change, then updated it per `update_instruction`: `main_agent` gained the signature rule",
-          "Added the email to episodic memory as a few-shot example"
+          "A new semantic memory recording the user's name",
+          "The LLM's weights are fine-tuned",
+          "The email is added to episodic memory as a few-shot example",
+          "The system prompt (instructions) stored in memory is rewritten from the feedback, and later replies follow it"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "Procedural Memory 存的是 System Prompt，所以 Agent 可以根據使用者回饋調整自己的指令。之後回信時，就會自動以 `John Doe` 署名。",
-        "en": "Procedural memory holds the system prompts, so the agent can revise its own instructions from user feedback. From then on, replies are signed `John Doe` automatically."
+        "zh-tw": "Procedural Memory 存的是「怎麼做事」的指令，也就是 System Prompt。Prompt Optimizer 依回饋判斷要改哪個 Prompt 並更新它，完全不動模型權重。這讓 Agent 能低成本地從使用者回饋中持續調整行為；記錄事實是 Semantic Memory，保留範例則是 Episodic Memory 的工作。",
+        "en": "Procedural memory stores how-to instructions, i.e. the system prompt. The prompt optimizer decides which prompt the feedback applies to and rewrites it, without touching model weights. That lets an agent keep adapting cheaply from feedback; storing facts is semantic memory's job, and keeping examples is episodic memory's."
       }
     }
   ]

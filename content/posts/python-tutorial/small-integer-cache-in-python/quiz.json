@@ -2,34 +2,34 @@
   "version": 1,
   "questions": [
     {
-      "id": "cache-range",
+      "id": "why-cache",
       "type": "mc",
       "sectionAnchor": {
         "zh-tw": "small-integer-cache",
         "en": "small-integer-cache"
       },
       "question": {
-        "zh-tw": "CPython 的 Small Integer Cache 預先建立了哪個範圍的整數物件？",
-        "en": "Which range of integers does CPython's small integer cache pre-allocate?"
+        "zh-tw": "CPython 為什麼要事先建立一批小整數物件（Small Integer Cache）？",
+        "en": "Why does CPython pre-build a batch of small integer objects (the small integer cache)?"
       },
       "options": {
         "zh-tw": [
-          "0 到 100",
-          "-128 到 127",
-          "-5 到 256",
-          "所有小於 1000 的整數"
+          "讓小整數的運算結果更精確",
+          "這些整數非常常用，直接重複使用同一個物件，可以省下反覆建立物件的時間與記憶體",
+          "為了讓 `==` 比較兩個整數時不會出錯",
+          "因為 Python 的整數不能超過 256"
         ],
         "en": [
-          "0 to 100",
-          "-128 to 127",
-          "-5 to 256",
-          "Every integer below 1000"
+          "To make arithmetic on small integers more precise",
+          "These integers are used constantly, so reusing one shared object saves the time and memory of creating new ones",
+          "So that `==` comparisons between integers don't fail",
+          "Because Python integers can't exceed 256"
         ]
       },
-      "answer": 2,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "在 -5 到 256 之間宣告整數時，Python 會直接指向事先建立好的物件，而不是新建一個，藉此減少常用整數的記憶體配置。",
-        "en": "When you use an integer between -5 and 256, Python points to the pre-built object instead of creating a new one, cutting memory allocations for common integers."
+        "zh-tw": "在 Python 裡連整數都是物件，每建一個都要配置記憶體。小整數出現得極頻繁（光是直譯器啟動就大量參照它們），乾脆預先建好、大家共用。這是效能最佳化，不影響 `==` 的正確性，Python 的整數也沒有 256 的上限。",
+        "en": "In Python even integers are objects, and each one costs an allocation. Small integers appear constantly (the interpreter references them heavily before you write any code), so CPython builds them once and shares them. It's a performance optimisation; it doesn't change how `==` works, and Python integers have no 256 limit."
       }
     },
     {
@@ -57,37 +57,6 @@
       "explanation": {
         "zh-tw": "正確。100 落在快取範圍內，a 和 b 都指向同一個預先建立的物件，所以記憶體位址相同；超出範圍的整數在 REPL 中則會是不同物件。",
         "en": "True. 100 is within the cached range, so a and b point to the same pre-built object. In the REPL, integers outside that range become separate objects."
-      }
-    },
-    {
-      "id": "refcount",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "reference-count",
-        "en": "reference-count"
-      },
-      "question": {
-        "zh-tw": "CPython 的整數物件中，哪個欄位存放 Reference Count？",
-        "en": "Which field of a CPython integer object stores its reference count?"
-      },
-      "options": {
-        "zh-tw": [
-          "`ob_refcnt`",
-          "`ob_size`",
-          "`ob_type`",
-          "`ob_digit`"
-        ],
-        "en": [
-          "`ob_refcnt`",
-          "`ob_size`",
-          "`ob_type`",
-          "`ob_digit`"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "`ob_refcnt` 記錄物件被參照的次數，可以用 `sys.getrefcount()` 取得。畫出分布會發現：還沒寫任何程式碼，直譯器本身就大量參照這些小整數。",
-        "en": "`ob_refcnt` records how many references point to the object, readable via `sys.getrefcount()`. Plotting it shows the interpreter itself references small integers heavily before you write any code."
       }
     },
     {

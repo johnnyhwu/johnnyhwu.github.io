@@ -151,7 +151,7 @@ async function mainScenario(browser, base, lang, width, theme) {
   expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === theme, tag, `theme is not ${theme}`);
   await chatOfflineCheck(page, tag);
   const nq = await page.locator('[data-quiz-q]').count();
-  expect(nq >= 3 && nq <= 5, tag, `quiz should render 3-5 questions, found ${nq}`);
+  expect(nq >= 1 && nq <= 5, tag, `quiz should render 1-5 questions, found ${nq}`);
   expect(await page.locator('.article-quiz .katex').count() > 0, tag, 'inline KaTeX inside the quiz did not render');
   expect(await page.locator('.article-quiz .katex-error').count() === 0, tag, 'KaTeX error inside the quiz');
   const sideVisible = await page.locator('.done-btn-side').isVisible();

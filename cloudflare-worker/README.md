@@ -16,12 +16,14 @@ cloudflare-worker/
 ├── src/llm-provider.js # streamCompletion(): openai-compatible + gemini SSE adapters
 ├── schema.sql          # idempotent (CREATE ... IF NOT EXISTS), safe to re-run
 ├── migrations/0003_chat_usage_v3.sql  # one-off: re-key the v2 placeholder chat_usage table
+├── migrations/0004_unify_zh_en_metrics.sql  # one-off: fold legacy "en/..." metrics / utm_hits rows into the shared key
 ├── wrangler.toml
 └── package.json        # only marks the folder as ES modules (no dependencies)
 ```
 
 Unit tests (D1 mocked with an in-memory `node:sqlite` that loads `schema.sql`; OAuth, LLM and Turnstile stubbed):
-`bash scripts/node.sh tests/check_worker_v2.js` and `bash scripts/node.sh tests/check_worker_v3.js`.
+`bash scripts/node.sh tests/check_worker_v2.js`, `bash scripts/node.sh tests/check_worker_v3.js` and
+`bash scripts/node.sh tests/check_metrics_unify.js` (shared zh-TW / en slug + migration 0004).
 
 ## v1 endpoints (unchanged)
 
@@ -29,6 +31,10 @@ Unit tests (D1 mocked with an in-memory `node:sqlite` that loads `schema.sql`; O
 - `GET /utm-summary?days=28`: aggregated UTM referral breakdown (`by_source`, `by_campaign`, `by_slug`) over the last `days` (`1..365`, default `28`). Used read-only by the root `analytics` skill.
 - `POST /hit?slug=<slug>[&utm_source=...&utm_medium=...&utm_campaign=...&utm_content=...]`: atomically increment `hits` by 1; when `utm_source` is present, also upsert the daily aggregate in `utm_hits`.
 - `POST /like?slug=<slug>&delta=<1-16>`: atomically increment `likes` by `delta` (clamped to `1..16`).
+- **Shared zh-TW / en counter**: `/metrics`, `/hit` and `/like` normalize `slug` with `canonicalMetricsSlug()` (strips
+  leading `en/` prefixes and slashes), so `/paper-intro/mem0/` and `/en/paper-intro/mem0/` read and write the same row
+  `paper-intro/mem0` (the `utm_hits` row of a `/hit` too). The site already sends the canonical slug
+  (`layouts/baseof.html` `data-metrics-slug`); the Worker-side normalization guards old cached pages and other callers.
 - `POST /event?event=<name>[&slug=<slug>&lang=zh-tw|en&label=<token>&value=<int>]`: count one anonymous learning interaction into the daily `events` aggregate (`count` + `value_sum`). Only whitelisted names are accepted (`quiz_start`, `quiz_complete`, `quiz_perfect`, `quiz_next_click`, `quiz_share_click`, `done_toggle`, `login_cta_click`); anything else returns `400`. No IP, User-Agent, cookie or user id is stored.
 - `GET /event-summary?days=28`: aggregated learning events (`by_event`, `by_slug`), read-only for the root `analytics` skill.
 
@@ -94,6 +100,21 @@ W="npx --cache .tools/npm-cache wrangler"
    ```bash
    $W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/migrations/0003_chat_usage_v3.sql --config cloudflare-worker/wrangler.toml
    ```
+   **Shared zh-TW / en counters (migration 0004)**: fold the legacy `en/<section>/<slug>` rows of `metrics` and
+   `utm_hits` into the language-neutral row (hits / likes summed; the canonical row is created if missing; the `en/`
+   rows are deleted). Safe to re-run: a second run finds no `en/` rows. Deploy the Worker (step 5) right after, so
+   no new `en/` rows appear in between (rows written in that window are folded by simply re-running the file).
+   ```bash
+   # before: note the totals and the en/ rows
+   $W d1 execute datasciocean-metrics-db --remote --config cloudflare-worker/wrangler.toml \
+     --command "SELECT COUNT(*) AS en_rows, SUM(hits) AS en_hits, SUM(likes) AS en_likes FROM metrics WHERE slug LIKE 'en/%'"
+   $W d1 execute datasciocean-metrics-db --remote --config cloudflare-worker/wrangler.toml \
+     --command "SELECT SUM(hits) AS hits, SUM(likes) AS likes FROM metrics"
+   # migrate
+   $W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/migrations/0004_unify_zh_en_metrics.sql --config cloudflare-worker/wrangler.toml
+   # after: en_rows must be 0 and SUM(hits) / SUM(likes) must equal the "before" totals
+   ```
+   Optionally take a backup first: `$W d1 export datasciocean-metrics-db --remote --table metrics --output metrics-backup.sql --config cloudflare-worker/wrangler.toml` (keep the file out of the repo).
 2. **Custom domain `api.datasciocean.com`**: `wrangler.toml` declares `routes = [{ pattern = "api.datasciocean.com", custom_domain = true }]`. The first deploy creates the DNS record and certificate (the `datasciocean.com` zone must be on the same Cloudflare account). `workers_dev = true` keeps `https://datasciocean-metrics.datasciocean.workers.dev` alive for the v1 metrics calls.
 3. **OAuth apps**
    - Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web application)

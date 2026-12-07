@@ -2,37 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "condition-parts",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "流程控制的組成",
-        "en": "what-flow-control-is-made-of"
-      },
-      "question": {
-        "zh-tw": "一段流程控制通常由哪兩個部分組成？",
-        "en": "What two parts usually make up a piece of flow control?"
-      },
-      "options": {
-        "zh-tw": [
-          "變數與函式",
-          "條件，以及條件成立時要執行的任務",
-          "迴圈與計數器",
-          "輸入與輸出"
-        ],
-        "en": [
-          "A variable and a function",
-          "A condition, and the task to run when it holds",
-          "A loop and a counter",
-          "An input and an output"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "例如 `if 2+3 == 5:` 裡的 `2+3 == 5` 是條件，下方縮排的 `print('YES')` 是條件成立時要做的事。條件必須是最後會算出布林值的 Expression。",
-        "en": "In `if 2+3 == 5:`, `2+3 == 5` is the condition and the indented `print('YES')` is the task. The condition must be an expression that evaluates to a boolean."
-      }
-    },
-    {
       "id": "if-elif-first-match",
       "type": "mc",
       "sectionAnchor": {
@@ -103,22 +72,22 @@
       },
       "options": {
         "zh-tw": [
-          "`else` 後面要接一個條件",
-          "`else` 一定會執行",
-          "`else` 不需要縮排",
-          "`else` 沒有自己的條件，在前面所有 `if`／`elif` 都不成立時才執行，冒號直接接在關鍵字後面"
+          "`else` 後面要接一個條件，例如 `else x > 0:`",
+          "不論前面的條件是否成立，`else` 都一定會執行",
+          "`else` 不寫條件，只在前面所有 `if`／`elif` 都不成立時執行",
+          "`else` 底下的程式碼不需要縮排"
         ],
         "en": [
-          "`else` takes its own condition",
-          "`else` always runs",
-          "The body of `else` doesn't need indenting",
-          "`else` has no condition; it runs only when every `if`/`elif` above fails, and the colon goes right after the keyword"
+          "`else` takes its own condition, e.g. `else x > 0:`",
+          "`else` always runs, whatever the earlier conditions were",
+          "`else` has no condition and runs only when every `if`/`elif` above fails",
+          "The body of `else` doesn't need indenting"
         ]
       },
-      "answer": 3,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "`else` 就是「以上皆非」的那條路，所以不寫條件。跟 `if`、`elif` 一樣，要加冒號，底下的程式碼也要縮排。",
-        "en": "`else` is the \"none of the above\" path, so it has no condition. Like `if` and `elif`, it needs a colon and an indented body."
+        "zh-tw": "`else` 就是「以上皆非」的那條路，所以不寫條件，冒號直接接在關鍵字後面。它不是「一定會執行」：只要前面任何一個條件成立，`else` 就會被跳過。跟 `if`、`elif` 一樣，底下的程式碼要縮排。",
+        "en": "`else` is the \"none of the above\" path, so it has no condition and the colon goes straight after the keyword. It does not always run: as soon as any earlier condition is true, `else` is skipped. Like `if` and `elif`, its body must be indented."
       }
     }
   ]
