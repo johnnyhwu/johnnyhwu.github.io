@@ -4,6 +4,7 @@
  *
  * Routes:
  *   GET  /metrics?slug=<slug>           -> Read current { slug, hits, likes } without incrementing
+ *   (/metrics, /hit and /like normalize slug to the language-neutral key: "en/paper-intro/x" -> "paper-intro/x")
  *   GET  /utm-summary?days=28           -> Read aggregated UTM referral counts (1..365 days)
  *   POST /hit?slug=<slug>[&utm_*=...]   -> Atomically increment hits by 1 (+ utm_hits when utm_source present)
  *   POST /like?slug=<slug>&delta=<1-16> -> Atomically increment likes by delta (default 1, max 16)
@@ -50,6 +51,19 @@ function sanitizeToken(value, maxLen) {
 
 function sanitizeUtm(value, maxLen = 64) {
   return (value || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, maxLen);
+}
+
+/**
+ * Canonical metrics key shared by both languages of a post: the zh-TW page (/paper-intro/mem0/) and the
+ * en page (/en/paper-intro/mem0/) count into the same D1 row "paper-intro/mem0". Strips unsafe characters,
+ * leading / trailing slashes and any number of leading "en/" prefixes (case-insensitive).
+ * Kept in sync with layouts/baseof.html ($metricsSlug) and migrations/0004_unify_zh_en_metrics.sql.
+ */
+export function canonicalMetricsSlug(raw) {
+  let slug = String(raw || '').replace(/[^a-zA-Z0-9/_-]/g, '');
+  slug = slug.replace(/^\/+/, '');
+  while (/^en\//i.test(slug)) slug = slug.slice(3).replace(/^\/+/, '');
+  return slug.replace(/\/+$/, '').slice(0, 140);
 }
 
 const LOCAL_ORIGIN_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
@@ -229,7 +243,8 @@ export default {
       }
     }
 
-    const slug = (url.searchParams.get('slug') || '').replace(/[^a-zA-Z0-9/_-]/g, '').slice(0, 140);
+    // /hit, /like and /metrics all use the language-neutral canonical slug (also used for utm_hits rows).
+    const slug = canonicalMetricsSlug(url.searchParams.get('slug'));
     if (!slug) {
       return new Response(JSON.stringify({ error: 'missing slug' }), { status: 400, headers });
     }
