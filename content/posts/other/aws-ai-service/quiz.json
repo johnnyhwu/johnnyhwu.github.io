@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "ai-services-layer",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "前言",
+        "en": "introduction"
+      },
+      "question": {
+        "zh-tw": "在 AWS 機器學習產品的五個層級中，最上層的 AI Services 有什麼特色？",
+        "en": "Among AWS's five layers of machine learning products, what characterises the top layer, AI Services?"
+      },
+      "options": {
+        "zh-tw": [
+          "要自己準備資料、訓練模型",
+          "要自己管理 GPU 等運算資源",
+          "AWS 已經訓練好模型，透過 API 直接呼叫即可",
+          "只提供 TensorFlow、PyTorch 這類框架"
+        ],
+        "en": [
+          "You prepare your own data and train your own model",
+          "You manage your own GPUs and compute",
+          "AWS has already trained the models; you just call an API",
+          "It only provides frameworks such as TensorFlow and PyTorch"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "由上往下，每一層的抽象程度越低、需要自己動手的部分越多。AI Services 在最上層，你只需要準備輸入、使用輸出。",
+        "en": "Each layer down is less abstract and more hands-on. AI Services sit at the top, so you only prepare the input and consume the output."
+      }
+    },
+    {
+      "id": "when-ai-services",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "aws-ai-services",
+        "en": "aws-ai-services"
+      },
+      "question": {
+        "zh-tw": "如果你的問題跟自家業務資料高度綁定，AI Services 通常就是最適合的選擇。",
+        "en": "If your problem is tightly bound to your own business data, AI Services are usually the best fit."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。AI Services 適合「別人已經解決我的問題」的通用任務，例如語音轉文字、人臉偵測。跟自家資料緊密耦合的問題，就該往下一層的 ML Services 走。",
+        "en": "False. AI Services suit generic tasks someone else has already solved, like speech-to-text or face detection. Problems tightly coupled to your own data call for the ML Services layer below."
+      }
+    },
+    {
+      "id": "textract",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "text",
+        "en": "text"
+      },
+      "question": {
+        "zh-tw": "相較於一般 OCR，Amazon Textract 的優勢是什麼？",
+        "en": "What gives Amazon Textract an edge over typical OCR?"
+      },
+      "options": {
+        "zh-tw": [
+          "能理解表格結構，連資料之間的關係也一起擷取出來",
+          "能把文字轉成語音",
+          "能在影片中找出人臉",
+          "能翻譯成多國語言"
+        ],
+        "en": [
+          "It understands table structure and extracts the relationships between the data",
+          "It turns text into speech",
+          "It finds faces in video",
+          "It translates into many languages"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Textract 從照片與掃描文件中擷取文字，而且看得懂表格；把文字轉成語音的是 Amazon Polly，找人臉的是 Amazon Rekognition。",
+        "en": "Textract pulls text from photos and scans and understands tables. Text-to-speech is Amazon Polly, and face detection is Amazon Rekognition."
+      }
+    },
+    {
+      "id": "monitron",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "industrial-ai",
+        "en": "industrial-ai"
+      },
+      "question": {
+        "zh-tw": "工廠想在機台故障之前預先排定維修，應該用哪個服務？",
+        "en": "A factory wants to schedule maintenance before machines break down. Which service fits?"
+      },
+      "options": {
+        "zh-tw": [
+          "Amazon Lex",
+          "Amazon Monitron",
+          "Amazon Kendra",
+          "Amazon Personalize"
+        ],
+        "en": [
+          "Amazon Lex",
+          "Amazon Monitron",
+          "Amazon Kendra",
+          "Amazon Personalize"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Amazon Monitron 結合感測器與資料分析平台，預測機台什麼時候會壞，避免整條產線停擺。Lex 是聊天機器人，Kendra 是智慧搜尋，Personalize 是推薦系統。",
+        "en": "Amazon Monitron pairs sensors with an analytics platform to predict failures and avoid line stoppages. Lex is for chatbots, Kendra for search, Personalize for recommendations."
+      }
+    }
+  ]
+}

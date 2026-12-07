@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "expression-def",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "了解-expression-的概念",
+        "en": "understanding-expressions"
+      },
+      "question": {
+        "zh-tw": "Expression 最主要的特性是什麼？",
+        "en": "What's the defining property of an expression?"
+      },
+      "options": {
+        "zh-tw": [
+          "一定要包含變數",
+          "可以被 evaluate，把一長串算式化簡成單一個值",
+          "只能包含加法和減法",
+          "執行後一定會印出結果"
+        ],
+        "en": [
+          "It must contain a variable",
+          "It can be evaluated, reducing a whole sum to a single value",
+          "It can only use addition and subtraction",
+          "Running it always prints something"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Expression 由值 (Value) 和運算子 (Operator) 組成，特性是可以被 evaluate，例如 2 + 2 + 2 + 2 + 2 + 2 會化簡成 12。",
+        "en": "An expression is made of values and operators, and it can be evaluated; 2 + 2 + 2 + 2 + 2 + 2 reduces to 12, for example."
+      }
+    },
+    {
+      "id": "precedence",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "了解-expression-的概念",
+        "en": "understanding-expressions"
+      },
+      "question": {
+        "zh-tw": "`1 + 2 * 3` 在 Python 中的結果是多少？",
+        "en": "What does `1 + 2 * 3` evaluate to in Python?"
+      },
+      "options": {
+        "zh-tw": [
+          "9",
+          "6",
+          "7",
+          "SyntaxError"
+        ],
+        "en": [
+          "9",
+          "6",
+          "7",
+          "SyntaxError"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Python 遵守先乘除後加減，先算 `2 * 3` 得到 6，再加 1 得到 7。想先加，就要自己加括號寫成 `(1 + 2) * 3`。",
+        "en": "Python does multiplication before addition: `2 * 3` is 6, plus 1 is 7. To add first, write `(1 + 2) * 3`."
+      }
+    },
+    {
+      "id": "floor-mod",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "更進階的-operator-與-",
+        "en": "more-advanced-operators---and-"
+      },
+      "question": {
+        "zh-tw": "`15 // 4` 和 `15 % 4` 的結果分別是？",
+        "en": "What do `15 // 4` and `15 % 4` give?"
+      },
+      "options": {
+        "zh-tw": [
+          "3 和 3",
+          "3.75 和 3",
+          "4 和 3",
+          "3 和 0.75"
+        ],
+        "en": [
+          "3 and 3",
+          "3.75 and 3",
+          "4 and 3",
+          "3 and 0.75"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "15 ÷ 4 = 3 餘 3。`//` 取商得到 3，`%` 取餘數也是 3；一般的 `/` 才會得到 3.75。",
+        "en": "15 ÷ 4 is 3 remainder 3. `//` gives the quotient, 3, and `%` gives the remainder, also 3; plain `/` is what gives 3.75."
+      }
+    },
+    {
+      "id": "spaces-syntax",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "syntax-error",
+        "en": "syntax-errors"
+      },
+      "question": {
+        "zh-tw": "在數字與運算符號之間多加空格（例如 `1 + 3 * 4`）會造成 SyntaxError。",
+        "en": "Putting spaces between numbers and operators, as in `1 + 3 * 4`, causes a SyntaxError."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。空格只是讓程式碼比較整齊，不會造成錯誤。真正的 SyntaxError 是像 `1 + * 4` 這種漏打數字、無法被 evaluate 的寫法。",
+        "en": "False. Spaces only make code tidier. A real SyntaxError is something like `1 + * 4`, where a missing number leaves nothing to evaluate."
+      }
+    }
+  ]
+}

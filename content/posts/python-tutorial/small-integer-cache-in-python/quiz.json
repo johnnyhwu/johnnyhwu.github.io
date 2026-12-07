@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "cache-range",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "small-integer-cache",
+        "en": "small-integer-cache"
+      },
+      "question": {
+        "zh-tw": "CPython 的 Small Integer Cache 預先建立了哪個範圍的整數物件？",
+        "en": "Which range of integers does CPython's small integer cache pre-allocate?"
+      },
+      "options": {
+        "zh-tw": [
+          "0 到 100",
+          "-128 到 127",
+          "-5 到 256",
+          "所有小於 1000 的整數"
+        ],
+        "en": [
+          "0 to 100",
+          "-128 to 127",
+          "-5 to 256",
+          "Every integer below 1000"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "在 -5 到 256 之間宣告整數時，Python 會直接指向事先建立好的物件，而不是新建一個，藉此減少常用整數的記憶體配置。",
+        "en": "When you use an integer between -5 and 256, Python points to the pre-built object instead of creating a new one, cutting memory allocations for common integers."
+      }
+    },
+    {
+      "id": "same-id",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "small-integer-cache",
+        "en": "small-integer-cache"
+      },
+      "question": {
+        "zh-tw": "在 Python REPL 中執行 `a = 100`、`b = 100`，`id(a)` 與 `id(b)` 會相同。",
+        "en": "In the Python REPL, after `a = 100` and `b = 100`, `id(a)` and `id(b)` are the same."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。100 落在快取範圍內，a 和 b 都指向同一個預先建立的物件，所以記憶體位址相同；超出範圍的整數在 REPL 中則會是不同物件。",
+        "en": "True. 100 is within the cached range, so a and b point to the same pre-built object. In the REPL, integers outside that range become separate objects."
+      }
+    },
+    {
+      "id": "refcount",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "reference-count",
+        "en": "reference-count"
+      },
+      "question": {
+        "zh-tw": "CPython 的整數物件中，哪個欄位存放 Reference Count？",
+        "en": "Which field of a CPython integer object stores its reference count?"
+      },
+      "options": {
+        "zh-tw": [
+          "`ob_refcnt`",
+          "`ob_size`",
+          "`ob_type`",
+          "`ob_digit`"
+        ],
+        "en": [
+          "`ob_refcnt`",
+          "`ob_size`",
+          "`ob_type`",
+          "`ob_digit`"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "`ob_refcnt` 記錄物件被參照的次數，可以用 `sys.getrefcount()` 取得。畫出分布會發現：還沒寫任何程式碼，直譯器本身就大量參照這些小整數。",
+        "en": "`ob_refcnt` records how many references point to the object, readable via `sys.getrefcount()`. Plotting it shows the interpreter itself references small integers heavily before you write any code."
+      }
+    },
+    {
+      "id": "repl-vs-file",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-repl-vs-python-file",
+        "en": "python-repl-vs-python-file"
+      },
+      "question": {
+        "zh-tw": "把同樣的程式寫進 `main.py` 用 `python main.py` 執行時，連超出 -5 到 256 的相同整數都可能共用位址，原因是？",
+        "en": "When the same code runs as `python main.py`, equal integers outside -5 to 256 may also share an address. Why?"
+      },
+      "options": {
+        "zh-tw": [
+          "執行 .py 檔時快取範圍會自動擴大到 -1000 到 1000",
+          "編譯器會先分析整份程式碼，把值相同的整數常數指向同一個物件；REPL 一行一行處理，最佳化空間有限",
+          "作業系統會合併相同的記憶體頁面",
+          "這是 Python 的 bug"
+        ],
+        "en": [
+          "Running a .py file widens the cache to -1000 to 1000",
+          "The compiler analyses the whole file and points equal integer constants at one object; the REPL compiles line by line, which limits that optimisation",
+          "The operating system merges identical memory pages",
+          "It's a bug in Python"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "差別在編譯的範圍。整份檔案一起編譯時，編譯器看得到所有常數並共用相同值；REPL 一次只看一行，所以 Integer Cache 的效果反而比較明顯。",
+        "en": "It comes down to compile scope. Compiling a whole file lets the compiler see every constant and share equal ones; the REPL sees one line at a time, which makes the integer cache's effect easier to spot."
+      }
+    }
+  ]
+}

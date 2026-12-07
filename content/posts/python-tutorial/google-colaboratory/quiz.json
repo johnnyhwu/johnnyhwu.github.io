@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "colab-what",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "問題-1google-colab-是什麼",
+        "en": "question-1-what-is-google-colab"
+      },
+      "question": {
+        "zh-tw": "對程式初學者來說，Google Colab 最大的好處是什麼？",
+        "en": "For a programming beginner, what's the biggest benefit of Google Colab?"
+      },
+      "options": {
+        "zh-tw": [
+          "程式一定比自己電腦跑得快",
+          "打開瀏覽器、登入 Google 帳號就能寫 Python，省去架設環境的麻煩",
+          "可以不用網路離線執行",
+          "提供無限量的免費 GPU"
+        ],
+        "en": [
+          "Code always runs faster than on your own computer",
+          "You can write Python just by opening a browser and signing in, with no environment to set up",
+          "It runs offline without an internet connection",
+          "It offers unlimited free GPU time"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Colab 是基於 Jupyter Notebook 的瀏覽器環境，常用套件都已經裝好。它的免費硬體不是頂規，免費 GPU 額度近年也縮水了，最大賣點是不用自己裝環境。",
+        "en": "Colab is a browser-based Jupyter Notebook environment with common packages preinstalled. Its free hardware isn't top-tier and the free GPU allowance has shrunk, so the real win is skipping setup."
+      }
+    },
+    {
+      "id": "out-of-memory",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "問題-2google-colab-有什麼限制嗎",
+        "en": "question-2-does-google-colab-have-any-limits"
+      },
+      "question": {
+        "zh-tw": "在 Colab 遇到記憶體不足的錯誤時，實務上通常會先縮小批次大小或只讀部分資料。",
+        "en": "When Colab runs out of memory, the usual practical fix is to shrink the batch size or load only part of the data."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。模型參數太多或資料集太大都會撐爆 RAM，這時該做的是降低記憶體需求，而不是硬撐。",
+        "en": "True. Too many parameters or too large a dataset will exhaust RAM, so the move is to reduce memory use rather than force it through."
+      }
+    },
+    {
+      "id": "ipynb-extension",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "問題-5colab-中要認識的基本介面有哪些",
+        "en": "question-5-which-parts-of-the-colab-interface-should-you-know"
+      },
+      "question": {
+        "zh-tw": "Colab 檔案的副檔名是什麼？",
+        "en": "What file extension does a Colab file use?"
+      },
+      "options": {
+        "zh-tw": [
+          ".py",
+          ".ipynb",
+          ".colab",
+          ".txt"
+        ],
+        "en": [
+          ".py",
+          ".ipynb",
+          ".colab",
+          ".txt"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Colab 基於 Jupyter，檔案是 Notebook 形式，副檔名為 `.ipynb`；一般 Python 檔才是 `.py`。從「檔案」選單也能把 Notebook 另存成 `.py`。",
+        "en": "Colab is built on Jupyter, so its files are notebooks with the `.ipynb` extension; plain Python files use `.py`. You can still download a notebook as `.py` from the File menu."
+      }
+    },
+    {
+      "id": "shift-enter",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "問題-6colab-中基本的快捷鍵有哪些",
+        "en": "question-6-what-are-the-basic-colab-shortcuts"
+      },
+      "question": {
+        "zh-tw": "想執行目前的 Cell，並在下方自動新增一個 Cell，該按哪個快捷鍵？",
+        "en": "Which shortcut runs the current cell and adds a new cell below it?"
+      },
+      "options": {
+        "zh-tw": [
+          "⌘/Ctrl + Enter",
+          "⌘/Ctrl + m + y",
+          "⌘/Ctrl + s",
+          "Shift + Enter"
+        ],
+        "en": [
+          "⌘/Ctrl + Enter",
+          "⌘/Ctrl + m + y",
+          "⌘/Ctrl + s",
+          "Shift + Enter"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "Shift + Enter 會執行並往下新增 Cell；⌘/Ctrl + Enter 只執行不新增；⌘/Ctrl + m + y 是把 Cell 切成 Code 模式。",
+        "en": "Shift + Enter runs the cell and adds one below; ⌘/Ctrl + Enter only runs it; ⌘/Ctrl + m + y switches the cell to Code mode."
+      }
+    }
+  ]
+}

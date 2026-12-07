@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "package-def",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-package-是什麼",
+        "en": "what-is-a-python-package"
+      },
+      "question": {
+        "zh-tw": "如果 Python Module 是一個 Python 檔案，那 Python Package 是什麼？",
+        "en": "If a Python module is a single Python file, what is a Python package?"
+      },
+      "options": {
+        "zh-tw": [
+          "一個壓縮過的 .zip 檔",
+          "一個包含很多 Python 檔案的資料夾",
+          "一個非常大的 Python 檔案",
+          "一個只能從網路上下載的函式庫"
+        ],
+        "en": [
+          "A compressed .zip file",
+          "A folder containing many Python files",
+          "One very large Python file",
+          "A library you can only download from the internet"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "就像照片會依日期或地點分資料夾，大型專案也會把 Module 依功能分到不同目錄，這些目錄就是 Package，底下還能再有 sub-package。",
+        "en": "Just as photos get sorted into folders by date or place, a large project groups modules into directories by purpose. Those directories are packages, and they can contain sub-packages."
+      }
+    },
+    {
+      "id": "init-file",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "python-package-是什麼",
+        "en": "what-is-a-python-package"
+      },
+      "question": {
+        "zh-tw": "`__init__.py` 必須寫入程式碼，空檔案無法讓資料夾成為 Package。",
+        "en": "`__init__.py` must contain code; an empty file won't turn a folder into a package."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。`__init__.py` 可以是空的，它存在的意義是告訴 Python：把這個目錄當成 Package，而不是一般資料夾。",
+        "en": "False. `__init__.py` can be empty. Its presence is what tells Python to treat the directory as a package rather than an ordinary folder."
+      }
+    },
+    {
+      "id": "import-from-package",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-package-範例",
+        "en": "python-package-example"
+      },
+      "question": {
+        "zh-tw": "`project/main.py` 想使用 `project/tools/tool.py` 裡的 `sum_mul`，文章用的寫法是？",
+        "en": "`project/main.py` wants `sum_mul` from `project/tools/tool.py`. Which import does the article use?"
+      },
+      "options": {
+        "zh-tw": [
+          "`import tools.sum_mul`",
+          "`from tool import tools`",
+          "`from tools import tool`，再呼叫 `tool.sum_mul(1, 2, 3)`"
+        ],
+        "en": [
+          "`import tools.sum_mul`",
+          "`from tool import tools`",
+          "`from tools import tool`, then call `tool.sum_mul(1, 2, 3)`"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "從 `tools` 這個 Package 引入 `tool` 這個 Module，再用 `.` 呼叫裡面的函式。引入 Module 的四種方法在 Package 裡一樣適用。",
+        "en": "Import the `tool` module from the `tools` package, then use `.` to call its function. The four import styles for modules work the same way with packages."
+      }
+    }
+  ]
+}

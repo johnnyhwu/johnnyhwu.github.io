@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "ilp-wall",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "為什麼必須平行程式設計",
+        "en": "why-parallel-programming-is-no-longer-optional"
+      },
+      "question": {
+        "zh-tw": "為什麼現在平行化幾乎成了「必要」步驟？",
+        "en": "Why has parallelising become a near-mandatory step today?"
+      },
+      "options": {
+        "zh-tw": [
+          "電晶體數量開始減少",
+          "編譯器已經不再支援單線程程式",
+          "單核心時脈與 ILP 都已停滯，電晶體增加帶來的紅利改以「更多核心」的形式出現",
+          "Moore's Law 已經完全失效，硬體不再進步"
+        ],
+        "en": [
+          "Transistor counts have started falling",
+          "Compilers no longer support single-threaded code",
+          "Clock speed and ILP have both stalled, so extra transistors now arrive as more cores",
+          "Moore's Law has failed and hardware no longer improves"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "ILP 是硬體和編譯器免費幫你做的指令層級平行化，但這塊已經被吃得差不多了。想讓程式繼續變快，就得回到軟體本身，寫出能用上多核心的程式。",
+        "en": "ILP is the free instruction-level parallelism hardware and compilers give you, and it's largely used up. To keep getting faster, software has to be written to use multiple cores."
+      }
+    },
+    {
+      "id": "tree-reduction",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "平行化-reduction-的過程",
+        "en": "parallelizing-the-reduction-step"
+      },
+      "question": {
+        "zh-tw": "8 個核心各算出一個 `my_sum`。如果 Reduction 也用兩兩配對的方式平行化，主核心 (core 0) 需要做幾次加法？",
+        "en": "Eight cores each produce a `my_sum`. If the reduction is parallelised by pairing, how many additions does the master core (core 0) perform?"
+      },
+      "options": {
+        "zh-tw": [
+          "7 次",
+          "3 次",
+          "8 次",
+          "1 次"
+        ],
+        "en": [
+          "7",
+          "3",
+          "8",
+          "1"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "兩兩配對後，每一輪數量減半：8 → 4 → 2 → 1，所以主核心只需要 3 次加法，而不是全部交給它的 7 次。",
+        "en": "Pairing halves the count each round, 8 → 4 → 2 → 1, so the master core does 3 additions instead of 7."
+      }
+    },
+    {
+      "id": "task-vs-data",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "平行化程式設計的兩個方向",
+        "en": "two-directions-for-parallelizing-a-program"
+      },
+      "question": {
+        "zh-tw": "3 位麵包師傅做 300 個蛋糕，每位師傅各自負責 100 個完整的蛋糕。這是哪一種平行化？",
+        "en": "Three bakers make 300 cakes, each responsible for 100 whole cakes. Which kind of parallelism is this?"
+      },
+      "options": {
+        "zh-tw": [
+          "Data Parallelism",
+          "Task Parallelism",
+          "Instruction-Level Parallelism"
+        ],
+        "en": [
+          "Data parallelism",
+          "Task parallelism",
+          "Instruction-level parallelism"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "每位師傅做的事都一樣，只是處理不同的蛋糕，所以是 Data Parallelism。若每位師傅各負責每個蛋糕的不同步驟，才是 Task Parallelism。",
+        "en": "Each baker does the same work on different cakes, which is data parallelism. If each handled a different step of every cake, that would be task parallelism."
+      }
+    },
+    {
+      "id": "three-elements",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "平行化程式設計的三個元素",
+        "en": "three-elements-to-consider-when-parallelizing"
+      },
+      "question": {
+        "zh-tw": "在 Communication、Load Balancing、Synchronization 三個元素中，Load Balancing 的目的是確保平行程式的結果跟原本的循序程式一樣正確。",
+        "en": "Of communication, load balancing and synchronisation, load balancing exists to make the parallel result match the original serial program."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。Communication 與 Synchronization 是為了確保結果正確；Load Balancing 是為了效能，讓每個核心的工作量大致平均，避免有的核心還在跑、有的已經閒著。",
+        "en": "False. Communication and synchronisation keep results correct; load balancing is about performance, spreading work evenly so no core sits idle while others grind."
+      }
+    }
+  ]
+}

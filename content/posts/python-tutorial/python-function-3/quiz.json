@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "global-reads-local",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "在-global-scope-中的程式碼不可以存取-local-scope-中的變數-local-variable",
+        "en": "code-in-the-global-scope-may-not-access-local-variables"
+      },
+      "question": {
+        "zh-tw": "先呼叫 `say_hello()`（裡面寫了 `text = \"hello\"`），再在函式外 `print(text)`，為什麼會出現 NameError？",
+        "en": "You call `say_hello()`, which sets `text = \"hello\"`, then run `print(text)` outside the function. Why the NameError?"
+      },
+      "options": {
+        "zh-tw": [
+          "`text` 是 Local Variable，函式執行完就跟著 Local Scope 一起被銷毀了",
+          "`print` 不能印字串變數",
+          "因為 `say_hello()` 沒有被呼叫",
+          "因為 `text` 是 Python 的保留字"
+        ],
+        "en": [
+          "`text` is a local variable, destroyed with the local scope when the function finished",
+          "`print` can't print string variables",
+          "Because `say_hello()` was never called",
+          "Because `text` is a reserved word"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "`text` 只在 `say_hello()` 執行期間存在。執行到 `print(text)` 時，它早就不在了，所以電腦說它沒被宣告過。",
+        "en": "`text` only exists while `say_hello()` runs. By the time `print(text)` executes it's long gone, so Python reports it was never defined."
+      }
+    },
+    {
+      "id": "local-reads-global",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "在-local-scope-中的程式碼可以存取-global-scope-中的變數-global-variable",
+        "en": "code-in-a-local-scope-may-access-global-variables"
+      },
+      "question": {
+        "zh-tw": "函式裡的程式碼可以讀取在函式外定義的 Global Variable。",
+        "en": "Code inside a function can read a global variable defined outside it."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。函式在自己的 Local Scope 找不到變數時，會往外到 Global Scope 找；Global Variable 要到整個程式結束才會被銷毀。",
+        "en": "True. When a function can't find a name in its own local scope it looks outward to the global scope, and global variables live until the program ends."
+      }
+    },
+    {
+      "id": "sibling-scope",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "在-local-scope-中的程式碼不可以存取其他-local-scope-中的變數-local-variable",
+        "en": "code-in-a-local-scope-may-not-access-another-local-scopes-variables"
+      },
+      "question": {
+        "zh-tw": "`say_hello2()` 想讀取 `say_hello1()` 裡的 `text1`。如果先呼叫 `say_hello1()` 再呼叫 `say_hello2()`，結果會是？",
+        "en": "`say_hello2()` tries to read `text1` from inside `say_hello1()`. If you call `say_hello1()` first and then `say_hello2()`, what happens?"
+      },
+      "options": {
+        "zh-tw": [
+          "順利印出 `hello1`，因為順序對了",
+          "印出 `None`",
+          "一樣出現 NameError，因為 `say_hello1()` 執行完 `text1` 就消失了，而且兩個 Local Scope 本來就互不相通"
+        ],
+        "en": [
+          "It prints `hello1`, because the order is right",
+          "It prints `None`",
+          "It still raises a NameError: `text1` vanished when `say_hello1()` finished, and the two local scopes can't see each other anyway"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "問題不在呼叫順序。每個函式的 Local Scope 彼此獨立，`say_hello2()` 根本看不到 `say_hello1()` 裡發生什麼事。",
+        "en": "Call order isn't the issue. Each function's local scope is independent, so `say_hello2()` can't see inside `say_hello1()` at all."
+      }
+    },
+    {
+      "id": "same-name",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "假設兩個變數處在不同的-scope-中這兩個變數可以使用相同的名字",
+        "en": "variables-in-different-scopes-may-use-the-same-name"
+      },
+      "question": {
+        "zh-tw": "兩個不同的函式裡都有一個叫 `text` 的變數，下列哪個說法正確？",
+        "en": "Two different functions each have a variable called `text`. Which statement is correct?"
+      },
+      "options": {
+        "zh-tw": [
+          "會互相覆蓋，後執行的函式會改掉前一個的值",
+          "它們是兩個完全不同的變數，只是剛好同名，互不影響",
+          "Python 不允許，會拋出 SyntaxError",
+          "兩個函式會共用同一個 `text`"
+        ],
+        "en": [
+          "They overwrite each other; the later function changes the earlier one's value",
+          "They're two completely separate variables that happen to share a name",
+          "Python forbids it and raises a SyntaxError",
+          "Both functions share one `text`"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "不同 Scope 的變數可以同名，各自獨立。實務上的好處是：寫函式時只要管好自己函式內的命名，不必為了避免撞名取一堆奇怪的長名字。",
+        "en": "Variables in different scopes can share a name and stay independent. In practice that means you only manage names within your own function, no awkward long names needed to avoid clashes."
+      }
+    }
+  ]
+}

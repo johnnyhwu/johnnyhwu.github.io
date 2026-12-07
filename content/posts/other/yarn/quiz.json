@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "yarn-prereq",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "從安裝-nodejs-開始",
+        "en": "start-with-installing-nodejs"
+      },
+      "question": {
+        "zh-tw": "要使用 Yarn，電腦上必須先裝好 Node.js。",
+        "en": "You need Node.js installed before you can use Yarn."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。Yarn 是 Node.js 的套件管理工具，文章也是先用 `node -v` 確認版本，再透過 NPM 安裝 Yarn。",
+        "en": "True. Yarn is a package manager for Node.js; the article checks `node -v` first and then installs Yarn through NPM."
+      }
+    },
+    {
+      "id": "yarnrc",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "global-yarn-vs-local-yarn",
+        "en": "global-yarn-vs-local-yarn"
+      },
+      "question": {
+        "zh-tw": "執行 `yarn` 指令時，Yarn 怎麼決定要用全域版本還是專案的 local 版本？",
+        "en": "When you run a `yarn` command, how does Yarn decide between the global and the project-local version?"
+      },
+      "options": {
+        "zh-tw": [
+          "一律使用全域版本",
+          "檢查目前目錄有沒有 `.yarnrc.yml`，有的話就用裡面指定的 local Yarn，沒有才用全域版本",
+          "看 `package.json` 裡的 `version` 欄位",
+          "由 `yarn.lock` 決定"
+        ],
+        "en": [
+          "It always uses the global version",
+          "It checks the current directory for `.yarnrc.yml`; if present it uses the local Yarn listed there, otherwise the global one",
+          "It reads the `version` field in `package.json`",
+          "`yarn.lock` decides"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "`yarn set version berry` 會在專案裡建立 `.yarnrc.yml` 與 `.yarn/releases/`。所以在專案內看到 3.6.0，`cd` 出去又變回全域的 1.22.19。",
+        "en": "`yarn set version berry` creates `.yarnrc.yml` and `.yarn/releases/` in the project. That's why you see 3.6.0 inside the project and 1.22.19 again once you `cd` out."
+      }
+    },
+    {
+      "id": "yarn-lock",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "基本-yarn-command",
+        "en": "basic-yarn-commands"
+      },
+      "question": {
+        "zh-tw": "在 Yarn 中，`yarn.lock` 對應到 NPM 的哪個檔案？",
+        "en": "Which NPM file does Yarn's `yarn.lock` correspond to?"
+      },
+      "options": {
+        "zh-tw": [
+          "`package.json`",
+          "`.npmrc`",
+          "`node_modules`",
+          "`package-lock.json`"
+        ],
+        "en": [
+          "`package.json`",
+          "`.npmrc`",
+          "`node_modules`",
+          "`package-lock.json`"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "`package.json` 記錄專案資訊與相依套件，`yarn.lock` 則鎖定每個套件的確切版本，跟 NPM 的 `package-lock.json` 是同樣的角色。",
+        "en": "`package.json` records project info and dependencies, while `yarn.lock` pins each package's exact version, the same job as NPM's `package-lock.json`."
+      }
+    },
+    {
+      "id": "yarn-add",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "基本-yarn-command",
+        "en": "basic-yarn-commands"
+      },
+      "question": {
+        "zh-tw": "`yarn add package-name` 會做什麼？",
+        "en": "What does `yarn add package-name` do?"
+      },
+      "options": {
+        "zh-tw": [
+          "下載安裝指定套件，並同時更新 `package.json` 與 `yarn.lock`",
+          "安裝 `package.json` 裡列出的所有套件",
+          "建立新的 `package.json`"
+        ],
+        "en": [
+          "Downloads and installs that package, updating both `package.json` and `yarn.lock`",
+          "Installs every package listed in `package.json`",
+          "Creates a new `package.json`"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "安裝 `package.json` 所有套件的是 `yarn install`，建立 `package.json` 的是 `yarn init`。",
+        "en": "Installing everything in `package.json` is `yarn install`; creating `package.json` is `yarn init`."
+      }
+    }
+  ]
+}

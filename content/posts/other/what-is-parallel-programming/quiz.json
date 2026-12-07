@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "serial-waste",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "單線程程式設計",
+        "en": "single-threaded-programming"
+      },
+      "question": {
+        "zh-tw": "在 8 核心的電腦上用單線程思維寫程式，會發生什麼事？",
+        "en": "What happens when you write single-threaded code for an 8-core machine?"
+      },
+      "options": {
+        "zh-tw": [
+          "8 個核心會自動平均分擔工作",
+          "同一時間只有一個核心在工作，其他核心的運算資源閒置浪費",
+          "程式會直接無法執行",
+          "程式會快 8 倍"
+        ],
+        "en": [
+          "The 8 cores automatically share the work",
+          "Only one core works at any moment, and the rest sit idle",
+          "The program won't run at all",
+          "The program runs 8 times faster"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "單線程程式預期處理器由上而下、一行一行執行指令，也就是 Serial Computing。多核心不會自動幫你平行化。",
+        "en": "Single-threaded code expects the processor to run instructions top to bottom, one line at a time: serial computing. Extra cores don't parallelise it for you."
+      }
+    },
+    {
+      "id": "dependency",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "平行化程式設計",
+        "en": "parallelized-programming"
+      },
+      "question": {
+        "zh-tw": "下列哪個問題最「不」適合平行化？",
+        "en": "Which of these problems is the worst fit for parallelisation?"
+      },
+      "options": {
+        "zh-tw": [
+          "把 100 萬個元素的陣列切成 4 塊分別加總",
+          "對 1000 張圖片各自做縮圖",
+          "計算 Fibonacci 數列，每一項都要依賴前一項",
+          "統計多個獨立日誌檔各自的行數"
+        ],
+        "en": [
+          "Summing a 1-million-element array split into 4 chunks",
+          "Resizing 1,000 images independently",
+          "Computing a Fibonacci sequence, where each term depends on the one before",
+          "Counting lines in several independent log files"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "交給不同核心的指令群組之間不能有相依關係。Fibonacci 每一項都要等前一項算完，多加核心也幫不上忙。",
+        "en": "Instruction groups handed to different cores must have no dependencies. Each Fibonacci term waits on the previous one, so extra cores don't help."
+      }
+    },
+    {
+      "id": "concurrent-vs-parallel",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "同一時間執行的概念",
+        "en": "what-at-the-same-time-actually-means"
+      },
+      "question": {
+        "zh-tw": "Concurrent Computing 與 Parallel Computing 的關鍵差別是什麼？",
+        "en": "What's the key difference between concurrent and parallel computing?"
+      },
+      "options": {
+        "zh-tw": [
+          "Concurrent 是多台電腦，Parallel 是單台電腦",
+          "兩者完全相同",
+          "Parallel 只能用在 GPU 上",
+          "Concurrent 是核心在多個任務之間快速切換交錯執行；Parallel 是多個任務真的同時執行"
+        ],
+        "en": [
+          "Concurrent uses many computers; parallel uses one",
+          "They're exactly the same",
+          "Parallel only works on GPUs",
+          "Concurrent interleaves tasks by switching quickly; parallel really runs them at the same time"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "兩者都在「單台電腦」上：Concurrent 是 Task A 做一部分、切去做 Task B，再切回來；Parallel 則是真正一起跑。跨多台電腦的才是 Distributed Computing。",
+        "en": "Both happen on one machine: concurrent does a bit of Task A, switches to Task B, and back; parallel genuinely runs them together. Spanning several machines is distributed computing."
+      }
+    },
+    {
+      "id": "distributed-memory",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "同一時間執行的概念",
+        "en": "what-at-the-same-time-actually-means"
+      },
+      "question": {
+        "zh-tw": "在 Distributed Computing 中，每個節點有自己的處理器與記憶體，彼此透過網路溝通。",
+        "en": "In distributed computing, each node has its own processor and memory, and nodes talk over a network."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。Parallel Computing 通常是單台電腦的多個處理器共享記憶體來溝通；Distributed Computing 則是多台電腦各自擁有記憶體，靠網路交換資料。",
+        "en": "True. Parallel computing usually means processors in one machine communicating through shared memory; distributed computing means separate machines, each with its own memory, exchanging data over a network."
+      }
+    },
+    {
+      "id": "why-multicore",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "為什麼需要平行程式設計",
+        "en": "why-we-need-parallel-programming"
+      },
+      "question": {
+        "zh-tw": "為什麼產業從提升單核心時脈，轉向多核心設計？",
+        "en": "Why did the industry shift from raising single-core clock speeds to multi-core designs?"
+      },
+      "options": {
+        "zh-tw": [
+          "受到散熱與功耗等物理限制，單核心時脈很難再往上推",
+          "多核心比較便宜",
+          "單核心無法執行 Python",
+          "為了讓單線程程式跑得更快"
+        ],
+        "en": [
+          "Physical limits such as heat and power make clock rates hard to push further",
+          "Multi-core chips are cheaper",
+          "Single cores can't run Python",
+          "To make single-threaded programs faster"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "時脈撞到物理極限後，效能改由更多核心提供。程式如果還用單線程設計，等於把大部分硬體資源放著不用。",
+        "en": "Once clock rates hit physical limits, performance came from more cores. Single-threaded code leaves most of that hardware idle."
+      }
+    }
+  ]
+}

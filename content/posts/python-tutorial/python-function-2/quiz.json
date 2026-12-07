@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "missing-arg",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-function-的-default-argument",
+        "en": "default-arguments-in-python-functions"
+      },
+      "question": {
+        "zh-tw": "`say_hello(name)` 沒有預設值，呼叫時寫 `say_hello()` 什麼都不傳，會發生什麼事？",
+        "en": "`say_hello(name)` has no default value. What happens if you call `say_hello()` with nothing?"
+      },
+      "options": {
+        "zh-tw": [
+          "印出 `hello, None`",
+          "拋出 `TypeError`，提示缺少必要的位置參數 `name`",
+          "印出 `hello, `",
+          "什麼都不印"
+        ],
+        "en": [
+          "It prints `hello, None`",
+          "It raises a `TypeError` saying the required positional argument `name` is missing",
+          "It prints `hello, `",
+          "It prints nothing"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "定義時說好要接收一個參數，呼叫時卻沒傳，電腦不知道 `name` 該代什麼值，只能報錯。替參數加上預設值（例如 `name=\"Johnny\"`）就能避免。",
+        "en": "The definition promises one parameter, but the call passes none, so Python has no value for `name` and raises an error. A default such as `name=\"Johnny\"` avoids it."
+      }
+    },
+    {
+      "id": "default-order",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "混用有預設值與沒有預設值的參數",
+        "en": "mixing-parameters-with-and-without-default-values"
+      },
+      "question": {
+        "zh-tw": "`def say_hello(name=\"Johnny\", age):` 要等到呼叫時才會報錯。",
+        "en": "`def say_hello(name=\"Johnny\", age):` only fails once you call it."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。沒有預設值的參數必須寫在左邊，這種寫法在定義的當下就會出現 `SyntaxError: non-default argument follows default argument`，根本輪不到呼叫。",
+        "en": "False. Parameters without defaults must come first, so this fails at definition time with `SyntaxError: non-default argument follows default argument`, before any call."
+      }
+    },
+    {
+      "id": "print-end",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "print--函式的-keyword-argument",
+        "en": "keyword-arguments-of-the-print--function"
+      },
+      "question": {
+        "zh-tw": "執行 `print('Hello', end=\" \")` 再執行 `print('Johnny')`，輸出會是？",
+        "en": "What does `print('Hello', end=\" \")` followed by `print('Johnny')` output?"
+      },
+      "options": {
+        "zh-tw": [
+          "Hello 和 Johnny 分兩行顯示",
+          "HelloJohnny",
+          "Hello Johnny"
+        ],
+        "en": [
+          "Hello and Johnny on separate lines",
+          "HelloJohnny",
+          "Hello Johnny"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "`end` 指定接在字串尾端的字元，預設是換行字元。改成一個空格後，Johnny 就直接接在 Hello 後面，中間隔一格。",
+        "en": "`end` sets what's appended after the string, and its default is a newline. Changing it to a space puts Johnny right after Hello with one space between."
+      }
+    },
+    {
+      "id": "local-lifetime",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "python-中變數的生命週期",
+        "en": "the-lifetime-of-variables-in-python"
+      },
+      "question": {
+        "zh-tw": "函式裡建立的 Local Variable 什麼時候會消失？",
+        "en": "When does a local variable created inside a function disappear?"
+      },
+      "options": {
+        "zh-tw": [
+          "函式執行結束時，跟著該函式的 Local Scope 一起被銷毀",
+          "整個程式執行結束時",
+          "永遠不會消失，之後在任何地方都能用",
+          "下一次呼叫同一個函式時"
+        ],
+        "en": [
+          "When the function finishes, along with that function's local scope",
+          "When the whole program finishes",
+          "Never; it stays usable everywhere afterwards",
+          "The next time the same function is called"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "函式執行時建立自己的 Local Scope，執行完就連同裡面的變數一起銷毀。只有 Global Variable 會活到整個程式結束。",
+        "en": "A function creates its local scope when it runs and destroys it, variables and all, when it finishes. Only global variables live until the program ends."
+      }
+    },
+    {
+      "id": "scope-count",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "local-scope-與-global-scope",
+        "en": "local-scope-and-global-scope"
+      },
+      "question": {
+        "zh-tw": "一支程式可以有很多個 Local Scope，但只會有一個 Global Scope。",
+        "en": "A program can have many local scopes but only one global scope."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確。每個函式都會形成自己的 Local Scope，但函式之外的部分統統屬於同一個 Global Scope。",
+        "en": "True. Each function forms its own local scope, but everything outside functions belongs to the single global scope."
+      }
+    }
+  ]
+}

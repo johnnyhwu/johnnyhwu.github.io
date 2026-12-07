@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "oh-my-zsh-role",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "步驟-2下載-oh-my-zsh",
+        "en": "step-2-install-oh-my-zsh"
+      },
+      "question": {
+        "zh-tw": "Oh My Zsh 在這套設定裡扮演什麼角色？",
+        "en": "What role does Oh My Zsh play in this setup?"
+      },
+      "options": {
+        "zh-tw": [
+          "它是取代 Zsh 的另一種 Shell",
+          "它是一種 Nerd Font 字型",
+          "它是管理 Zsh 設定的開源框架，幫你寫好主題與外掛的載入邏輯",
+          "它是 VS Code 的擴充套件"
+        ],
+        "en": [
+          "It's a different shell that replaces Zsh",
+          "It's a Nerd Font",
+          "It's an open-source framework for managing Zsh config, with theme and plugin loading already written for you",
+          "It's a VS Code extension"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "有了 Oh My Zsh，只要在設定檔填上想要的主題或外掛名稱就好，不必自己手刻一堆 Shell Script。安裝時它還會備份原本的 `~/.zshrc`。",
+        "en": "With Oh My Zsh you just name the theme or plugin in the config file instead of hand-writing shell scripts. It also backs up your original `~/.zshrc` during install."
+      }
+    },
+    {
+      "id": "zsh-theme-line",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "步驟-3下載-zsh-主題",
+        "en": "step-3-install-a-zsh-theme"
+      },
+      "question": {
+        "zh-tw": "clone 完 Powerlevel10k 之後，要在 `~/.zshrc` 改哪一行才會套用這個主題？",
+        "en": "After cloning Powerlevel10k, which line in `~/.zshrc` do you change to apply it?"
+      },
+      "options": {
+        "zh-tw": [
+          "`ZSH_THEME=\"powerlevel10k/powerlevel10k\"`",
+          "`SHELL=powerlevel10k`",
+          "`export THEME=p10k`",
+          "`plugins=(powerlevel10k)`"
+        ],
+        "en": [
+          "`ZSH_THEME=\"powerlevel10k/powerlevel10k\"`",
+          "`SHELL=powerlevel10k`",
+          "`export THEME=p10k`",
+          "`plugins=(powerlevel10k)`"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "把原本的 `ZSH_THEME=\"robbyrussell\"` 換成 `powerlevel10k/powerlevel10k`。主題要放在 Oh My Zsh 的 `custom/themes` 資料夾，Oh My Zsh 才找得到。",
+        "en": "Swap the default `ZSH_THEME=\"robbyrussell\"` for `powerlevel10k/powerlevel10k`. The theme has to live in Oh My Zsh's `custom/themes` folder for it to be found."
+      }
+    },
+    {
+      "id": "nerd-font",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "步驟-4下載適用-powerlevel10k-的字型",
+        "en": "step-4-install-a-font-for-powerlevel10k"
+      },
+      "question": {
+        "zh-tw": "設定完 Powerlevel10k 後，提示列出現一堆問號和空白方框，最可能的原因是？",
+        "en": "After setting up Powerlevel10k, the prompt is full of question marks and empty boxes. What's the most likely cause?"
+      },
+      "options": {
+        "zh-tw": [
+          "Zsh 版本太舊",
+          "Oh My Zsh 沒有安裝成功",
+          "Git 沒有安裝",
+          "沒有安裝或選用 Nerd Fonts（例如 MesloLGS NF），一般字型裡沒有這些圖示"
+        ],
+        "en": [
+          "Zsh is too old",
+          "Oh My Zsh didn't install",
+          "Git isn't installed",
+          "No Nerd Font such as MesloLGS NF is installed or selected; regular fonts lack those icons"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "Powerlevel10k 用了大量資料夾、Git 分支、箭頭等圖示，一般字型的字元集裡沒有，就會顯示成問號或方框。回頭檢查步驟 4 通常就能解決。",
+        "en": "Powerlevel10k uses lots of icons (folders, Git branches, arrows) that regular fonts don't include, so they show up as question marks or boxes. Rechecking Step 4 usually fixes it."
+      }
+    },
+    {
+      "id": "vscode-font",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "補充vs-code-中的-terminal-設定",
+        "en": "bonus-terminal-settings-in-vs-code"
+      },
+      "question": {
+        "zh-tw": "系統 Terminal 換好字型後，VS Code 內建的 Terminal 也會自動跟著換。",
+        "en": "Once the system Terminal uses the new font, VS Code's built-in terminal picks it up automatically."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。VS Code 的 Terminal 有自己的字型設定，要另外把 `terminal.integrated.fontFamily` 設成 MesloLGS NF。",
+        "en": "False. VS Code's terminal has its own font setting; set `terminal.integrated.fontFamily` to MesloLGS NF separately."
+      }
+    }
+  ]
+}

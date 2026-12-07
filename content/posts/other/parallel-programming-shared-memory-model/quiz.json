@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "implicit-comm",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "什麼是-shared-memory-model",
+        "en": "what-is-the-shared-memory-model"
+      },
+      "question": {
+        "zh-tw": "在 Shared Memory Model 中，Thread 之間是怎麼溝通的？",
+        "en": "How do threads communicate in the shared memory model?"
+      },
+      "options": {
+        "zh-tw": [
+          "透過 MPI 的 Send 與 Receive",
+          "透過網路連線",
+          "每個 Thread 只能讀寫自己的 Private Memory，無法溝通",
+          "隱式地透過讀寫共享記憶體，共享記憶體本身就是溝通管道"
+        ],
+        "en": [
+          "Through MPI send and receive",
+          "Over a network connection",
+          "Each thread only touches its own private memory and can't communicate",
+          "Implicitly, by reading and writing shared memory; the shared memory itself is the channel"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "程式碼裡沒有明確寫出「把資料傳給誰」，每個 Thread 只是去讀寫共享記憶體（例如 static 變數與 global heap），資訊就這樣傳過去了。",
+        "en": "Nothing in the code says who to send data to; each thread just reads and writes shared memory, such as static variables and the global heap, and that's how information moves."
+      }
+    },
+    {
+      "id": "race-condition",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "race-condition",
+        "en": "race-condition"
+      },
+      "question": {
+        "zh-tw": "`s = 16` 時，Thread 1 讀到 16，還沒寫回之前 Thread 2 已把 `s` 改成 20，接著 Thread 1 用 16 計算後覆寫 `s`。結果會怎樣？",
+        "en": "With `s = 16`, Thread 1 reads 16; before it writes back, Thread 2 sets `s` to 20; then Thread 1 computes from 16 and overwrites `s`. What happens?"
+      },
+      "options": {
+        "zh-tw": [
+          "Thread 2 寫入的結果等於憑空消失，之後算出來的總和都是錯的",
+          "作業系統會自動合併兩個結果",
+          "程式會立刻當掉並顯示錯誤訊息"
+        ],
+        "en": [
+          "Thread 2's write effectively vanishes, and every total after that is wrong",
+          "The OS automatically merges the two results",
+          "The program crashes immediately with an error"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "這就是 Race Condition。麻煩的是它取決於兩個 Thread 的執行時序，測試時可能 10 次過 9 次，上線後才偶爾爆炸。",
+        "en": "That's a race condition. The nasty part is that it depends on thread timing, so it might pass 9 of 10 tests and only blow up occasionally in production."
+      }
+    },
+    {
+      "id": "local-sum-enough",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "critical-section",
+        "en": "critical-section"
+      },
+      "question": {
+        "zh-tw": "讓每個 Thread 先用自己的 local 變數（`local_s1`、`local_s2`）累加，最後才加回 `s`，就能完全消除 Race Condition。",
+        "en": "Having each thread accumulate into its own local variable (`local_s1`, `local_s2`) and add to `s` only at the end completely eliminates the race condition."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。這只是把碰共享變數的次數從每一輪降到一次，降低機率而已。「把自己的總和加回 `s`」這個動作仍可能撞車，必須用 Lock 包成 Critical Section 才能完全消除。",
+        "en": "False. It only cuts shared-variable access from every iteration to once, lowering the odds. Adding the local total to `s` can still collide, so it must be wrapped in a lock as a critical section."
+      }
+    },
+    {
+      "id": "lock-placement",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "critical-section",
+        "en": "critical-section"
+      },
+      "question": {
+        "zh-tw": "為什麼不直接把 Lock 放在 for-loop 裡面，包住 `s = s + f(A[i])` 那一行？",
+        "en": "Why not just put the lock inside the for-loop around `s = s + f(A[i])`?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為這樣仍然會有 Race Condition",
+          "Lock 透過 system call 實作，代價昂貴；放在迴圈裡每個元素都要付一次，可能把多執行緒帶來的好處吃光",
+          "因為 Lock 不能放在迴圈裡，會語法錯誤",
+          "因為這樣會造成 Deadlock"
+        ],
+        "en": [
+          "Because it would still have a race condition",
+          "Locks go through system calls, which are expensive; inside the loop you pay per element, which can wipe out the multithreading gains",
+          "Locks can't go inside loops; it's a syntax error",
+          "Because it would deadlock"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "放在迴圈內也能避免 Race Condition，但成本太高。把 Lock 移到迴圈外，只鎖真正需要保護的那一行，才划算。Lock 的粒度往往決定平行化到底有沒有賺到。",
+        "en": "Locking inside the loop would avoid the race, but at too high a cost. Moving it outside and locking only the line that needs it is the better trade; lock granularity often decides whether parallelising paid off."
+      }
+    }
+  ]
+}
