@@ -2,35 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "task-type",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "step-1定義問題",
-        "en": "step-1-define-the-problem"
-      },
-      "question": {
-        "zh-tw": "把房門人臉辨識系統定義成「圖片屬於類別 A 或類別 B」，它屬於哪一種任務？",
-        "en": "If the door-lock face recognition system is framed as \"this image is class A or class B,\" what kind of task is it?"
-      },
-      "options": {
-        "zh-tw": [
-          "監督式學習中的分類 (Classification)",
-          "監督式學習中的回歸 (Regression)",
-          "非監督式學習中的分群 (Clustering)"
-        ],
-        "en": [
-          "Supervised classification",
-          "Supervised regression",
-          "Unsupervised clustering"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "圖片的類別是事先標注好的，所以是監督式學習；輸出是類別而不是連續數值，所以是分類。這個判斷也決定了評估時看準確率而不是誤差值。",
-        "en": "The images are labelled in advance, so it is supervised learning; the output is a category, not a continuous number, so it is classification. That also decides that evaluation looks at accuracy rather than an error value."
-      }
-    },
-    {
       "id": "augmentation",
       "type": "mc",
       "sectionAnchor": {
@@ -38,8 +9,8 @@
         "en": "step-2-prepare-dataset"
       },
       "question": {
-        "zh-tw": "從零訓練人臉辨識模型時資料量不夠，文中建議用什麼方法緩解過擬合？",
-        "en": "When there is not enough data to train the face model from scratch, what does the post suggest to ease overfitting?"
+        "zh-tw": "從零訓練人臉辨識模型時資料量不夠，下列哪個作法最能緩解過擬合？",
+        "en": "Training a face model from scratch without enough data: which approach best eases overfitting?"
       },
       "options": {
         "zh-tw": [

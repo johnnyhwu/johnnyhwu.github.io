@@ -31,35 +31,6 @@
       }
     },
     {
-      "id": "vectorization",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "步驟-2建立資料集",
-        "en": "step-2-prepare-dataset"
-      },
-      "question": {
-        "zh-tw": "摘要清理完之後，為什麼還需要做 Data Vectorization？",
-        "en": "Once the summaries are cleaned, why is Data Vectorization still needed?"
-      },
-      "options": {
-        "zh-tw": [
-          "為了刪除標點符號與 a、an、the 這類字詞",
-          "為了把動詞時態統一成現在式",
-          "因為模型吃不下文字，必須把字串轉成數值"
-        ],
-        "en": [
-          "To strip punctuation and words like a, an and the",
-          "To normalize every verb to present tense",
-          "Because the model cannot take text, so strings must become numbers"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "刪標點、去冠詞、統一大小寫與時態都屬於資料清理；清理完之後，模型仍然只能處理數值，所以最後一道手續是把字串轉成數值向量，也就是 Data Vectorization。",
-        "en": "Removing punctuation and articles and normalizing case and tense are all cleaning steps. Even after cleaning, the model only handles numbers, so the final step turns strings into numeric vectors: Data Vectorization."
-      }
-    },
-    {
       "id": "k-is-chosen",
       "type": "tf",
       "sectionAnchor": {
@@ -94,8 +65,8 @@
         "en": "step-4-model-evaluate"
       },
       "question": {
-        "zh-tw": "文中用 silhouette coefficient 挑選 k 值。這個指標衡量的是什麼？",
-        "en": "The post uses the silhouette coefficient to pick k. What does it measure?"
+        "zh-tw": "沒有標籤的分群任務，常用 silhouette coefficient 來挑選 k 值。這個指標衡量的是什麼？",
+        "en": "With no labels, clustering often uses the silhouette coefficient to pick k. What does it measure?"
       },
       "options": {
         "zh-tw": [

@@ -9,8 +9,8 @@
         "en": "the-difference-between-model-training-and-model-inference"
       },
       "question": {
-        "zh-tw": "依照文中的比較表，模型推論階段「最在意的事」是什麼？",
-        "en": "According to the comparison table in the post, what is the top priority during model inference?"
+        "zh-tw": "相較於訓練階段，模型推論階段最在意的是什麼？",
+        "en": "Compared with training, what matters most during model inference?"
       },
       "options": {
         "zh-tw": [
@@ -28,33 +28,6 @@
       "explanation": {
         "zh-tw": "訓練階段在意的是最小化損失函數、把參數學好；推論階段要把模型放進真實硬體，所以模型大小、速度與能耗直接決定能不能用。最小化損失函數是訓練的目標，不是推論的。",
         "en": "Training is about minimizing the loss and learning good parameters; inference puts the model on real hardware, so size, speed and power decide whether it is usable at all. Minimizing the loss is the training goal, not the inference one."
-      }
-    },
-    {
-      "id": "copy-is-not-inference",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "模型推論的意義",
-        "en": "the-meaning-of-model-inference"
-      },
-      "question": {
-        "zh-tw": "模型訓練完成後，只要把模型原封不動複製到目標裝置上運行，就完成了模型推論該做的所有事。",
-        "en": "Once training is done, copying the model unchanged onto the target device covers everything model inference needs."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "錯誤。推論不只是輸入資料、產生預測，還得依照硬體限制最佳化模型的效能、速度與能耗。同一個模型放到空拍機或自駕車上，會遇到完全不同的限制。",
-        "en": "False. Inference is not just feeding in data and getting predictions; you also have to optimize performance, speed and power for the target hardware. The same model hits very different limits on a drone than in a self-driving car."
       }
     },
     {
@@ -94,8 +67,8 @@
         "en": "pruning-and-quantization"
       },
       "question": {
-        "zh-tw": "文中提到 Pruning 與 Quantization 的「眉角」在於什麼？",
-        "en": "What does the post say is the tricky part of Pruning and Quantization?"
+        "zh-tw": "Pruning 與 Quantization 最難拿捏的地方在哪裡？",
+        "en": "What is the hard part of pruning and quantization?"
       },
       "options": {
         "zh-tw": [
@@ -111,8 +84,8 @@
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "把模型砍小很容易，難的是砍完之後準確度還在，所以實務上需要反覆測試與取捨。文中沒有提到要重收資料，最佳化的目的也正是讓模型能跑在目標硬體上。",
-        "en": "Shrinking a model is easy; keeping its accuracy afterwards is the hard part, which is why it takes repeated testing and trade-offs. The post never mentions new data, and the whole point is to make the model fit the target hardware."
+        "zh-tw": "把模型砍小很容易，難的是砍完之後準確度還在，所以實務上需要反覆測試與取捨。它們不需要重收資料，最佳化的目的也正是讓模型能跑在目標硬體上。",
+        "en": "Shrinking a model is easy; keeping its accuracy afterwards is the hard part, which is why it takes repeated testing and trade-offs. No new data is needed, and the whole point is to make the model fit the target hardware."
       }
     }
   ]

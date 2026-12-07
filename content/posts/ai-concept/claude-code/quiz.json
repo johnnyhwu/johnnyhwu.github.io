@@ -67,8 +67,8 @@
         "en": "hooks--deterministic-control-at-lifecycle-events"
       },
       "question": {
-        "zh-tw": "想確保「Agent 絕不能寫入某個受保護路徑」，文中認為最適合放在哪一層？",
-        "en": "To guarantee the agent never writes to a protected path, which mechanism does the post say is the right place?"
+        "zh-tw": "想確保「Agent 絕不能寫入某個受保護路徑」，這條規則最適合放在哪一層？",
+        "en": "To guarantee the agent never writes to a protected path, where does that rule belong?"
       },
       "options": {
         "zh-tw": [

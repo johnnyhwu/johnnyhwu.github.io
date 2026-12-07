@@ -60,59 +60,32 @@
       }
     },
     {
-      "id": "bp-groups",
+      "id": "weight-grad-activation",
       "type": "mc",
       "sectionAnchor": {
-        "zh-tw": "先用直覺觀察這四個公式",
-        "en": "an-intuitive-first-look-at-the-four-equations"
+        "zh-tw": "backpropagation-公式-4bp-4",
+        "en": "backpropagation-equation-4-bp-4"
       },
       "question": {
-        "zh-tw": "四個 Backpropagation 公式如何分工？",
-        "en": "How do the four backpropagation equations split the work?"
+        "zh-tw": "某個 Weight 接收的輸入 Activation 幾乎是 0，它的 Gradient 會怎樣？",
+        "en": "A weight's incoming activation is almost 0. What happens to that weight's gradient?"
       },
       "options": {
         "zh-tw": [
-          "BP(1)、BP(2) 算 Weight 的 Gradient，BP(3)、BP(4) 算 Bias 的 Gradient",
-          "四條各自獨立，任選一條即可算出所有 Gradient",
-          "BP(1)、BP(2) 算出每個 Neuron 的 Error \\( \\delta \\)，BP(3)、BP(4) 把 \\( \\delta \\) 轉成 Weight 與 Bias 的 Gradient"
+          "不受影響，因為 Weight 的 Gradient 只由該 Neuron 的 \\( \\delta \\) 決定",
+          "反而變大，因為 Cost 需要這個 Weight 補上缺少的訊號",
+          "也接近 0，因為它等於輸入 Activation 乘上 \\( \\delta \\)，這個 Weight 學得很慢"
         ],
         "en": [
-          "BP(1) and BP(2) give weight gradients, BP(3) and BP(4) give bias gradients",
-          "All four are independent; any one of them yields every gradient",
-          "BP(1) and BP(2) compute each neuron's error \\( \\delta \\); BP(3) and BP(4) turn \\( \\delta \\) into weight and bias gradients"
+          "Unaffected, because a weight's gradient depends only on that neuron's \\( \\delta \\)",
+          "It grows, because the cost needs this weight to make up for the missing signal",
+          "Also near 0, since it equals the incoming activation times \\( \\delta \\), so the weight learns slowly"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "BP(1) 算 Output Layer 的 Error、BP(2) 把 Error 一層層往回傳；有了每個 Neuron 的 \\( \\delta \\)，BP(3) 給出 Bias 的 Gradient、BP(4) 給出 Weight 的 Gradient。",
-        "en": "BP(1) gets the output layer's error and BP(2) passes it back layer by layer; with every neuron's \\( \\delta \\) in hand, BP(3) gives the bias gradients and BP(4) the weight gradients."
-      }
-    },
-    {
-      "id": "bp3-equals-delta",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "backpropagation-公式-3bp-3",
-        "en": "backpropagation-equation-3-bp-3"
-      },
-      "question": {
-        "zh-tw": "BP(3) 說明 Cost 對某個 Bias 的偏微分，剛好就等於該 Neuron 的 Error \\( \\delta \\)。",
-        "en": "BP(3) says the cost's partial derivative with respect to a bias is exactly that neuron's error \\( \\delta \\)."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。用 Chain Rule 展開後，z 對 b 的偏微分剛好是 1，所以 \\( \\partial C / \\partial b = \\delta \\)。BP(4) 的推導幾乎相同，只是最後微分出來的是前一層的 Activation。",
-        "en": "True. Expanding with the chain rule, the derivative of z with respect to b is exactly 1, so \\( \\partial C / \\partial b = \\delta \\). BP(4) is almost the same derivation, except the last factor is the previous layer's activation."
+        "zh-tw": "Cost 對 Weight 的偏微分等於「輸入的 Activation × 該 Neuron 的 Error \\( \\delta \\)」。輸入 Activation 很小時，不論 \\( \\delta \\) 多大，這個 Weight 的 Gradient 都很小，更新幅度也就很小。只看 \\( \\delta \\) 會漏掉 Activation 這個乘數。",
+        "en": "The derivative of the cost with respect to a weight is the incoming activation times that neuron's error \\( \\delta \\). When the activation is tiny, the weight's gradient stays tiny no matter how big \\( \\delta \\) is, so it barely updates. Looking at \\( \\delta \\) alone misses the activation factor."
       }
     },
     {
@@ -123,8 +96,8 @@
         "en": "backpropagation-equation-2-bp-2"
       },
       "question": {
-        "zh-tw": "文中認為 Backpropagation 之所以「快」，關鍵在哪裡？",
-        "en": "According to the post, what is the key to why backpropagation is fast?"
+        "zh-tw": "Backpropagation 比逐一計算每個參數的 Gradient 快得多，關鍵在哪裡？",
+        "en": "Backpropagation is far faster than computing each parameter's gradient one by one. What is the key?"
       },
       "options": {
         "zh-tw": [
