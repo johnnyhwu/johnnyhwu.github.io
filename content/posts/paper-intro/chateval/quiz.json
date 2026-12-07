@@ -2,37 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "agent-three-abilities",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "什麼是-llm-agent",
-        "en": "what-is-an-llm-agent"
-      },
-      "question": {
-        "zh-tw": "依照文中引用的 Survey，一個 Agent 至少要具備哪三種能力？",
-        "en": "According to the survey cited in the post, which three abilities must an agent have at minimum?"
-      },
-      "options": {
-        "zh-tw": [
-          "Perception、Think、Act",
-          "Memory、Planning、Reflection",
-          "Retrieval、Generation、Evaluation",
-          "Persona、Role、Debate"
-        ],
-        "en": [
-          "Perception, think, act",
-          "Memory, planning, reflection",
-          "Retrieval, generation, evaluation",
-          "Persona, role, debate"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "Perception 是理解輸入，Think 是推理與規劃，Act 是採取行動。作者的例子中，模型能主動用 Web Browser 或 Code Interpreter 解題時，才算真正成為 Agent。",
-        "en": "Perception means understanding the input, think means reasoning and planning, and act means taking actions. In the author's example, the model only counts as an agent once it uses a web browser or code interpreter on its own."
-      }
-    },
-    {
       "id": "multi-agent-fit",
       "type": "tf",
       "sectionAnchor": {
@@ -121,33 +90,29 @@
     },
     {
       "id": "agents-and-rounds",
-      "type": "mc",
+      "type": "tf",
       "sectionAnchor": {
         "zh-tw": "chateval-的實驗結果",
         "en": "chatevals-experimental-results"
       },
       "question": {
-        "zh-tw": "作者的實驗發現，Agent 數量與討論輪數大約多少就能得到好的共識？",
-        "en": "How many agents and discussion rounds did the experiments find were enough to reach a good consensus?"
+        "zh-tw": "在 Multi-Agent 辯論式評估中，Agent 數量越多、討論輪數越多，評估結果就會持續變好。",
+        "en": "In multi-agent debate-style evaluation, more agents and more discussion rounds keep making the evaluation better."
       },
       "options": {
         "zh-tw": [
-          "2 個 Agent、5 輪",
-          "5 個 Agent、5 輪",
-          "10 個 Agent、1 輪",
-          "3 個 Agent、2 輪"
+          "正確",
+          "錯誤"
         ],
         "en": [
-          "2 agents, 5 rounds",
-          "5 agents, 5 rounds",
-          "10 agents, 1 round",
-          "3 agents, 2 rounds"
+          "True",
+          "False"
         ]
       },
-      "answer": 3,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "出乎作者意料，並不需要很多 Agent 討論很多次，3 個 Agent 討論 2 輪就足夠。另外，替每個 Agent 設定不同 Persona（Diverse Role）也是作者特別強調的關鍵。",
-        "en": "Surprisingly, you don't need many agents or many rounds: 3 agents over 2 rounds is enough. The authors also stress giving each agent a distinct persona (diverse roles)."
+        "zh-tw": "錯誤。實驗顯示表現在少量 Agent、少數幾輪時就達到高峰，再增加反而持平或下降：討論過長容易偏離題目、累積雜訊，成本也隨之上升。比起堆數量，替每個 Agent 設定不同 Persona（Diverse Role）才是關鍵。",
+        "en": "False. Performance peaks with a few agents and a couple of rounds, then flattens or drops: long discussions drift and pile up noise while costs keep rising. Giving each agent a distinct persona (diverse roles) matters more than adding more of them."
       }
     }
   ]

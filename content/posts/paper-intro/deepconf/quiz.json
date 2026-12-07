@@ -9,8 +9,8 @@
         "en": "the-dilemma-of-parallel-thinking"
       },
       "question": {
-        "zh-tw": "文中指出傳統多數決最關鍵的問題「盲目的民主」是什麼意思？",
-        "en": "What does the post mean by 'blind voting', the key flaw of plain majority voting?"
+        "zh-tw": "傳統多數決的「盲目的民主」問題指的是什麼？",
+        "en": "What is the \"blind voting\" problem of plain majority voting?"
       },
       "options": {
         "zh-tw": [
@@ -123,33 +123,29 @@
     },
     {
       "id": "less-is-more",
-      "type": "mc",
+      "type": "tf",
       "sectionAnchor": {
         "zh-tw": "少即是多-丟掉答案反而更準",
         "en": "less-is-more-discarding-answers-improves-accuracy"
       },
       "question": {
-        "zh-tw": "DeepSeek-8B 在 AIME24 上的離線實驗，丟掉 90% 低信心路徑、只讓前 10% 投票，結果如何？",
-        "en": "In the offline AIME24 experiment with DeepSeek-8B, what happened when 90% of low-confidence paths were discarded and only the top 10% voted?"
+        "zh-tw": "在離線投票時丟掉大部分低信心路徑、只讓高信心路徑投票，準確率一定會因為票數變少而下降。",
+        "en": "In offline voting, discarding most low-confidence paths and letting only high-confidence ones vote must lower accuracy, since there are fewer votes."
       },
       "options": {
         "zh-tw": [
-          "準確率從 86.7% 掉到 80%",
-          "準確率維持 86.7% 不變",
-          "無法產生答案",
-          "準確率從 86.7% 提升到 93.3%"
+          "正確",
+          "錯誤"
         ],
         "en": [
-          "Accuracy fell from 86.7% to 80%",
-          "Accuracy stayed at 86.7%",
-          "No answer could be produced",
-          "Accuracy rose from 86.7% to 93.3%"
+          "True",
+          "False"
         ]
       },
-      "answer": 3,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "這說明低信心的路徑大多是雜訊，丟掉反而讓投票更準。",
-        "en": "It shows that low-confidence paths are mostly noise, so throwing them away actually makes the vote more accurate."
+        "zh-tw": "錯誤。低信心路徑大多是雜訊，丟掉後投票反而更準，這就是 DeepConf 的「少即是多」。票數多不等於品質好；不過篩得太狠也可能在模型對錯誤答案過度自信時放大偏差，所以保留比例仍是需要調整的權衡。",
+        "en": "False. Low-confidence paths are mostly noise, so dropping them often makes the vote more accurate: DeepConf's \"less is more\". More votes don't mean better votes, though filtering too aggressively can amplify bias when the model is confidently wrong, so the keep ratio is still a trade-off to tune."
       }
     }
   ]

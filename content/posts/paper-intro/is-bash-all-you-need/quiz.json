@@ -9,27 +9,27 @@
         "en": "one-task-three-interfaces"
       },
       "question": {
-        "zh-tw": "在「500 個 open issue 中找出 20 個標題含 bug」的自編例子裡，Bash 與 PTC 能省 token 的共同原因是什麼？",
-        "en": "In the made-up example of finding 20 bug titles among 500 open issues, what do Bash and PTC have in common that saves tokens?"
+        "zh-tw": "讓 agent 從大量 API 回傳資料中篩出少數幾筆時，Bash 與程式化工具呼叫（PTC）能比逐次呼叫 typed tool 省 token 的共同原因是什麼？",
+        "en": "When an agent must filter a few items out of a large API response, what do Bash and Programmatic Tool Calling (PTC) have in common that saves tokens over calling typed tools one by one?"
       },
       "options": {
         "zh-tw": [
-          "中間結果留在模型之外，只把整理好的 20 行交回上下文",
+          "中間結果留在模型之外，只把篩好的少數結果交回上下文",
           "它們改用比較便宜的模型推論",
-          "它們跳過 GitLab API，直接讀資料庫",
-          "它們先用 LLM 把 500 筆 issue 摘要成一段文字"
+          "它們跳過 API，直接讀取資料庫",
+          "它們先用 LLM 把全部資料摘要成一段文字"
         ],
         "en": [
-          "Intermediate results stay outside the model; only the 20 filtered lines come back into the context",
+          "Intermediate results stay outside the model; only the few filtered results come back into the context",
           "They switch to a cheaper model for inference",
-          "They skip the GitLab API and read the database directly",
-          "They first have an LLM summarize all 500 issues into one paragraph"
+          "They skip the API and read the database directly",
+          "They first have an LLM summarize all the data into one paragraph"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "Tool-only 會讓 500 筆 issue 的完整內容回到上下文，之後每一輪都要再讀一次；Bash 用 pipe、PTC 用程式在模型外過濾，只交回 20 行。注意論文對 PTC 省 token 的原因用的是「可能」，屬於作者推測。",
-        "en": "Tool-only pours all 500 issues into the context, where they're re-read every later turn; Bash filters with pipes and PTC with code, both outside the model, returning only 20 lines. Note that the paper only says this 'may' explain PTC's savings; it is the authors' conjecture."
+        "zh-tw": "逐次呼叫 typed tool 時，大量原始資料會整包回到上下文，之後每一輪都要再讀一次；Bash 用 pipe、PTC 用程式在模型外過濾，只交回整理好的結果。注意論文對 PTC 省 token 的原因用的是「可能」，屬於作者推測。",
+        "en": "With typed tools, the full raw data pours into the context and is re-read every later turn; Bash filters with pipes and PTC with code, both outside the model, returning only the cleaned-up result. Note that the paper only says this 'may' explain PTC's savings; it is the authors' conjecture."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "bash-versus-tool-only-all-four-settings-point-the-same-way"
       },
       "question": {
-        "zh-tw": "為什麼 TheAgentCompany 上 Bash 對 Tool-only 的 +24.6 pp 需要打折解讀，而 APEX-Agents 的 +6.2 pp 相對可信？",
-        "en": "Why should Bash's +24.6 pp over Tool-only on TheAgentCompany be discounted, while the +6.2 pp on APEX-Agents is considered cleaner?"
+        "zh-tw": "比較 Bash 與 Tool-only 介面時，如果 Tool-only 那組 typed tools 是論文作者自己設計的，解讀兩者差距時最該注意什麼？",
+        "en": "When comparing Bash with a Tool-only interface whose typed tools were designed by the paper's own authors, what should you watch for when reading the gap?"
       },
       "options": {
         "zh-tw": [
-          "TheAgentCompany 只用一個模型測試",
-          "TheAgentCompany 的信賴區間跨過 0",
-          "TheAgentCompany 的 60 個 typed tools 是論文作者自己設計的，差距混著「這組工具做得好不好」",
-          "TheAgentCompany 的題目只有 20 題"
+          "只要信賴區間不含 0，差距就完全來自介面本身",
+          "差距越大，代表 Bash 的優勢越可信",
+          "差距混著「這組工具做得好不好」，不能全歸功於 Bash 介面",
+          "自製工具一定比 benchmark 原有的工具好用"
         ],
         "en": [
-          "TheAgentCompany was tested with only one model",
-          "TheAgentCompany's confidence interval crosses 0",
-          "TheAgentCompany's 60 typed tools were designed by the paper's authors, so the gap also reflects how good that tool set is",
-          "TheAgentCompany has only 20 tasks"
+          "If the confidence interval excludes 0, the gap is entirely due to the interface",
+          "The bigger the gap, the more trustworthy Bash's advantage",
+          "The gap also reflects how good that tool set is, so it can't all be credited to Bash",
+          "Self-built tools are always better than a benchmark's own tools"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "TheAgentCompany 沒有現成的 typed tools，60 個工具是作者自製的；APEX-Agents 的 20 個工具是 benchmark 原有的。兩邊的信賴區間都不含 0、也都用了兩個模型。這就是文末「看到 A 贏 B，先檢查 B 是誰做的」的實例。",
-        "en": "TheAgentCompany had no typed tools, so the authors built 60 themselves; APEX-Agents' 20 tools came with the benchmark. Both confidence intervals exclude 0 and both used two models. It's the 'when A beats B, check who built B' lesson in action."
+        "zh-tw": "基準線若是作者自己做的，差距就同時反映「介面差異」與「這組工具品質」。使用 benchmark 原有工具的比較相對乾淨。這就是「看到 A 贏 B，先檢查 B 是誰做的」：統計顯著只代表差距不是雜訊，不代表差距來自你以為的原因。",
+        "en": "When the baseline is built by the authors, the gap reflects both the interface and the quality of that tool set. Comparisons using a benchmark's own tools are cleaner. It's the 'when A beats B, check who built B' lesson: statistical significance only says the gap isn't noise, not that it comes from the cause you assume."
       }
     },
     {
@@ -106,13 +106,13 @@
           "分數與 token 都全面勝過 Bash",
           "token 上升，但分數大幅提升",
           "工具呼叫成功率是五種介面中最高的",
-          "四組 token 都下降，但分數大多持平或略降，整體仍輸給 Bash"
+          "token 普遍下降，但分數大多持平或略降，整體仍不如 Bash"
         ],
         "en": [
           "It beats Bash on both score and tokens across the board",
           "Tokens go up, but scores improve a lot",
           "Its tool-call success rate is the highest of the five interfaces",
-          "Tokens drop in all four settings, but scores mostly stay flat or dip, and PTC still loses to Bash"
+          "Tokens generally drop, but scores mostly stay flat or dip, and it still trails Bash overall"
         ]
       },
       "answer": 3,

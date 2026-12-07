@@ -9,27 +9,27 @@
         "en": "more-examples-more-confusion"
       },
       "question": {
-        "zh-tw": "在推理任務上把範例從 16 個增加到 128 個，哪一類模型仍呈現穩定的正向 scaling？",
-        "en": "When reasoning-task examples grow from 16 to 128, which kind of model still scales positively?"
+        "zh-tw": "在推理任務上大幅增加 CoT 範例數量時，哪一類模型較能持續受益？",
+        "en": "When you greatly increase the number of CoT examples on reasoning tasks, which kind of model keeps benefiting?"
       },
       "options": {
         "zh-tw": [
-          "參數夠大的模型，例如 LLaMA 3.3 70B",
-          "內建顯式推理機制的推理模型，例如 QwQ、DeepSeek-R1",
+          "參數量夠大的一般模型",
+          "內建顯式推理機制的推理模型",
           "所有模型都會穩定進步",
-          "只有 8B 以下的小模型"
+          "只有參數量很小的模型"
         ],
         "en": [
-          "Large enough models, such as LLaMA 3.3 70B",
-          "Reasoning models with explicit built-in reasoning, such as QwQ and DeepSeek-R1",
+          "General models with enough parameters",
+          "Reasoning models with explicit built-in reasoning",
           "Every model improves steadily",
-          "Only models under 8B"
+          "Only very small models"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "即使把規模拉到 LLaMA 3.3 70B，增加範例照樣帶來負面收益。分野不在規模，而在模型是否內建顯式推理機制。",
-        "en": "Even at LLaMA 3.3 70B, more examples still hurt. The dividing line is not size but whether the model has explicit built-in reasoning."
+        "zh-tw": "即使把一般模型的規模拉大，增加範例照樣可能帶來負面收益；內建顯式推理機制的模型（例如 QwQ、DeepSeek-R1）則仍呈現正向 scaling。分野不在規模，而在模型是否有能力消化大量推理示範。",
+        "en": "Even large general models can be hurt by more examples, while models with explicit built-in reasoning (such as QwQ and DeepSeek-R1) keep scaling positively. The dividing line is not size but whether the model can digest many reasoning demonstrations."
       }
     },
     {
@@ -71,8 +71,8 @@
         "en": "principle-one-examples-should-be-understandable-not-well-written"
       },
       "question": {
-        "zh-tw": "對 LLaMA 3.1 8B 來說，用自己生成但算錯的思維鏈當範例，表現仍勝過資料集的人類標準答案。",
-        "en": "For LLaMA 3.1 8B, using its own chain-of-thought examples, even ones with wrong answers, still beats the dataset's human-written reference solutions."
+        "zh-tw": "對較小的模型來說，用它自己生成、甚至答案算錯的思維鏈當範例，表現可能勝過資料集裡人類寫的標準解答。",
+        "en": "For a smaller model, using its own generated chains of thought as examples, even ones with wrong answers, can beat the dataset's human-written reference solutions."
       },
       "options": {
         "zh-tw": [
@@ -86,8 +86,8 @@
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "正確。32-shot 下，標準答案只有 22.21%，自己寫錯的範例反而達到 35.91%。模型吸收的是解題程序，而貼近自身輸出分佈的範例更容易內化（分佈對齊）。",
-        "en": "True. At 32 shots, reference solutions reached only 22.21%, while its own wrong examples hit 35.91%. The model absorbs the procedure, and examples matching its own output distribution are easier to internalize (distributional alignment)."
+        "zh-tw": "正確。模型從範例吸收的主要是解題程序與表達方式，而不是最後的數字；貼近自身輸出分佈的範例更容易內化（分佈對齊），人類寫的解答反而可能跳步或風格差太多。這也提醒我們：挑範例時，「格式與程序對不對得上」可能比「答案對不對」更重要。",
+        "en": "True. A model mostly absorbs the procedure and style from examples, not the final number; examples close to its own output distribution are easier to internalize (distributional alignment), while human solutions may skip steps or differ in style. When picking examples, procedural fit can matter more than answer correctness."
       }
     },
     {

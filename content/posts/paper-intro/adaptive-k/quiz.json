@@ -98,8 +98,8 @@
         "en": "introducing-the-adaptive-k-method"
       },
       "question": {
-        "zh-tw": "作者為什麼額外加上 Buffer Size B（論文中 B=5）？",
-        "en": "Why do the authors add an extra buffer size B (B=5 in the paper)?"
+        "zh-tw": "Adaptive-k 在最大 Gap 的切點之外，為什麼還要額外多取幾個 chunks（Buffer）？",
+        "en": "Why does Adaptive-k take a few extra chunks (a buffer) beyond the largest-gap cut-off?"
       },
       "options": {
         "zh-tw": [

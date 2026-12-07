@@ -95,33 +95,6 @@
       }
     },
     {
-      "id": "logit-bias",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "實驗結果",
-        "en": "experimental-results"
-      },
-      "question": {
-        "zh-tw": "作者把「{」和「}」兩個 Token 的 logit_bias 設為 0.2，是為了讓 LLM 更穩定地輸出 JSON 格式。",
-        "en": "The authors set the logit_bias of the '{' and '}' tokens to 0.2 so the LLM would output JSON format more reliably."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。logit_bias 在 Softmax 之前加到特定 Token 的 Logit 上，正值會提高被取樣的機率，負值則降低。",
-        "en": "True. Logit bias is added to a token's logit before the softmax; a positive value raises its sampling probability and a negative value lowers it."
-      }
-    },
-    {
       "id": "planning-reliance",
       "type": "mc",
       "sectionAnchor": {
@@ -129,21 +102,21 @@
         "en": "experimental-results"
       },
       "question": {
-        "zh-tw": "從 Table 3 到 5 的 Task Planning 實驗，作者得出什麼觀察？",
-        "en": "What does the author conclude from the task-planning experiments in Tables 3-5?"
+        "zh-tw": "從 HuggingGPT 的 Task Planning 實驗中，最值得帶走的觀察是什麼？",
+        "en": "What is the key takeaway from HuggingGPT's task-planning experiments?"
       },
       "options": {
         "zh-tw": [
           "開源模型在所有規劃任務上都勝過 GPT-3.5",
           "HuggingGPT 提出了專門提升規劃能力的新演算法",
           "Graph Task 比 Single Task 簡單",
-          "規劃表現幾乎完全仰賴 LLM 本身的能力，當時 GPT-3.5 完勝其他開源模型"
+          "規劃表現幾乎完全取決於擔任 Controller 的 LLM 本身的能力"
         ],
         "en": [
           "Open-source models beat GPT-3.5 on every planning task",
           "HuggingGPT introduced a new algorithm specifically for better planning",
           "Graph tasks are easier than single tasks",
-          "Planning depends almost entirely on the LLM's own ability, and GPT-3.5 easily beat the open-source models of the time"
+          "Planning quality depends almost entirely on the ability of the LLM acting as controller"
         ]
       },
       "answer": 3,

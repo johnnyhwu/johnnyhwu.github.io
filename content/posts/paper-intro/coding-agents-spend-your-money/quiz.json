@@ -9,20 +9,20 @@
         "en": "finding-1-agentic-tasks-live-on-a-different-scale"
       },
       "question": {
-        "zh-tw": "Agentic coding 任務的 input 與 output token 比例約 153.85 比 1。成本為什麼幾乎全由 input 驅動？",
-        "en": "Agentic coding tasks run at roughly 153.85 input tokens per output token. Why is cost driven almost entirely by input?"
+        "zh-tw": "Agentic coding 任務的 input token 遠多於 output token。成本為什麼幾乎全由 input 驅動？",
+        "en": "Agentic coding tasks consume far more input tokens than output tokens. Why is cost driven almost entirely by input?"
       },
       "options": {
         "zh-tw": [
           "模型每回合都會輸出很長的程式碼",
           "SWE-bench 的題目描述特別長",
-          "OpenHands 採 append-only 設計，每回合都把全部歷史與環境回饋重新送進 prompt，累積的 input 呈二次方成長",
+          "Agent 採 append-only 設計，每回合都把全部歷史與環境回饋重新送進 prompt，累積的 input 呈二次方成長",
           "Input token 的單價比 output 貴"
         ],
         "en": [
           "The model writes very long code every turn",
           "SWE-bench issue descriptions are unusually long",
-          "OpenHands is append-only, resending the full history and environment feedback every turn, so cumulative input grows quadratically",
+          "The agent is append-only, resending the full history and environment feedback every turn, so cumulative input grows quadratically",
           "Input tokens cost more per token than output tokens"
         ]
       },
@@ -40,8 +40,8 @@
         "en": "finding-3-spending-more-does-not-buy-better-results"
       },
       "question": {
-        "zh-tw": "同一題的 4 次執行中，花最多 token 的那次（MaxCost）成功率最高，因為 agent 想得比較多。",
-        "en": "Among four runs of the same task, the run that spends the most tokens (MaxCost) has the highest success rate, because the agent thought harder."
+        "zh-tw": "同一題多次執行時，花最多 token 的那一次通常成功率最高，因為 agent 想得比較多。",
+        "en": "Across several runs of the same task, the run that spends the most tokens usually has the highest success rate, because the agent thought harder."
       },
       "options": {
         "zh-tw": [
@@ -67,8 +67,8 @@
         "en": "the-bill-over-time-cache-reads-take-the-lead"
       },
       "question": {
-        "zh-tw": "在 Claude Sonnet 4.5 軌跡的五個階段中，哪一類 token 的總花費都佔最大宗？",
-        "en": "Across all five phases of the Claude Sonnet 4.5 runs, which token type accounts for the largest share of spend?"
+        "zh-tw": "在啟用 prompt caching 的長時程 coding agent 軌跡中，帳單上最大的一塊通常是哪一類 token？",
+        "en": "In long-horizon coding agent runs with prompt caching, which token type is usually the biggest line on the bill?"
       },
       "options": {
         "zh-tw": [
@@ -86,8 +86,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "Output 單價約是 cache read 的 80 倍，但 cache read 每回合都要把整段歷史重讀一次，次數太多，所以單價最便宜卻成為帳單上最大的一塊。",
-        "en": "Output costs about 80 times more per token than a cache read, but cache reads replay the entire history every turn. Repeated that often, the cheapest token type becomes the biggest line on the bill."
+        "zh-tw": "Output 的單價遠高於 cache read，但 cache read 每回合都要把整段歷史重讀一次，次數太多，所以單價最便宜卻成為帳單上最大的一塊。想降成本，該先控制歷史長度與回合數，而不是只盯著輸出長度。",
+        "en": "Output tokens cost far more per token than cache reads, but cache reads replay the entire history every turn. Repeated that often, the cheapest token type becomes the biggest line on the bill. To cut cost, control history length and turn count first, not just output length."
       }
     },
     {
@@ -98,8 +98,8 @@
         "en": "the-bigger-problem-systematic-underestimation"
       },
       "question": {
-        "zh-tw": "讓 agent 先探勘再估價時，幾乎所有模型的預測都落在完美校準線下方。文中認為根本原因是什麼？",
-        "en": "When agents explore first and then estimate their cost, almost every model lands below the perfect-calibration line. What does the post see as the root cause?"
+        "zh-tw": "讓 agent 先探勘再估算成本時，幾乎所有模型都系統性地低估。最根本的原因是什麼？",
+        "en": "When agents explore first and then estimate their cost, almost every model systematically underestimates. What is the root cause?"
       },
       "options": {
         "zh-tw": [

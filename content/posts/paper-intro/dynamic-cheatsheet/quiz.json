@@ -40,8 +40,8 @@
         "en": "dc-cumulative-dc-cu"
       },
       "question": {
-        "zh-tw": "文中認為 DC-Cumulative 能不能成功，關鍵在於哪一點？",
-        "en": "According to the post, what does DC-Cumulative's success hinge on?"
+        "zh-tw": "DC-Cumulative 能不能成功，關鍵在於哪一點？",
+        "en": "What does DC-Cumulative's success hinge on?"
       },
       "options": {
         "zh-tw": [
@@ -102,8 +102,8 @@
         "en": "results"
       },
       "question": {
-        "zh-tw": "實驗顯示，把所有過去的 Input-Output 直接累積在 Context 中（Full-History Appending），能穩定勝過不放任何經驗的 Baseline Prompting。",
-        "en": "The experiments show that simply appending all past input-output pairs to the context (Full-History Appending) reliably beats baseline prompting with no past experience."
+        "zh-tw": "只要把所有過去的 Input-Output 原封不動地累積在 Context 裡（Full-History Appending），LLM 就能穩定地越用越強。",
+        "en": "Simply appending every past input-output pair to the context verbatim (Full-History Appending) reliably makes an LLM better over time."
       },
       "options": {
         "zh-tw": [

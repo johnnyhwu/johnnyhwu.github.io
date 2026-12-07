@@ -47,13 +47,13 @@
         "zh-tw": [
           "因為模型無法生成 True 或 False",
           "因為 Log Probability 計算比生成文字便宜十倍",
-          "Log Probability 是連續分數，保留了信心資訊，可以用閾值（論文中 \\(\\tau = -0.3\\)）精細調整敏感度",
+          "Log Probability 是連續分數，保留了信心資訊，可以用閾值精細調整澄清的敏感度",
           "因為這樣就不需要 Few-shot 範例"
         ],
         "en": [
           "Because the model can't generate True or False",
           "Because computing log probabilities is ten times cheaper than generating text",
-          "The log probability is a continuous score that keeps confidence information, so a threshold (\\(\\tau = -0.3\\) in the paper) can finely tune sensitivity",
+          "The log probability is a continuous score that keeps confidence information, so a threshold can finely tune how readily it clarifies",
           "Because it removes the need for few-shot examples"
         ]
       },
@@ -123,33 +123,29 @@
     },
     {
       "id": "prompting-auroc",
-      "type": "mc",
+      "type": "tf",
       "sectionAnchor": {
         "zh-tw": "關鍵成效-準確與效率的甜蜜點",
         "en": "key-performance-the-sweet-spot-of-accuracy-and-efficiency"
       },
       "question": {
-        "zh-tw": "只在 Prompt 裡加一句「如果不清楚請發問」的 Prompting Baseline，在歧義檢測上表現如何？",
-        "en": "How did the prompting baseline, which just adds 'ask if unclear' to the prompt, do at detecting ambiguity?"
+        "zh-tw": "只要在 Prompt 裡加一句「如果問題不清楚請先發問」，模型就能可靠地分辨哪些問題有歧義、需要澄清。",
+        "en": "Simply adding \"ask if the question is unclear\" to the prompt lets a model reliably tell which questions are ambiguous and need clarifying."
       },
       "options": {
         "zh-tw": [
-          "AUROC 接近 0.5，幾乎和隨機亂猜一樣",
-          "AUROC 超過 0.9，和 CLAM 差不多",
-          "完全不會發問",
-          "只在 ClariQ 上有效"
+          "正確",
+          "錯誤"
         ],
         "en": [
-          "AUROC close to 0.5, barely better than random guessing",
-          "AUROC above 0.9, about the same as CLAM",
-          "It never asked anything",
-          "It only worked on ClariQ"
+          "True",
+          "False"
         ]
       },
-      "answer": 0,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "單純下指令無法讓模型學會判斷歧義。CLAM 用 Log Probability 作為連續訊號，AUROC 超過 0.8，才真正激發出模型潛在的判斷力。",
-        "en": "Simply instructing the model doesn't teach it to spot ambiguity. Using log probability as a continuous signal, CLAM reaches an AUROC above 0.8 and actually taps the model's latent judgment."
+        "zh-tw": "錯誤。單純下指令時，模型的歧義檢測幾乎和隨機亂猜差不多：它不是太常反問，就是該問時沒問。CLAM 把「是否有歧義」變成一個獨立的判斷步驟，並用 Log Probability 這種連續訊號搭配閾值，才真正把模型潛在的判斷力引出來。",
+        "en": "False. With a bare instruction, ambiguity detection is close to random: the model either asks too often or fails to ask when it should. CLAM makes ambiguity a separate judgment step and reads a continuous log-probability signal against a threshold, which is what actually draws out the model's latent judgment."
       }
     }
   ]

@@ -129,8 +129,8 @@
         "en": "experimental-results"
       },
       "question": {
-        "zh-tw": "Table 1 顯示 Math 與 Code Expert 在一般知識上的表現比原本的 Llama-2 7B 還差，這反映了什麼現象？",
-        "en": "Table 1 shows the Math and Code experts doing worse on general knowledge than the original Llama-2 7B. What does this reflect?"
+        "zh-tw": "只在數學或程式碼資料上繼續訓練出來的 Domain Expert，一般知識能力反而比原本的基礎模型差。這反映了什麼現象？",
+        "en": "Domain experts trained further only on math or code end up worse at general knowledge than the original base model. What does this reflect?"
       },
       "options": {
         "zh-tw": [

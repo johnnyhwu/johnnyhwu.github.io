@@ -9,19 +9,19 @@
         "en": "challenges-faced-by-ehragent"
       },
       "question": {
-        "zh-tw": "下列哪一項「不是」文中列出 EHR TableQA 任務的挑戰？",
-        "en": "Which of these is NOT one of the EHR TableQA challenges the post lists?"
+        "zh-tw": "下列哪一項「不是」電子病歷表格問答（EHR TableQA）真正的難點？",
+        "en": "Which of these is NOT a real difficulty of EHR table question answering (TableQA)?"
       },
       "options": {
         "zh-tw": [
           "LLM 缺乏醫療領域知識，難以找到正確的 Table 或 Record",
-          "資料庫規模龐大，例如 26 個 Table、46K 位病人",
+          "資料庫規模龐大，Table 數量與病人紀錄都非常多",
           "EHR 資料只能以 PDF 形式儲存，無法用程式讀取",
           "Multi-Hop 問題需要對 Table 做多步操作"
         ],
         "en": [
           "LLMs lack medical knowledge, so finding the right tables or records is hard",
-          "The database is huge, such as 26 tables covering 46K patients",
+          "The database is huge, with many tables and patient records",
           "EHR data is stored only as PDFs and can't be read by code",
           "Multi-hop questions require multi-step table operations"
         ]

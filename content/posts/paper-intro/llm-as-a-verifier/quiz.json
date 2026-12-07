@@ -33,37 +33,6 @@
       }
     },
     {
-      "id": "expected-value",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "核心公式用期望值取代-argmax",
-        "en": "the-core-formula-expected-value-instead-of-argmax"
-      },
-      "question": {
-        "zh-tw": "在主實驗設定 \\(C=3\\)、\\(K=8\\)、\\(G=20\\) 下，評一條軌跡需要幾次 LLM 呼叫？",
-        "en": "With the main settings \\(C=3\\), \\(K=8\\), \\(G=20\\), how many LLM calls does scoring one trajectory take?"
-      },
-      "options": {
-        "zh-tw": [
-          "3 次",
-          "24 次",
-          "160 次",
-          "480 次"
-        ],
-        "en": [
-          "3",
-          "24",
-          "160",
-          "480"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "總呼叫次數是 \\(C \\times K = 24\\)。G 是同一次呼叫中分數 token 位置的機率加權，不影響呼叫次數，至少在「不用重跑」的讀法下是如此；論文對此說法有矛盾。",
-        "en": "The total is \\(C \\times K = 24\\). G is a probability weighting at the score token within a single call, so it doesn't add calls, at least under the 'no rerun' reading; the paper contradicts itself on this."
-      }
-    },
-    {
       "id": "repetition-bias",
       "type": "tf",
       "sectionAnchor": {
@@ -91,37 +60,6 @@
       }
     },
     {
-      "id": "criteria-evidence",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "準則拆解-c對付評分標準本身不合理",
-        "en": "criteria-decomposition-c-fixing-a-vague-rubric"
-      },
-      "question": {
-        "zh-tw": "關於準則拆解 C 的證據，下列哪一項描述正確？",
-        "en": "Which statement about the evidence for criteria decomposition C is accurate?"
-      },
-      "options": {
-        "zh-tw": [
-          "論文只證明三個準則 ensemble（78.3%）比單一準則好，沒有 C=2 或更多準則的資料",
-          "論文給了完整的 C scaling 曲線",
-          "三個準則是自動學習出來的",
-          "三個準則在機器人任務上有專門版本"
-        ],
-        "en": [
-          "The paper only shows that ensembling three criteria (78.3%) beats a single one, with no data for C=2 or more criteria",
-          "The paper gives a full scaling curve for C",
-          "The three criteria were learned automatically",
-          "The criteria have a dedicated version for robotics"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "G 與 K 都有完整曲線，C 只有四根柱子，誤差棒也明顯重疊。三個準則明說是為 code agent 設計的，換到其他領域怎麼用，論文沒交代。",
-        "en": "G and K have full curves, but C has only four bars with clearly overlapping error bars. The criteria were designed for code agents, and the paper never explains how they apply elsewhere."
-      }
-    },
-    {
       "id": "query-optimize",
       "type": "mc",
       "sectionAnchor": {
@@ -129,27 +67,27 @@
         "en": "a-case-study-why-a-judge-could-not-see-the-cheat-in-query-optimize"
       },
       "question": {
-        "zh-tw": "在 query-optimize 案例中，同樣用 1–5 量表，把解碼方式從 argmax 換成期望值後，發生了什麼？",
-        "en": "In the query-optimize case, keeping the 1-5 scale but switching decoding from argmax to expected value did what?"
+        "zh-tw": "同樣使用 1–5 分量表，把 LLM judge 的解碼方式從 argmax 換成「對分數 token 的機率取期望值」，最主要的好處是什麼？",
+        "en": "Keeping the same 1-5 scale, what is the main benefit of switching an LLM judge's decoding from argmax to the expected value over the score-token probabilities?"
       },
       "options": {
         "zh-tw": [
-          "沒有任何變化",
-          "錯誤排序大幅增加到 88 次",
-          "100 次中 88 次的平手歸零，正確排序從 12 次升到 69 次",
-          "模型拒絕評分"
+          "模型不再需要讀取 logprobs",
+          "評分速度明顯變快",
+          "原本大量的平手被拆開，模型帶保留的判斷也能反映在細緻的排序上",
+          "可以省掉 Prompt 裡的評分準則"
         ],
         "en": [
-          "Nothing changed",
-          "Wrong rankings jumped to 88",
-          "The 88 ties out of 100 disappeared, and correct rankings rose from 12 to 69",
-          "The model refused to score"
+          "The model no longer needs logprobs",
+          "Scoring becomes much faster",
+          "Most former ties break apart, and the model's hedged judgments show up as fine-grained rankings",
+          "The rubric can be dropped from the prompt"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "verifier 其實看出了失敗軌跡在加過索引的副本上比對，但只用帶保留的措辭表達，在 argmax 那一步被壓扁。這個對照一次只動一個變因，設計很乾淨。",
-        "en": "The verifier actually noticed the failing trajectory compared against an indexed copy but phrased it tentatively, and argmax squashed that. The comparison changes one variable at a time, so it's a clean test."
+        "zh-tw": "verifier 常常其實看出了問題，只是用帶保留的措辭表達，機率分佈有偏向但不到改變 argmax 的程度。取期望值保留了這份資訊，原本打平的比較就能分出高下、正確排序大幅增加。注意它需要能讀到 logprobs，並沒有讓評分變快。",
+        "en": "The verifier often does notice the problem but expresses it tentatively, so the distribution leans one way without flipping the argmax. The expected value keeps that information, breaking former ties and greatly increasing correct rankings. Note it requires logprobs and doesn't make scoring faster."
       }
     }
   ]

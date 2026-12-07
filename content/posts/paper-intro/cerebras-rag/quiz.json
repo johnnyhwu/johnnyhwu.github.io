@@ -9,8 +9,8 @@
         "en": "unifying-the-data-abstraction-layer-even-connectors-have-to-narrow"
       },
       "question": {
-        "zh-tw": "文中給了一個判斷「窄腰有沒有收乾淨」的簡單檢查點。是哪一個？",
-        "en": "The post offers a quick check for whether the narrow waist is truly narrow. What is it?"
+        "zh-tw": "想判斷資料接入層的「窄腰」有沒有真正收乾淨，哪一個檢查點最能說明問題？",
+        "en": "Which check best tells you whether the data-ingestion narrow waist is truly narrow?"
       },
       "options": {
         "zh-tw": [
@@ -102,8 +102,8 @@
         "en": "wrapping-up-the-fused-ranking-dedup-rerank-context-recovery"
       },
       "question": {
-        "zh-tw": "在作者的投影片檢索案例中，正確答案在向量檢索排第一、但完全沒出現在全文搜尋結果裡。RRF 的共識機制依然能確保它排在最前面。",
-        "en": "In the author's slide retrieval case, the right answer ranked first in vector search but was completely missing from full-text search. RRF's consensus mechanism still guarantees it ends up on top."
+        "zh-tw": "如果正確文件在向量檢索排第一，卻完全沒有出現在全文搜尋的結果裡，RRF 的共識機制依然能確保它排在最前面。",
+        "en": "If the right document ranks first in vector search but is completely missing from full-text search results, RRF's consensus mechanism still guarantees it ends up on top."
       },
       "options": {
         "zh-tw": [
@@ -117,8 +117,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。RRF 隱含「每一路都看得到正確答案」的假設；某一路完全缺席時貢獻為 0，共識反而變成懲罰。加上向量與全文都依賴同一份不穩定的 VLM 摘要，訊號不再正交。解法包括拉深召回、全文索引加入 OCR 原文，以及取聯集交給 reranker。",
-        "en": "False. RRF assumes every route can at least see the right answer; when one route misses it entirely, that route contributes zero and consensus turns into a penalty. Both routes also relied on the same unstable VLM summaries, so the signals weren't orthogonal. Fixes include deeper recall, indexing OCR text for full-text search, and reranking the union."
+        "zh-tw": "錯誤。RRF 隱含「每一路都至少看得到正確答案」的假設；某一路完全缺席時貢獻為 0，共識反而變成懲罰。若兩路還依賴同一份不穩定的中間資料（例如同一份模型摘要），訊號也不再互補。常見解法包括拉深召回、讓全文索引涵蓋原文，以及把聯集交給 Reranker 重排。",
+        "en": "False. RRF assumes every route can at least see the right answer; when one route misses it entirely it contributes zero, and consensus turns into a penalty. If both routes also rely on the same unstable intermediate data (such as one model's summaries), their signals stop being complementary. Common fixes are deeper recall, indexing the raw text for full-text search, and reranking the union."
       }
     },
     {

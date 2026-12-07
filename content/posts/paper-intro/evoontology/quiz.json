@@ -9,8 +9,8 @@
         "en": "evidence-versus-constraint-walked-through-a-card-legality-case"
       },
       "question": {
-        "zh-tw": "在卡牌合法性的例子中，「legalities.status 實際觀測到的值分佈（Banned、Legal、Restricted 等）」屬於 Content Layer 的哪一種節點？",
-        "en": "In the card-legality example, which Content Layer node type is 'the observed value distribution of legalities.status (Banned, Legal, Restricted, and so on)'?"
+        "zh-tw": "在 Content Layer 中，「實際探測資料後，某個欄位觀測到的取值分布」應該被歸為哪一種節點？",
+        "en": "In the Content Layer, which node type does \"the value distribution actually observed in a column after probing the data\" belong to?"
       },
       "options": {
         "zh-tw": [
@@ -28,8 +28,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "Evidence 是實際探測資料拿到的原始觀測，證明聲明真的有資料撐腰。Constraint 回答「應該怎麼用」，例如 status 為 Banned 且 format 等於目標賽制才算被禁用；Mapping 則是把概念接到 legalities.status 這個欄位。",
-        "en": "Evidence is the raw observation from actually probing the data, proving a claim is backed by real data. A Constraint says how a concept should be used, such as banned only when status is Banned and format matches the target; a Mapping links the concept to the legalities.status column."
+        "zh-tw": "Evidence 是實際探測資料拿到的原始觀測，證明聲明真的有資料撐腰。Constraint 回答「應該怎麼用」（例如在什麼條件下才算成立）；Mapping 則是把概念接到資料表的具體欄位；Term 是概念本身。",
+        "en": "Evidence is the raw observation from actually probing the data, proving a claim is backed by real data. A Constraint says how a concept should be used (under which conditions it holds), a Mapping links the concept to a concrete column, and a Term is the concept itself."
       }
     },
     {
@@ -98,27 +98,27 @@
         "en": "ablations-what-the-gate-mappings-and-the-tool-layer-each-contribute"
       },
       "question": {
-        "zh-tw": "在 DDR-Bench 的消融實驗中，演化迴圈的四個步驟裡拿掉哪一個掉分最多？",
-        "en": "In the DDR-Bench ablation, removing which of the four evolution-loop steps costs the most?"
+        "zh-tw": "在自我演化的知識層中，如果拿掉「候選修補必須在相同驗證集上贏過父版本才轉正」的驗證閘門，最可能發生什麼？",
+        "en": "In a self-evolving knowledge layer, what is most likely to happen if you remove the gate requiring a candidate patch to beat its parent on the same validation set before it is accepted?"
       },
       "options": {
         "zh-tw": [
-          "Diagnose",
-          "Attribution",
-          "Gate（驗證閘門）",
-          "Patch stage"
+          "演化變慢，但最終品質不受影響",
+          "系統會停止產生新的修補",
+          "壞的修補進得來、出不去，錯誤不斷累積，讓知識層越改越差",
+          "只會讓推論延遲變高"
         ],
         "en": [
-          "Diagnose",
-          "Attribution",
-          "Gate (validation gate)",
-          "Patch stage"
+          "Evolution slows down, but final quality is unaffected",
+          "The system stops producing new patches",
+          "Bad patches get in and never leave, errors pile up, and the knowledge layer gets worse with every round",
+          "It only increases inference latency"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "拿掉 Gate 掉 11.2 分，最多：沒有閘門，壞的修補進得來、出不去。Gate 要求候選在相同驗證集、相同設定下贏過父版本至少 \\(\\tau\\) 分才轉正。",
-        "en": "Removing the gate costs 11.2 points, the most: without it, bad patches get in and never leave. The gate requires a candidate to beat its parent by at least \\(\\tau\\) on the same validation set under identical settings."
+        "zh-tw": "從失敗歸因產生的修補不一定正確。閘門用「候選對父版本、同條件跑同一份驗證集」決定接受與否，是防止退化的最後一道防線；消融中它也是最不能省的一環。這個設計可以直接借用到任何自我改進的 Agent、Prompt 或技能庫上。",
+        "en": "Patches derived from failure attribution are not always right. The gate, comparing candidate and parent on the same validation set under identical settings, is the last line of defense against regression, and it was the step the system could least afford to lose. The idea transfers to any self-improving agent, prompt, or skill library."
       }
     },
     {
@@ -135,21 +135,21 @@
       "options": {
         "zh-tw": [
           "表現幾乎不變，可以建一次到處用",
-          "表現全面下滑，平均掉 6.6 到 10.9 分，換模型幾乎要重新演化",
+          "表現明顯下滑，換模型幾乎等於要重新演化",
           "只有 Claude 之間可以互用",
           "表現反而提升"
         ],
         "en": [
           "Performance barely changes, so you can build once and use anywhere",
-          "Performance drops across the board, by 6.6 to 10.9 points on average, so switching models nearly means re-evolving",
+          "Performance drops noticeably, so switching models nearly means re-evolving",
           "Only Claude models can share ontologies",
           "Performance actually improves"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "不同 backbone 演化出的 Term 集合重疊度沒有任何一對超過 0.62，兩個 Claude 之間只有 0.55。這是部署時的實質成本，論文摘要並未強調。",
-        "en": "No pair of backbones shares more than 0.62 of its evolved terms, and the two Claude models overlap only 0.55. That's a real deployment cost the abstract doesn't emphasize."
+        "zh-tw": "不同 backbone 演化出的概念集合重疊度並不高，就連同一家族的模型之間也差異明顯。演化出的 ontology 其實和「哪個模型會怎麼犯錯」綁在一起，換模型就是部署時的實質成本，論文摘要並未強調這一點。",
+        "en": "Ontologies evolved by different backbones share surprisingly few concepts, even between models of the same family. An evolved ontology is tied to how a particular model fails, so switching models is a real deployment cost the abstract doesn't emphasize."
       }
     }
   ]
