@@ -73,16 +73,10 @@
 {{- $i18n := dict
   "posts" (T "tagGraphPostsN")
   "postsOne" (T "tagGraphPostsOne")
-  "tags" (T "tagGraphTagsN")
   "related" (T "tagGraphRelated")
   "postsHead" (T "tagGraphPostsHead")
-  "back" (T "tagGraphBack")
+  "close" (T "tagGraphClose")
   "tagPage" (T "tagGraphTagPage")
-  "overview" (T "tagGraphOverview")
-  "overviewLead" (T "tagGraphOverviewLead")
-  "groupsHead" (T "tagGraphGroupsHead")
-  "popularHead" (T "tagGraphPopularHead")
-  "groupTagsHead" (T "tagGraphGroupTagsHead")
   "tip" (T "tagGraphTip")
   "niche" (T "tagGraphNiche")
   "searchEmpty" (T "tagGraphSearchEmpty")
@@ -132,19 +126,23 @@
       <button type="button" role="tab" class="tg-tab" data-tg-tab="graph" aria-selected="false">{{ T "tagGraphTabGraph" }}</button>
     </div>
 
-    <div class="tg-main">
-      <div class="tg-stage" data-tg-stage>
-        <svg class="tg-svg" data-tg-svg role="group" aria-label="{{ T "tagGraphAria" }}"></svg>
-        <div class="tg-zoom" role="group" aria-label="{{ T "tagGraphZoomAria" }}">
-          <button type="button" class="tg-zoom-btn" data-tg-zoom="in" aria-label="{{ T "tagGraphZoomIn" }}" title="{{ T "tagGraphZoomIn" }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-          <button type="button" class="tg-zoom-btn" data-tg-zoom="out" aria-label="{{ T "tagGraphZoomOut" }}" title="{{ T "tagGraphZoomOut" }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-          <button type="button" class="tg-zoom-btn" data-tg-zoom="reset" aria-label="{{ T "tagGraphZoomReset" }}" title="{{ T "tagGraphZoomReset" }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-        </div>
-        <p class="tg-hint">{{ T "tagGraphHint" }}</p>
-      </div>
-      <aside class="tg-panel" data-tg-panel aria-live="polite"></aside>
-    </div>
+  </div>
 
+  {{- /* Full-bleed canvas: spans the whole viewport width, outside the --container-max column. */}}
+  <div class="tg-main" data-tg-main>
+    <div class="tg-stage" data-tg-stage>
+      <svg class="tg-svg" data-tg-svg role="group" aria-label="{{ T "tagGraphAria" }}"></svg>
+      <div class="tg-zoom" data-tg-zoombar role="group" aria-label="{{ T "tagGraphZoomAria" }}">
+        <button type="button" class="tg-zoom-btn" data-tg-zoom="in" aria-label="{{ T "tagGraphZoomIn" }}" title="{{ T "tagGraphZoomIn" }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="tg-zoom-btn" data-tg-zoom="out" aria-label="{{ T "tagGraphZoomOut" }}" title="{{ T "tagGraphZoomOut" }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button type="button" class="tg-zoom-btn" data-tg-zoom="reset" aria-label="{{ T "tagGraphZoomReset" }}" title="{{ T "tagGraphZoomReset" }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+      <p class="tg-hint">{{ T "tagGraphHint" }}</p>
+    </div>
+    <aside class="tg-panel" data-tg-panel aria-live="polite" aria-hidden="true"></aside>
+  </div>
+
+  <div class="tg-body tg-body-list">
     <div class="tg-list" data-tg-list>
       {{- range $g := $groups }}
       {{- $gn := where $nodes "g" $g.id -}}

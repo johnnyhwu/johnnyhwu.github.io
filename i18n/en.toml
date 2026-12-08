@@ -506,31 +506,19 @@ other = "Zoom out"
 [tagGraphZoomReset]
 other = "Reset view"
 [tagGraphHint]
-other = "Drag to pan · ⌘/Ctrl + scroll to zoom · Esc to clear"
+other = "Drag to pan · ⌘/Ctrl + scroll to zoom · Pick a dot to see its posts"
 [tagGraphGroupOther]
 other = "Other niche tags"
 [tagGraphPostsN]
 other = "{n} posts"
-[tagGraphTagsN]
-other = "{n} tags"
 [tagGraphRelated]
 other = "Related tags"
 [tagGraphPostsHead]
 other = "Posts"
-[tagGraphBack]
-other = "Back to overview"
+[tagGraphClose]
+other = "Close"
 [tagGraphTagPage]
 other = "Tag page"
-[tagGraphOverview]
-other = "Explore topics"
-[tagGraphOverviewLead]
-other = "Pick any dot to see its posts and the topics it connects to."
-[tagGraphGroupsHead]
-other = "Topic groups"
-[tagGraphPopularHead]
-other = "Popular tags"
-[tagGraphGroupTagsHead]
-other = "Tags in this group"
 [tagGraphTip]
 other = "Each tag keeps only its 3 strongest links; thicker lines mean the tags appear together more often."
 [tagGraphNiche]
