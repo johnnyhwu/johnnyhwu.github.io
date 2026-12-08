@@ -8,7 +8,7 @@ difficulty: 2
 description: "A neural network needs data to learn from and a way to score itself: the MNIST dataset, one-hot encoded labels, and the cost function that scores its weights and biases."
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Deep Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

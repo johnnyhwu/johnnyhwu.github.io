@@ -8,7 +8,7 @@ difficulty: 1
 description: "Turn macOS's plain Terminal into a Zsh + Oh My Zsh + Powerlevel10k setup in 5 steps, with a close look at the Nerd Fonts step that trips up most tutorials."
 featuredImage: "featured-image.jpg"
 
-tags: ["macOS", "Terminal", "Zsh"]
+tags: ["Developer Tools", "macOS", "Terminal", "Zsh"]
 categories: ["other"]
 # series: ["getting-start"]
 # series_weight: 1

@@ -8,7 +8,7 @@ difficulty: 1
 description: "Looking for a faster, more secure alternative to NPM? This beginner's guide introduces Yarn, the modern Node.js package manager. Learn how to install Yarn, set up project-specific versions, and use essential commands to streamline your development workflow."
 featuredImage: "featured-image.png"
 
-tags: []
+tags: ["Developer Tools"]
 categories: ["other"]
 # series: ["getting-start"]
 # series_weight: 1

@@ -8,7 +8,7 @@ difficulty: 3
 description: "A model's error splits into bias and variance, and reducing one raises the other. Learn underfitting, overfitting, and how to balance them via total error."
 featuredImage: "featured-image.png"
 
-tags: []
+tags: ["Machine Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

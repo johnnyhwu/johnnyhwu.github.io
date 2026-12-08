@@ -8,7 +8,7 @@ difficulty: 2
 description: "The perceptron is the ancestor of the neural network. How it weighs inputs against a threshold, why that threshold became the bias, and why one perceptron is a NAND gate."
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Deep Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

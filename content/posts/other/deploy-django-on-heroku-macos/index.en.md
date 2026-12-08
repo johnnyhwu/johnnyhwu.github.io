@@ -8,7 +8,7 @@ difficulty: 2
 description: "A hands-on Heroku walkthrough: create a conda virtual environment on macOS, install Django and gunicorn, and push a brand-new Django app live step by step."
 featuredImage: "featured-image.jpg"
 
-tags: ["Heroku", "Django", "Python"]
+tags: ["Heroku", "Django", "Python Tip"]
 categories: ["other"]
 # series: ["getting-start"]
 # series_weight: 1

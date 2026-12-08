@@ -1,0 +1,79 @@
+# Topic colour groups for the /tags/ knowledge graph (layouts/tags/taxonomy.html + assets/js/tag-graph.js).
+# - Six high-level groups; each tag belongs to at most one group (exact, case-sensitive front matter name).
+# - A tag that is not listed here falls back to the soft neutral "other" colour automatically, so a new
+#   one-off proper-noun tag (e.g. a tool or benchmark name) needs no change here. Add it to a group once it
+#   becomes a recurring topic (>= 2 posts) or clearly belongs to one.
+# - Colours live in assets/css/components.css (--tg-c-<id>, light + dark).
+groups:
+  - id: agent
+    title_zh: "Agent 與編排"
+    title_en: "Agent & Orchestration"
+    tags:
+      - Single-Agent
+      - Multi-Agent
+      - Agent Harness
+      - Agent Orchestration
+      - Coding Agent
+      - Compound AI Systems
+      - Model Routing
+      - Recursive Self-Improvement
+      - Skill Handbook
+      - Deep Research
+      - Open World
+      - OpenHands
+  - id: memory
+    title_zh: "記憶與 Context"
+    title_en: "Memory & Context"
+    tags:
+      - Agent Memory
+      - Prompting
+      - Prompt Caching
+  - id: rag
+    title_zh: "RAG 與檢索"
+    title_en: "RAG & Retrieval"
+    tags:
+      - Retrieval-Augmented Generation
+      - Tabular Data
+      - Text-to-SQL
+      - Domain Adaptation
+  - id: llm
+    title_zh: "LLM 訓練與推論"
+    title_en: "LLM Training & Inference"
+    tags:
+      - Large Language Model
+      - Fine-Tuning
+      - Inference Optimization
+      - Test-Time Scaling
+      - Mixture of Experts
+      - LLM Alignment
+      - Pre-Training
+      - Synthetic Data Generation
+      - Model Merging
+      - Token Cost
+      - Generation Diversity
+  - id: eval
+    title_zh: "多模態與評估"
+    title_en: "Multimodal & Evaluation"
+    tags:
+      - Vision Language Model
+      - Evaluation
+      - Benchmark
+      - LLM-as-a-Judge
+      - Uncertainty Estimation
+      - SWE-bench
+  - id: foundations
+    title_zh: "基礎與工程"
+    title_en: "Foundations & Engineering"
+    tags:
+      - Machine Learning
+      - Deep Learning
+      - Probability
+      - Linear Algebra
+      - Regularization
+      - PyTorch
+      - Python Tip
+      - Parallel Programming
+      - Computer Architecture
+      - Operating System
+      - Developer Tools
+      - AWS

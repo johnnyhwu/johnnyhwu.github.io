@@ -8,7 +8,7 @@ difficulty: 3
 description: "為什麼 Gradient Descent 訓練 Neural Network 太慢？本文介紹 Stochastic Gradient Descent 如何用 Mini-Batch 加快參數更新，並釐清 Batch Size 與 Epoch 的意義。"
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Deep Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

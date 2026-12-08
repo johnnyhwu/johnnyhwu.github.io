@@ -8,7 +8,7 @@ difficulty: 2
 description: "從零開始的 Heroku 部署教學：在 macOS 上用 conda 建立虛擬環境，安裝 Django、gunicorn 等套件，一步步把全新的 Django App 推上 Heroku 雲端平台。"
 featuredImage: "featured-image.jpg"
 
-tags: ["Heroku", "Django", "Python"]
+tags: ["Heroku", "Django", "Python Tip"]
 categories: ["other"]
 # series: ["getting-start"]
 # series_weight: 1

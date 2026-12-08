@@ -8,7 +8,7 @@ difficulty: 5
 url: "paper-intro/:contentbasename"
 description: "A deep dive into Google Cloud AI Research's HARNESS²: how task-level contrastive recursion (Propose-Probe-Compose) and a harnessing-level experience library evolve agent harnesses in open-world streams without ground-truth verifiers, with interactive explorers and original paper figures."
 categories: ["paper-intro"]
-tags: ["Agent Harness", "Recursive Self-Improvement", "LLM Agent", "Test-Time Scaling", "Open World"]
+tags: ["Agent Harness", "Recursive Self-Improvement", "Single-Agent", "Test-Time Scaling", "Open World"]
 featuredImage: "cover.png"
 featuredImagePreview: "cover.png"
 toc: true

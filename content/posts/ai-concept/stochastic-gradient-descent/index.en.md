@@ -8,7 +8,7 @@ difficulty: 3
 description: "Why is plain gradient descent too slow for training a neural network? Learn how stochastic gradient descent uses mini-batches, and what batch size and epoch mean."
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Deep Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

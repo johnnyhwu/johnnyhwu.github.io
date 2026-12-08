@@ -8,7 +8,7 @@ difficulty: 2
 description: "Neural Network 要學什麼、又怎麼知道自己學得好不好？本文介紹 MNIST 資料集的組成與 One-Hot Encoding 標籤，並說明 Cost Function 如何把一組 weight 與 bias 的好壞濃縮成一個數字。"
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Deep Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

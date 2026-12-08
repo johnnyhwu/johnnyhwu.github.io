@@ -8,7 +8,7 @@ difficulty: 4
 url: "paper-intro/:contentbasename"
 description: "拆解 UW-Madison 與 Salesforce 的 SkillOrchestra：如何從不到 50 題的成敗軌跡離線學出技能手冊，用帕累托篩選匹配編排器能力，讓 8B 模型在 FRAMES 以 84.3% 準確率、72.7 美元打敗 RL 編排器與 GPT-5、Claude Opus 4.5、Gemini 3 Pro，並附互動元件。"
 categories: ["paper-intro"]
-tags: ["Agent Orchestration", "Model Routing", "LLM Agent", "Compound AI Systems", "Skill Handbook"]
+tags: ["Agent Orchestration", "Model Routing", "Multi-Agent", "Compound AI Systems", "Skill Handbook"]
 featuredImage: "cover.png"
 featuredImagePreview: "cover.png"
 toc: true

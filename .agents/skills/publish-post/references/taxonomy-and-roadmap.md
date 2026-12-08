@@ -21,12 +21,38 @@ Rate what a reader needs to bring, not how long the post is.
 
 ## 2. Tags (`tags:` front matter)
 
-- Reuse existing tags first (`/tags/` lists them); 2–5 tags per post, most specific first.
-- Do not create a near-synonym of an existing tag (e.g. a new `LLM Agents` next to `Single-Agent` / `Multi-Agent`).
-- A distinctive one-off term (benchmark, library, method family such as `SWE-bench`, `ONNX`) is fine when it is the
-  real subject of the post; it can grow into a shared tag later.
-- Phase B of the roadmap plan will publish the consolidated core-tag vocabulary and topic groups here; until then,
-  follow the rules above and do not mass-rename existing tags from a publishing PR.
+Tags drive the `/tags/` knowledge graph (`layouts/tags/taxonomy.html` + `assets/js/tag-graph.js`): each tag is a
+node, tags used on the same post are linked, and `data/tag_groups.yaml` colours them by topic group.
+
+- **Identical in both languages**: `index.zh-tw.md` and `index.en.md` carry the same `tags` list, in English, same
+  spelling and case (the tag is the node name; a mismatch splits one topic into two nodes).
+- **Never empty**: every published post has at least one tag. 1–5 tags per post (2–4 is typical), most specific first.
+- **Reuse the core vocabulary first** (below). Do not create a near-synonym of an existing tag: e.g. no `LLM Agent(s)`
+  (use `Single-Agent` / `Multi-Agent`), no `Neural Network` (use `Deep Learning`), no `Python` (use `Python Tip`),
+  no `RAG` (use `Retrieval-Augmented Generation`).
+- **Distinctive proper-noun tags are welcome** when they are the real subject of the post (a benchmark, library,
+  tool or method family: `SWE-bench`, `ONNX`, `OpenHands`, `Token Cost`, `Model Merging`, `Coding Agent`). A
+  1-post tag is hidden from the default graph view but always searchable, and becomes a core node once a second
+  post uses it. Never delete these in clean-ups.
+- **Topic groups (`data/tag_groups.yaml`)**: a tag not listed there automatically gets the soft neutral colour, so a
+  new one-off tag needs no YAML change. Add it to one of the 6 groups when it becomes recurring (>= 2 posts) or
+  clearly belongs to one; never list a tag in two groups.
+
+### Core tag vocabulary (by topic group)
+
+| Group (`id`) | Core tags |
+|---|---|
+| Agent & Orchestration (`agent`) | `Single-Agent`, `Multi-Agent`, `Deep Research`, `Agent Harness`, `Agent Orchestration`, `Coding Agent`, `Compound AI Systems`, `Model Routing`, `Recursive Self-Improvement`, `Skill Handbook`, `Open World`, `OpenHands` |
+| Memory & Context (`memory`) | `Agent Memory`, `Prompting`, `Prompt Caching` |
+| RAG & Retrieval (`rag`) | `Retrieval-Augmented Generation`, `Tabular Data`, `Text-to-SQL`, `Domain Adaptation` |
+| LLM Training & Inference (`llm`) | `Large Language Model`, `Fine-Tuning`, `Inference Optimization`, `Test-Time Scaling`, `Mixture of Experts`, `LLM Alignment`, `Pre-Training`, `Synthetic Data Generation`, `Model Merging`, `Token Cost`, `Generation Diversity` |
+| Multimodal & Evaluation (`eval`) | `Vision Language Model`, `Evaluation`, `Benchmark`, `LLM-as-a-Judge`, `Uncertainty Estimation`, `SWE-bench` |
+| Foundations & Engineering (`foundations`) | `Machine Learning`, `Deep Learning`, `Probability`, `Linear Algebra`, `Regularization`, `PyTorch`, `Python Tip`, `Parallel Programming`, `Computer Architecture`, `Operating System`, `Developer Tools`, `AWS` |
+| Neutral (not listed) | Web / deployment proper nouns such as `WordPress`, `Nginx`, `SSL`, `Heroku`, `Django`, `LINE`, `Chatbot`, `Namecheap`, `macOS`, `Terminal`, `Zsh`, `ONNX` |
+
+`Large Language Model` is on half the site; add it only when the post is about LLMs themselves or LLM-based systems,
+and still add the more specific tags (the graph caps every node at its 3 strongest links, so a generic tag alone
+tells the reader little).
 
 ## 3. `data/roadmaps.yaml` vs `data/clusters.yaml`
 

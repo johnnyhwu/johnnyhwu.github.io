@@ -8,7 +8,7 @@ difficulty: 1
 description: "「條件機率」和「聯合機率」是機率初學者最常搞混的一組概念：兩者都在講兩個事件，符號也長得很像，問的卻是完全不同的問題。延續前一篇機率的基本觀念，這篇文章用同一副撲克牌把兩者的差別攤開來比較，並說明機率中 AND 與 OR 分別怎麼計算，看完就能秒懂兩者差在哪裡。"
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Probability"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

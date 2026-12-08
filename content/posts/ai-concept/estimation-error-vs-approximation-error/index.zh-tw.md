@@ -8,7 +8,7 @@ difficulty: 3
 description: "模型不夠準，是架構搆不到答案，還是訓練沒帶到位？本文把模型的誤差拆成近似誤差與估計誤差兩塊，說明兩者的定義，以及它們與 Bias-Variance Tradeoff 之間的關係。"
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Machine Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

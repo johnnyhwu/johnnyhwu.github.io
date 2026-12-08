@@ -8,7 +8,7 @@ difficulty: 2
 description: "A perceptron's output flips between 0 and 1, so learning never accumulates. See how the sigmoid neuron's smooth activation turns that cliff into a gentle slope."
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Deep Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

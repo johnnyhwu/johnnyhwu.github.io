@@ -8,7 +8,7 @@ difficulty: 2
 description: "延續機器學習五步驟系列，這次用「探索書籍風格」示範非監督式學習中的分群任務，說明如何透過 K-Means 與 silhouette coefficient 找出書籍的潛在風格。"
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Machine Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

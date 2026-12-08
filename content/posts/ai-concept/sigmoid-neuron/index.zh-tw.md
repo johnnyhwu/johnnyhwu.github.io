@@ -8,7 +8,7 @@ difficulty: 2
 description: "Perceptron 的輸出只有 0 與 1，參數一動就整個翻面，學習根本無從累積。本文說明 Sigmoid Neuron 如何用「平滑」的 Sigmoid Function 解決這個問題，以及它的輸出為什麼可以被當成機率來解讀。"
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Deep Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

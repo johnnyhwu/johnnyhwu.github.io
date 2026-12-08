@@ -1,0 +1,169 @@
+{{ define "main" }}
+{{- /*
+  /tags/ and /en/tags/: interactive tag knowledge graph (assets/js/tag-graph.js).
+  Everything is computed here at build time and embedded as static JSON:
+    posts : [{t,u,d,lv,s}]                 newest first, indexed by the nodes
+    nodes : [{id,name,n,g,url,p:[post idx]}] one per tag (id = urlized tag)
+    edges : [{s,t,c,w}]                    tag co-occurrence count c and smoothed Jaccard w = c / (na + nb - c + 1)
+  The browser keeps only each node's strongest links (Top-3) for the visible node set.
+  The grouped tag list below doubles as the no-JS / mobile view and as crawlable links.
+  /categories/ keeps the generic layouts/taxonomy.html pill list.
+*/ -}}
+{{- $isEn := eq .Site.Language.Lang "en" -}}
+{{- $posts := (where (where .Site.RegularPages "Section" "posts") "Draft" false).ByDate.Reverse -}}
+{{- $grpOf := dict -}}
+{{- $groupDefs := hugo.Data.tag_groups.groups -}}
+{{- range $groupDefs }}{{ $gid := .id }}{{ range .tags }}{{ $grpOf = merge $grpOf (dict (urlize .) $gid) }}{{ end }}{{ end -}}
+
+{{- $s := newScratch -}}
+{{- $postList := slice -}}
+{{- range $i, $p := $posts -}}
+  {{- $postList = $postList | append (dict
+      "t" $p.Title
+      "u" $p.RelPermalink
+      "d" ($p.Date.Format "2006-01-02")
+      "lv" (int ($p.Params.difficulty | default 3))
+      "s" ($p.Description | plainify | truncate 150)) -}}
+  {{- $keys := slice -}}
+  {{- range ($p.Params.tags | default slice) -}}
+    {{- $k := urlize . -}}
+    {{- if not (in $keys $k) -}}
+      {{- $keys = $keys | append $k -}}
+      {{- if not (index ($s.Get "names" | default dict) $k) }}{{ $s.SetInMap "names" $k . }}{{ end -}}
+      {{- $s.Add (printf "p|%s" $k) (slice $i) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $a := $keys -}}
+    {{- range $b := $keys -}}
+      {{- if lt $a $b -}}
+        {{- $pk := printf "%s|%s" $a $b -}}
+        {{- $s.SetInMap "pairs" $pk (slice $a $b) -}}
+        {{- $s.Add (printf "c|%s" $pk) 1 -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $nodes := slice -}}
+{{- range $k, $name := ($s.Get "names" | default dict) -}}
+  {{- $p := $s.Get (printf "p|%s" $k) -}}
+  {{- $url := printf "/tags/%s/" $k | relLangURL -}}
+  {{- with site.GetPage (printf "/tags/%s" $k) }}{{ $url = .RelPermalink }}{{ end -}}
+  {{- $nodes = $nodes | append (dict "id" $k "name" $name "n" (len $p) "g" (index $grpOf $k | default "other") "url" $url "p" $p) -}}
+{{- end -}}
+{{- $nodes = sort $nodes "n" "desc" -}}
+
+{{- $edges := slice -}}
+{{- range $pk, $ab := ($s.Get "pairs" | default dict) -}}
+  {{- $a := index $ab 0 -}}{{- $b := index $ab 1 -}}
+  {{- $c := $s.Get (printf "c|%s" $pk) -}}
+  {{- $na := len ($s.Get (printf "p|%s" $a)) -}}{{- $nb := len ($s.Get (printf "p|%s" $b)) -}}
+  {{- $w := div (float $c) (add (sub (add $na $nb) $c) 1) -}}
+  {{- $edges = $edges | append (dict "s" $a "t" $b "c" $c "w" (div (math.Round (mul $w 10000)) 10000)) -}}
+{{- end -}}
+
+{{- $groups := slice -}}
+{{- range $groupDefs -}}
+  {{- $groups = $groups | append (dict "id" .id "title" (cond $isEn .title_en .title_zh)) -}}
+{{- end -}}
+{{- $groups = $groups | append (dict "id" "other" "title" (T "tagGraphGroupOther")) -}}
+{{- $coreCount := len (where $nodes "n" "ge" 2) -}}
+{{- $nicheCount := sub (len $nodes) $coreCount -}}
+
+{{- $i18n := dict
+  "posts" (T "tagGraphPostsN")
+  "postsOne" (T "tagGraphPostsOne")
+  "tags" (T "tagGraphTagsN")
+  "related" (T "tagGraphRelated")
+  "postsHead" (T "tagGraphPostsHead")
+  "back" (T "tagGraphBack")
+  "tagPage" (T "tagGraphTagPage")
+  "overview" (T "tagGraphOverview")
+  "overviewLead" (T "tagGraphOverviewLead")
+  "groupsHead" (T "tagGraphGroupsHead")
+  "popularHead" (T "tagGraphPopularHead")
+  "groupTagsHead" (T "tagGraphGroupTagsHead")
+  "tip" (T "tagGraphTip")
+  "niche" (T "tagGraphNiche")
+  "searchEmpty" (T "tagGraphSearchEmpty")
+  "hiddenHint" (T "tagGraphHiddenHint")
+  "nodeLabel" (T "tagGraphNodeLabel")
+  "graphLabel" (T "tagGraphAria")
+-}}
+
+<div class="tg-page" data-tag-graph>
+  <header class="roadmap-hero tg-hero">
+    <div class="roadmap-hero-inner">
+      <h1 class="article-title">{{ .Title }}</h1>
+      <div class="roadmap-lead tg-lead">{{ .Content }}</div>
+      <p class="tg-stats">
+        <span><strong>{{ len $nodes }}</strong> {{ T "tagGraphStatTags" }}</span>
+        <span aria-hidden="true">·</span>
+        <span><strong>{{ len $posts }}</strong> {{ T "tagGraphStatPosts" }}</span>
+        <span aria-hidden="true">·</span>
+        <span><strong>{{ $coreCount }}</strong> {{ T "tagGraphStatCore" }}</span>
+      </p>
+    </div>
+  </header>
+
+  <div class="tg-body">
+    <div class="tg-toolbar" data-tg-toolbar>
+      <div class="tg-search">
+        <svg class="tg-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input type="search" class="tg-search-input" data-tg-search placeholder="{{ T "tagGraphSearchPlaceholder" }}" aria-label="{{ T "tagGraphSearchPlaceholder" }}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="tg-suggest" aria-autocomplete="list">
+        <ul class="tg-suggest" id="tg-suggest" data-tg-suggest role="listbox" hidden></ul>
+      </div>
+      <div class="tg-filters" role="group" aria-label="{{ T "tagGraphFilterAria" }}">
+        <button type="button" class="tg-gpill is-active" data-tg-group="all" aria-pressed="true">{{ T "tagGraphAll" }}</button>
+        {{- range $groupDefs }}
+        <button type="button" class="tg-gpill" data-tg-group="{{ .id }}" data-g="{{ .id }}" aria-pressed="false"><span class="tg-dot" data-g="{{ .id }}" aria-hidden="true"></span>{{ cond $isEn .title_en .title_zh }}</button>
+        {{- end }}
+      </div>
+      <label class="tg-switch" data-tg-switch>
+        <input type="checkbox" data-tg-showall>
+        <span class="tg-switch-track" aria-hidden="true"><span class="tg-switch-thumb"></span></span>
+        <span class="tg-switch-label">{{ T "tagGraphShowAll" }}</span>
+        <span class="tg-switch-count">+{{ $nicheCount }}</span>
+      </label>
+    </div>
+
+    <div class="tg-tabs" role="tablist" aria-label="{{ T "tagGraphViewAria" }}" data-tg-tabs>
+      <button type="button" role="tab" class="tg-tab" data-tg-tab="list" aria-selected="true">{{ T "tagGraphTabList" }}</button>
+      <button type="button" role="tab" class="tg-tab" data-tg-tab="graph" aria-selected="false">{{ T "tagGraphTabGraph" }}</button>
+    </div>
+
+    <div class="tg-main">
+      <div class="tg-stage" data-tg-stage>
+        <svg class="tg-svg" data-tg-svg role="group" aria-label="{{ T "tagGraphAria" }}"></svg>
+        <div class="tg-zoom" role="group" aria-label="{{ T "tagGraphZoomAria" }}">
+          <button type="button" class="tg-zoom-btn" data-tg-zoom="in" aria-label="{{ T "tagGraphZoomIn" }}" title="{{ T "tagGraphZoomIn" }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" class="tg-zoom-btn" data-tg-zoom="out" aria-label="{{ T "tagGraphZoomOut" }}" title="{{ T "tagGraphZoomOut" }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button type="button" class="tg-zoom-btn" data-tg-zoom="reset" aria-label="{{ T "tagGraphZoomReset" }}" title="{{ T "tagGraphZoomReset" }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <p class="tg-hint">{{ T "tagGraphHint" }}</p>
+      </div>
+      <aside class="tg-panel" data-tg-panel aria-live="polite"></aside>
+    </div>
+
+    <div class="tg-list" data-tg-list>
+      {{- range $g := $groups }}
+      {{- $gn := where $nodes "g" $g.id -}}
+      {{- with $gn }}
+      <section class="tg-list-group" data-tg-list-group="{{ $g.id }}">
+        <h2 class="tg-list-title"><span class="tg-dot" data-g="{{ $g.id }}" aria-hidden="true"></span>{{ $g.title }}<span class="tg-list-count">{{ len . }}</span></h2>
+        <div class="tg-chips">
+          {{- range . }}
+          <a class="tg-chip" href="{{ .url }}" data-tg-chip="{{ .id }}" data-g="{{ .g }}"><span class="tg-chip-name">{{ .name }}</span><span class="tg-chip-n">{{ .n }}</span></a>
+          {{- end }}
+        </div>
+      </section>
+      {{- end }}
+      {{- end }}
+    </div>
+  </div>
+
+  <script type="application/json" data-tg-data>{{ dict "posts" $postList "nodes" $nodes "edges" $edges "groups" $groups "i18n" $i18n "lang" (cond $isEn "en" "zh-tw") | jsonify | safeJS }}</script>
+</div>
+{{- $tgJS := resources.Get "js/tag-graph.js" | minify | fingerprint }}
+<script defer src="{{ $tgJS.RelPermalink }}"></script>
+{{ end }}
