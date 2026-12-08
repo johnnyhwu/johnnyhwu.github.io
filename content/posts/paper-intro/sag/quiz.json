@@ -10,26 +10,26 @@
       },
       "question": {
         "zh-tw": "SAG 所說的「潛在超邊」實際上是什麼？",
-        "en": "What is SAG's \"latent hyperedge\" in practice?"
+        "en": "What is SAG's “latent hyperedge” in practice?"
       },
       "options": {
         "zh-tw": [
-          "線下用 PageRank 算好的全域知識圖譜",
-          "SQL 裡「事件 ↔ 實體集合」的多對多資料表，只在查詢時用 JOIN 具現化成局部超圖",
-          "每個實體的 Embedding 向量",
-          "LLM 在推論時臨時生成的三元組"
+          "離線用 PageRank 算好的一張全域知識圖譜",
+          "SQL 裡「事件對實體集合」的多對多資料表，只在查詢時用 JOIN 組成局部超圖",
+          "每個實體的 Embedding 向量，查詢時用來計算實體之間的語意相似度",
+          "LLM 在推論時臨時生成的一組三元組"
         ],
         "en": [
           "A global knowledge graph precomputed offline with PageRank",
-          "The event-to-entity many-to-many table in SQL, materialized into a local hypergraph only at query time via JOIN",
-          "Each entity's embedding vector",
-          "Triples the LLM generates on the fly during inference"
+          "An event-to-entity-set many-to-many table in SQL, turned into a local hypergraph with JOINs only at query time",
+          "Each entity's embedding vector, used at query time to compute semantic similarity between entities",
+          "A set of triples the LLM generates on the fly at inference"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "線下不畫任何顯性圖譜，超邊只是潛伏在資料表裡；使用者發問、系統下 SQL JOIN 的瞬間才在記憶體裡把共用實體的事件串起來，查完就釋放。",
-        "en": "No explicit graph is built offline; the hyperedges sit in a table. Only when a query runs a SQL JOIN are events sharing entities linked in memory, and then the structure is discarded."
+        "zh-tw": "一個事件可能同時牽涉很多實體，這種「一對多」關係正好是超邊。SAG 不預先建整張圖，而是把關係存在普通的關聯表中，查詢時才 JOIN 出和問題相關的局部結構。這讓它能用成熟的資料庫基礎設施，也省掉維護全域圖譜的成本。",
+        "en": "One event can involve many entities at once, and that one-to-many relation is exactly a hyperedge. SAG doesn't prebuild a whole graph; it stores relations in an ordinary relational table and JOINs out only the local structure a query needs. That reuses mature database infrastructure and avoids maintaining a global graph."
       }
     },
     {
@@ -40,8 +40,8 @@
         "en": "deliberately-skipping-entity-alignment"
       },
       "question": {
-        "zh-tw": "SAG 在線下階段會做完整的全域實體對齊與消歧，確保「祖克柏」與 \"Mark Zuckerberg\" 被合併成同一個節點。",
-        "en": "SAG performs full global entity alignment and disambiguation offline, so \"祖克柏\" and \"Mark Zuckerberg\" get merged into one node."
+        "zh-tw": "SAG 在離線階段會做完整的全域實體對齊與消歧，確保同一實體的不同寫法（例如中文名與英文名）被合併成同一個節點。",
+        "en": "SAG performs full global entity alignment and disambiguation offline, so different spellings of the same entity (say its Chinese and English names) are merged into one node."
       },
       "options": {
         "zh-tw": [
@@ -55,8 +55,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。SAG 刻意只做去空白、統一大小寫這種輕量清洗，把別名問題推遲到線上交給實體向量的模糊匹配（門檻 0.9）。這換來無鎖、高吞吐的 Append-only 寫入，但寫法差太多的別名就可能連不起來。",
-        "en": "False. SAG deliberately does only light cleanup (trimming, case folding) and defers aliasing to online fuzzy matching on entity vectors (threshold 0.9). That buys lock-free, high-throughput append-only writes, but very different spellings may never link."
+        "zh-tw": "錯誤。SAG 刻意不做全域實體對齊，因為這一步既昂貴又容易出錯，錯誤合併會污染整張圖。它把連結延後到查詢時，透過事件與語意檢索把相關資訊找回來，用「不完美但便宜」換取可擴展性。",
+        "en": "False. SAG deliberately skips global alignment, because it is expensive and error-prone, and wrong merges pollute the whole graph. It defers linking to query time, recovering related information through events and semantic retrieval, trading perfection for cheapness and scale."
       }
     },
     {
@@ -67,27 +67,27 @@
         "en": "why-a-4-hop-reasoning-chain-only-needs-1-hop-of-retrieval"
       },
       "question": {
-        "zh-tw": "為什麼 MuSiQue 上需要 4 跳的推論，SAG 只用一跳擴展（H=1）就能領先？",
-        "en": "Why can SAG lead on MuSiQue's 4-hop questions with only one expansion hop (H=1)?"
+        "zh-tw": "為什麼面對需要多跳推論的問題，SAG 只做一跳擴展就能有不錯的表現？",
+        "en": "Why can SAG do well on multi-hop questions with only one hop of expansion?"
       },
       "options": {
         "zh-tw": [
-          "因為 SAG 用了更大的 LLM",
-          "因為 MuSiQue 的問題其實都只需要 1 跳",
-          "因為一個事件內部已經壓縮了多個實體，一次 JOIN 撈回的完整事件就跨過好幾步邏輯",
-          "因為 SAG 會反覆執行擴展直到找到答案"
+          "它使用了參數量更大的 LLM，彌補了只做一跳檢索的不足",
+          "多跳資料集的問題其實大多只需要一跳就能回答，難度被高估了",
+          "它會在背景反覆執行擴展，直到找到答案為止，只是不計入跳數",
+          "一個事件本身就綁著多個實體，一次 JOIN 就跨過好幾步關聯"
         ],
         "en": [
-          "SAG uses a bigger LLM",
-          "MuSiQue questions really need only one hop",
-          "Each event already packs several entities, so a single JOIN pulls back full events that cover several logical steps",
-          "SAG repeats expansion until it finds the answer"
+          "It uses a larger LLM that makes up for retrieving only one hop",
+          "Most questions in multi-hop datasets really need just one hop; their difficulty is overstated",
+          "It quietly keeps expanding in the background until it finds the answer, without counting hops",
+          "An event already ties several entities together, so one JOIN spans several links"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "傳統圖譜把節點拆得很碎，一跳只跨很短的邏輯距離；SAG 的事件是一句保留完整上下文的話，一跳 SQL 擴展的覆蓋率可以抵得上三到四跳，也避開了多跳傳播的誤差累積與分數衰減。",
-        "en": "Traditional graphs fragment knowledge so each hop covers little. SAG's events are full-context sentences, so one SQL hop covers what takes three or four graph hops, without compounding errors or score decay."
+        "zh-tw": "傳統知識圖譜以「實體—關係—實體」為單位，每跳只前進一步。SAG 以事件為單位，一個事件就包含了多個實體與它們的關係，所以檢索單位的資訊密度更高，一跳就能涵蓋好幾步推理需要的證據。",
+        "en": "A classic knowledge graph works in entity–relation–entity units, advancing one link per hop. SAG works in events, each containing several entities and their relations, so each retrieved unit is denser and one hop covers evidence for several reasoning steps."
       }
     },
     {
@@ -98,27 +98,27 @@
         "en": "ablation-2-what-does-dynamic-expansion-actually-capture"
       },
       "question": {
-        "zh-tw": "動態擴展的消融實驗（H=0 對 H=1）呈現了什麼？",
-        "en": "What did the dynamic-expansion ablation (H=0 vs H=1) show?"
+        "zh-tw": "動態擴展的消融實驗中，加入一跳擴展後 Recall@1 幾乎不變，Recall@5 卻明顯提升。這代表擴展主要在做什麼？",
+        "en": "In the dynamic-expansion ablation, adding one hop barely changes Recall@1 but clearly raises Recall@5. What is expansion mainly doing?"
       },
       "options": {
         "zh-tw": [
-          "Recall@1 和 Recall@5 都大幅提升",
-          "Recall@1 幾乎沒變，Recall@5 卻提升了 10.6 個百分點",
-          "Recall@1 大幅提升，Recall@5 不變",
-          "兩者都下降"
+          "把排在第一名的文件換成另一篇更相關的文件，改善最頂端的命中",
+          "補進第一輪漏掉、但多跳推理需要的周邊證據，而非改變第一名",
+          "讓檢索速度變快，所以在同樣時間內能放進更多篇文件",
+          "刪掉排名中不相關的文件，讓前幾名的結果更乾淨"
         ],
         "en": [
-          "Both Recall@1 and Recall@5 jumped",
-          "Recall@1 barely moved while Recall@5 rose 10.6 points",
-          "Recall@1 jumped while Recall@5 stayed flat",
-          "Both dropped"
+          "Swapping the top-ranked document for a more relevant one to improve the very first hit",
+          "Adding supporting evidence the first pass missed but multi-hop reasoning needs, not changing the top hit",
+          "Making retrieval faster so more documents fit in the same time",
+          "Removing irrelevant documents from the ranking so the top results are cleaner"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "Recall@1 從 35.7 到 36.2，Recall@5 從 69.4 到 80.0。擴展不是把種子排得更好，而是找回那些和問題語意無關、向量檢索撈不到、卻是推論鏈關鍵的橋樑證據。",
-        "en": "Recall@1 went 35.7 → 36.2 while Recall@5 went 69.4 → 80.0. Expansion doesn't rerank the seeds; it recovers bridge evidence that's semantically unrelated to the question, which vector search would miss."
+        "zh-tw": "第一名通常是直接匹配問題的文件，種子檢索就能找到；多跳問題還需要其他「橋樑」證據，它們和問題的字面相似度不高，只有沿著事件與實體擴展才找得到。所以擴展的價值體現在前幾名的涵蓋率，而不是最頂端的那一篇。",
+        "en": "The top hit usually matches the question directly and seed retrieval finds it; multi-hop questions also need bridging evidence that looks little like the question and can only be reached by expanding through events and entities. So expansion pays off in coverage of the top few, not the very first result."
       }
     },
     {
@@ -129,27 +129,27 @@
         "en": "main-results-the-harder-the-dataset-the-bigger-the-lead"
       },
       "question": {
-        "zh-tw": "SAG 在 2WikiMultiHopQA 的 Recall@5 輸給 HippoRAG 2，文章認為主因是什麼？",
-        "en": "Why does the post say SAG loses to HippoRAG 2 on 2WikiMultiHopQA Recall@5?"
+        "zh-tw": "SAG 在某個多跳資料集上輸給 HippoRAG 2，文章認為主因是固定的實體剪枝預算。這個失敗模式是怎麼發生的？",
+        "en": "SAG loses to HippoRAG 2 on one multi-hop dataset, and the article blames a fixed entity-pruning budget. How does this failure happen?"
       },
       "options": {
         "zh-tw": [
-          "固定 50 的實體剪枝預算，把罕見又與問題語意相關性低的橋樑實體擠掉了",
-          "SAG 的 Embedding 模型比較弱",
-          "2Wiki 的文件太長，SQL 查詢逾時",
-          "LLM 決選階段挑錯了事件"
+          "剪枝依語意相關性保留實體，罕見又與問題字面不像的橋樑實體被擠掉，推理鏈就斷了",
+          "SAG 使用的 Embedding 模型比較弱，導致所有實體在剪枝時都被排序錯誤，不只是橋樑實體",
+          "資料集的文件太長，SQL 查詢經常逾時",
+          "LLM 在最後決選階段挑錯了事件"
         ],
         "en": [
-          "The fixed pruning budget of 50 entities crowds out rare bridge entities with low semantic relevance to the question",
-          "SAG's embedding model is weaker",
-          "2Wiki documents are too long and SQL queries time out",
-          "The LLM selection stage picked the wrong events"
+          "Pruning keeps entities by semantic relevance, so rare bridge entities that look unlike the question get squeezed out and the chain breaks",
+          "SAG's embedding model is weaker, so every entity, not just bridge entities, is misranked during pruning",
+          "The dataset's documents are too long and SQL queries keep timing out",
+          "The LLM picks the wrong event in the final selection"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "2Wiki 有很長、頻率極低的實體鏈，這類橋樑實體容易被高頻實體擠出 50 個名額；HippoRAG 的全域 PageRank 反而走得到。文章建議引入類似 IDF 的權重或給低頻實體專屬額度。",
-        "en": "2Wiki has long chains of rare entities, which get pushed out of the 50 slots by frequent ones, whereas HippoRAG's global PageRank can still reach them. The post suggests IDF-like weighting or a reserved quota for rare entities."
+        "zh-tw": "多跳推理的中間橋樑往往和問題字面無關，例如問題問的是某人的祖父，中間需要的「父親」這個實體不會出現在問題裡。用固定預算、依語意相關性剪枝時，這類實體最先被丟掉。這提醒我們：固定預算的剪枝要特別注意對長尾、間接證據的影響。",
+        "en": "Bridge entities in multi-hop reasoning often look unrelated to the question: asking about someone's grandfather, the intermediate “father” never appears in the question. Pruning to a fixed budget by semantic relevance drops these first. Fixed-budget pruning needs special care for long-tail, indirect evidence."
       }
     }
   ]

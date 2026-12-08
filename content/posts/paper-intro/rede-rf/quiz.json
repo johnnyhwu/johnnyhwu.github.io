@@ -9,27 +9,27 @@
         "en": "why-is-hyde-not-good-enough-problem-definition"
       },
       "question": {
-        "zh-tw": "文章指出 HyDE 在特定領域的兩個致命傷是？",
-        "en": "What two fatal weaknesses of HyDE in specialized domains does the post point out?"
+        "zh-tw": "HyDE 先讓 LLM 寫一篇假想答案文檔再拿去檢索。用在特定領域時，它的兩大弱點是什麼？",
+        "en": "HyDE first has an LLM write a hypothetical answer document and then retrieves with it. What are its two big weaknesses in specialised domains?"
       },
       "options": {
         "zh-tw": [
-          "無法處理英文以外的語言、需要標註資料",
-          "LLM 不懂領域知識時會產生幻覺文檔把檢索帶偏，以及生成數百個 Token 的高延遲",
-          "只能用 BM25、不能用向量檢索",
-          "需要重新訓練 Embedding 模型"
+          "只支援英文查詢，而且需要大量人工標註的相關性資料才能使用",
+          "只能搭配 BM25 這類詞法檢索，無法用在向量檢索上",
+          "必須重新訓練 Embedding 模型，每換一個領域就要付出高昂成本",
+          "LLM 不懂領域時寫出幻覺文檔帶偏檢索，生成長文本又很慢"
         ],
         "en": [
-          "It can't handle non-English text and needs labeled data",
-          "Hallucinated documents mislead retrieval when the LLM lacks domain knowledge, and generating hundreds of tokens is slow",
-          "It only works with BM25, not dense retrieval",
-          "It requires retraining the embedding model"
+          "It only supports English queries and needs lots of human relevance labels",
+          "It only works with lexical retrieval like BM25, not with vector retrieval",
+          "It requires retraining the embedding model, costly for every new domain",
+          "Without domain knowledge the LLM's hallucinated document misleads retrieval, and long generation is slow"
         ]
       },
-      "answer": 1,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "HyDE 讓 LLM 憑空寫一篇假文檔，在冷門領域容易充滿錯誤關鍵字（Garbage in, Garbage out），而且逐 Token 生成很慢。",
-        "en": "HyDE has the LLM invent a document; in niche domains it fills up with wrong keywords (garbage in, garbage out), and token-by-token generation is slow."
+        "zh-tw": "HyDE 的品質完全取決於 LLM 寫的假文檔：LLM 不熟悉的領域，假文檔可能整篇都是錯的，檢索就跟著跑偏。再加上每次查詢都要生成一大段文字，延遲很高。ReDE-RF 改成讓 LLM 只「判斷」真實文檔是否相關，同時避開這兩個問題。",
+        "en": "HyDE depends entirely on the fake document the LLM writes: in a domain the LLM doesn't know, that document may be wrong throughout and retrieval follows it astray. And every query must generate a long text, which is slow. ReDE-RF instead has the LLM only judge whether real documents are relevant, avoiding both problems."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "step-2-llm-as-judge-logits-over-generation"
       },
       "question": {
-        "zh-tw": "ReDE-RF 的 LLM 是怎麼判斷一篇文檔是否相關？",
-        "en": "How does ReDE-RF's LLM judge whether a document is relevant?"
+        "zh-tw": "ReDE-RF 讓 LLM 判斷文檔是否相關時，為什麼只讀一次 Forward Pass 中代表「1」與「0」的 Logits，而不讓它生成解釋？",
+        "en": "When ReDE-RF has the LLM judge relevance, why does it read only the logits for “1” and “0” from one forward pass instead of letting it write an explanation?"
       },
       "options": {
         "zh-tw": [
-          "生成一段解釋，再用正規表達式解析",
-          "只做一次 Forward Pass，讀取代表 1 與 0 的 Logits，用 Softmax 算出相關機率",
-          "讓兩個 LLM 互相辯論",
-          "計算文檔和 Query 的 BM25 分數"
+          "一次前向就得到連續的相關機率，不必逐字生成，又快又能排序",
+          "生成的解釋一定是幻覺，完全不可信，所以只能讀 Logits",
+          "LLM 的 API 不允許輸出文字，只能回傳每個 Token 的 Logits",
+          "這樣可以讓兩個 LLM 互相辯論相關性，提高判斷的準確度"
         ],
         "en": [
-          "Generate an explanation and parse it with regex",
-          "Run a single forward pass, read the logits for 1 and 0, and softmax them into a relevance probability",
-          "Have two LLMs debate",
-          "Compute the BM25 score between document and query"
+          "One forward pass gives a continuous relevance probability with no decoding: fast and rankable",
+          "Generated explanations are always hallucinations and can't be trusted, so only logits work",
+          "The LLM's API doesn't allow text output and only returns each token's logits",
+          "It lets two LLMs debate relevance with each other to judge more accurately"
         ]
       },
-      "answer": 1,
+      "answer": 0,
       "explanation": {
-        "zh-tw": "不進入生成迴圈，直接看 Output Layer 中「1」與「0」的 Logits。這樣快、穩定，也不必解析囉唆的回答；作者甚至把文檔截到 128 Tokens 換取吞吐量。",
-        "en": "It skips the generation loop and reads the logits for \"1\" and \"0\" directly. That's fast, stable and needs no parsing; the authors even truncate documents to 128 tokens for throughput."
+        "zh-tw": "生成一段解釋要逐 Token 解碼，延遲高還要解析文字；讀取「1」和「0」的 Logits 再做 Softmax，一次 Forward Pass 就得到相關機率，還能拿來設門檻或排序。這是把 LLM 當分類器使用的實用技巧。",
+        "en": "Writing an explanation means decoding token by token, which is slow and needs parsing; reading the “1” and “0” logits and applying softmax gives a relevance probability in one forward pass, usable for thresholds or ranking. It is a practical way to use an LLM as a classifier."
       }
     },
     {
@@ -72,7 +72,7 @@
       },
       "question": {
         "zh-tw": "ReDE-RF 更新 Query 向量時，必須在推論當下重新為每篇被選中的文檔計算 Embedding。",
-        "en": "When updating the query vector, ReDE-RF has to re-embed each selected document at inference time."
+        "en": "When ReDE-RF updates the query vector, it must recompute an embedding for every selected document at inference time."
       },
       "options": {
         "zh-tw": [
@@ -86,39 +86,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。公式中的 \\( C_E[d_{r_i}] \\) 是資料庫裡早已存好的真實文檔向量，只需要 Lookup。HyDE 則每次都得對新生成的假文檔做 Embedding。",
-        "en": "False. \\( C_E[d_{r_i}] \\) refers to document vectors already stored in the database, so it's just a lookup. HyDE, by contrast, must embed each freshly generated fake document."
-      }
-    },
-    {
-      "id": "speedup",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "速度革命",
-        "en": "speed-revolution"
-      },
-      "question": {
-        "zh-tw": "論文中 ReDE-RF 相對於 HyDE 與 HyDE-PRF 的速度表現如何？",
-        "en": "How much faster is ReDE-RF than HyDE and HyDE-PRF in the paper?"
-      },
-      "options": {
-        "zh-tw": [
-          "比 HyDE 慢一些，但更準",
-          "和 HyDE 差不多",
-          "比 HyDE 快約 4 倍，比 HyDE-PRF 快 7 到 11 倍",
-          "比 HyDE 快 100 倍"
-        ],
-        "en": [
-          "A bit slower than HyDE but more accurate",
-          "About the same as HyDE",
-          "About 4x faster than HyDE and 7-11x faster than HyDE-PRF",
-          "100x faster than HyDE"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "省去 Decoding Loop 後，ReDE-RF 比 HyDE 快約 4 倍、比 HyDE-PRF 快 7 到 11 倍。",
-        "en": "By skipping the decoding loop, ReDE-RF runs about 4x faster than HyDE and 7-11x faster than HyDE-PRF."
+        "zh-tw": "錯誤。語料庫中每篇文檔的 Embedding 在建索引時就已算好，ReDE-RF 只要查表取出被判定相關的文檔向量，和原 Query 向量組合即可。這也是它比 HyDE 快的原因之一：推論時不必再生成或編碼新文本。",
+        "en": "False. Every document's embedding was computed when the index was built; ReDE-RF just looks up the vectors of documents judged relevant and combines them with the original query vector. That is part of why it beats HyDE on speed: no new text to generate or encode at inference."
       }
     },
     {
@@ -129,27 +98,27 @@
         "en": "can-it-be-distilled"
       },
       "question": {
-        "zh-tw": "DistillReDE 帶來的好處是什麼？",
-        "en": "What does DistillReDE offer?"
+        "zh-tw": "DistillReDE 帶來的主要好處是什麼？",
+        "en": "What is the main benefit of DistillReDE?"
       },
       "options": {
         "zh-tw": [
-          "用 ReDE-RF 的結果訓練小型 Contriever，上線時完全不需要 LLM，且保留大部分效能",
-          "把 LLM 蒸餾成更大的模型",
-          "讓 HyDE 跑得更快",
-          "不再需要向量資料庫"
+          "把 LLM 蒸餾成一個參數更多的模型，讓相關性判斷更準確",
+          "讓 HyDE 生成假想文檔的速度變快，降低每次查詢的延遲",
+          "用 ReDE-RF 的結果訓練小檢索器，上線不必呼叫 LLM",
+          "讓系統不再需要向量資料庫，改由 LLM 直接在語料中檢索"
         ],
         "en": [
-          "A small Contriever trained on ReDE-RF's outputs keeps most of the gains and needs no LLM at serving time",
-          "It distills the LLM into a bigger model",
-          "It makes HyDE faster",
-          "It removes the need for a vector database"
+          "It distils the LLM into a larger model for more accurate relevance judgements",
+          "It makes HyDE write its hypothetical documents faster, lowering per-query latency",
+          "It trains a small retriever on ReDE-RF's results so serving needs no LLM call",
+          "It removes the vector database and has the LLM search the corpus directly"
         ]
       },
-      "answer": 0,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "ReDE-RF 當 Teacher 訓練小型 Contriever，學生模型保留了大部分提升，部署時連那一次 Forward Pass 都省了。",
-        "en": "With ReDE-RF as the teacher, a small Contriever keeps most of the improvement and drops even the single LLM forward pass at deployment."
+        "zh-tw": "ReDE-RF 每次查詢仍需要 LLM 判斷相關性。DistillReDE 把這些判斷當作訓練訊號，教一個小型 Dense Retriever 直接產生更好的查詢表示，上線時就省掉 LLM 呼叫。這是「用大模型產生訓練資料、讓小模型上線」的常見模式。",
+        "en": "ReDE-RF still needs LLM relevance judgements for each query. DistillReDE uses those judgements as training signal to teach a small dense retriever to produce better query representations directly, so serving skips the LLM. It is the common pattern of using a big model to make training data for a small model in production."
       }
     }
   ]

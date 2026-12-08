@@ -2,64 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "four-models",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "監督微調sft-f",
-        "en": "supervised-fine-tuning-sft-f"
-      },
-      "question": {
-        "zh-tw": "Persona-Aware-D2S 訓練了單一個條件式模型，把受眾與長度當成 Prompt 裡的條件。",
-        "en": "Persona-Aware-D2S trains a single conditional model and passes audience and length as conditions in the prompt."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "錯誤。論文為四種 Persona 組合（專家／非專家 × 長／短）各訓練一個獨立模型。這也是文章認為架構無法擴展的主因：多加一個 Persona 維度，模型數量就要乘法成長。",
-        "en": "False. The paper trains a separate model for each of the four persona combinations (expert/non-expert × long/short). That's the post's main scalability complaint: adding another persona dimension multiplies the number of models."
-      }
-    },
-    {
-      "id": "section-filter",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "第一步高-recall-的章節過濾器不動用-llm",
-        "en": "step-one-a-high-recall-section-filter-no-llm-involved"
-      },
-      "question": {
-        "zh-tw": "Stage 2 第一步的章節過濾器是怎麼找出每張投影片對應的章節？",
-        "en": "How does Stage 2's first-step section filter find the section for each slide title?"
-      },
-      "options": {
-        "zh-tw": [
-          "直接把整篇論文丟給 GPT-3.5 挑句子",
-          "先用 Fuzzy Match 比對標題與章節名稱，沒有章節過門檻時才改用 Sentence-BERT 算語意相似度",
-          "只用 BM25 檢索",
-          "請人工標註每張投影片的來源章節"
-        ],
-        "en": [
-          "Feed the whole paper to GPT-3.5 and let it pick sentences",
-          "Fuzzy-match the title against section headings first, and fall back to Sentence-BERT similarity only if nothing clears the threshold",
-          "Use BM25 retrieval only",
-          "Have annotators label each slide's source section"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "先用便宜的字面比對，失敗才動用語意模型，不需要呼叫 LLM。文章認為這套兩段式檢索是整篇最值得直接借鑑的設計。",
-        "en": "Cheap literal matching comes first and the semantic model is only a fallback, with no LLM calls. The post calls this two-step retrieval the most reusable idea in the paper."
-      }
-    },
-    {
       "id": "filter-tradeoff",
       "type": "mc",
       "sectionAnchor": {
@@ -67,27 +9,27 @@
         "en": "what-the-saved-api-cost-actually-costs"
       },
       "question": {
-        "zh-tw": "論文的輕量候選過濾把 GPT 呼叫壓到約 1 次，代價是什麼？",
-        "en": "The paper's lightweight filter cuts GPT calls to about one. What does that cost?"
+        "zh-tw": "Persona-Aware-D2S 先用不靠 LLM 的輕量過濾器（模糊比對加 Sentence-BERT）挑出候選章節，大幅減少 GPT 呼叫。這個做法的代價是什麼？",
+        "en": "Persona-Aware-D2S first uses a lightweight filter without an LLM (fuzzy matching plus Sentence-BERT) to pick candidate sections, cutting GPT calls sharply. What does that cost?"
       },
       "options": {
         "zh-tw": [
-          "Recall 只有約 78.89%，被濾掉的相關內容後續 Stage 再也看不到",
-          "Precision 降到 0",
-          "Stage 3 需要多呼叫八次 LLM",
-          "必須改用更大的 Reward Model"
+          "過濾器的 Precision 會降到接近 0，後續 Stage 必須重新檢查所有句子",
+          "被過濾器漏掉的相關內容，後面的 Stage 再也看不到，Recall 的損失無法補回",
+          "後續 Stage 需要額外呼叫多次 LLM 才能補償過濾器的錯誤",
+          "必須改用更大的 Reward Model，訓練成本反而更高"
         ],
         "en": [
-          "Recall drops to about 78.89%, and filtered-out content never reaches later stages",
-          "Precision falls to zero",
-          "Stage 3 needs eight extra LLM calls",
-          "A much larger reward model becomes necessary"
+          "The filter's precision falls to nearly 0, so later stages must recheck every sentence",
+          "Relevant content the filter misses is never seen by later stages, so the recall loss cannot be recovered",
+          "Later stages need many extra LLM calls to make up for the filter's mistakes",
+          "A larger reward model is required, so training costs more instead"
         ]
       },
-      "answer": 0,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "幾乎用整篇論文要約 8.2 次呼叫、Recall 100%；輕量過濾只要約 1 次，Recall 78.89%。因為篩選不可逆，那約 21% 的相關內容是永久消失。",
-        "en": "Using nearly the whole paper takes about 8.2 calls for 100% recall; the light filter takes about one call at 78.89%. Since filtering is irreversible, that roughly 21% of relevant content is gone for good."
+        "zh-tw": "管線式設計的通則：前段過濾漏掉的東西，後段再強也救不回來。用便宜的方法先篩，省下大量 API 成本，但 Recall 不夠高時，最終投影片就會缺內容。設計這種管線時，前段應該優先確保 Recall，而不是 Precision。",
+        "en": "A general rule for pipelines: whatever an early filter drops, no later stage can recover. Screening cheaply first saves a lot of API cost, but if recall is too low the final slides miss content. In such pipelines the early stage should favour recall over precision."
       }
     },
     {
@@ -98,27 +40,27 @@
         "en": "decision-transformer-packaging-reinforcement-learning-as-sequence-prediction"
       },
       "question": {
-        "zh-tw": "文章為什麼說 Persona-Aware-D2S 對 Decision Transformer 是「不完整的挪用」？",
-        "en": "Why does the post call Persona-Aware-D2S's use of Decision Transformer an incomplete borrowing?"
+        "zh-tw": "Persona-Aware-D2S 借用了 Decision Transformer 的 Reward-conditioning（把目標分數放進輸入當條件）。為什麼說這是「不完整的挪用」？",
+        "en": "Persona-Aware-D2S borrows Decision Transformer's reward conditioning (putting a target score in the input). Why is this called an incomplete borrowing?"
       },
       "options": {
         "zh-tw": [
-          "它沒有使用 Transformer 架構",
-          "它把 Return-to-go 改成負數",
-          "它用 PPO 取代了監督學習",
-          "它只借了 Reward-conditioning 的技巧，但任務是單步生成，沒有 Decision Transformer 真正擅長的多步驟軌跡"
+          "它根本沒有使用 Transformer 架構，只是借用了 Decision Transformer 的名字",
+          "它把 Return-to-go 改成負數來代表懲罰，違反了原本的定義",
+          "只借了以目標分數為條件的技巧，但任務是單步生成、沒有多步軌跡",
+          "它改用 PPO 取代監督學習，所以已經不再是序列預測問題"
         ],
         "en": [
-          "It doesn't use a transformer",
-          "It makes return-to-go negative",
-          "It replaces supervised learning with PPO",
-          "It only borrows reward conditioning; the task is single-step generation, with none of the multi-step trajectories DT is built for"
+          "It doesn't use a Transformer at all and only borrows Decision Transformer's name",
+          "It makes return-to-go negative to represent penalties, breaking the original definition",
+          "It borrows only score conditioning, but the task is single-step generation with no trajectory",
+          "It replaces supervised learning with PPO, so it is no longer sequence prediction"
         ]
       },
-      "answer": 3,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "Decision Transformer 的威力在於多步驟、有前後因果的序列決策。這裡是 Prompt 進、大綱出的單步生成，沒有軌跡概念，只借到了表層技巧。",
-        "en": "Decision Transformer shines on multi-step decisions where each choice affects later rewards. Here a prompt goes in and an outline comes out in one step, with no trajectory, so only the surface trick carries over."
+        "zh-tw": "Decision Transformer 的威力來自在多步軌跡中，用 Return-to-go 引導每一步的動作。這裡每次只生成一份投影片內容、沒有後續步驟，Return-to-go 只剩「把想要的分數告訴模型」這一層意義。這種技巧仍然有用，但不該把它當成真正的序列決策方法。",
+        "en": "Decision Transformer's power comes from using return-to-go to guide each action along a multi-step trajectory. Here each generation is one shot with no later steps, so return-to-go is reduced to “tell the model the score you want”. The trick still helps, but it isn't sequential decision-making."
       }
     },
     {
@@ -129,27 +71,27 @@
         "en": "stage-3-summarization-and-logical-reordering"
       },
       "question": {
-        "zh-tw": "Stage 3「摘要＋重排」的消融實驗顯示了什麼？",
-        "en": "What did the ablation of Stage 3's summarize-and-reorder step show?"
+        "zh-tw": "Stage 3 對每張投影片做「摘要＋邏輯重排」。這一步主要改善的是投影片的哪種品質？",
+        "en": "Stage 3 summarises and logically reorders the content of each slide. Which quality does this step mainly improve?"
       },
       "options": {
         "zh-tw": [
-          "Coverage 大幅下降",
-          "Readability 與 Coherence 提升，Coverage 與 Relevance 幾乎不變",
-          "所有指標都沒有變化",
-          "Relevance 大幅提升，但 Readability 下降"
+          "內容涵蓋度：讓投影片包含更多原文資訊",
+          "可讀性與連貫性：同樣的內容講得更精簡、順序更合理",
+          "相關性：把與主題無關的章節全部替換掉",
+          "事實正確性：修正前面 Stage 留下的幻覺"
         ],
         "en": [
-          "Coverage dropped sharply",
-          "Readability and coherence improved while coverage and relevance barely changed",
-          "Nothing changed on any metric",
-          "Relevance rose sharply but readability fell"
+          "Coverage: making slides include more of the source",
+          "Readability and coherence: the same content, said more concisely and in a better order",
+          "Relevance: swapping out every off-topic section",
+          "Factual accuracy: fixing hallucinations left by earlier stages"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "Readability +1.0、Coherence +0.5，Coverage 只差 -0.05、Relevance 不變。Stage 3 不需訓練、成本最低，文章認為是全篇投入產出比最好的部分。",
-        "en": "Readability +1.0 and coherence +0.5, with coverage at -0.05 and relevance unchanged. Stage 3 needs no training and costs little, which the post calls the best return on effort in the paper."
+        "zh-tw": "摘要和重排不會新增或刪減選到的內容，只改變「怎麼說、先說什麼」，所以提升的是可讀性與連貫性，涵蓋度和相關性幾乎不變。這也提醒我們：管線中每一步各管一件事，想提高涵蓋度要回頭檢查前面的選取階段。",
+        "en": "Summarising and reordering neither add nor remove selected content; they only change how it is said and in what order, so readability and coherence improve while coverage and relevance barely move. Each pipeline step owns one thing: to raise coverage, look back at the selection stages."
       }
     }
   ]

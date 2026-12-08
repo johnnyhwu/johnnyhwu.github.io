@@ -9,27 +9,27 @@
         "en": "the-four-stage-pipeline"
       },
       "question": {
-        "zh-tw": "技能的程式碼沒通過 Structural Executability 這道 Gate 時，Resource2Skill 怎麼處理？",
-        "en": "What does Resource2Skill do when a skill's code fails the structural-executability gate?"
+        "zh-tw": "技能的程式碼沒通過可執行性檢查時，Resource2Skill 怎麼處理？",
+        "en": "When a skill's code fails the executability check, what does Resource2Skill do?"
       },
       "options": {
         "zh-tw": [
-          "整個技能直接丟棄",
-          "照樣讓 Agent 執行，但記錄警告",
-          "降級成 Reference-only：不直接執行程式碼，但保留文字與視覺描述，讓 Agent 照著重寫",
-          "交給 LLM-as-judge 重新評分"
+          "整個技能直接從技能庫中丟棄，避免把壞掉的程式碼交給 Agent",
+          "照樣讓 Agent 直接執行，只在紀錄中留下警告",
+          "降級成只供參考：不直接執行程式碼，但保留說明讓 Agent 照著重寫",
+          "交給另一個 LLM 重新評分，分數夠高就照常把程式碼交給 Agent 執行"
         ],
         "en": [
-          "Discard the whole skill",
-          "Let the agent run it anyway and log a warning",
-          "Downgrade it to reference-only: the code isn't executed, but the text and visual descriptions stay so the agent can rewrite the code",
-          "Send it to an LLM judge for rescoring"
+          "Drop the whole skill from the library so broken code never reaches the agent",
+          "Let the agent run it anyway and just log a warning",
+          "Downgrade it to reference-only: the code isn't run directly, but its description is kept so the agent can rewrite it",
+          "Have another LLM re-score it, and if the score is high enough let the agent run the code as usual"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "這個設計把「程式碼可不可信」和「知識有沒有價值」拆成兩個獨立判斷，而不是單一的合格／丟棄開關。文章認為這是最值得直接套用的思路。",
-        "en": "It separates \"can this code be trusted\" from \"is this knowledge useful\" instead of a single pass/discard switch. The post calls it the most directly reusable idea."
+        "zh-tw": "跑不起來的程式碼不能直接執行，但其中的思路、步驟與視覺描述仍有價值。降級成參考資料，Agent 可以理解做法後自己寫一份能用的版本。這比全部丟掉保留更多知識，也比照常執行安全。",
+        "en": "Code that doesn't run can't be executed, but its approach, steps and visual descriptions still have value. As reference material the agent can understand the method and write a working version. That keeps more knowledge than discarding it and is safer than running it."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "skill-retrieval-and-selection-metabrowse-in-two-stages"
       },
       "question": {
-        "zh-tw": "關於 MetaBrowse 兩段式檢索，下列敘述何者正確？",
-        "en": "Which statement about MetaBrowse's two-stage retrieval is correct?"
+        "zh-tw": "MetaBrowse 用兩段式選技能：先用 BM25 比對技能名稱、標籤與適用條件撈候選，再由語言模型挑出子集。第二段的關鍵設計是什麼？",
+        "en": "MetaBrowse picks skills in two stages: BM25 over skill names, tags and conditions to get candidates, then a language model chooses a subset. What is the key design of the second stage?"
       },
       "options": {
         "zh-tw": [
-          "第一階段用 BM25，比對文字包含技能名稱、標籤、適用條件與分類路徑；第二階段由語言模型選子集，可以一個都不選",
-          "第一階段用向量檢索，第二階段用 BM25 重排",
-          "第二階段由專門訓練過的排序模型取 Top-5",
-          "第一階段只比對技能名稱"
+          "一定要選出固定數量的技能，避免 Agent 缺少參考",
+          "語言模型依任務需要挑選，可以一個都不選，避免無關技能干擾",
+          "由專門訓練的排序模型取前五名，不使用語言模型",
+          "只比對技能名稱，忽略標籤與適用條件"
         ],
         "en": [
-          "Stage one runs BM25 over the skill's name, tags, applicability and taxonomy path; stage two has the LM pick a subset, possibly none",
-          "Stage one uses dense retrieval and stage two reranks with BM25",
-          "Stage two uses a specially trained ranker to take the top 5",
-          "Stage one matches only on skill names"
+          "It must always pick a fixed number of skills so the agent never lacks reference",
+          "The language model picks what the task needs and may pick none, so irrelevant skills don't interfere",
+          "A specially trained ranker takes the top five, with no language model",
+          "It compares only skill names and ignores tags and conditions"
         ]
       },
-      "answer": 0,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "把分類路徑 \\( p(s) \\) 也塞進比對文字，讓技能在分類樹上的位置影響分數。第二階段是語言模型「選子集」而非排序，擁有全部拒絕的權力。",
-        "en": "Including the taxonomy path \\( p(s) \\) lets a skill's place in the tree affect its score. Stage two is subset selection by the LM, not ranking, and it can reject everything."
+        "zh-tw": "第一段用便宜的詞法檢索快速縮小範圍，第二段讓語言模型理解任務後判斷哪些真的有用。「可以不選」很重要：硬塞不相關的技能進 Context，反而會誤導 Agent。",
+        "en": "The first stage narrows the field cheaply with lexical search; the second lets a language model judge which candidates really help. Being allowed to pick none matters: forcing irrelevant skills into the context can mislead the agent."
       }
     },
     {
@@ -71,8 +71,8 @@
         "en": "main-results-and-a-key-blind-spot"
       },
       "question": {
-        "zh-tw": "主結果贏過 ClaudeCode-H 與 Codex-H，足以證明 Resource2Skill 的技能庫設計比其他技能庫設計更好。",
-        "en": "Beating ClaudeCode-H and Codex-H in the main results proves Resource2Skill's skill-library design beats other skill-library designs."
+        "zh-tw": "Resource2Skill 的主結果贏過 Claude Code 與 Codex 的技能庫設定，就足以證明它的技能庫設計本身比較好。",
+        "en": "Because Resource2Skill's main results beat the Claude Code and Codex skill-library setups, its library design is proven better."
       },
       "options": {
         "zh-tw": [
@@ -86,8 +86,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。那些對照組完全沒有技能庫，所以只回答了「有沒有技能庫」這個更粗的問題，拆不開「方法設計得好」和「有技能庫」兩個因素。",
-        "en": "False. Those baselines have no skill library at all, so the comparison only answers whether having a library helps, not whether this design is better."
+        "zh-tw": "錯誤。比較的兩邊除了技能庫設計，還有 Agent 框架、模型、工具等多個差異，勝出無法直接歸功於技能庫。要下這個結論，需要固定其他條件、只替換技能庫的對照實驗。",
+        "en": "False. Besides library design, the two sides differ in agent framework, model, tools and more, so the win can't be credited to the library. That conclusion would need a controlled comparison that swaps only the library."
       }
     },
     {
@@ -98,27 +98,27 @@
         "en": "ablation-the-resource-source-mix-the-most-solid-experiment-in-the-paper"
       },
       "question": {
-        "zh-tw": "資源來源 Ablation 中，「只用影片」和「程式碼＋文章＋參考成品（不含影片）」相比，結果如何？",
-        "en": "In the resource-source ablation, how did video-only compare with code + article + artifact (no video)?"
+        "zh-tw": "資源來源的 Ablation 中，只用教學影片產生的技能，表現反而贏過「程式碼＋文章＋參考成品」的組合。這說明了什麼？",
+        "en": "In the resource-source ablation, skills built from tutorial videos alone beat the combination of code, articles and reference outputs. What does that suggest?"
       },
       "options": {
         "zh-tw": [
-          "不含影片的組合大幅領先",
-          "兩者差不多",
-          "只用影片平均 66.8%，反而贏過不含影片組合的 59.4%",
-          "只用影片在所有領域都輸"
+          "影片的資料量比較大，所以任何任務都應該只用影片來產生技能",
+          "文字資源的內容大多是錯的，不應該拿來產生技能",
+          "只是隨機誤差，不同資源來源之間其實沒有本質上的差別",
+          "影片示範了實際操作過程與視覺細節，這類知識文字難以替代"
         ],
         "en": [
-          "The no-video mix won by a wide margin",
-          "They were about the same",
-          "Video-only averaged 66.8%, beating the no-video mix at 59.4%",
-          "Video-only lost in every domain"
+          "Videos hold more data, so every task should build skills from videos only",
+          "Text resources are mostly wrong and shouldn't be used to build skills",
+          "It's random noise; resource sources don't really differ in any essential way",
+          "Videos show the actual process and visual details, knowledge text struggles to replace"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "影片單獨的貢獻比其他三種來源加起來還大。不過文章也提醒，論文沒有控制各來源蒐集到的資源數量，影片贏可能部分來自資料量較多。",
-        "en": "Video alone outweighed the other three sources combined. The post cautions, though, that resource counts weren't controlled, so part of the win could just be more data."
+        "zh-tw": "很多技能的關鍵在「怎麼一步步做出來」以及成品長什麼樣子，這些在影片中自然呈現，在文字或程式碼裡卻常被省略。這不代表其他資源沒用，而是提醒我們：建技能庫時，示範型的資源有獨特價值。",
+        "en": "Many skills hinge on how something is done step by step and what the result looks like, which videos show naturally and text or code often leaves out. Other resources still matter; the lesson is that demonstration-style resources have unique value when building a skill library."
       }
     },
     {
@@ -129,27 +129,27 @@
         "en": "lesson-3-dont-assume-vector-retrieval-is-inherently-smarter-than-lexical-retrieval"
       },
       "question": {
-        "zh-tw": "在選技能策略的 Ablation（表 5）中，純向量檢索（Embed）的表現如何？",
-        "en": "In the skill-selection ablation (Table 5), how did pure dense retrieval (Embed) perform?"
+        "zh-tw": "比較不同的選技能策略後，最值得帶走的工程判斷是什麼？",
+        "en": "After comparing strategies for choosing skills, what is the most useful engineering judgement?"
       },
       "options": {
         "zh-tw": [
-          "是所有策略中最好的",
-          "和論文方法並列第一",
-          "只輸給 BM25+Embed",
-          "是最差的之一，連純 BM25 都比不上"
+          "純向量檢索永遠是最好的選擇，因為它能理解語意，而不只是比對字面",
+          "不要預設向量檢索天生比詞法檢索聰明；技能名稱與標籤這類短文本，BM25 可能更可靠",
+          "選技能時應該把所有技能都放進 Context，完全交給模型自己判斷該用哪個",
+          "檢索策略對結果影響很小，隨便選一種即可"
         ],
         "en": [
-          "Best of all strategies",
-          "Tied for first with the paper's method",
-          "Lost only to BM25+Embed",
-          "Among the worst, below even plain BM25"
+          "Pure vector retrieval is always the best choice because it understands meaning, not just wording",
+          "Don't assume vector retrieval is inherently smarter than lexical; for short text like skill names and tags, BM25 can be more reliable",
+          "Put every skill into the context and leave it entirely to the model to decide which to use",
+          "Retrieval strategy barely matters, so pick any"
         ]
       },
-      "answer": 3,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "排序是 Ours 68.9% > BM25 66.0% > BM25+Embed 64.2% > Embed 60.0%。技能與任務的適配度不一定是語意相似度抓得到的，Dense Retrieval 不該是預設的正確答案。",
-        "en": "The order was Ours 68.9% > BM25 66.0% > BM25+Embed 64.2% > Embed 60.0%. Skill-task fit isn't always semantic similarity, so dense retrieval shouldn't be the default answer."
+        "zh-tw": "技能描述通常很短、充滿專有名詞與關鍵字，精確的詞彙比對反而比模糊的語意相似度更準。純向量檢索在這裡表現墊底，提醒我們應該依資料特性選擇檢索方法，並實際評估，而不是預設「向量一定比較好」。",
+        "en": "Skill descriptions are short and full of names and keywords, where exact term matching beats fuzzy semantic similarity. Pure vector retrieval came near last here, a reminder to choose retrieval by the data's nature and measure it, not to assume vectors always win."
       }
     }
   ]

@@ -14,22 +14,22 @@
       },
       "options": {
         "zh-tw": [
-          "ReAct 不能呼叫外部工具",
-          "ReAct 每次 Thinking 只針對下一個 Action，沒有考慮之後一連串的 Action",
-          "ReAct 一定要 Fine-tune 才能使用",
-          "ReAct 的 Observation 不會放回 Context"
+          "ReAct 無法呼叫外部工具，只能依賴模型內部知識",
+          "ReAct 每次 Thinking 只想下一個 Action，沒有考慮之後一連串的步驟",
+          "ReAct 一定要先 Fine-tune 才能在新任務上使用",
+          "ReAct 的 Observation 不會放回 Context，模型看不到工具結果"
         ],
         "en": [
-          "ReAct can't call external tools",
-          "Each ReAct thought only targets the next action, not the sequence of actions after it",
-          "ReAct only works after fine-tuning",
-          "ReAct never puts observations back into the context"
+          "ReAct can't call external tools and relies only on the model's knowledge",
+          "Each ReAct thought only considers the next action, not the series of steps after it",
+          "ReAct must be fine-tuned before it can be used on a new task",
+          "ReAct doesn't put observations back into the context, so tool results are lost"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "ReAct 的推理是 Single-Step 的，只想著馬上要做的那一步，所以遇到需要長期規劃的任務就容易失準。",
-        "en": "ReAct reasons one step at a time, thinking only about the immediate action, which breaks down on tasks that need long-term planning."
+        "zh-tw": "ReAct 的推理是一步一步「走一步看一步」，對需要多個步驟配合的任務，容易缺乏整體方向，走到一半才發現前面的選擇不對。ReAct 能呼叫工具、會把 Observation 放回 Context，也不需要 Fine-tune；它的弱點在於規劃視野太短。",
+        "en": "ReAct reasons one step at a time, so on tasks needing many coordinated steps it lacks an overall direction and may find halfway that earlier choices were wrong. ReAct does call tools, does feed observations back and needs no fine-tuning; its weakness is a short planning horizon."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "pre-acts-proposed-solution"
       },
       "question": {
-        "zh-tw": "Pre-Act 每次 Thinking 產生的 Plan 包含哪些內容？",
-        "en": "What does each Pre-Act thought's plan contain?"
+        "zh-tw": "Pre-Act 每次 Thinking 產生的內容，和 ReAct 的單步思考有什麼不同？",
+        "en": "How does what Pre-Act writes in each thinking step differ from ReAct's single-step thought?"
       },
       "options": {
         "zh-tw": [
-          "只有下一個要呼叫的工具名稱",
-          "只有最終答案",
-          "過去已完成步驟的摘要，加上接下來要執行的多個步驟（最後一步是 Final Answer）",
-          "所有可用工具的完整清單"
+          "只列出下一個要呼叫的工具名稱，比 ReAct 更精簡",
+          "先直接寫出它猜測的最終答案，之後的每一次工具呼叫都只用來驗證這個答案",
+          "列出所有可用工具的完整清單，讓模型自己挑選",
+          "總結已完成的步驟，並寫出接下來要執行的多步計畫，隨每次觀察更新"
         ],
         "en": [
-          "Only the name of the next tool to call",
-          "Only the final answer",
-          "A summary of steps already done plus the upcoming steps, ending with Final Answer",
-          "A full list of every available tool"
+          "It lists only the next tool to call, making it leaner than ReAct",
+          "It writes its guessed final answer first and uses every later tool call only to verify that answer",
+          "It lists every available tool so the model can choose",
+          "It summarises completed steps and writes a multi-step plan for what comes next, updated after each observation"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "每次 Thinking 都會整理已經完成了什麼，並根據最新的 Observation 修改接下來的步驟，最後一步是用 Final Answer 工具輸出答案。",
-        "en": "Each thought recaps what's been done and revises the remaining steps based on the latest observation, with the last step calling the Final Answer tool."
+        "zh-tw": "Pre-Act 讓模型在每次行動前，先回顧做過什麼、再規劃接下來好幾步，最後一步通常是給出答案。計畫會隨新的觀察修正，所以既有全局方向，又保有 ReAct 隨時調整的彈性。",
+        "en": "Before each action Pre-Act has the model review what it has done and plan several steps ahead, usually ending with the final answer. The plan is revised as new observations arrive, so there is an overall direction while keeping ReAct's ability to adjust."
       }
     },
     {
@@ -72,7 +72,7 @@
       },
       "question": {
         "zh-tw": "Pre-Act 和 Plan-and-Act 一樣，採用 Planner 與 Executor 分開的多代理架構。",
-        "en": "Like Plan-and-Act, Pre-Act uses a multi-agent setup with separate Planner and Executor."
+        "en": "Like Plan-and-Act, Pre-Act uses a multi-agent architecture with a separate planner and executor."
       },
       "options": {
         "zh-tw": [
@@ -86,8 +86,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。兩者都用「產生 Plan、修改 Plan」的概念，但 Plan-and-Act 是 Planner × Executor 的多代理架構，Pre-Act 則是單一 Agent。",
-        "en": "False. Both generate and revise plans, but Plan-and-Act splits Planner and Executor across agents, while Pre-Act does it all in a single agent."
+        "zh-tw": "錯誤。Pre-Act 仍是單一 Agent，由同一個模型在每次思考中同時寫計畫並選擇下一個動作。它的改動很輕量，主要是改變思考內容，這也是它只改 System Prompt 就能見效的原因。",
+        "en": "False. Pre-Act is still a single agent: the same model writes the plan and picks the next action in each thought. The change is lightweight, mostly about what the thought contains, which is why a system-prompt change alone already helps."
       }
     },
     {
@@ -98,27 +98,27 @@
         "en": "pre-act-experimental-results"
       },
       "question": {
-        "zh-tw": "Pre-Act 的主要實驗（Table 2）呈現了什麼結果？",
-        "en": "What does Pre-Act's main experiment (Table 2) show?"
+        "zh-tw": "如果想在既有 Agent 上試用 Pre-Act，論文結果建議怎麼做？",
+        "en": "If you want to try Pre-Act on an existing agent, what do the paper's results suggest?"
       },
       "options": {
         "zh-tw": [
-          "只改 System Prompt 就已經明顯勝過 ReAct，再針對 Pre-Act 風格 Fine-tune 會更好",
-          "只改 System Prompt 沒有效果，一定要 Fine-tune",
-          "Fine-tune 後反而比只改 Prompt 差",
-          "Pre-Act 只在 70B 模型上有效"
+          "別浪費時間調 Prompt，這個方法一定要先 Fine-tune 才會看到效果",
+          "先只改 System Prompt 就有明顯進步，需要更好再做 Pre-Act 風格微調",
+          "Fine-tune 反而會讓效果變差，所以只改 System Prompt 就是最佳做法",
+          "這個方法只在參數量非常大的模型上有效，小模型不必嘗試"
         ],
         "en": [
-          "Changing only the system prompt already beats ReAct clearly, and fine-tuning on Pre-Act-style reasoning does even better",
-          "Prompt changes alone do nothing; fine-tuning is required",
-          "Fine-tuning does worse than prompting alone",
-          "Pre-Act only works on the 70B model"
+          "Don't bother with prompts; the method only shows gains after fine-tuning",
+          "Change only the system prompt for a clear gain first, then fine-tune Pre-Act style if you need more",
+          "Fine-tuning makes it worse, so changing only the system prompt is the best approach",
+          "It only works on very large models, so small models shouldn't bother"
         ]
       },
-      "answer": 0,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "Vanilla 模型只靠 Pre-Act 的 System Prompt 就勝過 ReAct 許多；針對 Llama-3.1-8B／70B 做 Pre-Act 風格的 Fine-tune 又更上一層。不過文章也提醒，Baseline 只有 ReAct、Benchmark 也只有一個。",
-        "en": "Vanilla models with only the Pre-Act system prompt beat ReAct by a wide margin, and fine-tuning Llama-3.1-8B/70B on that style helps further. The post notes, though, that ReAct is the only baseline and there's just one public benchmark."
+        "zh-tw": "只改 System Prompt 就已經明顯勝過 ReAct，代表多步規劃本身就有價值；再用 Pre-Act 格式的資料微調，能進一步提升，對較小的模型尤其有幫助。工程上可以先用便宜的 Prompt 改動驗證，再決定是否投入微調成本。",
+        "en": "Changing only the system prompt already beats ReAct clearly, so multi-step planning itself has value; fine-tuning on Pre-Act-style data adds more, especially for smaller models. In practice, validate with the cheap prompt change first, then decide whether fine-tuning is worth it."
       }
     }
   ]

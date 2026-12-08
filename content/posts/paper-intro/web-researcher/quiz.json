@@ -9,8 +9,8 @@
         "en": "irreversible-noise-contamination"
       },
       "question": {
-        "zh-tw": "在線性累積的 Agent 中，只要模型在第 10 步意識到第 3 步錯了，就能把那段錯誤紀錄從 Context 中刪掉，不再受影響。",
-        "en": "In a linearly accumulating agent, once the model realizes at step 10 that step 3 was wrong, it can delete that record from the context and stop being affected."
+        "zh-tw": "在 Context 線性累積的 Agent 中，只要模型在後面的步驟意識到前面某一步錯了，就能把那段錯誤紀錄從 Context 中移除，不再受影響。",
+        "en": "In an agent whose context accumulates linearly, once the model realises in a later step that an earlier step was wrong, it can remove that record from the context and no longer be affected."
       },
       "options": {
         "zh-tw": [
@@ -24,39 +24,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。傳統 Context 是 Append-only，沒有 Delete 或 Overwrite，錯誤紀錄會一直留著干擾注意力，造成 Error Propagation。",
-        "en": "False. A classic context is append-only with no delete or overwrite, so the bad record keeps distracting attention and errors propagate."
-      }
-    },
-    {
-      "id": "workspace",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "state-reconstruction-維持--的認知壓力",
-        "en": "state-reconstruction-maintaining--cognitive-pressure"
-      },
-      "question": {
-        "zh-tw": "IterResearch 每一輪重建的 Workspace 包含哪些內容？",
-        "en": "What goes into the workspace IterResearch rebuilds each round?"
-      },
-      "options": {
-        "zh-tw": [
-          "所有歷史輪次的 Think、Action 與 Observation",
-          "只有原始問題",
-          "原始問題、上一輪的最新 Report，以及最近一次工具呼叫與其回傳結果",
-          "所有網頁的原始 HTML"
-        ],
-        "en": [
-          "Every past round's Think, Action and Observation",
-          "Only the original question",
-          "The original question, the latest Report, and the most recent tool call with its result",
-          "Raw HTML from every page visited"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "過往的 Think 與更早的 Action、Observation 全部丟棄，讓 Context 長度從 \\(O(N)\\) 降到 \\(O(1)\\)，不論第 10 步還是第 200 步都維持精簡。",
-        "en": "Past Thinks and older Actions and Observations are discarded, cutting context growth from \\(O(N)\\) to \\(O(1)\\), whether at step 10 or step 200."
+        "zh-tw": "錯誤。傳統的 Context 只能附加，不能刪除或覆寫。錯誤的紀錄會一直留著分散注意力，甚至被後續推理引用，造成錯誤傳播。這正是 IterResearch 每輪重建工作區的動機。",
+        "en": "False. A traditional context is append-only, with no delete or overwrite. Wrong records stay and keep drawing attention, and later reasoning may even cite them, so errors propagate. That is why IterResearch rebuilds its workspace every round."
       }
     },
     {
@@ -67,27 +36,27 @@
         "en": "structured-output-the-think-report-action-symphony"
       },
       "question": {
-        "zh-tw": "在 Think-Report-Action 結構中，哪一部分是唯一會被帶進下一輪的長期記憶？",
-        "en": "In the Think-Report-Action format, which part is the only long-term memory carried into the next round?"
+        "zh-tw": "在 IterResearch 的 Think-Report-Action 結構中，哪一部分是唯一會被帶進下一輪的長期記憶？",
+        "en": "In IterResearch's Think-Report-Action structure, which part is the only long-term memory carried into the next round?"
       },
       "options": {
         "zh-tw": [
-          "Report：把新觀察與舊報告融合、去重、修正衝突後的活文件",
-          "Think：模型的內心獨白",
-          "Action：工具呼叫指令",
-          "全部三者都會保留"
+          "Think：模型的內心獨白與推理過程，保留下來方便回顧思路",
+          "Action：這一輪的工具呼叫指令，保留下來避免重複呼叫",
+          "三者全部都會保留到下一輪，只是會被壓縮成較短的版本",
+          "Report：融合新觀察與舊報告、去重並修正衝突的活文件"
         ],
         "en": [
-          "Report: a living document that merges new observations into the old report, deduplicating and resolving conflicts",
-          "Think: the model's inner monologue",
-          "Action: the tool call",
-          "All three are kept"
+          "Think: the model's inner monologue, kept so it can review its line of thought",
+          "Action: this round's tool call, kept to avoid repeating the same call",
+          "All three are kept for the next round, just compressed into shorter versions",
+          "Report: a living document merging new findings with the old report, deduplicated and reconciled"
         ]
       },
-      "answer": 0,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "Think 本輪結束就銷毀；Report 是高信噪比的精華。文章也提醒，若摘要過於激進，重要細節可能和雜訊一起被刪掉。",
-        "en": "Think is thrown away after each round; Report holds the high-signal essentials. The post warns that overly aggressive summarizing can drop key details along with the noise."
+        "zh-tw": "每一輪的思考與動作用完就丟，只有 Report 會留下。它就像研究者的筆記本，每次讀到新資料就更新：補上新發現、刪掉重複、修正錯誤。這讓 Context 大小不隨輪數增長，也讓早期的錯誤有機會被修正，而不是一直留著。",
+        "en": "Each round's thoughts and actions are discarded; only the report survives. Like a researcher's notebook, it is updated with every new finding: adding what's new, removing duplicates, fixing mistakes. The context stays the same size across rounds, and early errors can be corrected instead of lingering."
       }
     },
     {
@@ -98,27 +67,27 @@
         "en": "stage-3-quality-control"
       },
       "question": {
-        "zh-tw": "WebFrontier 品質控管最後保留的「黃金樣本」是哪一種題目？",
-        "en": "Which questions does WebFrontier's quality control keep as golden samples?"
+        "zh-tw": "WebFrontier 建立訓練資料時，品質控管最後保留的「黃金樣本」是哪一種題目？",
+        "en": "When WebFrontier builds training data, which questions does quality control keep as “golden samples”?"
       },
       "options": {
         "zh-tw": [
-          "不上網就能答對的題目",
-          "配備全套工具也解不出來的題目",
-          "任何模型都答對的題目",
-          "光靠模型本身答不出來、但配備工具就能解出來的題目"
+          "不上網、只靠模型本身就能答對的題目",
+          "即使配備全套工具也解不出來的題目，用來挑戰模型的極限",
+          "任何模型、任何設定都能答對的題目",
+          "光靠模型本身答不出來，但配備工具就能解出來的題目"
         ],
         "en": [
-          "Ones answerable without the web",
-          "Ones unsolvable even with full tools",
-          "Ones every model gets right",
-          "Ones the model can't answer alone but can solve with tools"
+          "Questions the model answers correctly without going online",
+          "Questions unsolvable even with every tool, used to push the model's limits",
+          "Questions any model in any setting gets right",
+          "Questions the model can't answer alone but can solve once it has tools"
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "不上網就答對代表不需要研究能力；配了工具還解不出可能是題目有瑕疵。夾在中間的 Capability Gap 才是最好的訓練養分。",
-        "en": "Answerable offline means no research is needed; unsolvable with tools may mean a flawed question. The capability gap in between is the best training material."
+        "zh-tw": "要訓練「會用工具做研究」的能力，題目必須真的需要工具：模型自己就會的題目學不到東西，有工具也解不了的題目則可能本身有問題。只保留落在兩者之間的題目，資料才能精準對準要培養的能力。",
+        "en": "To train research with tools, questions must really need tools: ones the model already knows teach nothing, and ones unsolvable even with tools may be flawed. Keeping only the questions in between aims the data squarely at the skill being trained."
       }
     },
     {
@@ -129,27 +98,27 @@
         "en": "the-collapse-of-traditional-majority-vote"
       },
       "question": {
-        "zh-tw": "為什麼 Deep Research 不適合用傳統的 Majority Vote，而改用 Research-Synthesis 框架？",
-        "en": "Why does deep research swap majority voting for the Research-Synthesis framework?"
+        "zh-tw": "為什麼 Deep Research 任務不適合用傳統的 Majority Vote 整合多個 Agent，而改用 Research-Synthesis 框架？",
+        "en": "Why don't deep-research tasks suit traditional majority voting across agents, so a Research-Synthesis framework is used instead?"
       },
       "options": {
         "zh-tw": [
-          "投票太花時間",
-          "不同 Agent 可能各找到一部分線索，分開看都推不出答案，必須整合證據；而且直接合併所有搜尋歷史會讓 Context 爆炸",
-          "Synthesis Agent 會重新上網搜尋所有資料",
-          "投票只能用在程式碼任務"
+          "投票需要等所有 Agent 跑完，花太多時間，不符合即時回答的需求",
+          "各 Agent 可能只找到部分線索，必須整合證據；合併全部歷史又會爆 Context",
+          "Synthesis Agent 會重新上網搜尋所有資料並交叉驗證，所以結果比較新、比較可靠",
+          "Majority Vote 只適用於有標準答案的程式碼任務"
         ],
         "en": [
-          "Voting takes too long",
-          "Different agents may each find part of the evidence that only works when combined, and merging all raw search history would blow up the context",
-          "The synthesis agent re-searches everything online",
-          "Voting only works for code"
+          "Voting must wait for every agent to finish, which takes too long for real-time answers",
+          "Each agent may hold only some clues, so evidence must be combined, yet merging all histories would overflow the context",
+          "The synthesis agent redoes every search online and cross-checks it, so its results are fresher and more reliable",
+          "Majority voting only fits coding tasks that have a single right answer"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "每個平行 Agent 只交出精煉過的 Final Report，Synthesis Agent 不再上網，而是閱讀這些報告做證據對齊。WebResearcher-heavy 在 HLE 達到 36.7%。",
-        "en": "Each parallel agent hands in only a distilled final report, and the synthesis agent reads them to align evidence without browsing. WebResearcher-heavy reached 36.7% on HLE."
+        "zh-tw": "投票假設每個 Agent 都能獨立得出完整答案，只是偶爾出錯。但在深度研究中，答案往往需要拼湊多條線索，各 Agent 手上的拼圖都不完整。讓每個 Agent 交出精簡的報告，再由 Synthesis Agent 整合，既能拼出全貌，又不會塞爆 Context。",
+        "en": "Voting assumes each agent can reach a full answer alone and only sometimes errs. In deep research the answer often needs several clues pieced together, and each agent holds only some pieces. Having each agent submit a compact report for a synthesis agent to combine completes the picture without overflowing the context."
       }
     }
   ]

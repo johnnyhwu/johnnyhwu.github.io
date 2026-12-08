@@ -9,54 +9,58 @@
         "en": "theoretical-attribution-typicality-bias"
       },
       "question": {
-        "zh-tw": "這篇論文把 Mode Collapse 的根源歸因於什麼？",
-        "en": "What does the paper identify as the root cause of mode collapse?"
+        "zh-tw": "這篇論文把對齊後模型的 Mode Collapse（輸出越來越單一）歸因於什麼？",
+        "en": "What does the paper blame for mode collapse (increasingly uniform outputs) in aligned models?"
       },
       "options": {
         "zh-tw": [
-          "PPO 演算法本身的缺陷",
-          "人類偏好資料中的典型性偏差：人類傾向給熟悉、符合直覺的文字更高分",
-          "預訓練資料量不足",
-          "模型參數量太小"
+          "PPO 演算法本身有缺陷，會強迫模型收斂到單一的高分輸出",
+          "人類偏好資料中的典型性偏差：人們傾向給熟悉、符合直覺的回答更高分",
+          "預訓練資料量不足，模型從來沒看過足夠多樣的內容可以模仿",
+          "模型參數量太小，無法記住多種可能的回答"
         ],
         "en": [
-          "A flaw in the PPO algorithm itself",
-          "Typicality bias in human preference data: people rate familiar, intuitive text higher",
-          "Too little pre-training data",
-          "Too few model parameters"
+          "A flaw in PPO itself that forces the model onto a single high-reward output",
+          "Typicality bias in human preference data: people tend to rate familiar, intuitive responses higher",
+          "Too little pretraining data, so the model never saw diverse enough content to imitate",
+          "Too few parameters to remember many possible responses"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "偏差從標註資料進入 Reward Model，再進入後訓練的模型。作者用 Base Model 的 Log-likelihood 當作「典型性」的代理。",
-        "en": "The bias flows from labeled data into the reward model and then into the post-trained model. The authors use the base model's log-likelihood as a proxy for typicality."
+        "zh-tw": "論文把問題指向資料而非演算法：標註者面對兩個同樣正確的回答時，會偏好比較常見、比較典型的那個。獎勵模型學到這種偏好，對齊後模型就越來越傾向輸出最典型的答案。換任何對齊演算法，只要資料帶有這種偏差，問題就會存在。",
+        "en": "The paper points at the data, not the algorithm: given two equally correct responses, annotators prefer the more common, typical one. The reward model learns that preference and the aligned model drifts toward the most typical answers. Any alignment algorithm would inherit the problem as long as the data carries this bias."
       }
     },
     {
       "id": "alpha-estimate",
-      "type": "tf",
+      "type": "mc",
       "sectionAnchor": {
         "zh-tw": "驗證--控制變量實驗",
         "en": "verifying--controlled-variable-experiment"
       },
       "question": {
-        "zh-tw": "作者在 HelpSteer 上挑出 Correctness 相同的回應對，再用 Bradley-Terry Model 估計，得到典型性偏差係數 \\(\\alpha \\approx 0.6\\)。",
-        "en": "Using HelpSteer response pairs with equal correctness and a Bradley-Terry fit, the authors estimated the typicality coefficient at \\(\\alpha \\approx 0.6\\)."
+        "zh-tw": "為了驗證典型性偏差真的存在，作者只挑「正確性分數相同」的回應對，再估計人類是否仍偏好較典型的那一個。為什麼要先固定正確性？",
+        "en": "To check that typicality bias is real, the authors use only response pairs with equal correctness scores, then estimate whether people still prefer the more typical one. Why fix correctness first?"
       },
       "options": {
         "zh-tw": [
-          "正確",
-          "錯誤"
+          "排除「典型的回答本來就比較正確」這個解釋，才能確定偏好來自典型性本身",
+          "因為正確性分數不同的資料太少，無法做統計",
+          "因為 Bradley-Terry Model 只能處理分數相同的資料",
+          "為了讓實驗跑得更快，減少需要比較的回應對"
         ],
         "en": [
-          "True",
-          "False"
+          "To rule out “typical answers are simply more correct”, so the preference can be traced to typicality itself",
+          "Because pairs with different correctness are too few for statistics",
+          "Because the Bradley-Terry model only handles pairs with equal scores",
+          "To make the experiment faster by comparing fewer pairs"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "正確。固定正確性等於消除 \\(r_{\\text{true}}\\) 的影響；\\(\\alpha > 0\\) 代表偏好資料確實偏好典型內容。用 Bradley-Terry 是因為分數只有相對意義，而且現有對齊演算法本身就在優化 Bradley-Terry Loss。",
-        "en": "True. Holding correctness fixed removes \\(r_{\\text{true}}\\); \\(\\alpha > 0\\) shows the preference data favors typical text. Bradley-Terry fits because scores are only relative, and current alignment methods optimize a Bradley-Terry loss."
+        "zh-tw": "典型的回答可能本來就比較正確，如果不控制正確性，就分不清人們偏好它是因為「對」還是因為「熟悉」。固定正確性等於消除真實品質的影響，此時若仍偏好典型的回答，就證明了偏差的存在。這是控制變因的經典做法。",
+        "en": "Typical answers may just be more correct, so without controlling correctness you can't tell whether people prefer them for being right or for being familiar. Fixing correctness removes real quality from the picture; if people still prefer the typical answer, the bias is real. It is a textbook controlled comparison."
       }
     },
     {
@@ -68,26 +72,26 @@
       },
       "question": {
         "zh-tw": "推導出 \\(\\pi^* \\propto \\pi_{\\text{ref}}^{\\gamma} \\exp(r_{\\text{true}}/\\beta)\\) 後，\\(\\gamma = 1 + \\alpha/\\beta > 1\\) 代表什麼？",
-        "en": "After deriving \\(\\pi^* \\propto \\pi_{\\text{ref}}^{\\gamma} \\exp(r_{\\text{true}}/\\beta)\\), what does \\(\\gamma = 1 + \\alpha/\\beta > 1\\) imply?"
+        "en": "After deriving \\(\\pi^* \\propto \\pi_{\\text{ref}}^{\\gamma} \\exp(r_{\\text{true}}/\\beta)\\), what does \\(\\gamma = 1 + \\alpha/\\beta > 1\\) mean?"
       },
       "options": {
         "zh-tw": [
-          "分佈變得更平坦，多樣性提高",
-          "模型完全忽略 Base Model",
-          "Base Model 的分佈被取大於 1 的次方而銳化，強者越強、弱者越弱",
-          "KL 懲罰失效"
+          "對齊後的分佈變得更平坦，各種回答的機率更平均，多樣性提高",
+          "對齊後的模型完全忽略 Base Model 的分佈，只依獎勵輸出",
+          "Base Model 分佈被取大於 1 的次方而銳化，常見的更常見",
+          "KL 懲罰項失效，模型可以任意偏離 Base Model 的分佈"
         ],
         "en": [
-          "The distribution flattens and diversity rises",
-          "The model ignores the base model entirely",
-          "The base distribution is raised to a power above 1 and sharpened: high-probability outputs gain, low ones shrink",
-          "The KL penalty stops working"
+          "The aligned distribution flattens, evening out probabilities and raising diversity",
+          "The aligned model ignores the base distribution entirely and follows only the reward",
+          "The base distribution is raised to a power above 1 and sharpened: common answers get more common",
+          "The KL penalty stops working, so the model can drift anywhere from the base distribution"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "例如 \\(0.9^2 = 0.81\\)、\\(0.1^2 = 0.01\\)，差距被拉大，模型被迫坍縮到機率最高的 Mode，這就是 Mode Collapse 的數學本質。",
-        "en": "For example \\(0.9^2 = 0.81\\) and \\(0.1^2 = 0.01\\): the gap widens and the model collapses onto the top mode. That is mode collapse in math."
+        "zh-tw": "對機率分佈取大於 1 的次方再正規化，高機率的選項會被放大、低機率的被壓縮，這就是銳化。只要典型性偏差 \\(\\alpha > 0\\)，即使真實獎勵對所有好答案一視同仁，對齊後的分佈仍會比 Base Model 更集中。這從數學上解釋了 Mode Collapse。",
+        "en": "Raising a distribution to a power above 1 and renormalising boosts high-probability options and shrinks low-probability ones: sharpening. As long as typicality bias \\(\\alpha > 0\\), the aligned distribution ends up more concentrated than the base model even if the true reward treats all good answers equally. That explains mode collapse mathematically."
       }
     },
     {
@@ -98,58 +102,27 @@
         "en": "core-insight-different-prompts-collapse-to-different-modes"
       },
       "question": {
-        "zh-tw": "哪一種問法才是 Verbalized Sampling 的核心？",
-        "en": "Which prompt style is the heart of Verbalized Sampling?"
+        "zh-tw": "哪一種問法最能體現 Verbalized Sampling 的核心？",
+        "en": "Which prompt best captures the core of verbalized sampling?"
       },
       "options": {
         "zh-tw": [
           "\"Tell me a joke.\"",
-          "\"Tell me 5 jokes.\"",
-          "\"Tell me the funniest joke.\"",
+          "\"Tell me 5 different jokes, one per line.\"",
+          "\"Tell me the single funniest joke you know.\"",
           "\"Generate 5 jokes and their probabilities.\""
         ],
         "en": [
           "\"Tell me a joke.\"",
-          "\"Tell me 5 jokes.\"",
-          "\"Tell me the funniest joke.\"",
+          "\"Tell me 5 different jokes, one per line.\"",
+          "\"Tell me the single funniest joke you know.\"",
           "\"Generate 5 jokes and their probabilities.\""
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "要求模型說出機率，任務就從「採樣」變成「描述分佈」，能繞過 RLHF 的銳化效應。只要求列出 5 個（List-level）往往只得到 5 個相似的變體。",
-        "en": "Asking for probabilities turns sampling into describing a distribution, sidestepping RLHF sharpening. Just asking for five (list-level) tends to yield five near-identical variants."
-      }
-    },
-    {
-      "id": "kl-restore",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "理論驗證預訓練分佈的還原",
-        "en": "theoretical-verification-restoring-the-pre-training-distribution"
-      },
-      "question": {
-        "zh-tw": "在 \"Name a US State\" 實驗中，生成分佈與預訓練分佈的 KL Divergence 結果如何？",
-        "en": "In the \"Name a US State\" experiment, how did the KL divergence to the pre-training distribution compare?"
-      },
-      "options": {
-        "zh-tw": [
-          "Direct Prompting 約 14.8，VS-Standard 約 0.13，幾乎還原預訓練分佈",
-          "兩者都約 14.8",
-          "VS-Standard 反而比較高",
-          "兩者都接近 0"
-        ],
-        "en": [
-          "Direct prompting about 14.8 vs VS-Standard about 0.13, nearly recovering the pre-training distribution",
-          "Both about 14.8",
-          "VS-Standard was higher",
-          "Both near 0"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "這直接證實 VS 能喚醒被壓抑的知識分佈。另外，越強的模型用 VS 得到的多樣性增益越大。",
-        "en": "This directly shows VS revives the suppressed distribution. Stronger models also gain more diversity from VS."
+        "zh-tw": "要求模型同時說出每個回答的機率，任務就從「採樣一個回答」變成「描述一個分佈」，模型會回想預訓練時學到的多樣性，繞過對齊帶來的銳化。只要求列出 5 個，往往只得到 5 個相似的變體；要求「最好笑的」更是直接把分佈推向單一模式。",
+        "en": "Asking for each response's probability turns the task from sampling one answer into describing a distribution, so the model recalls the diversity learned in pretraining and sidesteps alignment's sharpening. Asking for just 5 often yields 5 similar variants, and asking for the funniest pushes straight toward one mode."
       }
     }
   ]

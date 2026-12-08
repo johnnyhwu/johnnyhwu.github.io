@@ -9,27 +9,27 @@
         "en": "two-contrasting-examples-from-the-appendix"
       },
       "question": {
-        "zh-tw": "附錄中兩個年份表頭被對調、所有數字都掛錯年份的表格，TEDS 卻給到 0.999。主要原因是？",
-        "en": "In the appendix example where two year headers are swapped and every number lands under the wrong year, TEDS still gives 0.999. Why?"
+        "zh-tw": "一張表格的兩個年份表頭被對調，所有數字都掛錯年份，TEDS 卻給出接近滿分。根本原因是什麼？",
+        "en": "A table's two year headers are swapped so every number sits under the wrong year, yet TEDS scores it near perfect. What is the root cause?"
       },
       "options": {
         "zh-tw": [
-          "TEDS 只比對表格的列數",
-          "兩個表頭字串只差一個字元，替換代價是很小的文字編輯距離，再除以約 70 個節點",
-          "TEDS 會先自動修正表頭錯誤",
-          "論文刻意把 TEDS 的分數四捨五入"
+          "TEDS 只比對表格的行數與列數是否一致，完全不檢查儲存格裡的內容",
+          "TEDS 在計算前會自動偵測並修正表頭錯誤，所以對調的表頭不會被扣分",
+          "編輯距離只看字差多少：年份只差幾個字元，又被全表節點數平均掉",
+          "TEDS 分數經過四捨五入，0.99 以上的小錯誤都會被進位成滿分"
         ],
         "en": [
-          "TEDS only compares row counts",
-          "The two header strings differ by one character, so the substitution cost is a tiny edit distance, divided over roughly 70 nodes",
-          "TEDS auto-corrects header errors first",
-          "The paper deliberately rounded TEDS up"
+          "TEDS only checks whether row and column counts match and never looks at cell content",
+          "TEDS detects and fixes header errors before scoring, so swapped headers cost nothing",
+          "Edit distance only counts character changes: the years differ by a few characters, averaged over every node",
+          "TEDS scores are rounded, so small errors above 0.99 round up to a perfect score"
         ]
       },
-      "answer": 1,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "TEDS 替換節點時，文字不同的代價是正規化編輯距離。2003 與 2004 只差 1 個字元，兩次替換合計約 0.07，除以約 70 個節點，算出來接近 0.999。語意全錯，數學上卻幾乎滿分。",
-        "en": "When TEDS substitutes a node with different text, the cost is the normalized edit distance. 2003 vs 2004 differ by one character, so two swaps cost about 0.07; spread over about 70 nodes, that's roughly 0.999. Semantically wrong, numerically near-perfect."
+        "zh-tw": "編輯距離衡量的是「字差多少」，不是「意思錯多少」。兩個年份只差一兩個字元，替換代價很小，再除以整張表的節點數就幾乎看不見。這提醒我們：結構相似度指標可能對語意錯誤近乎失明，評估表格解析時要搭配以記錄或語意為單位的指標。",
+        "en": "Edit distance measures how different the strings are, not how wrong the meaning is. Two years differ by a character or two, so the substitution is cheap, and dividing by every node in the table makes it nearly invisible. The lesson: structural similarity metrics can be almost blind to semantic errors, so table parsing needs record- or meaning-level metrics too."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "tablerecordmatch-treat-a-table-as-a-bag-of-records"
       },
       "question": {
-        "zh-tw": "TableRecordMatch 為什麼對欄位或列的重排不敏感，卻會重罰表頭錯位？",
-        "en": "Why is TableRecordMatch indifferent to reordering rows or columns, yet harsh on misplaced headers?"
+        "zh-tw": "TableRecordMatch 為什麼不在意欄或列的順序被調換，卻會重罰表頭錯位？",
+        "en": "Why is TableRecordMatch indifferent to reordered rows or columns but harsh on misplaced headers?"
       },
       "options": {
         "zh-tw": [
-          "它把每一列當成以欄表頭為 key 的記錄，整張表是一袋無序的記錄",
-          "它只比對表格的第一列",
-          "它用 IoU 比對每個儲存格的位置",
-          "它把表格轉成一棵樹再算編輯距離"
+          "把每列看成以表頭為 key 的記錄、整表是一袋無序記錄；表頭錯則 key 全錯",
+          "它只比對表格第一列的內容，所以其他列的順序自然不會影響分數",
+          "它用 IoU 比對每個儲存格在頁面上的座標，表頭位置一錯，所有框就都對不上",
+          "它先把表格轉成樹再算編輯距離，而表頭位於樹根所以權重最高"
         ],
         "en": [
-          "It treats each row as a record keyed by column headers, and the table as an unordered bag of records",
-          "It only compares the first row",
-          "It matches cell positions with IoU",
-          "It turns the table into a tree and computes edit distance"
+          "Rows are records keyed by headers and the table an unordered bag; a wrong header breaks every key",
+          "It compares only the first row, so the order of the other rows can't affect the score",
+          "It matches each cell's page coordinates with IoU, so once a header is misplaced none of the boxes line up",
+          "It turns the table into a tree for edit distance, and headers sit at the root with the most weight"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "一袋記錄沒有順序，所以重排不影響內容；但每個值的 key 來自表頭，表頭一錯，所有記錄的 key 都跟著錯，整袋就對不上了。",
-        "en": "A bag has no order, so reordering changes nothing; but every value's key comes from its header, so a wrong header breaks the keys of every record."
+        "zh-tw": "表格的語意是「某一列在某個欄位的值」。把列當成 {表頭: 值} 的記錄、整張表當成無序集合來比對，換順序不改變任何記錄，所以不扣分；表頭錯位則讓每筆記錄的欄位名都錯，分數大幅下降。這正好補上 TEDS 只看結構的盲點。",
+        "en": "A table means “this row has this value in this field”. Comparing rows as {header: value} records in an unordered set means reordering changes no record and costs nothing, while a misplaced header gives every record the wrong field names and the score drops sharply. It covers exactly the blind spot of structure-only TEDS."
       }
     },
     {
@@ -71,8 +71,8 @@
         "en": "content-faithfulness-two-level-averaging-so-count-doesnt-decide-weight"
       },
       "question": {
-        "zh-tw": "內容正確性維度採用兩層平均，是為了避免數量多的規則型別（例如 500 條漏字規則）淹沒數量少的型別（例如 3 條幻覺規則）。",
-        "en": "The content-faithfulness dimension uses two-level averaging so that a rule type with many rules (say, 500 omission rules) doesn't drown out one with few (say, 3 hallucination rules)."
+        "zh-tw": "內容正確性維度採用「先在每種規則型別內平均、再跨型別平均」的兩層平均，是為了避免數量很多的規則型別（例如漏字）淹沒數量很少但嚴重的型別（例如幻覺）。",
+        "en": "The content-faithfulness score averages within each rule type first and then across types, so that very common rule types (such as missing words) don't drown out rare but serious ones (such as hallucinations)."
       },
       "options": {
         "zh-tw": [
@@ -86,8 +86,8 @@
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "正確。先在同一型別內平均成一個數，再跨型別等權平均，數量就不再等於話語權。文章認為這個技巧可以用在任何規則式評測。",
-        "en": "True. Each rule type is first averaged into one number, then types are averaged with equal weight, so rule count no longer equals influence. The post notes the trick works for any rule-based evaluation."
+        "zh-tw": "正確。如果把所有規則混在一起平均，條數多的型別就決定了總分，少數但嚴重的幻覺錯誤幾乎不會被看見。兩層平均讓每種錯誤型別有同樣的話語權，這是設計評估指標時很實用的技巧。",
+        "en": "True. If all rules were averaged together, the type with the most rules would set the score and rare but serious hallucinations would barely register. Averaging in two levels gives each error type an equal voice, a practical trick when designing evaluation metrics."
       }
     },
     {
@@ -98,27 +98,27 @@
         "en": "scoring-and-ioa"
       },
       "question": {
-        "zh-tw": "視覺定位維度選用 IoA 而不是 IoU，主要考量是什麼？",
-        "en": "Why does the visual-grounding dimension use IoA instead of IoU?"
+        "zh-tw": "評估文件解析的視覺定位時，ParseBench 選用 IoA 而不是 IoU，主要考量是什麼？",
+        "en": "When scoring visual grounding for document parsing, why does ParseBench use IoA rather than IoU?"
       },
       "options": {
         "zh-tw": [
-          "IoA 計算速度比 IoU 快很多",
-          "IoU 無法處理矩形框",
-          "文件解析常把同一塊文字切成不同數量的框，IoA 以單邊面積當分母，能容忍這種切分差異",
-          "IoA 會自動忽略分類錯誤"
+          "IoA 的計算速度比 IoU 快很多，在大規模評估時能省下可觀的時間",
+          "IoU 只能處理正方形的框，無法用在文字區塊這種長方形上",
+          "IoA 會自動忽略分類錯誤，只看框的位置是否落在正確區域",
+          "同一塊文字可能被切成不同數量的框；IoA 用單邊面積當分母能容忍"
         ],
         "en": [
-          "IoA is much faster to compute",
-          "IoU can't handle rectangles",
-          "Parsers often split the same text block into different numbers of boxes; IoA uses one side's area as the denominator, so it tolerates that",
-          "IoA automatically ignores classification errors"
+          "IoA is much faster than IoU and saves a lot of time in large-scale evaluation",
+          "IoU only handles square boxes and can't be used on rectangular text blocks",
+          "IoA ignores classification errors automatically and only checks where boxes land",
+          "One text block may be split into different numbers of boxes; IoA's one-sided denominator tolerates it"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "同一塊文字，A 輸出 1 個框、B 輸出 3 個小框都不算錯。IoU 的分母是聯集，會重罰這種差異；IoA 只看單邊面積，能容忍切分與合併。",
-        "en": "One system may draw one box over a text block, another three smaller ones; neither is wrong. IoU's union denominator punishes that difference, while IoA's one-sided denominator tolerates splits and merges."
+        "zh-tw": "一段文字被切成一個大框或三個小框，兩種都算正確解析，但 IoU 會因為框的大小不同而大幅扣分。IoA 只看「預測框有多少落在標準答案範圍內」，就不會懲罰這種切分粒度差異。這和速度或形狀無關。",
+        "en": "A paragraph parsed as one big box or three small boxes is correct either way, but IoU penalises the size mismatch heavily. IoA asks only how much of the predicted box falls within the reference region, so it doesn't punish differences in split granularity. Speed and shape have nothing to do with it."
       }
     },
     {
@@ -129,27 +129,27 @@
         "en": "the-leaderboard-how-much-to-discount-849"
       },
       "question": {
-        "zh-tw": "文章對 LlamaParse Agentic 84.9% 第一名提出的折扣理由，下列哪一項「不在其中」？",
-        "en": "Which of these is NOT one of the post's reasons to discount LlamaParse Agentic's 84.9% top score?"
+        "zh-tw": "看到廠商在自家發表的 Benchmark 上拿下第一名，下列哪一項「不是」應該對這個名次打折的合理理由？",
+        "en": "A vendor tops the leaderboard of a benchmark it published itself. Which of these is NOT a sound reason to discount that ranking?"
       },
       "options": {
         "zh-tw": [
-          "這是廠商自家出題、自訂評分標準的 Benchmark",
-          "自家多步驟 Agent Pipeline 對上競品的單次呼叫",
-          "Overall 是未加權平均，放大了競品根本沒做的圖表與格式功能",
-          "LlamaParse 在測試時偷看了 Ground Truth"
+          "題目與評分標準由廠商自己決定，可能偏向自家產品擅長的面向",
+          "自家多步驟 Agent 流程對上競品的單次呼叫，比較條件不對等",
+          "總分是未加權平均，可能放大了競品根本沒做的功能項目",
+          "名次本身就證明廠商偷看了測試集的標準答案"
         ],
         "en": [
-          "It's the vendor's own benchmark with its own scoring rules",
-          "A multi-step agent pipeline is compared against single-call competitors",
-          "The unweighted overall average amplifies chart and formatting features most competitors never built",
-          "LlamaParse peeked at the ground truth during testing"
+          "The vendor chose the questions and scoring, which may favour what its own product does well",
+          "Its multi-step agent pipeline is compared against competitors' single calls, which is not like-for-like",
+          "The overall score is an unweighted average that may inflate features competitors never built",
+          "The ranking itself proves the vendor peeked at the test answers"
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "三個折扣理由是：自家 Benchmark、Agent Pipeline 對單次呼叫、未加權平均放大競品沒做的功能。只看三個大家都有做的維度，領先從 13.9 分縮到 5.4 分。文中並沒有指控偷看答案。",
-        "en": "The three reasons: it's the vendor's own benchmark, it pits an agent pipeline against single calls, and the unweighted average amplifies features rivals never built. On the three dimensions everyone supports, the lead shrinks from 13.9 to 5.4 points. Nobody accuses it of peeking at answers."
+        "zh-tw": "前三項都是評估設計本身的結構性偏差，值得在解讀排行榜時打折：自己出題、比較條件不對等、加總方式放大特定項目。但「拿第一」本身不是作弊的證據，沒有根據就指控偷看答案並不是合理的批判。好的懷疑要指向具體的設計問題。",
+        "en": "The first three are structural biases in the evaluation design and are worth discounting for: self-chosen questions, unequal comparison conditions, and an aggregate that inflates certain items. But winning is not evidence of cheating; accusing them of peeking without grounds is not sound criticism. Good scepticism points at specific design issues."
       }
     }
   ]

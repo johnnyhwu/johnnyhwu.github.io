@@ -9,58 +9,27 @@
         "en": "three-major-pain-points-of-existing-rag"
       },
       "question": {
-        "zh-tw": "問「2023 年所有產品的平均價格是多少？」時，傳統 Top-N 檢索的 RAG 為什麼容易答錯？",
-        "en": "Why does a classic top-N RAG system tend to get \"What was the average price of all products in 2023?\" wrong?"
+        "zh-tw": "問「某一年所有產品的平均價格是多少？」時，把表格切塊後用 Top-N 檢索的傳統 RAG 為什麼容易答錯？",
+        "en": "For “What was the average price of all products in a given year?”, why does traditional RAG with chunked tables and top-N retrieval often get it wrong?"
       },
       "options": {
         "zh-tw": [
-          "向量模型無法讀懂數字",
-          "LLM 不會算平均",
-          "檢索只拿到表格的前幾行，LLM 從未看過整張表",
-          "Markdown 不支援數字格式"
+          "向量模型讀不懂數字，所以檢索時找不到含有價格資訊的區塊",
+          "LLM 本身不會計算平均值，只能根據看到的幾個數字隨便猜一個答案",
+          "檢索只拿回表格的少數幾個區塊，LLM 從沒看過整張表，無法做全表聚合",
+          "Markdown 格式不支援數字，表格內容在轉換時遺失"
         ],
         "en": [
-          "Embedding models can't read numbers",
-          "LLMs can't compute averages",
-          "Retrieval returns only a few rows, so the LLM never sees the whole table",
-          "Markdown can't hold numbers"
+          "Vector models can't read numbers, so retrieval never finds the chunks with prices",
+          "LLMs can't compute averages, so they just guess from the few numbers they see",
+          "Retrieval returns only a few chunks of the table, so the LLM never sees the whole table and can't aggregate over it",
+          "Markdown can't hold numbers, so table content is lost in conversion"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "這是「缺乏全局視野」的痛點。TableRAG 改用 SQL 查詢整張表，例如 AVG() 能精確算出所有資料的平均。",
-        "en": "This is the missing global view. TableRAG queries the full table with SQL, so something like AVG() covers every row exactly."
-      }
-    },
-    {
-      "id": "three-stores",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "離線階段-資料庫建置-offline-database-construction",
-        "en": "offline-database-construction"
-      },
-      "question": {
-        "zh-tw": "TableRAG 離線「一源三存」中，Tabular Schema Database 的作用是什麼？",
-        "en": "In TableRAG's offline one-source-three-stores setup, what is the tabular schema database for?"
-      },
-      "options": {
-        "zh-tw": [
-          "透過 Mapping Function \\(f\\)，從檢索到的 Markdown 片段反查整張表的 Schema，讓 LLM 掌握表格全貌",
-          "存放切塊後的 Markdown 供向量檢索",
-          "實際執行 SQL 運算",
-          "儲存使用者的歷史問題"
-        ],
-        "en": [
-          "Via the mapping function \\(f\\), it maps a retrieved Markdown chunk back to the full table schema so the LLM sees the whole table's structure",
-          "It stores chunked Markdown for vector search",
-          "It actually runs the SQL",
-          "It stores users' past questions"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "Markdown 片段是被檢索的「誘餌」，Schema 是告訴 LLM 表格長相的「地圖」，MySQL 是執行計算的「引擎」。",
-        "en": "Markdown chunks are the bait for retrieval, the schema is the map of the table, and MySQL is the engine that runs the computation."
+        "zh-tw": "聚合類問題（平均、總和、計數）需要看到整張表的所有相關列，但檢索的本質是「挑出最相關的少數片段」，兩者天生衝突。這正是 TableRAG 改用 SQL 在完整表格上計算的原因：讓精確的全表運算交給資料庫。",
+        "en": "Aggregate questions (average, sum, count) need every relevant row of the table, but retrieval by nature picks a few of the most relevant fragments: the two clash. That is why TableRAG computes with SQL over the full table, letting the database handle exact whole-table operations."
       }
     },
     {
@@ -86,8 +55,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。系統會先檢查 Text Retrieval 的 Top-k 結果裡有沒有表格片段；沒有就跳過 SQL，退化成傳統 RAG。",
-        "en": "False. It first checks whether the top-k retrieval results include table chunks; if not, it skips SQL and behaves like plain RAG."
+        "zh-tw": "錯誤。系統會先看文字檢索的結果中有沒有表格片段；沒有的話就跳過 SQL，退回一般的 RAG。只在需要時才動用 SQL，既節省成本，也避免對純文字問題硬寫查詢。",
+        "en": "False. The system first checks whether text retrieval returned any table fragments; if not, it skips SQL and falls back to ordinary RAG. Using SQL only when needed saves cost and avoids forcing queries onto text-only questions."
       }
     },
     {
@@ -99,26 +68,26 @@
       },
       "question": {
         "zh-tw": "檢索到的文字和 SQL 執行結果互相衝突時，TableRAG 怎麼處理？",
-        "en": "How does TableRAG handle a conflict between retrieved text and the SQL result?"
+        "en": "When retrieved text and the SQL result disagree, what does TableRAG do?"
       },
       "options": {
         "zh-tw": [
-          "一律採信文字",
-          "用數學公式計算兩者的加權平均",
-          "直接放棄作答",
-          "透過 Prompt 讓 LLM 交叉比對，通常優先採信 SQL 數據，並參考文字上下文"
+          "一律採信文字，因為文字比 SQL 結果包含更多的上下文資訊",
+          "用固定的數學公式，依各自的可信度計算文字與 SQL 兩者數值的加權平均",
+          "直接放棄作答，並告訴使用者資料來源之間互相矛盾",
+          "用 Prompt 讓 LLM 交叉比對，通常以 SQL 為主、參考文字"
         ],
         "en": [
-          "Always trust the text",
-          "Compute a weighted average with a formula",
-          "Refuse to answer",
-          "The prompt has the LLM cross-check both, usually favoring the SQL numbers while using the text for context"
+          "Always trust the text, since it carries more context than the SQL result",
+          "Compute a weighted average of the text and SQL values with a fixed formula based on their reliability",
+          "Refuse to answer and tell the user that the data sources contradict each other",
+          "Have the LLM cross-check via the prompt, usually favouring SQL and using the text for context"
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "這是靠 Prompt 實現的軟性加權：SQL 執行失敗就忽略 SQL；兩者一致就直接輸出；衝突時交叉比對，通常以 SQL 為主。",
-        "en": "It's soft weighting via prompting: ignore SQL if it failed, output directly when both agree, and cross-check on conflict, usually favoring SQL."
+        "zh-tw": "SQL 是在完整表格上精確計算的結果，數字通常比從片段中讀出的更可靠；但文字可能補充 SQL 看不到的條件或解釋。TableRAG 用 Prompt 做軟性判斷：SQL 失敗就忽略它，兩者一致就直接輸出，衝突時交叉比對、以 SQL 為主。",
+        "en": "SQL computes exactly over the full table, so its numbers are usually more reliable than ones read from fragments, but text may add conditions or explanations SQL can't see. TableRAG makes a soft judgement in the prompt: ignore SQL if it failed, output directly if both agree, and cross-check with SQL favoured when they conflict."
       }
     },
     {
@@ -129,27 +98,27 @@
         "en": "efficiency-analysis-faster-more-accurate-more-economical"
       },
       "question": {
-        "zh-tw": "TableRAG 多了 SQL 執行步驟，總延遲卻遠低於 ReAct，原因是？",
-        "en": "TableRAG adds an SQL step, yet its total latency is far below ReAct's. Why?"
+        "zh-tw": "TableRAG 多了 SQL 執行步驟，總延遲卻遠低於 ReAct 這類 Agent。原因是什麼？",
+        "en": "TableRAG adds an SQL execution step yet has far lower total latency than agents like ReAct. Why?"
       },
       "options": {
         "zh-tw": [
-          "TableRAG 使用了更小的模型",
-          "一次到位的 SQL 查詢把複雜表格操作收斂成一次精確執行，省掉 LLM 反覆思考、試錯、修正的長推理鏈",
-          "TableRAG 完全不做檢索",
-          "ReAct 的實驗使用了較慢的硬體"
+          "TableRAG 換用了參數更少、推論更快的語言模型來回答問題",
+          "一次精確的 SQL 就完成表格運算，省掉 LLM 反覆試錯的長推理",
+          "TableRAG 完全不做文字檢索，所有問題都直接查詢資料庫",
+          "ReAct 的實驗剛好跑在比較慢的硬體上，比較並不公平"
         ],
         "en": [
-          "TableRAG uses a smaller model",
-          "A single precise SQL query collapses complex table work into one step, skipping the LLM's long think-try-fix chains",
-          "TableRAG skips retrieval entirely",
-          "ReAct ran on slower hardware"
+          "TableRAG switches to a smaller language model that infers faster",
+          "One precise SQL query does the table work, skipping the LLM's long trial-and-error reasoning",
+          "TableRAG skips text retrieval entirely and sends every question to the database",
+          "The ReAct experiments happened to run on slower hardware, so the comparison is unfair"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "ReAct 傾向把問題拆得太碎，推理鏈過長；SQL 一次就把事情做對，反而成了縮短推理鏈的捷徑。",
-        "en": "ReAct tends to split problems too finely, making long reasoning chains; getting it right in one SQL query becomes a shortcut."
+        "zh-tw": "Agent 處理表格時常常要一步步讀資料、算錯再修，每一步都是一次 LLM 呼叫。把運算交給資料庫，一個查詢就得到精確結果，LLM 呼叫次數大幅減少。延遲主要由 LLM 呼叫次數決定，執行 SQL 本身很快。",
+        "en": "Agents working on tables often read data step by step and fix mistakes as they go, each step an LLM call. Handing the computation to the database gives an exact result in one query, cutting LLM calls sharply. Latency is driven mainly by the number of LLM calls; running SQL itself is fast."
       }
     }
   ]

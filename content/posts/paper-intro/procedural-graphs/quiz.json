@@ -9,27 +9,27 @@
         "en": "what-the-graph-is-made-of"
       },
       "question": {
-        "zh-tw": "Procedural Graph 每條邊上附的三段文字是什麼？",
-        "en": "What three text fields does each edge in a procedural graph carry?"
+        "zh-tw": "Procedural Graph 的每條邊除了連接兩個步驟，還附上 Condition、Guidance、Pitfalls 三段文字。這讓圖能保存哪一種知識？",
+        "en": "Besides linking two steps, every edge in a procedural graph carries a condition, guidance and pitfalls. What kind of knowledge does that let the graph hold?"
       },
       "options": {
         "zh-tw": [
-          "輸入、輸出、成本",
-          "Condition（何時走這條邊）、Guidance（怎麼做）、Pitfalls（要避開什麼）",
-          "問題、答案、分數",
-          "作者、時間、版本"
+          "每個步驟的輸入輸出格式與預估執行成本，方便系統安排步驟的先後順序",
+          "過去每一題的問題、標準答案與得分，讓 Solver 遇到相似題時直接查表",
+          "何時該走這一步、怎麼做、要避開哪些坑，也就是可重用的程序經驗",
+          "每次修改這張圖的作者、時間與版本號，方便追蹤變更與回滾"
         ],
         "en": [
-          "Input, output, cost",
-          "Condition (when to take the edge), guidance (how to do it), pitfalls (what to avoid)",
-          "Question, answer, score",
-          "Author, time, version"
+          "Each step's input/output format and estimated cost, so the system can schedule steps",
+          "Every past question with its answer and score, so the solver can look up similar ones",
+          "When to take a step, how to do it and which traps to avoid: reusable procedural experience",
+          "Who edited the graph, when and in which version, for change tracking and rollback"
         ]
       },
-      "answer": 1,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "例如 cash_flow_forecast 到 fund_raising_request 的邊：資金跑道低於安全緩衝時、提早送出申請、已有申請在等待時不要再疊一筆。這三句是推論時翻譯給 Solver 的原料。",
-        "en": "Take the cash_flow_forecast to fund_raising_request edge: when runway falls below the buffer, apply early, and don't stack a second request while one is pending. These lines are what gets turned into hints for the solver."
+        "zh-tw": "只記「A 之後接 B」的流程圖很脆弱，因為真實任務常常要看情況分岔。把「何時走」、「怎麼做」、「別踩什麼坑」寫在邊上，圖就從單純的步驟順序變成可以指導決策的經驗庫。它不是答案表，也不是版本紀錄。",
+        "en": "A flowchart that only says “B follows A” is brittle, because real tasks branch depending on circumstances. Writing when to go, how to do it and what to avoid on each edge turns the graph from a step order into a store of experience that guides decisions. It is not an answer table or a change log."
       }
     },
     {
@@ -40,8 +40,8 @@
         "en": "at-inference-time-look-only-two-hops-ahead"
       },
       "question": {
-        "zh-tw": "推論時 Solver 會直接讀到整張 Procedural Graph，並且必須沿著圖上的邊行動。",
-        "en": "At inference time the solver reads the whole procedural graph directly and must follow its edges."
+        "zh-tw": "推論時，Solver 會直接讀到整張 Procedural Graph，並且被強制沿著圖上的邊行動。",
+        "en": "At inference time the solver reads the whole procedural graph directly and is forced to follow its edges."
       },
       "options": {
         "zh-tw": [
@@ -55,8 +55,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。系統只取目前節點往後 2 跳的子圖，由 Guidance Model 翻成一段提示；Solver 只讀這段提示，看不到圖。提示只是偏向，不是強制，也沒有機制檢查 Solver 是否真的照圖走。",
-        "en": "False. Only a two-hop subgraph around the current node is taken, and the guidance model turns it into a hint; the solver reads only the hint. It biases rather than dictates, and nothing checks that the solver follows the graph."
+        "zh-tw": "錯誤。系統只取目前節點往後兩跳的子圖，由 Guidance Model 翻成一段文字提示；Solver 只讀這段提示，看不到圖本身。提示只是「偏向」而非強制，也沒有機制檢查 Solver 是否照著走。這種設計讓 Context 精簡，但也意味著圖的影響力取決於提示寫得好不好。",
+        "en": "False. The system takes only the subgraph within two hops of the current node and a guidance model turns it into a text hint; the solver reads only that hint and never sees the graph. The hint nudges rather than forces, and nothing checks whether the solver follows it. This keeps the context short, but it means the graph's influence depends on how good the hint is."
       }
     },
     {
@@ -67,27 +67,27 @@
         "en": "the-validation-gate-stopping-edits-that-make-things-worse"
       },
       "question": {
-        "zh-tw": "為什麼 Refiner 提出的候選圖要在獨立驗證集上評分？",
-        "en": "Why are the refiner's candidate graphs scored on a separate validation set?"
+        "zh-tw": "為什麼 Refiner 提出的候選圖，要在獨立的驗證集上評分才能被接受？",
+        "en": "Why must a candidate graph proposed by the refiner be scored on a separate validation set before it is accepted?"
       },
       "options": {
         "zh-tw": [
-          "因為驗證集比較大",
-          "為了加快訓練",
-          "Refiner 是看過訓練軌跡才提出修改的，在訓練批上有效不代表真的有效",
-          "因為訓練集沒有標準答案"
+          "驗證集比訓練集大得多，在上面評分的結果波動比較小、比較可信",
+          "Refiner 看過訓練軌跡才提修改，在同一批上變好不代表真的變好",
+          "在驗證集上評分速度比較快，可以明顯縮短每一輪演化所需要的時間",
+          "訓練集的題目沒有標準答案，所以根本無法拿來計算分數"
         ],
         "en": [
-          "The validation set is larger",
-          "To speed up training",
-          "The refiner proposed edits after seeing the training runs, so working there proves little",
-          "The training set has no answers"
+          "The validation set is much larger than the training set, so its scores are steadier and more trustworthy",
+          "The refiner saw the training trajectories, so gains on that same batch prove nothing",
+          "Scoring on the validation set is faster and noticeably shortens the time each round of evolution takes",
+          "Training questions have no ground truth, so they can't be scored at all"
         ]
       },
-      "answer": 2,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "就像背過考古題的人，要換一份沒看過的題目才知道是否學會。EnterpriseArena 的 R10 訓練存活率 90%、驗證只有 85%，就被閘門擋下。",
-        "en": "Like a student who memorized past exams, you need unseen questions to know. In EnterpriseArena, R10 hit 90% survival on training but 85% on validation, and the gate rejected it."
+        "zh-tw": "修改是針對訓練批的失敗設計的，在同一批上當然看起來有效，這就像拿考過的題目測驗。獨立驗證集提供「沒被看過」的檢驗，擋下只是貼合訓練資料的修改，避免圖越改越糟。",
+        "en": "The edits were designed around the training batch's failures, so of course they look good on that batch: like testing with questions already seen. A separate validation set gives an unseen check that blocks edits that merely fit the training data, so the graph doesn't get worse over time."
       }
     },
     {
@@ -98,27 +98,27 @@
         "en": "the-validation-gate-stopping-edits-that-make-things-worse"
       },
       "question": {
-        "zh-tw": "EnterpriseArena 的驗證集只有 20 個 Episode，這帶來什麼問題？",
-        "en": "EnterpriseArena's validation set has only 20 episodes. What problem does that cause?"
+        "zh-tw": "如果驗證集只有很少的 Episode，用它來決定接受或拒絕候選圖會有什麼問題？",
+        "en": "If the validation set has only a few episodes, what goes wrong when it decides whether to accept a candidate graph?"
       },
       "options": {
         "zh-tw": [
-          "接受與拒絕大半可能是雜訊：差 1 個 Episode 就是 5 個百分點，不能當作統計顯著性檢定",
-          "驗證速度太慢",
-          "Refiner 無法產生修改",
-          "結構檢查會全部失敗"
+          "一題的差異就讓分數大幅跳動，接受或拒絕很可能只是雜訊",
+          "每次都要跑完整個驗證集，驗證太慢會讓演化流程跑不完",
+          "資料太少時 Refiner 找不到失敗案例，因此無法提出任何修改",
+          "樣本太少會讓圖的結構檢查全部失敗，導致所有候選都被拒絕"
         ],
         "en": [
-          "Accept/reject decisions may be mostly noise: one episode is 5 points, so they aren't significance tests",
-          "Validation is too slow",
-          "The refiner can't propose edits",
-          "Structure checks all fail"
+          "One item swings the score a lot, so accept or reject may just be noise",
+          "Running the whole validation set each time is too slow for evolution to finish",
+          "With so little data the refiner finds no failures and can't propose any edits",
+          "Too few samples make every structural check fail, so all candidates get rejected"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "論文自己也說這只能當搜尋過程的紀錄。加上持平也收（\\( \\ge \\)），雜訊也可能把圖往前推；整套機制本質上是只往上走的爬山法。",
-        "en": "The paper itself treats it as a search log. Since ties are accepted (\\( \\ge \\)), noise can also push the graph forward; the whole mechanism is uphill-only hill climbing."
+        "zh-tw": "樣本少時，一題的差異就是好幾個百分點，「新圖比舊圖高一點」很可能只是運氣。這種閘門擋得住明顯的退步，卻不能當成統計顯著的證據。實務上要嘛擴大驗證集，要嘛要求超過雜訊範圍的進步才接受。",
+        "en": "With few samples, one item is worth several percentage points, so “the new graph scored a bit higher” may just be luck. Such a gate stops obvious regressions but is not evidence of a significant improvement. In practice, enlarge the validation set or demand gains beyond the noise range."
       }
     },
     {
@@ -129,27 +129,27 @@
         "en": "experiment-three-a-hand-written-graph-can-crash-evolution-can-rescue-it"
       },
       "question": {
-        "zh-tw": "在 MultiChallenge 上，手寫專家圖的表現如何？",
-        "en": "How did the hand-written expert graph do on MultiChallenge?"
+        "zh-tw": "實驗中，人類專家手寫的流程圖一開始反而比完全不用圖更差，經過演化後才超越。這帶來什麼啟示？",
+        "en": "In the experiments, a graph hand-written by experts started out worse than using no graph at all and only overtook it after evolution. What is the lesson?"
       },
       "options": {
         "zh-tw": [
-          "一開始就大幅領先",
-          "和不用圖完全一樣",
-          "無法執行",
-          "比不用圖少答對 16 題（共 56 題），演化之後才回到比不用圖多 3 題"
+          "專家知識其實沒有價值，應該完全放手讓模型從零開始自己探索流程",
+          "專家寫的圖只要格式正確，就一定比不用圖好",
+          "手寫圖的問題只是格式不符合系統要求，換成 JSON 格式重寫就能解決",
+          "人寫的流程未必符合模型實際的做事方式，需要用資料驗證與修正，而不是直接信任"
         ],
         "en": [
-          "It led by a wide margin from the start",
-          "Exactly the same as no graph",
-          "It couldn't run",
-          "It answered 16 fewer of 56 than no graph, and only after evolution got back to 3 more"
+          "Expert knowledge has no real value; the model should explore procedures entirely from scratch",
+          "An expert graph is always better than none as long as its format is right",
+          "The hand-written graph only broke the system's format, and rewriting it as JSON would fix it",
+          "A human-written procedure may not fit how the model actually works; it needs to be validated and revised with data, not trusted outright"
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "人工設計的流程不一定可靠，離線演化可以把它救回來。另外 HotpotQA 幾乎沒有增益，而且每步多一次 LLM 呼叫，Token 大約是不用圖的 1.33 到 1.85 倍。",
-        "en": "Hand-designed workflows aren't automatically reliable, and offline evolution can rescue them. HotpotQA saw almost no gain, and the extra call per step costs about 1.33 to 1.85 times the tokens."
+        "zh-tw": "專家的直覺不一定能轉譯成對模型有用的指引，甚至可能把模型引向錯誤的方向。演化把專家圖當成起點，根據實際結果修正，最後才超越不用圖的基準。重點不是否定專家，而是「人寫的規則也要被驗證」。",
+        "en": "Expert intuition does not always translate into guidance that helps a model and can even lead it astray. Evolution treated the expert graph as a starting point and corrected it from real results until it beat the no-graph baseline. The point is not to dismiss experts but that human-written rules need validation too."
       }
     }
   ]

@@ -9,27 +9,27 @@
         "en": "modality-gap-in-embedding-space"
       },
       "question": {
-        "zh-tw": "用 CLIP 這類編碼器把所有模態放進同一個向量空間時，會出現什麼問題？",
-        "en": "What goes wrong when an encoder like CLIP puts every modality into one vector space?"
+        "zh-tw": "用 CLIP 這類編碼器把文字、圖片、影片都放進同一個向量空間時，會出現什麼問題？",
+        "en": "When an encoder like CLIP puts text, images and video into one vector space, what problem appears?"
       },
       "options": {
         "zh-tw": [
-          "向量維度會爆炸",
-          "影片無法被編碼",
-          "資料點依模態而非語意聚集，文字查詢傾向抓文字資料，即使答案藏在圖片或影片裡",
-          "檢索速度變得過快"
+          "向量維度會隨模態數量增加而爆炸，記憶體很快就不夠用",
+          "影片無法被直接編碼，只能取第一幀代替整段影片",
+          "資料依模態而非語意聚集，文字查詢偏向抓到文字資料",
+          "檢索速度變得過快，導致精確度與召回率雙雙下降"
         ],
         "en": [
-          "The vector dimension explodes",
-          "Videos can't be encoded",
-          "Points cluster by modality rather than meaning, so text queries pull text even when the answer is in an image or video",
-          "Retrieval becomes too fast"
+          "The vector size explodes as modalities are added, and memory soon runs out",
+          "Video can't be encoded directly, so only its first frame stands in for the clip",
+          "Data clusters by modality rather than meaning, so text queries lean toward text data",
+          "Retrieval becomes too fast, so precision and recall both fall"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "這就是 Modality Gap 造成的模態偏見。實驗中 GME、VLM2Vec 等統一嵌入模型都表現出強烈的文字偏見。",
-        "en": "This is modality bias from the modality gap. In the experiments, unified-embedding models like GME and VLM2Vec showed a strong text bias."
+        "zh-tw": "即使在同一個空間裡，不同模態的向量也會各自聚成一團，彼此距離較遠，這就是 Modality Gap。文字查詢和文字資料天生比較近，所以統一檢索會偏向文字。UniversalRAG 改成先判斷該去哪個模態的索引找，避開這個偏差。",
+        "en": "Even in one shared space, each modality's vectors form their own cluster, far from the others: the modality gap. Text queries sit naturally closer to text data, so unified retrieval leans toward text. UniversalRAG instead decides first which modality's index to search, avoiding the bias."
       }
     },
     {
@@ -40,8 +40,8 @@
         "en": "granularity-mismatch"
       },
       "question": {
-        "zh-tw": "檢索粒度越細越好，因為短句最精準、雜訊最少。",
-        "en": "Finer retrieval granularity is always better, since short snippets are the most precise and least noisy."
+        "zh-tw": "檢索的粒度越細越好，因為短句最精準、雜訊最少。",
+        "en": "The finer the retrieval granularity the better, because short sentences are the most precise and least noisy."
       },
       "options": {
         "zh-tw": [
@@ -55,39 +55,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。太細碎會遺漏複雜問題需要的上下文；太粗略（例如為 10 秒的動作抓整段兩小時影片）則引入大量雜訊。所以 UniversalRAG 讓文字與影片各自有細、粗兩種粒度可選。",
-        "en": "False. Too fine loses context for complex questions; too coarse, like pulling a two-hour video for a 10-second action, adds noise. So UniversalRAG offers fine and coarse options for both text and video."
-      }
-    },
-    {
-      "id": "router-labels",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "routers-label-space",
-        "en": "routers-label-space"
-      },
-      "question": {
-        "zh-tw": "關於 UniversalRAG Router 的標籤空間，下列敘述何者正確？",
-        "en": "Which statement about the UniversalRAG router's label space is correct?"
-      },
-      "options": {
-        "zh-tw": [
-          "從 7 個模態與粒度路徑中做多選，也可以選 None 直接回答不檢索",
-          "只能從文字與影像二選一",
-          "每題只能選一條路徑",
-          "只有影片有粒度之分"
-        ],
-        "en": [
-          "It picks any number of 7 modality-granularity pathways, including None to answer without retrieval",
-          "It chooses only between text and image",
-          "Each question gets exactly one pathway",
-          "Only video has granularity levels"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "7 條路徑是 None、Paragraph、Document、Table、Image、Clip、Video，是多標籤選擇，例如 Paragraph+Image。",
-        "en": "The seven pathways are None, Paragraph, Document, Table, Image, Clip and Video, chosen as a multi-label set, e.g. Paragraph+Image."
+        "zh-tw": "錯誤。太細碎會遺漏複雜問題需要的上下文；太粗略（例如為了一個 10 秒的動作抓整段兩小時的影片）又會引入大量雜訊。合適的粒度取決於問題，所以 UniversalRAG 讓文字與影片各自有細、粗兩種粒度可選。",
+        "en": "False. Too fine and complex questions lose the context they need; too coarse (pulling a whole two-hour video for a ten-second action) and you add lots of noise. The right granularity depends on the question, so UniversalRAG offers fine and coarse options for both text and video."
       }
     },
     {
@@ -98,27 +67,27 @@
         "en": "training-based-router"
       },
       "question": {
-        "zh-tw": "Training-based Router 使用什麼損失函數，推論時又怎麼決定要啟動哪些路徑？",
-        "en": "What loss does the training-based router use, and how are pathways switched on at inference?"
+        "zh-tw": "UniversalRAG 的 Training-based Router 對每條檢索路徑各自用 Sigmoid 加二元交叉熵，而不是對所有路徑做 Softmax。為什麼？",
+        "en": "UniversalRAG's training-based router uses a sigmoid with binary cross-entropy for each retrieval path instead of a softmax over all paths. Why?"
       },
       "options": {
         "zh-tw": [
-          "Softmax 交叉熵，取機率最高的一條",
-          "對每個類別做 Sigmoid 加二元交叉熵，機率超過閾值 \\(\\tau = 0.8\\) 的路徑就啟動",
-          "均方誤差，取前三名",
-          "對比學習損失，取相似度最高者"
+          "Sigmoid 的計算速度比 Softmax 快很多，適合即時路由的需求",
+          "一題可能同時需要多種來源，各路徑要獨立判斷、不互相競爭",
+          "Softmax 無法處理超過三個類別，而檢索路徑的數量比三個多",
+          "訓練資料沒有標籤，只有 Sigmoid 能在無監督下訓練"
         ],
         "en": [
-          "Softmax cross-entropy, taking the single top class",
-          "Per-class sigmoid with binary cross-entropy; any pathway with probability above \\(\\tau = 0.8\\) fires",
-          "Mean squared error, taking the top three",
-          "A contrastive loss, taking the most similar"
+          "Sigmoid is much faster than softmax, which suits real-time routing",
+          "One question may need several sources, so each path must decide independently, not compete",
+          "Softmax can't handle more than three classes, and there are more retrieval paths than that",
+          "The training data has no labels, and only sigmoid can be trained unsupervised"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "這是多標籤分類問題，所以每個類別獨立用 Sigmoid。標籤則利用資料集的 Inductive Bias 自動產生，例如 WebQA 的問題標成 Paragraph+Image。",
-        "en": "It's multi-label classification, so each class gets its own sigmoid. Labels come automatically from dataset inductive bias, e.g. WebQA questions become Paragraph+Image."
+        "zh-tw": "Softmax 讓所有類別的機率加總為 1，本質上是「只選一個」。但真實問題常常需要結合不同模態的證據，這是多標籤分類。每條路徑各自用 Sigmoid，機率超過門檻就啟動，也可以全部不啟動、直接回答。",
+        "en": "Softmax makes all class probabilities sum to 1, which in effect picks one. Real questions often need evidence from several modalities: a multi-label problem. With a sigmoid per path, each path activates above a threshold, and none at all may activate, letting the model answer directly."
       }
     },
     {
@@ -129,27 +98,27 @@
         "en": "scalability"
       },
       "question": {
-        "zh-tw": "資料規模達到千萬筆以上時，UniversalRAG 為什麼延遲反而遠低於統一檢索方法？",
-        "en": "Why does UniversalRAG have far lower latency than unified retrieval at tens of millions of items?"
+        "zh-tw": "資料規模非常大時，UniversalRAG 的檢索延遲為什麼反而遠低於把所有資料放在一起的統一檢索？",
+        "en": "At very large data scales, why is UniversalRAG's retrieval latency far lower than unified retrieval over all the data together?"
       },
       "options": {
         "zh-tw": [
-          "因為它把所有資料壓縮成一個向量",
-          "因為它完全不用檢索",
-          "因為它只支援文字",
-          "Router 先過濾掉無關的索引庫，實際搜尋範圍縮小，延遲呈子線性增長"
+          "它把所有資料壓縮成單一向量，每次查詢只需要比對一次",
+          "資料量一大，它就會自動跳過檢索，直接由模型作答",
+          "它只支援文字資料，所以索引本來就比其他多模態檢索方法小得多",
+          "Router 先排除無關索引，搜尋範圍變小，延遲增長得比資料慢"
         ],
         "en": [
-          "It compresses all data into one vector",
-          "It skips retrieval entirely",
-          "It only supports text",
-          "The router filters out irrelevant indexes first, shrinking the search space so latency grows sub-linearly"
+          "It compresses all data into one vector, so each query compares only once",
+          "Once data gets large it skips retrieval and lets the model answer directly",
+          "It only supports text, so its index is much smaller than other multimodal methods to begin with",
+          "The router excludes irrelevant indexes, shrinking the search so latency grows slower than data"
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "增加一個輕量 Router（甚至約 1B 規模）的開銷，在大規模場景下完全值得。",
-        "en": "Adding a lightweight router, even around 1B parameters, more than pays for itself at scale."
+        "zh-tw": "統一檢索每次都要在所有模態、所有粒度的資料中搜尋；UniversalRAG 先由 Router 決定只查哪幾個索引，其餘完全不碰。資料越多，這種「先分流再搜尋」省下的工作就越多，延遲呈子線性增長。",
+        "en": "Unified retrieval searches every modality and granularity every time; UniversalRAG has the router choose a few indexes and leaves the rest untouched. The more data there is, the more this route-then-search approach saves, so latency grows sub-linearly."
       }
     }
   ]

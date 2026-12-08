@@ -9,27 +9,27 @@
         "en": "core-concept-heterogeneous-architecture"
       },
       "question": {
-        "zh-tw": "論文對 SLM 給出的務實定義（WD1）是什麼？",
-        "en": "What practical definition (WD1) does the paper give for an SLM?"
+        "zh-tw": "論文對小型語言模型（SLM）給出的務實定義是什麼？",
+        "en": "What practical definition of a small language model (SLM) does the paper give?"
       },
       "options": {
         "zh-tw": [
-          "參數少於 1B 的模型",
-          "能放進筆電、手機等常見消費級裝置，且延遲低到能即時服務單一使用者的模型",
-          "只用 Mamba 架構的模型",
-          "不需要微調就能使用的模型"
+          "參數量少於 10 億的模型，無論部署在哪裡、用在什麼任務都一樣算",
+          "能放進筆電、手機等一般消費級裝置，且延遲低到能即時服務單一使用者的模型",
+          "只採用 Mamba 架構、不使用 Attention 的模型",
+          "不需要任何微調就能直接用在 Agent 上的模型"
         ],
         "en": [
-          "Any model under 1B parameters",
-          "A model that fits on common consumer devices such as laptops and phones, with latency low enough to serve one user in real time",
-          "A model built only on the Mamba architecture",
-          "A model usable without fine-tuning"
+          "Any model under one billion parameters, wherever it runs and whatever the task",
+          "A model that fits on common consumer devices like laptops and phones, with latency low enough to serve one user in real time",
+          "A model built only on Mamba, with no attention",
+          "A model that can be used in agents with no fine-tuning at all"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "定義看的是部署條件而不是固定參數門檻；以 2025 年的標準，大約是 10B 參數以下的模型。",
-        "en": "The definition is about deployability rather than a fixed size; by 2025 standards that roughly means models under 10B parameters."
+        "zh-tw": "以參數量劃線很快就會過時，因為硬體和模型都在進步。用「能不能在一般裝置上即時服務」來定義，抓住的是實際部署時真正在意的事：成本、延遲與能否在本地執行。",
+        "en": "A parameter-count cutoff dates quickly as hardware and models improve. Defining SLMs by whether they can serve in real time on ordinary devices captures what deployment actually cares about: cost, latency and running locally."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "key-methodology-llm-to-slm-conversion-algorithm"
       },
       "question": {
-        "zh-tw": "在 LLM 轉 SLM 的六步驟中，S3 Task Clustering 的目的是什麼？",
-        "en": "In the six-step LLM-to-SLM conversion, what is S3 (task clustering) for?"
+        "zh-tw": "把 Agent 從 LLM 轉成 SLM 的流程中，為什麼要先用非監督式學習把 Agent 的呼叫紀錄分群？",
+        "en": "When converting an agent from an LLM to SLMs, why first cluster the agent's call logs with unsupervised learning?"
       },
       "options": {
         "zh-tw": [
-          "移除個資與低品質資料",
-          "用 LoRA 微調小模型",
-          "用非監督式學習把 Log 分群，找出 Agent 其實只在反覆做的幾類任務",
-          "部署後監控失敗案例"
+          "為了移除紀錄中的個資與低品質資料，確保後續訓練資料合規",
+          "為了直接用分群結果微調出一個能處理所有請求類型的萬用小模型",
+          "找出 Agent 反覆在做的幾類任務，再為每一類挑選並微調小模型",
+          "為了在部署之後持續監控哪些類型的請求最常失敗"
         ],
         "en": [
-          "Remove PII and low-quality data",
-          "Fine-tune the small model with LoRA",
-          "Cluster the logs with unsupervised learning to find the few task types the agent keeps repeating",
-          "Monitor failures after deployment"
+          "To strip personal and low-quality data from the logs so later training data is compliant",
+          "To fine-tune, from the clusters, one all-purpose small model that handles every kind of request",
+          "To find the few task types the agent repeats, then pick and tune a small model for each",
+          "To keep monitoring after deployment which kinds of requests fail most often"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "分群後會發現 Agent 的工作由少數幾類重複任務組成，例如意圖識別、SQL 撰寫、文本摘要，接著才能在 S4 針對每一群挑選合適的小模型。",
-        "en": "Clustering reveals that the agent's work is a handful of repeated task types, such as intent detection, SQL writing and summarization, so S4 can pick a model for each cluster."
+        "zh-tw": "Agent 看似在處理各式各樣的請求，實際上常常是少數幾類重複任務，例如意圖識別、SQL 撰寫、文本摘要。分群後，每一類都是範圍明確的專門任務，正好適合用小模型專精處理。這是「把通用問題拆成專門問題」的關鍵一步。",
+        "en": "Agents seem to handle all kinds of requests but often repeat a few task types, such as intent detection, SQL writing or summarising. After clustering, each type is a well-scoped specialist task, exactly what a small model can master. It is the key step in turning a general problem into specialised ones."
       }
     },
     {
@@ -71,8 +71,8 @@
         "en": "key-methodology-llm-to-slm-conversion-algorithm"
       },
       "question": {
-        "zh-tw": "論文推薦 Mamba 或 Hybrid 架構，因為它們在長文本推理上的成本是線性的 \\(O(N)\\)，而不是 Transformer 的 \\(O(N^2)\\)。",
-        "en": "The paper recommends Mamba or hybrid architectures because their long-context inference cost is linear, \\(O(N)\\), rather than the Transformer's \\(O(N^2)\\)."
+        "zh-tw": "論文推薦 Mamba 或 Hybrid 架構，因為它們處理長文本的成本隨長度線性增長 \\(O(N)\\)，而不是 Transformer Attention 的 \\(O(N^2)\\)。",
+        "en": "The paper recommends Mamba or hybrid architectures because their cost on long text grows linearly \\(O(N)\\) with length, rather than the \\(O(N^2)\\) of Transformer attention."
       },
       "options": {
         "zh-tw": [
@@ -86,8 +86,8 @@
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "正確。S4 挑選小模型時，論文提醒不只看參數大小，也要看架構，例如 NVIDIA Hymba 這類 Transformer 加 Mamba 的混合架構。",
-        "en": "True. When choosing a model in S4, the paper says to look at architecture, not just size, e.g. hybrid Transformer-plus-Mamba models like NVIDIA Hymba."
+        "zh-tw": "正確。Agent 常要處理很長的上下文（工具輸出、對話歷史），Attention 的平方成本在小型裝置上很快就撐不住。狀態空間模型以固定大小的狀態處理序列，成本隨長度線性增長，更適合在資源有限的環境中部署。",
+        "en": "True. Agents often handle long contexts (tool outputs, conversation history), and attention's quadratic cost quickly overwhelms small devices. State-space models process sequences with a fixed-size state, so cost grows linearly with length, which suits resource-limited deployment."
       }
     },
     {
@@ -98,58 +98,27 @@
         "en": "indispensable-supporting-technologies"
       },
       "question": {
-        "zh-tw": "在異質化系統中，Router Model 扮演什麼角色？",
-        "en": "What role does the router model play in a heterogeneous system?"
+        "zh-tw": "在 SLM 與 LLM 混合的異質化系統中，Router Model 扮演什麼角色？",
+        "en": "In a heterogeneous system mixing SLMs and LLMs, what role does the router model play?"
       },
       "options": {
         "zh-tw": [
-          "極輕量的分類器，在毫秒內決定請求該交給 SLM 還是 LLM",
-          "負責微調 SLM 的老師模型",
-          "把多個 SLM 的答案取眾數",
-          "檢查輸出邏輯的 Verifier"
+          "極輕量的分類器，快速決定每個請求交給 SLM 還是 LLM",
+          "負責指導與微調各個 SLM 的老師模型，定期更新它們的權重",
+          "把多個 SLM 產生的答案取眾數，以提高最終輸出的可靠度",
+          "在輸出前逐步檢查推理是否有邏輯錯誤的驗證器"
         ],
         "en": [
-          "A very lightweight classifier that decides in milliseconds whether a request goes to an SLM or an LLM",
-          "The teacher model that fine-tunes the SLMs",
-          "Takes a majority vote over several SLM answers",
-          "A verifier that checks output logic"
+          "A very light classifier that quickly sends each request to an SLM or an LLM",
+          "A teacher model that guides and fine-tunes the SLMs, updating their weights regularly",
+          "Takes the majority vote over several SLMs' answers to make the final output more reliable",
+          "A verifier that checks the reasoning step by step for logic errors before output"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "Router 是系統的交通警察，它的準確度決定整套系統的成敗。取眾數是 Self-consistency，檢查邏輯的是 Verifier，兩者屬於 Inference-time Compute。",
-        "en": "The router is the system's traffic cop, and its accuracy decides whether the whole design works. Majority voting is self-consistency and logic checks come from a verifier; both are inference-time compute."
-      }
-    },
-    {
-      "id": "case-studies",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "feasibility-case-studies",
-        "en": "feasibility-case-studies"
-      },
-      "question": {
-        "zh-tw": "三個開源 Agent 的案例分析中，哪一個被估計可被 SLM 取代的比例最低，原因為何？",
-        "en": "Of the three open-source agents studied, which had the lowest estimated share replaceable by SLMs, and why?"
-      },
-      "options": {
-        "zh-tw": [
-          "MetaGPT，因為程式碼生成太複雜",
-          "Cradle，因為 GUI 操作需要大模型",
-          "Open Operator（約 40%），因為牽涉較多多步驟推理與對話上下文維持",
-          "三者比例相同"
-        ],
-        "en": [
-          "MetaGPT, because code generation is too complex",
-          "Cradle, because GUI control needs a large model",
-          "Open Operator (about 40%), because it involves more multi-step reasoning and conversational context",
-          "All three were the same"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "MetaGPT 約 60%、Cradle 約 70%、Open Operator 約 40%。整體而言，現有 Agent 有 40% 到 70% 的請求可以改由 SLM 處理。",
-        "en": "MetaGPT came in around 60%, Cradle around 70% and Open Operator around 40%. Overall, 40% to 70% of requests in existing agents could move to SLMs."
+        "zh-tw": "異質化系統的效益取決於「簡單的交給小模型、困難的交給大模型」能否做對。Router 就是做這個判斷的交通警察，必須夠快夠便宜，否則會吃掉省下的成本。取眾數屬於 Self-consistency，檢查邏輯是 Verifier，都不是 Router 的職責。",
+        "en": "A heterogeneous system pays off only if easy work goes to small models and hard work to large ones. The router is the traffic officer making that call, and it must be fast and cheap or it eats the savings. Majority voting is self-consistency and logic checking is a verifier; neither is the router's job."
       }
     }
   ]

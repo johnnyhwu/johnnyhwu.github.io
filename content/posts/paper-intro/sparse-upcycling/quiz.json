@@ -14,22 +14,22 @@
       },
       "options": {
         "zh-tw": [
-          "所有參數都參與每次運算，表現更穩定",
-          "每個輸入只和部分參數運算，讓模型大小與運算量（FLOPS）脫鉤",
-          "完全不需要 Router",
-          "訓練資料需求變成零"
+          "所有參數都參與每一次運算，所以模型的表現比較穩定",
+          "每個輸入只用到部分參數，讓模型總參數量和每次運算量脫鉤",
+          "完全不需要 Router 來分派 Token，所以整體架構更簡單",
+          "訓練時不需要任何額外資料就能變強"
         ],
         "en": [
-          "Every parameter joins every computation, so results are steadier",
-          "Each input touches only some parameters, decoupling model size from compute (FLOPS)",
-          "It needs no router at all",
-          "It needs no training data"
+          "Every parameter takes part in every computation, so performance is steadier",
+          "Each input uses only part of the parameters, decoupling total model size from compute per input",
+          "No router is needed to dispatch tokens, so the architecture is simpler",
+          "It gets stronger without any extra training data"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "Dense Model 越大運算量就越大；Sparse MoE 即使參數變多，運算量也不會等比例放大。",
-        "en": "A bigger dense model means more compute; a sparse MoE can add parameters without compute growing in proportion."
+        "zh-tw": "Dense 模型每多一個參數，每次運算就多一份成本。MoE 把參數分成多個 Expert，Router 只讓每個 Token 經過少數幾個，所以能擴大總容量，而單次運算量幾乎不變。代價是需要 Router，以及更多記憶體來存放所有 Expert。",
+        "en": "In a dense model every added parameter adds cost to every computation. An MoE splits parameters into experts and a router sends each token through only a few, so total capacity grows while compute per token stays nearly flat. The price is a router and more memory to hold all the experts."
       }
     },
     {
@@ -41,26 +41,26 @@
       },
       "question": {
         "zh-tw": "Sparse Upcycling 想做的事情是什麼？",
-        "en": "What is Sparse Upcycling trying to do?"
+        "en": "What is sparse upcycling trying to do?"
       },
       "options": {
         "zh-tw": [
-          "把 MoE 模型壓縮回 Dense 模型",
-          "從零開始訓練一個更大的 Dense 模型",
-          "以已經訓練好的 Dense Checkpoint 為起點訓練 Sparse MoE，而不是從零開始",
-          "只微調 Router 而凍結其他參數"
+          "把已訓練好的 MoE 模型壓縮回 Dense 模型，降低部署時的記憶體成本",
+          "從零開始訓練一個參數量更大的 Dense 模型，取代原本的模型",
+          "只微調 Router 的權重，其他所有參數全部凍結不動",
+          "以訓練好的 Dense Checkpoint 為起點訓練 MoE，而非從零開始"
         ],
         "en": [
-          "Compress an MoE back into a dense model",
-          "Train a bigger dense model from scratch",
-          "Train a sparse MoE starting from an already-trained dense checkpoint instead of from scratch",
-          "Fine-tune only the router and freeze everything else"
+          "Compress a trained MoE back into a dense model to cut memory cost at deployment",
+          "Train a larger dense model from scratch to replace the original one",
+          "Fine-tune only the router's weights and freeze every other parameter",
+          "Start training an MoE from a trained dense checkpoint rather than from scratch"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "它同時回應兩個情境：Dense 模型繼續訓練效益遞減，以及從零訓練 MoE 太花資料與時間。",
-        "en": "It addresses two situations at once: continued dense training gives diminishing returns, and training an MoE from scratch costs too much data and time."
+        "zh-tw": "從零訓練大模型非常昂貴，而很多團隊手上已經有訓練好的 Dense 模型。Upcycling 把這些已經投入的算力「回收再利用」，當作 MoE 的起點，用比從零訓練少得多的成本得到更大容量的模型。",
+        "en": "Training a big model from scratch is very expensive, and many teams already have trained dense models. Upcycling reuses that sunk compute as the starting point for an MoE, reaching a higher-capacity model for far less than training from scratch."
       }
     },
     {
@@ -71,8 +71,8 @@
         "en": "introducing-the-sparse-upcycling-method"
       },
       "question": {
-        "zh-tw": "Upcycled MoE Layer 裡的 Expert 權重是隨機初始化的，只有其他層沿用原本 Dense Block 的權重。",
-        "en": "The experts in an upcycled MoE layer are randomly initialized; only the other layers reuse the original dense block's weights."
+        "zh-tw": "Upcycled MoE Layer 裡的 Expert 權重是隨機初始化的，只有其他層沿用原本 Dense 模型的權重。",
+        "en": "In an upcycled MoE layer the expert weights are randomly initialised; only the other layers reuse the dense model's weights."
       },
       "options": {
         "zh-tw": [
@@ -86,39 +86,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。Expert 的權重同樣複製自原本 Block 裡的 MLP，其餘層也沿用原權重，然後用和原模型相同的訓練設定繼續訓練。",
-        "en": "False. The experts are also copied from the original block's MLP, the other layers keep their weights, and training continues with the original model's settings."
-      }
-    },
-    {
-      "id": "expert-count",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "sparse-upcycling-方法介紹",
-        "en": "introducing-the-sparse-upcycling-method"
-      },
-      "question": {
-        "zh-tw": "在 Expert Choice Routing 下，為什麼增加一層裡的 Expert 數量不太會增加 FLOPS？",
-        "en": "Under expert choice routing, why does adding more experts to a layer barely raise FLOPS?"
-      },
-      "options": {
-        "zh-tw": [
-          "因為每個 Expert 能處理的 Token 數 \\( T = C \\times (n/E) \\) 會隨 Expert 數 \\( E \\) 增加而變少",
-          "因為新 Expert 的參數都被凍結",
-          "因為 Router 會自動刪掉多餘的 Expert",
-          "因為 Expert 數量越多，序列長度越短"
-        ],
-        "en": [
-          "Because each expert's token count \\( T = C \\times (n/E) \\) shrinks as the number of experts \\( E \\) grows",
-          "Because new experts' parameters are frozen",
-          "Because the router prunes extra experts",
-          "Because more experts shorten the sequence"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "總處理量大致固定，分給更多 Expert 而已。作者發現每層 32 個 Expert、Capacity Factor \\( C = 2 \\) 是效果與成本的好平衡。",
-        "en": "Total work stays roughly fixed and is just spread over more experts. The authors found 32 experts per layer with capacity factor \\( C = 2 \\) a good balance."
+        "zh-tw": "錯誤。每個 Expert 都是複製原本 Block 中訓練好的 MLP 權重，其餘層也沿用原權重。如果 Expert 隨機初始化，就等於丟掉了 Dense 模型學到的知識，失去 Upcycling 的意義。Expert 之間一開始相同，之後再透過繼續訓練逐漸分化。",
+        "en": "False. Each expert is a copy of the trained MLP from the original block, and the other layers keep their weights too. Random experts would throw away what the dense model learned and defeat the point of upcycling. The experts start identical and diverge through continued training."
       }
     },
     {
@@ -129,27 +98,27 @@
         "en": "experimental-results-of-sparse-upcycling"
       },
       "question": {
-        "zh-tw": "和繼續訓練 Dense Model 相比，Sparse Upcycling 的實驗結果呈現什麼趨勢？",
-        "en": "Compared with continuing to train the dense model, what trend do the Sparse Upcycling results show?"
+        "zh-tw": "和用同樣的額外算力繼續訓練 Dense 模型相比，Sparse Upcycling 的結果呈現什麼趨勢？",
+        "en": "Compared with spending the same extra compute on continuing to train the dense model, what trend do sparse upcycling's results show?"
       },
       "options": {
         "zh-tw": [
-          "一開始就大幅領先",
-          "在任何預算下都輸給 Dense",
-          "兩者完全一樣",
-          "訓練預算少時差不多，預算增加後 Upcycling 逐漸拉開差距"
+          "一開始就大幅領先 Dense 模型，之後隨著訓練預算增加，差距逐漸縮小",
+          "在任何訓練預算下都輸給繼續訓練 Dense 模型",
+          "額外預算少時差不多，預算越多 Upcycling 拉開的差距越大",
+          "兩者在所有預算下表現完全相同"
         ],
         "en": [
-          "It leads by a wide margin from the start",
-          "It loses to dense at every budget",
-          "They are identical",
-          "They're about equal at small budgets, and upcycling pulls ahead as the budget grows"
+          "It leads the dense model by a lot at first, then the gap narrows as the budget grows",
+          "It loses to continued dense training at every budget",
+          "With little extra budget they are similar; the more budget, the wider Upcycling's lead",
+          "Both perform identically at every budget"
         ]
       },
-      "answer": 3,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "這說明在相同成本下繼續訓練 Dense 的效率不佳；另外和從零訓練的 MoE 相比，Upcycling 也能用更少訓練達到相同表現。",
-        "en": "This shows continued dense training is inefficient for the same cost; and versus an MoE trained from scratch, upcycling reaches the same quality with less training."
+        "zh-tw": "剛轉成 MoE 時，多個 Expert 都是同一份 MLP 的副本，模型還沒發揮額外容量的優勢；隨著繼續訓練，Expert 逐漸分工，更大的容量開始轉化為更好的表現。所以預算越多，Upcycling 越划算；如果只有很少的額外算力，效益就不明顯。",
+        "en": "Right after conversion the experts are copies of one MLP, so the extra capacity isn't used yet; with more training they specialise and the capacity turns into better results. So the bigger the budget, the more upcycling pays; with very little extra compute the benefit is small."
       }
     }
   ]

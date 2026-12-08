@@ -9,27 +9,27 @@
         "en": "the-problem-noteswriting-addresses"
       },
       "question": {
-        "zh-tw": "NotesWriting 主要想解決 Multi-Hop RAG 中的哪個問題？",
-        "en": "Which Multi-Hop RAG problem is NotesWriting mainly trying to solve?"
+        "zh-tw": "NotesWriting 主要想解決 Multi-Hop RAG 的哪個問題？",
+        "en": "Which Multi-Hop RAG problem does NotesWriting mainly address?"
       },
       "options": {
         "zh-tw": [
-          "Retriever 找不到任何相關文件",
-          "多次 Retrieval 塞進大量文件，讓 Context 超出上限或混入太多無關資訊",
-          "LLM 無法把問題拆成 Sub-Question",
-          "Embedding 模型太慢"
+          "Retriever 每一輪都找不到任何相關文件，導致推理中斷",
+          "多輪檢索不斷塞進整份文件，Context 越來越長，混入大量無關資訊",
+          "LLM 無法把複雜問題拆成多個 Sub-Question 逐步回答",
+          "Embedding 模型速度太慢，多跳檢索的延遲無法接受"
         ],
         "en": [
-          "The retriever finds no relevant documents at all",
-          "Repeated retrievals pile documents into the context, overflowing it or burying the model in irrelevant text",
-          "The LLM can't decompose the question into sub-questions",
-          "The embedding model is too slow"
+          "The retriever finds no relevant document in any round, so reasoning stops",
+          "Each retrieval round stuffs whole documents into the context, which grows long and fills with irrelevant text",
+          "The LLM cannot break a complex question into sub-questions to answer step by step",
+          "The embedding model is too slow, so multi-hop retrieval latency is unacceptable"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "Multi-Hop RAG 每一步都可能檢索新文件，全部塞進 Context 會超過長度限制，或讓無關資訊拖累後續推理。",
-        "en": "Each hop can retrieve new documents; stuffing them all into the context either overflows it or lets irrelevant text drag down later reasoning steps."
+        "zh-tw": "Multi-Hop 需要多次檢索，每次 Top-K 文件都整份放進 Context，很快就超過長度上限，就算放得下，真正有用的句子也被大量雜訊淹沒。NotesWriting 的出發點是「只留下跟問題有關的筆記」，而不是改進檢索本身或拆題能力。",
+        "en": "Multi-hop answering retrieves several times, and putting every round's top-K documents into the context quickly overruns the limit; even when it fits, the useful sentences drown in noise. NotesWriting starts from “keep only notes relevant to the question”, not from improving retrieval or question decomposition."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "the-noteswriting-solution"
       },
       "question": {
-        "zh-tw": "NotesWriting 在每次取得 Top-K 文件後，依序做了哪兩件事？",
-        "en": "After fetching the top-K documents, which two steps does NotesWriting run?"
+        "zh-tw": "NotesWriting 每次取得 Top-K 文件後，先對每份文件做 Note Extraction，再做 Note Aggregation。這樣做的效果是什麼？",
+        "en": "After each top-K retrieval, NotesWriting runs note extraction on each document and then note aggregation. What does that achieve?"
       },
       "options": {
         "zh-tw": [
-          "Re-ranking 後再做 Query Rewriting",
-          "把文件切成更小的 Chunk 再重新 Embedding",
-          "對每份文件做 Note Extraction，再用 Note Aggregation 整合",
-          "先摘要整段對話，再刪除舊的 Context"
+          "把文件切成更小的 Chunk 重新做 Embedding，讓下一輪檢索更準",
+          "用 Re-ranking 重排文件順序，讓最相關的文件排在 Context 最前面",
+          "只把與問題相關的精簡筆記整合後放進 Context，取代整份原文",
+          "定期摘要整段對話並刪除舊的推理步驟，騰出 Context 空間"
         ],
         "en": [
-          "Re-ranking, then query rewriting",
-          "Splitting documents into smaller chunks and re-embedding them",
-          "Note extraction on each document, then note aggregation",
-          "Summarizing the whole conversation, then dropping old context"
+          "It re-chunks and re-embeds the documents so the next retrieval round is more precise",
+          "It reranks the documents so the most relevant one sits at the front of the context",
+          "Only short, question-relevant notes, merged together, go into the context instead of the full documents",
+          "It periodically summarises the conversation and deletes old reasoning steps to free context space"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "LLM 先針對每份文件取出和目前問題最相關的筆記（Note Extraction），再把所有筆記整合成少量重要資訊（Note Aggregation）。",
-        "en": "The LLM first pulls question-relevant notes out of each document (note extraction), then merges them into a small set of useful information (note aggregation)."
+        "zh-tw": "逐篇抽筆記讓每份文件只貢獻和問題有關的幾句話，再把多份筆記整合去重，放進 Context 的就是精簡的證據，而不是整份原文。它處理的是「放什麼進 Context」，不是改變檢索、排序或刪除推理歷史。",
+        "en": "Extracting notes per document means each one contributes only the few sentences that matter, and aggregation merges and deduplicates them, so the context holds compact evidence instead of full documents. It changes what goes into the context, not retrieval, ranking or the reasoning history."
       }
     },
     {
@@ -71,8 +71,8 @@
         "en": "introduction"
       },
       "question": {
-        "zh-tw": "作者認為 NotesWriting 提出了一套全新的 Retrieval 架構。",
-        "en": "The post presents NotesWriting as a brand-new retrieval architecture."
+        "zh-tw": "NotesWriting 是可以套在既有 Multi-Hop RAG 方法（例如 ReAct、IRCoT）上的外掛模組，而不是要取代它們的全新檢索架構。",
+        "en": "NotesWriting is a plug-in module that can be added to existing Multi-Hop RAG methods (such as ReAct or IRCoT), not a brand-new retrieval architecture that replaces them."
       },
       "options": {
         "zh-tw": [
@@ -84,41 +84,10 @@
           "False"
         ]
       },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "錯誤。文中直說這篇論文沒有太新穎的方法，只是用 LLM 過濾、整合 Retrieved Document 這個常見的小技巧。",
-        "en": "False. The post says plainly that the paper isn't very novel; it applies a small, common trick of using an LLM to filter and merge retrieved documents."
-      }
-    },
-    {
-      "id": "baselines",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "noteswriting-的實驗結果",
-        "en": "experimental-results-of-noteswriting"
-      },
-      "question": {
-        "zh-tw": "實驗中，NotesWriting 被套用到哪三種 Multi-Hop RAG Baseline？",
-        "en": "Which three Multi-Hop RAG baselines was NotesWriting applied to?"
-      },
-      "options": {
-        "zh-tw": [
-          "ReAct、IRCoT、FLARE",
-          "Self-RAG、CRAG、HyDE",
-          "RAPTOR、GraphRAG、LightRAG",
-          "Toolformer、HuggingGPT、AutoGPT"
-        ],
-        "en": [
-          "ReAct, IRCoT, FLARE",
-          "Self-RAG, CRAG, HyDE",
-          "RAPTOR, GraphRAG, LightRAG",
-          "Toolformer, HuggingGPT, AutoGPT"
-        ]
-      },
       "answer": 0,
       "explanation": {
-        "zh-tw": "作者把 NotesWriting 加到 ReAct、IRCoT 與 FLARE 上，結果再次顯示 Retrieved Document Refinement 的效果相當顯著。",
-        "en": "The authors added NotesWriting to ReAct, IRCoT and FLARE, and the gains again show how much retrieved-document refinement matters."
+        "zh-tw": "正確。NotesWriting 只改「檢索回來的文件怎麼進 Context」這一步，所以能直接接到既有流程上。這也是它實用的地方：不必重寫整套系統，就能讓長多跳推理的 Context 變乾淨。",
+        "en": "True. NotesWriting only changes how retrieved documents enter the context, so it plugs straight into existing pipelines. That is what makes it practical: you get a cleaner context for long multi-hop reasoning without rebuilding the system."
       }
     }
   ]

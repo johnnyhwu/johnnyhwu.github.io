@@ -9,27 +9,27 @@
         "en": "double-ablation-test"
       },
       "question": {
-        "zh-tw": "VideoDR 的雙重消融測試中，「只給問題和搜尋工具、不給影片」就能答對的樣本會怎麼處理？",
-        "en": "In VideoDR's double ablation, what happens to a sample a person can answer from the question and search alone, without the video?"
+        "zh-tw": "VideoDR 建題時，「只給問題和搜尋工具、不給影片」就能答對的樣本會被刪除。為什麼？",
+        "en": "When building VideoDR, samples that can be answered with only the question and a search tool, without the video, are removed. Why?"
       },
       "options": {
         "zh-tw": [
-          "保留，因為代表題目夠清楚",
-          "刪除，因為問題洩題，缺乏視覺依賴性",
-          "改成純文字題",
-          "降低難度後保留"
+          "這類題目太簡單，留著會把所有模型的分數一起拉高",
+          "這類題目的標準答案通常是錯的，需要人工重新審核",
+          "代表題目洩題、不需看影片，測不到「看影片再查證」的能力",
+          "這類題目在搜尋工具上經常逾時或被封鎖，無法穩定完成評測流程"
         ],
         "en": [
-          "Keep it, since the question is clear",
-          "Delete it: the question leaks information and doesn't depend on the video",
-          "Turn it into a text-only question",
-          "Keep it at a lower difficulty"
+          "Such questions are too easy and would inflate every model's score",
+          "Such questions usually have wrong reference answers that need human review",
+          "It means the question leaks and needs no video, so it can't test watching then researching",
+          "Such questions often time out or get blocked in the search tool, so evaluation can't finish reliably"
         ]
       },
-      "answer": 1,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "另一項唯影片測試則刪掉不上網就答得出來的題。兩項都通過的樣本才同時依賴影片錨點與網路證據，最終只留 100 題。",
-        "en": "The video-only test likewise drops questions answerable without the web. Only samples passing both depend on video anchors and web evidence; 100 remain."
+        "zh-tw": "這個 Benchmark 要測的是「先從影片看出線索，再上網查證」的組合能力。如果光靠文字問題就能查到答案，影片就成了擺設，題目測不到視覺依賴。雙重消融確保每題都必須同時用到影片與搜尋，這是設計多模態評測時很重要的把關。",
+        "en": "The benchmark tests the combined skill of spotting clues in a video and then researching them online. If the text question alone leads to the answer, the video is decoration and the question doesn't test visual dependence. The double ablation ensures every question needs both the video and search, an important check when designing multimodal evaluations."
       }
     },
     {
@@ -41,26 +41,26 @@
       },
       "question": {
         "zh-tw": "Workflow 範式的關鍵操作是什麼？",
-        "en": "What is the key move in the workflow paradigm?"
+        "en": "What is the key move in the Workflow paradigm?"
       },
       "options": {
         "zh-tw": [
-          "每次搜尋前都重新讀一次原始影片",
-          "用 RAG 檢索影片幀",
-          "先把影片的關鍵視覺線索寫成結構化文字，接著丟棄原始影片，只用文字去搜尋",
-          "讓模型自主決定何時停止"
+          "每次發出搜尋之前，都先重新觀看一次完整的原始影片",
+          "用 RAG 從影片中檢索出與問題最相關的幾個影格",
+          "讓模型自主判斷什麼時候已經查得夠多、可以停止搜尋",
+          "先把視覺線索寫成結構化文字，之後丟掉影片只用文字搜尋"
         ],
         "en": [
-          "Re-read the raw video before every search",
-          "Retrieve video frames with RAG",
-          "Write the key visual clues into structured text, discard the raw video, then search using only that text",
-          "Let the model decide when to stop"
+          "Rewatching the whole original video before issuing every search",
+          "Retrieving the frames most relevant to the question with RAG",
+          "Letting the model decide on its own when it has searched enough to stop",
+          "Writing visual clues as structured text first, then dropping the video and searching with text"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "這種「先筆記、後搜尋」的做法把視覺訊息固化成文字。Agent 範式則把影片 Token 留在 Context 開頭，搜尋結果不斷附加在尾部。",
-        "en": "This note-first approach freezes visual information into text. The agent paradigm keeps video tokens at the start of the context and keeps appending search results."
+        "zh-tw": "Workflow 把「看影片」和「上網查」分成兩個階段，第一階段把視覺線索轉成文字，之後的搜尋只依賴這份文字。好處是流程穩定、Context 短；風險是第一階段漏記或記錯的線索，後面再也補不回來。這和 Agent 範式可以隨時回頭看影片形成對比。",
+        "en": "Workflow splits watching and searching into two stages: the first turns visual clues into text, and every later search relies only on that text. It is stable and keeps context short, but any clue missed or misrecorded in the first stage can never be recovered. That contrasts with the Agent paradigm, which can look back at the video at any time."
       }
     },
     {
@@ -72,7 +72,7 @@
       },
       "question": {
         "zh-tw": "實驗顯示，所有模型從 Workflow 切換到 Agent 模式後準確率都會提升。",
-        "en": "The experiments show every model improves when switching from workflow to agent mode."
+        "en": "The experiments show that every model gets more accurate when switching from Workflow to Agent mode."
       },
       "options": {
         "zh-tw": [
@@ -86,8 +86,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。Gemini-1.5 Pro 從 69% 升到 76%，但 MiniCPM-V 4.5 從 25% 跌到 16%。對弱模型來說，Workflow 的結構化文字是穩定的錨點。",
-        "en": "False. Gemini-1.5 Pro rose from 69% to 76%, but MiniCPM-V 4.5 fell from 25% to 16%. For weaker models, the workflow's structured text is a stable anchor."
+        "zh-tw": "錯誤。結果因模型而異：有的模型在 Agent 模式下進步，有的反而退步。Agent 的自主性需要模型有足夠的能力管理長對話與搜尋策略，否則容易迷失方向。「Agent 一定比固定流程好」是常見誤解。",
+        "en": "False. Results vary by model: some improve in Agent mode and some get worse. Agent autonomy needs a model capable of managing long conversations and search strategy; otherwise it loses its way. “Agents always beat fixed workflows” is a common misconception."
       }
     },
     {
@@ -99,26 +99,26 @@
       },
       "question": {
         "zh-tw": "文章所說的 Goal Drift（目標漂移）是什麼原因造成的？",
-        "en": "What causes the goal drift the post describes?"
+        "en": "What causes what the article calls goal drift?"
       },
       "options": {
         "zh-tw": [
-          "Agent 對話越拉越長，模型對開頭影片 Token 的注意力被稀釋，忘了關鍵視覺線索、被網路資訊帶偏",
-          "影片解析度太低",
-          "搜尋引擎回傳錯誤網址",
-          "模型沒有搜尋工具"
+          "對話越拉越長，對開頭影片的注意力被稀釋，被網路資訊帶偏",
+          "影片解析度太低，模型從一開始就看不清楚畫面中的細節",
+          "搜尋引擎回傳錯誤的網址，導致模型讀到大量無關網頁",
+          "模型沒有可用的搜尋工具，只能憑內部記憶勉強回答"
         ],
         "en": [
-          "As the agent's context grows, attention to the video tokens at the start gets diluted, so the model forgets key visual clues and is led astray by web text",
-          "Low video resolution",
-          "The search engine returns broken URLs",
-          "The model has no search tool"
+          "As the conversation grows, attention to the video at the start fades and web content leads it astray",
+          "The video's resolution is too low for the model to see details from the start",
+          "The search engine returns wrong URLs, so the model reads many irrelevant pages",
+          "The model has no usable search tool and must answer from memory"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "影片越長越明顯，例如 Qwen3-Omni 在短影片 38%、長影片只剩 20%。錯誤分析中占比最高的 Categorical Error（一開始就找錯對象）也印證了視覺錨點的丟失。",
-        "en": "It worsens with length: Qwen3-Omni scored 38% on short videos but 20% on long ones. The most common error type, categorical errors (searching for the wrong entity), confirms lost visual anchors."
+        "zh-tw": "影片 Token 放在對話最前面，隨著搜尋結果不斷累積，模型對它的注意力越來越弱。最後模型開始追著網路上看似相關的資訊跑，卻忘了要和影片中的線索核對。長影片的 Token 多，這個問題更嚴重。",
+        "en": "The video tokens sit at the start of the conversation, and as search results pile up the model attends to them less and less. Eventually it chases plausible web content and forgets to check it against the video's clues. Long videos have more tokens, which makes it worse."
       }
     },
     {
@@ -129,27 +129,27 @@
         "en": "efficiency-analysis-busy-does-not-mean-effective"
       },
       "question": {
-        "zh-tw": "效率分析帶來什麼啟示？",
-        "en": "What does the efficiency analysis teach?"
+        "zh-tw": "比較各模型的搜尋次數與準確率後，效率分析帶來什麼啟示？",
+        "en": "Comparing models' search counts with their accuracy, what does the efficiency analysis suggest?"
       },
       "options": {
         "zh-tw": [
-          "搜尋次數越多，準確率越高",
-          "思考步數越少越好",
-          "閉源模型都搜尋得比較少",
-          "停下來反思搜到的資訊是否吻合影片畫面，比盲目增加搜尋次數更關鍵"
+          "搜尋次數越多準確率就越高，所以應該鼓勵模型多搜尋",
+          "思考步數越少越好，模型應該盡可能快速給出答案",
+          "閉源模型普遍搜尋得比較少，這正是它們比較準的原因",
+          "停下來核對搜到的資訊是否吻合影片，比盲目多搜尋更關鍵"
         ],
         "en": [
-          "More searches mean higher accuracy",
-          "Fewer thinking steps are better",
-          "Closed models always search less",
-          "Pausing to check whether results match the video matters more than piling on searches"
+          "More searches mean higher accuracy, so models should be pushed to search more",
+          "The fewer thinking steps the better; models should answer as fast as possible",
+          "Closed models generally search less, which is exactly why they are more accurate",
+          "Stopping to check findings against the video matters more than searching more"
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "部分開源模型在 Agent 模式下搜尋次數激增，準確率卻下降；表現最好的 Gemini 則有明顯更多的 Thinking Steps。",
-        "en": "Some open models searched far more in agent mode yet scored lower, while the best performer, Gemini, took noticeably more thinking steps."
+        "zh-tw": "搜尋次數多不等於有效，很多搜尋只是在錯誤的方向上打轉。真正拉開差距的是「驗證」：搜到資訊後回頭和影片線索比對，確認方向正確再繼續。忙碌不代表有效，這個教訓適用於所有 Deep Research 型 Agent。",
+        "en": "More searches don't mean better results; many just circle in the wrong direction. What separates models is verification: checking findings against the video's clues and confirming the direction before continuing. Busy isn't effective, a lesson for any deep-research agent."
       }
     }
   ]

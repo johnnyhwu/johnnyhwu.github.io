@@ -9,27 +9,27 @@
         "en": "the-design-of-the-multi-token-prediction-model"
       },
       "question": {
-        "zh-tw": "和一般 Next-Token Prediction 相比，Multi-Token Prediction 的訓練 Loss 改了什麼？",
-        "en": "Compared with ordinary next-token prediction, how does the multi-token training loss change?"
+        "zh-tw": "和一般 Next-Token Prediction 相比，Multi-Token Prediction 的訓練目標改了什麼？",
+        "en": "Compared with ordinary next-token prediction, what does multi-token prediction change in the training objective?"
       },
       "options": {
         "zh-tw": [
-          "改用 KL Divergence 取代 Cross-Entropy",
-          "對 n 個 Head 各算一次 Cross-Entropy，再把 n 個 Loss 加總",
-          "只取 n 個 Head 中 Loss 最小的那一個來更新",
-          "把 n 個 Token 串成一個序列，只算一次 Cross-Entropy"
+          "共用的主幹接上 n 個 Head，各自預測未來第 1 到第 n 個 Token，再把 n 個 Cross-Entropy 加總",
+          "把 Cross-Entropy 換成 KL Divergence，讓模型直接去對齊未來 n 個 Token 的聯合分佈",
+          "n 個 Head 各自計算 Loss，但每一步只取最小的那個來更新參數",
+          "把未來 n 個 Token 串成一個長序列，只對整串計算一次 Cross-Entropy"
         ],
         "en": [
-          "Cross-entropy is replaced with KL divergence",
-          "Each of the n heads gets its own cross-entropy loss, and the n losses are summed",
-          "Only the head with the lowest loss is used for the update",
-          "The n tokens are concatenated and scored with a single cross-entropy"
+          "A shared trunk feeds n heads that predict tokens 1 to n ahead, and their n cross-entropy losses are summed",
+          "Cross-entropy is swapped for KL divergence so the model directly matches the joint distribution of the next n tokens",
+          "Each of the n heads computes a loss, but only the smallest one updates the parameters each step",
+          "The next n tokens are joined into one long sequence and scored with a single cross-entropy"
         ]
       },
-      "answer": 1,
+      "answer": 0,
       "explanation": {
-        "zh-tw": "原本是 1 個預測分佈算 1 次 Cross-Entropy，現在是 n 個預測分佈各算一次，再加總起來更新模型。",
-        "en": "Instead of one cross-entropy on one predicted distribution, the model computes n cross-entropies, one per future token, and sums them for the update."
+        "zh-tw": "Multi-Token Prediction 沒有發明新的 Loss，而是讓同一個 Hidden Representation 同時負責預測更遠的未來：每個 Head 一個 Cross-Entropy，加總後一起回傳。這逼主幹學到更有前瞻性的表示。只取最小 Loss 會讓其他 Head 學不到東西，也不是論文的做法。",
+        "en": "Multi-token prediction does not invent a new loss; it makes one hidden representation responsible for predicting further ahead: one cross-entropy per head, summed and backpropagated together. That pushes the trunk to learn more forward-looking representations. Updating only on the smallest loss would starve the other heads, and it is not what the paper does."
       }
     },
     {
@@ -40,54 +40,27 @@
         "en": "the-design-of-the-multi-token-prediction-model"
       },
       "question": {
-        "zh-tw": "論文為什麼要讓 n 個 Head 依序（Sequential）計算 Forward 與 Backward，而不是一次平行算完？",
-        "en": "Why does the paper run the n heads' forward and backward passes one after another instead of all at once?"
+        "zh-tw": "論文讓 n 個 Head 依序做 Forward 與 Backward，而不是一次平行算完。這個實作選擇主要在解決什麼？",
+        "en": "The paper runs forward and backward for the n heads one after another instead of all at once. What does this implementation choice mainly solve?"
       },
       "options": {
         "zh-tw": [
-          "為了讓後面的 Head 能看到前面 Head 的預測結果",
-          "因為 PyTorch 不支援多個 Head 同時反向傳播",
-          "Logit 的維度遠大於 Hidden Representation，同時保留 n 份 Logit 會吃掉大量 GPU Memory",
-          "為了讓每個 Head 使用不同的 Learning Rate"
+          "讓後面的 Head 能讀到前面 Head 的預測，形成一條自迴歸的預測鏈",
+          "詞表大小的 Logit 遠大於 Hidden 向量，同時保留 n 份太吃記憶體",
+          "PyTorch 不支援多個 Head 同時做反向傳播，只能依序一個一個處理",
+          "讓每個 Head 使用各自的 Learning Rate，避免梯度更新時互相干擾"
         ],
         "en": [
-          "So later heads can see earlier heads' predictions",
-          "Because PyTorch can't backpropagate through several heads at once",
-          "Logits are far larger than the hidden representation, so holding n sets of them at once eats GPU memory",
-          "So each head can use its own learning rate"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "最後一層 Logit 的維度遠大於中間的 Hidden Representation。逐一計算每個 Head，就不必同時把 n 份 Logit 放在記憶體裡。",
-        "en": "The final logits are much larger than the trunk's hidden representation. Handling one head at a time avoids keeping n sets of logits in memory simultaneously."
-      }
-    },
-    {
-      "id": "detach-accumulate",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "multi-token-prediction-model-的設計",
-        "en": "the-design-of-the-multi-token-prediction-model"
-      },
-      "question": {
-        "zh-tw": "在 Pseudocode 的 For Loop 裡，每個 Head 呼叫 backward() 時，Gradient 會一路傳回 Shared Transformer Trunk 的權重。",
-        "en": "Inside the pseudocode's for loop, each head's backward() call propagates gradients all the way into the shared trunk's weights."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
+          "So later heads can read earlier heads' predictions, forming an autoregressive chain",
+          "Vocabulary-sized logits dwarf hidden vectors, and holding n sets at once uses too much memory",
+          "PyTorch cannot backpropagate through several heads at once, so they must run one by one",
+          "So each head can use its own learning rate and their gradient updates don't interfere"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。d 是 z.detach() 的結果，已經離開 z 的 Computation Graph，所以每次 backward() 只會算到 d 為止，Gradient 累積在 d.grad。迴圈結束後才手動呼叫 z.backward(gradient=d.grad) 更新 Trunk。",
-        "en": "False. d comes from z.detach(), so it sits outside z's computation graph. Each backward() stops at d and accumulates into d.grad; only after the loop does the code call z.backward(gradient=d.grad) to reach the trunk."
+        "zh-tw": "瓶頸在 Logit：每個位置都要輸出詞表大小的向量，n 個 Head 同時保留就是 n 倍的記憶體峰值。依序處理每個 Head、算完就釋放 Logit，並把梯度累積在主幹輸出上，峰值記憶體就和一般訓練差不多。Head 之間本來就是平行預測、彼此不讀對方的輸出，所以不是為了形成自迴歸鏈。",
+        "en": "The bottleneck is the logits: each position outputs a vocabulary-sized vector, and holding them for n heads multiplies peak memory by n. Processing heads one at a time, freeing each head's logits and accumulating gradients at the trunk output keeps peak memory close to ordinary training. The heads predict in parallel and never read each other's outputs, so it is not about forming an autoregressive chain."
       }
     },
     {
@@ -98,58 +71,27 @@
         "en": "experimental-results-of-the-multi-token-prediction-model"
       },
       "question": {
-        "zh-tw": "在 MBPP 與 HumanEval 上比較不同大小的模型，Multi-Token Prediction 的效果呈現什麼趨勢？",
-        "en": "Comparing model sizes on MBPP and HumanEval, what pattern does multi-token prediction show?"
+        "zh-tw": "如果你想把 Multi-Token Prediction 用在一個很小的模型上，論文的實驗結果給了什麼提醒？",
+        "en": "If you want to use multi-token prediction on a very small model, what warning do the paper's experiments give?"
       },
       "options": {
         "zh-tw": [
-          "所有大小的模型都穩定進步",
-          "小模型反而變差，大模型才普遍受益",
-          "只有最小的模型有進步",
-          "對任何大小的模型都沒有差別"
+          "小模型效益最大，因為它們最缺乏訓練訊號，多預測幾個 Token 等於多了監督",
+          "效益和模型大小無關，從小到大的每種規模都會穩定進步",
+          "小模型可能反而變差；多預測遠方 Token 是負擔，模型夠大才普遍受益",
+          "小模型必須搭配更多個 Head 才看得到效果，Head 數要隨規模反向調整"
         ],
         "en": [
-          "Every model size improves consistently",
-          "Small models actually get worse; larger models generally benefit",
-          "Only the smallest model improves",
-          "It makes no difference at any size"
+          "Small models gain the most because they lack training signal, and extra tokens add supervision",
+          "The benefit is unrelated to size; every scale from small to large improves steadily",
+          "Small models may get worse; predicting far tokens is a burden, and gains appear once models are large",
+          "Small models need more heads to see any benefit, so head count should scale inversely with size"
         ]
       },
-      "answer": 1,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "小模型搭配 Multi-Token Prediction 反而表現較差，大模型才普遍變好。作者推測這可能是這個方法過去一直沒紅起來的原因。",
-        "en": "Small models do worse with multi-token prediction, while larger ones generally improve. The authors suspect this is why the idea never caught on earlier."
-      }
-    },
-    {
-      "id": "head-count",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "multi-token-prediction-model-的實驗結果",
-        "en": "experimental-results-of-the-multi-token-prediction-model"
-      },
-      "question": {
-        "zh-tw": "實驗中，Token-Level 與 Byte-Level Transformer 各自表現最好的 Prediction Head 數量是？",
-        "en": "In the experiments, how many prediction heads worked best for the token-level and byte-level transformers?"
-      },
-      "options": {
-        "zh-tw": [
-          "Token-Level 4 個；Byte-Level 8 個",
-          "Token-Level 8 個；Byte-Level 4 個",
-          "兩者都是 2 個",
-          "兩者都是越多越好"
-        ],
-        "en": [
-          "Token-level: 4; byte-level: 8",
-          "Token-level: 8; byte-level: 4",
-          "Two heads for both",
-          "More heads is always better for both"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "Token-Level 通常以 4 個 Head 最好，Byte-Level 則是 8 個較佳，說明最適合的 Head 數量和輸入資料的分佈有關。",
-        "en": "Four heads usually worked best at the token level and eight at the byte level, suggesting the right number depends on the input data distribution."
+        "zh-tw": "預測更遠的未來是更難的任務。大模型有餘裕把這份壓力轉成更好的表示，小模型卻可能被多出來的目標拖累，連原本的下一個 Token 都預測得更差。所以這是一個「規模夠大才划算」的技巧，別直接假設它對小模型也有效。",
+        "en": "Predicting further ahead is a harder task. Large models have the capacity to turn that pressure into better representations, but small models can be dragged down by the extra objectives and predict even the next token worse. It is a technique that pays off at scale, so don't assume it helps small models too."
       }
     }
   ]

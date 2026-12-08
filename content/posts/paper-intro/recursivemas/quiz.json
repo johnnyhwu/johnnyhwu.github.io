@@ -9,27 +9,27 @@
         "en": "outer-recursivelink-the-cross-model-translator"
       },
       "question": {
-        "zh-tw": "Outer RecursiveLink 比 Inner RecursiveLink 多了 \\( W_3 \\)，它的作用是什麼？",
-        "en": "Outer RecursiveLink adds \\( W_3 \\) compared with the inner version. What is it for?"
+        "zh-tw": "RecursiveMAS 讓不同的模型直接用潛在向量溝通。連接兩個不同模型的 Outer RecursiveLink，為什麼需要額外的線性投影？",
+        "en": "RecursiveMAS lets different models talk directly through latent vectors. Why does the outer RecursiveLink between two different models need an extra linear projection?"
       },
       "options": {
         "zh-tw": [
-          "把向量投影回詞表空間以產生文字",
-          "處理不同模型之間的維度差異（例如 2048 對 4096）的線性投影",
-          "負責 Dropout 正規化",
-          "把多個 Agent 的向量平均起來"
+          "把潛在向量投影回詞表空間，讓接收端可以讀到一段正常的文字",
+          "不同模型的維度與表示空間不同，需要投影才能互相讀懂",
+          "這一層專門負責 Dropout 正規化，避免連接模組過擬合",
+          "把多個 Agent 的向量平均成一個，藉此減少溝通的輪數"
         ],
         "en": [
-          "Projecting the vector back to the vocabulary to produce text",
-          "A linear projection to handle dimension mismatches between models (e.g. 2048 vs 4096)",
-          "Dropout regularization",
-          "Averaging vectors from several agents"
+          "To project latent vectors back to vocabulary space so the receiver reads normal text",
+          "Different models have different sizes and representation spaces, so a projection lets them understand each other",
+          "The layer exists for dropout regularisation so the connector doesn't overfit",
+          "To average several agents' vectors into one and cut the number of rounds"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "跨模型交棒會撞到維度不同與語意空間不同兩個障礙，\\( W_3 \\) 負責物理維度的投影。接收端的 Agent 仍保有自己的 Prompt，向量是拼進預留的 Slot，不是取代。",
-        "en": "Handing off across models hits two walls: different dimensions and different semantic spaces. \\( W_3 \\) handles the dimension projection. The receiving agent keeps its own prompt; the vectors are spliced into reserved slots, not substituted for it."
+        "zh-tw": "同一個模型內部遞迴時，輸出和輸入在同一個空間；跨模型時，兩邊的維度（例如 2048 對 4096）和表示方式都不同，必須有一層可學習的投影當翻譯。它的目的正是避免繞回文字，所以不是投影到詞表。",
+        "en": "Within one model, outputs and inputs share a space; across models the sizes (say 2048 vs 4096) and representations differ, so a learnable projection must translate. Its whole point is to avoid going back through text, so it does not project to the vocabulary."
       }
     },
     {
@@ -40,58 +40,27 @@
         "en": "the-residual-connection-is-the-anchor"
       },
       "question": {
-        "zh-tw": "RecursiveLink 中的殘差 \\( + h \\) 為什麼能讓多輪遞迴訓練撐得住？",
-        "en": "Why does the residual \\( + h \\) in RecursiveLink keep multi-round recursive training stable?"
+        "zh-tw": "RecursiveLink 中的殘差連接 \\( + h \\) 為什麼能讓多個 Agent、多輪遞迴的訓練撐得住？",
+        "en": "Why does the residual \\( + h \\) in RecursiveLink keep training stable across many agents and rounds?"
       },
       "options": {
         "zh-tw": [
-          "它讓模型的參數量變少",
-          "它讓 Loss 永遠為正",
-          "它強迫向量長度保持為 1",
-          "導數變成 \\( 1 + F'(h) \\)，那個 1 確保梯度能穿過很多 Agent 與圈數而不歸零"
+          "它讓可訓練的參數數量變少，降低多輪遞迴訓練時過擬合的風險",
+          "它保證 Loss 永遠為正數，所以訓練過程不會發散",
+          "它強迫每個向量的長度維持為 1，避免數值在多輪遞迴中爆炸",
+          "導數變成 \\( 1 + F'(h) \\)，這個 1 讓梯度不會消失"
         ],
         "en": [
-          "It reduces parameter count",
-          "It keeps the loss positive",
-          "It forces vectors to unit length",
-          "The derivative becomes \\( 1 + F'(h) \\), and that 1 keeps gradients from vanishing across many agents and rounds"
+          "It reduces the number of trainable parameters, lowering the risk of overfitting across many rounds",
+          "It keeps the loss positive, so training never diverges",
+          "It forces every vector to unit length, so values don't explode over many rounds",
+          "The derivative becomes \\( 1 + F'(h) \\), and that 1 keeps gradients from vanishing"
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "語意上，網路只需要學微小的分佈偏移；數學上，那個 1 讓錯誤訊號即使變換路徑沒學到東西，也能原封不動流回上一個 Agent。",
-        "en": "Semantically the network only learns a small shift; mathematically the 1 lets the error signal flow back to the previous agent even if the transform path learns nothing."
-      }
-    },
-    {
-      "id": "warmup-loss",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "第一階段inner-loop-預熱",
-        "en": "stage-one-inner-loop-warm-up"
-      },
-      "question": {
-        "zh-tw": "第一階段 Inner-loop 預熱時，\\( \\mathcal{R}_{in}(h_t) \\) 被訓練成要對齊什麼？",
-        "en": "In the stage-one inner-loop warm-up, what is \\( \\mathcal{R}_{in}(h_t) \\) trained to match?"
-      },
-      "options": {
-        "zh-tw": [
-          "下一個字的 Embedding，用餘弦相似度衡量",
-          "最終答案的 Cross-Entropy",
-          "上一個字的 Embedding，用 L2 距離衡量",
-          "隨機向量"
-        ],
-        "en": [
-          "The next token's embedding, measured by cosine similarity",
-          "Cross-entropy on the final answer",
-          "The previous token's embedding, measured by L2 distance",
-          "A random vector"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "用 Teacher Forcing，讓 \\( \\mathcal{R}_{in}(h_t) \\) 的方向貼近 \\( \\text{Emb}(y_{t+1}) \\)。選餘弦而非 L2，是因為向量空間裡方向才代表核心語意。",
-        "en": "With teacher forcing, \\( \\mathcal{R}_{in}(h_t) \\) is pushed to point the same way as \\( \\text{Emb}(y_{t+1}) \\). Cosine beats L2 here because direction carries the core meaning."
+        "zh-tw": "多輪遞迴等於把很多層串在一起，梯度要連乘很多次，很容易趨近 0。殘差讓每一段的導數多了一個恆等項 1，梯度至少能原封不動地往回傳，這和 ResNet 能訓練很深網路的原理相同。",
+        "en": "Many recursive rounds are like stacking many layers: gradients get multiplied many times and tend toward 0. The residual adds an identity term of 1 to each segment's derivative, so gradients can at least flow back unchanged: the same reason ResNets can train very deep networks."
       }
     },
     {
@@ -102,8 +71,8 @@
         "en": "cost-training-only-031-of-the-parameters"
       },
       "question": {
-        "zh-tw": "RecursiveMAS 訓練時 LLM 主體完全凍結，只訓練約 13.12M 參數的 RecursiveLink，平均準確率還高過 LoRA 和 Full-SFT。",
-        "en": "RecursiveMAS keeps the LLM backbones frozen and trains only about 13.12M RecursiveLink parameters, yet averages higher accuracy than LoRA and full SFT."
+        "zh-tw": "RecursiveMAS 訓練時凍結各個 LLM 的主體權重，只訓練很小的 RecursiveLink 連接模組。",
+        "en": "RecursiveMAS freezes the LLMs' main weights during training and only trains the small RecursiveLink modules that connect them."
       },
       "options": {
         "zh-tw": [
@@ -117,8 +86,8 @@
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "正確。可訓練參數只佔 0.31%，峰值 GPU 記憶體 15.29 GB、估計成本約 4.27 美元。",
-        "en": "True. Only 0.31% of parameters are trained, with 15.29 GB peak GPU memory and an estimated cost of about 4.27 USD."
+        "zh-tw": "正確。要學的只是「怎麼把一個模型的潛在向量轉成下一步能用的輸入」，不需要改動模型本身的能力。只訓練連接層，成本遠低於 LoRA 或全參數微調，也保留了各模型原本的知識。",
+        "en": "True. What needs learning is how to turn one model's latent vectors into usable input for the next step, not the models' abilities themselves. Training only the connectors costs far less than LoRA or full fine-tuning and keeps each model's original knowledge."
       }
     },
     {
@@ -129,27 +98,27 @@
         "en": "inference-why-doing-more-inference-steps-is-actually-faster"
       },
       "question": {
-        "zh-tw": "RecursiveMAS 多繞好幾圈推論，為什麼反而比文字版更快？下列哪一項「不是」文中給的原因？",
-        "en": "RecursiveMAS runs several recursive rounds yet is faster than the text version. Which is NOT a reason the post gives?"
+        "zh-tw": "RecursiveMAS 多繞好幾圈推論，卻比用文字溝通的多代理系統更快。下列哪一項「不是」原因？",
+        "en": "RecursiveMAS runs several extra rounds yet is faster than a text-based multi-agent system. Which of these is NOT a reason?"
       },
       "options": {
         "zh-tw": [
-          "Inner Link 是 \\( d_h \\times d_h \\) 的小矩陣，省掉每步投影到巨大詞表",
-          "約 80 步潛在向量就能承載數百個 Token 才講得清的推理",
-          "接收端不必重新 Tokenize、Embedding 與 Prefill",
-          "它把多個 Agent 合併成同一個模型、減少了模型數量"
+          "內部遞迴用的是小矩陣，省掉每一步投影到巨大詞表再取樣的成本",
+          "少量潛在向量就能承載要用很多 Token 才講得清楚的推理內容",
+          "接收端不必重新 Tokenize、Embedding 與 Prefill 一段長文字",
+          "它把多個 Agent 合併成同一個模型，減少了模型數量"
         ],
         "en": [
-          "The inner link is a small \\( d_h \\times d_h \\) matrix, avoiding a huge vocabulary projection each step",
-          "About 80 latent steps carry reasoning that would take hundreds of tokens",
-          "The receiver skips re-tokenizing, re-embedding and re-prefilling",
-          "It merges the agents into a single model, reducing model count"
+          "Inner recursion uses small matrices, skipping the projection to a huge vocabulary and sampling at every step",
+          "A few latent vectors can carry reasoning that would take many tokens to spell out",
+          "The receiver doesn't have to re-tokenise, embed and prefill a long text",
+          "It merges several agents into one model, reducing the model count"
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "三個原因是：省掉 LM Head 的詞表投影、潛在步數少、省掉重新 Prefill。Agent 數量並沒有減少，每個 Agent 仍是獨立的模型。",
-        "en": "The three reasons are skipping the LM-head projection, needing fewer latent steps, and avoiding re-prefill. The agents are not merged; each remains its own model."
+        "zh-tw": "文字溝通的成本在於：逐 Token 生成要經過詞表投影與取樣，接收端還要重新讀一次整段文字。潛在向量直接傳遞，省掉了這兩頭的成本，而且資訊密度更高。RecursiveMAS 仍保留多個不同的 Agent，加速並不是靠合併模型。",
+        "en": "Text communication costs come from generating token by token through vocabulary projection and sampling, and then the receiver reading the whole text again. Passing latent vectors skips both ends and packs more information. RecursiveMAS still keeps several distinct agents; the speed-up is not from merging models."
       }
     }
   ]

@@ -9,27 +9,27 @@
         "en": "the-causal-attention-bottleneck"
       },
       "question": {
-        "zh-tw": "在 \"The bark was rough.\" 的例子中，為什麼最後一個 Token 看過整句話，模型的理解仍然受限？",
-        "en": "In the \"The bark was rough.\" example, why is understanding still limited even though the last token sees the whole sentence?"
+        "zh-tw": "在 Causal Attention 下，一個多義詞出現在句首、能釐清它意思的線索出現在句尾。為什麼即使最後一個 Token 看過整句話，模型的理解仍然受限？",
+        "en": "Under causal attention, an ambiguous word appears early and the clue that settles its meaning appears at the end. Why is understanding still limited even though the last token sees the whole sentence?"
       },
       "options": {
         "zh-tw": [
-          "因為最後一個 Token 的 Attention Weight 被截斷了",
-          "因為 \"bark\" 的 Key/Value 是在還沒看到 \"rough\" 時就產生的，原料本身就含糊不清",
-          "因為模型的 Vocabulary 裡沒有 \"rough\"",
-          "因為 Softmax 會把所有權重平均分配"
+          "最後一個 Token 的 Attention Weight 會被截斷，看不到句首",
+          "多義詞的 Key/Value 是在還沒看到後文線索時就產生的，原料本身就含糊",
+          "Softmax 會把所有位置的權重平均分配，線索被稀釋",
+          "模型的詞表不包含能釐清意思的那個詞"
         ],
         "en": [
-          "Its attention weights get truncated",
-          "The Key/Value for \"bark\" were built before \"rough\" was seen, so the raw material itself is ambiguous",
-          "\"rough\" isn't in the vocabulary",
-          "Softmax spreads weight evenly over all tokens"
+          "The last token's attention weights are truncated, so it cannot see the start",
+          "The ambiguous word's keys and values were computed before the clue appeared, so the raw material itself is ambiguous",
+          "Softmax spreads weight evenly over all positions, diluting the clue",
+          "The model's vocabulary lacks the word that resolves the meaning"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "最後一個 Token 的表徵是前面各 Token 的 Value 加權平均。如果 \"bark\" 的 Value 是在不知道上下文時產生的模糊混合體，Attention 再準也救不回來：Noisy In, Noisy Out。",
-        "en": "The last token's representation is a weighted mix of earlier Values. If \"bark\"'s Value was built without context, good attention weights can't recover the meaning: noisy in, noisy out."
+        "zh-tw": "Causal Attention 中，前面 Token 的表示只能看到它之前的內容，一旦算好就不會因為後文而更新。最後一個 Token 雖然能注意到它，但讀到的是一份「當時還不知道答案」的含糊表示。Prompt Repetition 讓第二份副本的每個 Token 都能看到完整的第一份，正好補上這個缺口。",
+        "en": "Under causal attention an earlier token's representation sees only what came before it and is never updated by later text. The last token can attend to it, but it reads an ambiguous representation made before the answer was known. Repeating the prompt lets every token in the second copy see the whole first copy, closing exactly this gap."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "variations--ablations"
       },
       "question": {
-        "zh-tw": "在 Ablation 中，用一串點點（Padding）把輸入拉長到相同長度，結果如何？這說明了什麼？",
-        "en": "In the ablation, padding the input with dots to the same length did what, and what does that show?"
+        "zh-tw": "Ablation 中，用一串無意義的點把輸入拉長到和重複 Prompt 相同的長度，結果完全無效。這說明了什麼？",
+        "en": "In an ablation, padding the input with meaningless dots to the same length as a repeated prompt does nothing. What does that show?"
       },
       "options": {
         "zh-tw": [
-          "效果和 Prompt Repetition 一樣好，表示只要輸入變長就有效",
-          "效果比 Prompt Repetition 更好",
-          "完全無效，表示提升來自重複有意義的內容，而不是單純多了運算空間",
-          "讓延遲大幅增加"
+          "只要輸入變長，模型就有更多運算空間，所以效果應該一樣",
+          "Padding 反而比 Prompt Repetition 更有效，只是需要更長",
+          "提升來自讓後面的 Token 再看一次有意義的內容，而不是單純多了 Token 或運算量",
+          "Padding 讓延遲大幅增加，所以實驗被中止"
         ],
         "en": [
-          "It worked as well as repetition, so length alone is what matters",
-          "It beat prompt repetition",
-          "It did nothing, showing the gain comes from repeating meaningful content, not just extra compute",
-          "It sharply increased latency"
+          "Any longer input gives the model more room to compute, so the effect should be the same",
+          "Padding works even better than repetition, it just needs more length",
+          "The gain comes from letting later tokens see meaningful content again, not merely from extra tokens or compute",
+          "Padding made latency soar, so the experiment was stopped"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "Padding 完全無效，反證提升確實來自第二遍內容能「看見」第一遍全文，也就是模擬雙向注意力，而不是輸入變長本身。",
-        "en": "Padding did nothing, which shows the gain comes from the second copy attending to the full first copy (simulated bidirectional attention), not from length itself."
+        "zh-tw": "這是一個很好的對照實驗：長度和運算量相同，只差內容是否有意義。點點無效、重複有效，代表關鍵在於「讓 Token 能看到完整的問題」，而不是多給幾個位置讓模型「思考」。",
+        "en": "This is a clean control: same length and compute, differing only in whether the content means something. Dots do nothing while repetition helps, so the key is letting tokens see the full question, not giving the model extra positions to “think”."
       }
     },
     {
@@ -71,27 +71,27 @@
         "en": "why-is-this-a-free-lunch"
       },
       "question": {
-        "zh-tw": "輸入長度變兩倍，為什麼延遲幾乎不變？",
-        "en": "Why does doubling the input barely change latency?"
+        "zh-tw": "Prompt Repetition 讓輸入長度變兩倍，為什麼延遲幾乎不變？",
+        "en": "Prompt repetition doubles the input length. Why does latency barely change?"
       },
       "options": {
         "zh-tw": [
-          "多出來的長度落在可高度平行化的 Prefill 階段，而輸出長度不變，所以序列化的 Decode 階段也沒有變長",
-          "因為模型會自動忽略第二份 Prompt",
-          "因為 KV Cache 會把第二份 Prompt 壓縮成零",
-          "因為 API 會把重複的 Prompt 合併計費"
+          "模型會自動辨識出第二份 Prompt 是重複的並略過它，實際上沒有多算",
+          "KV Cache 會把重複的內容壓縮到幾乎為零，不佔任何額外的運算",
+          "API 服務端會把重複的 Prompt 合併成一份處理，所以只算一次",
+          "多出的長度落在可平行的 Prefill，輸出不變，序列式 Decode 沒變長"
         ],
         "en": [
-          "The extra length lands in the highly parallel prefill phase, and output length is unchanged, so the serial decode phase doesn't grow",
-          "The model silently ignores the second copy",
-          "The KV cache compresses the second copy to nothing",
-          "The API merges duplicate prompts"
+          "The model recognises the second copy as a duplicate and skips it, so nothing extra is computed",
+          "The KV cache compresses repeated content to almost nothing, costing no extra compute",
+          "The API server merges repeated prompts into one and processes it only once",
+          "The extra length lands in parallel prefill; output is unchanged, so sequential decode isn't longer"
         ]
       },
-      "answer": 0,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "Prefill 可以平行運算，多讀一倍 Token 的時間差很小；造成延遲的主因是逐字生成的 Decode，而 Prompt Repetition 不會讓輸出變長。這和會拉長輸出的 CoT 剛好相反。",
-        "en": "Prefill runs in parallel, so reading twice as many tokens costs little; latency is dominated by token-by-token decoding, and repetition doesn't lengthen the output. That's the opposite of CoT."
+        "zh-tw": "LLM 推論的延遲主要來自逐 Token 生成的 Decode 階段；Prefill 可以一次平行處理整段輸入，多一倍長度對延遲影響很小。Prompt Repetition 不改變輸出長度，所以幾乎是「免費」的提升。第二份 Prompt 確實有被計算，並沒有被忽略或壓縮。",
+        "en": "LLM latency is dominated by the token-by-token decode; prefill processes the whole input in parallel, so doubling it adds little delay. Prompt repetition leaves output length alone, which is why the gain is nearly free. The second copy is really computed, not ignored or compressed."
       }
     },
     {
@@ -103,7 +103,7 @@
       },
       "question": {
         "zh-tw": "強制開啟 \"Think step by step\" 之後，Prompt Repetition 的提升依然和非推理設定一樣顯著。",
-        "en": "With \"Think step by step\" forced on, prompt repetition helps just as much as in the non-reasoning setting."
+        "en": "With \"Think step by step\" forced on, prompt repetition still helps as much as in the non-reasoning setting."
       },
       "options": {
         "zh-tw": [
@@ -117,39 +117,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。開啟 CoT 後效果變成中性到微幅正面（5 勝 1 敗 22 平），因為模型在輸出時已經會自己複述與思考，輸入端再重複的邊際效益就遞減了。",
-        "en": "False. With CoT on, the effect became neutral to slightly positive (5 wins, 1 loss, 22 ties), because the model already restates and reasons in its output, so repeating the input adds less."
-      }
-    },
-    {
-      "id": "nameindex",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "自定義任務的顯微鏡效應",
-        "en": "the-microscope-effect-of-custom-tasks"
-      },
-      "question": {
-        "zh-tw": "在 NameIndex 任務（50 個名字中找第 25 個）上，Gemini 2.0 Flash-Lite 的準確率從多少變成多少？",
-        "en": "On the NameIndex task (find the 25th of 50 names), how did Gemini 2.0 Flash-Lite's accuracy change?"
-      },
-      "options": {
-        "zh-tw": [
-          "從 50% 到 60%",
-          "從 90% 到 95%",
-          "幾乎沒有變化",
-          "從 21.33% 到 97.33%"
-        ],
-        "en": [
-          "From 50% to 60%",
-          "From 90% to 95%",
-          "Barely changed",
-          "From 21.33% to 97.33%"
-        ]
-      },
-      "answer": 3,
-      "explanation": {
-        "zh-tw": "單次輸入時，模型讀到第 25 個名字還不知道問題要找它；第二遍則是帶著「找第 25 個」的意圖去讀列表，準確率因此從 21.33% 跳到 97.33%。",
-        "en": "With one pass, the model reads the 25th name before knowing it matters. On the second pass it scans the list already knowing what to look for, so accuracy jumps from 21.33% to 97.33%."
+        "zh-tw": "錯誤。開啟推理後，模型在輸出思考過程時通常會自己複述問題，等於已經做了一次「重複」，所以 Prompt Repetition 的額外效益明顯變小。它最適合不需要長推理、直接作答的情境。",
+        "en": "False. With reasoning on, the model usually restates the question as it thinks, which already amounts to a repetition, so the extra benefit shrinks a lot. Prompt repetition helps most when the model answers directly without long reasoning."
       }
     }
   ]

@@ -9,27 +9,27 @@
         "en": "video-models-dont-need-to-write-answers-token-by-token"
       },
       "question": {
-        "zh-tw": "VideoJev 和一般多模態 LLM 解影片選擇題的最大差別是什麼？",
-        "en": "What is the main difference between how VideoJev and a typical multimodal LLM answer video multiple-choice questions?"
+        "zh-tw": "VideoJev 解影片選擇題的方式，和一般多模態 LLM 最大的差別是什麼？",
+        "en": "What is the biggest difference between how VideoJev answers video multiple-choice questions and how ordinary multimodal LLMs do?"
       },
       "options": {
         "zh-tw": [
-          "VideoJev 使用更大的模型",
-          "VideoJev 不生成答案，而是一次前向後從特殊符號位置讀出隱藏狀態，用共用打分頭對候選打分",
-          "VideoJev 只看影片的第一幀",
-          "VideoJev 會先生成長篇推理再作答"
+          "VideoJev 使用參數量更大的骨幹模型，所以看得更準",
+          "VideoJev 只讀取影片的第一幀，大幅減少輸入的 Token 數",
+          "VideoJev 會先生成一段很長的推理過程，再根據推理作答",
+          "不逐字生成答案，而是一次前向後讀隱藏狀態替候選打分"
         ],
         "en": [
-          "VideoJev uses a bigger model",
-          "VideoJev generates no answer: after one forward pass it reads hidden states at special-token positions and scores candidates with a shared head",
-          "VideoJev only looks at the first frame",
-          "VideoJev writes long reasoning before answering"
+          "VideoJev uses a much larger backbone, so it sees more accurately",
+          "VideoJev reads only the first frame, cutting the input tokens sharply",
+          "VideoJev writes a long reasoning trace first and then answers from it",
+          "Instead of generating the answer, it reads hidden states after one pass and scores the candidates"
         ]
       },
-      "answer": 1,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "在 LVBench 上，Qwen3.5-4B Thinking 每題前向約 144.9 秒，VideoJev-4B 只要 1.12 秒，差別在解題方式而不是模型大小。",
-        "en": "On LVBench, Qwen3.5-4B Thinking takes about 144.9 s per question versus 1.12 s for VideoJev-4B; the gap comes from the method, not model size."
+        "zh-tw": "選擇題的答案只是幾個選項之一，沒必要讓模型逐字寫出來。直接讀取隱藏狀態、對每個候選打分，一次前向就能得到答案，省掉解碼的時間，也避免生成格式出錯。這是把生成式模型改成判別式用法的思路。",
+        "en": "A multiple-choice answer is just one of a few options, so there is no need to write it out token by token. Reading hidden states and scoring each candidate gets the answer in one forward pass, skipping decoding time and format errors. It turns a generative model into a discriminative one."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "multiple-choice-qa-and-task-comparison-competing-options"
       },
       "question": {
-        "zh-tw": "為什麼時間定位對每格用 Sigmoid，選擇題卻用 Softmax？",
-        "en": "Why does temporal grounding use a sigmoid per bin while multiple-choice uses softmax?"
+        "zh-tw": "VideoJev 做時間定位時對每個時間格用 Sigmoid，做選擇題時卻用 Softmax。為什麼？",
+        "en": "VideoJev uses a sigmoid per time bin for temporal grounding but a softmax for multiple-choice questions. Why?"
       },
       "options": {
         "zh-tw": [
-          "Sigmoid 比較快",
-          "兩者其實可以互換，沒有差別",
-          "事件會跨越很多格、這些格要能同時為「是」；選擇題只有一個正確答案，選項要互相競爭",
-          "Softmax 只能處理 4 個以內的候選"
+          "Sigmoid 的計算速度比較快，所以適合處理時間很長的影片",
+          "兩者其實可以互換，只是作者在不同任務上的習慣不同",
+          "事件跨越多格、要能同時為「是」；選擇題只有一解，選項要競爭",
+          "Softmax 一次只能處理 4 個以內的候選，時間格太多無法使用"
         ],
         "en": [
-          "Sigmoid is faster",
-          "They are interchangeable",
-          "An event spans many bins that must all be able to say yes; a multiple-choice question has exactly one answer, so options should compete",
-          "Softmax handles at most four candidates"
+          "Sigmoid is faster to compute, so it suits very long videos",
+          "They are interchangeable; the authors just used different habits for each task",
+          "An event spans many bins that can all be “yes”; a question has one answer, so options compete",
+          "Softmax handles at most four candidates, so it can't cope with so many time bins"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "若時間定位用 Softmax，各格會被迫互相搶機率。兩個任務共用同一個 Eq.(1) 打分頭，只在機率轉換與損失上分叉。",
-        "en": "With softmax, bins would be forced to steal probability from each other. Both tasks share the Eq.(1) scoring head and only diverge in the probability transform and loss."
+        "zh-tw": "選擇激活函數要看「答案的結構」：Sigmoid 讓每格獨立判斷，適合多個格子同時成立的情況；Softmax 讓所有選項的機率加總為 1，適合只有一個正解的情況。用錯了，時間定位就只會挑出一格，或選擇題的分數無法互相比較。",
+        "en": "Choose the activation by the answer's structure: a sigmoid lets each bin decide independently, which fits many bins being true at once; a softmax makes options sum to 1, which fits a single right answer. Swap them and grounding picks only one bin, or multiple-choice scores can't be compared."
       }
     },
     {
@@ -71,8 +71,8 @@
         "en": "temporal-grounding-in-four-steps-bins-bce-soft-iou-and-decoding"
       },
       "question": {
-        "zh-tw": "只用逐格 BCE 就足以衡量整段區間的覆蓋品質，所以 Soft IoU 對結果幾乎沒影響。",
-        "en": "Per-bin BCE alone captures interval coverage, so adding Soft IoU barely changes results."
+        "zh-tw": "時間定位只用逐格的 BCE Loss 就足以衡量整段區間的覆蓋品質，所以額外加上 Soft IoU Loss 對結果幾乎沒有影響。",
+        "en": "Per-bin BCE loss alone is enough to measure how well a whole interval is covered in temporal grounding, so adding a soft IoU loss barely changes the results."
       },
       "options": {
         "zh-tw": [
@@ -86,39 +86,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。BCE 只管每格各自對不對，看不到整段覆蓋率。加上 Soft IoU 後，三個時間定位 Benchmark 的平均 mIoU 從 60.7 升到 65.3（+4.6）。",
-        "en": "False. BCE only checks each bin on its own and misses overall coverage. Adding Soft IoU raised average mIoU on three grounding benchmarks from 60.7 to 65.3 (+4.6)."
-      }
-    },
-    {
-      "id": "kadane-decode",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "時間定位四步切格逐格是非題補上整段覆蓋解碼成連續段",
-        "en": "temporal-grounding-in-four-steps-bins-bce-soft-iou-and-decoding"
-      },
-      "question": {
-        "zh-tw": "Eq.(4) 怎麼把逐格分數解碼成一段時間區間？",
-        "en": "How does Eq.(4) decode per-bin scores into one time interval?"
-      },
-      "options": {
-        "zh-tw": [
-          "每格減掉門檻對應的 Logit 當加扣分，再用 Kadane 演算法找總和最大的連續段",
-          "取超過門檻的最左格到最右格",
-          "取機率最高的單一格",
-          "取最長的一串超過門檻的格"
-        ],
-        "en": [
-          "Subtract the threshold's logit from each bin to get plus/minus weights, then use Kadane's algorithm to find the contiguous run with the largest sum",
-          "Take the leftmost to rightmost bin above the threshold",
-          "Take the single highest-probability bin",
-          "Take the longest run of bins above the threshold"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "最大和的做法能跨過事件中間的小凹陷，也不會被遠處零星誤報拉長區間。不過論文沒拿簡單門檻規則當對照組。",
-        "en": "Maximizing the sum bridges small dips inside an event and isn't stretched by stray far-off false positives, though the paper didn't compare against simple threshold rules."
+        "zh-tw": "錯誤。BCE 只看每一格各自對不對，看不到整段區間的覆蓋情況，例如中間漏掉一塊或兩端多出一截。Soft IoU 直接衡量預測區間與正確區間的重疊，加上之後時間定位的表現明顯提升。這說明 Loss 要對齊最終評估的目標。",
+        "en": "False. BCE only checks each bin on its own and can't see how the whole interval is covered, such as a gap in the middle or extra bits at the ends. Soft IoU measures the overlap between predicted and true intervals directly, and adding it clearly improves grounding. Losses should match what you finally evaluate."
       }
     },
     {
@@ -129,27 +98,27 @@
         "en": "speed-over-100x-faster-depends-entirely-on-the-baseline"
       },
       "question": {
-        "zh-tw": "論文主打的「快 100 倍以上」該怎麼解讀？",
-        "en": "How should the paper's \"over 100x faster\" claim be read?"
+        "zh-tw": "論文主打 VideoJev 比基準模型快上百倍。這個數字該怎麼解讀？",
+        "en": "The paper claims VideoJev is over a hundred times faster than the baseline. How should that figure be read?"
       },
       "options": {
         "zh-tw": [
-          "對任何基準模型都快 100 倍",
-          "只在時間定位任務成立",
-          "那是跟長推理的 Thinking 模式比，跟直接作答的 Instruct 比差距小得多",
-          "那是訓練速度，不是推論速度"
+          "無論和哪個基準模型比、在哪種任務上，都能穩定快上百倍以上",
+          "主要是和先寫長推理的 Thinking 模式比；對直接作答的模式差距小得多",
+          "那是訓練階段的吞吐量，和使用者實際感受到的推論速度沒有關係",
+          "只在時間定位任務上成立，選擇題完全沒有加速效果，平均下來其實差不多"
         ],
         "en": [
-          "It's 100x faster than any baseline",
-          "It only holds for temporal grounding",
-          "It's measured against long-reasoning Thinking mode; the gap to direct-answer Instruct is much smaller",
-          "It refers to training speed, not inference"
+          "Whatever the baseline and whatever the task, it is steadily over a hundred times faster",
+          "It is mostly against a thinking mode that writes long reasoning; against direct answering the gap is far smaller",
+          "That is training throughput, unrelated to the inference speed users actually experience",
+          "It only holds for temporal grounding; multiple choice gets no speed-up, so on average it's about the same"
         ]
       },
-      "answer": 2,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "比較對象決定了倍數。文章也提醒，所有實驗都在題目與選項事先給定的封閉式設定下完成。",
-        "en": "The baseline decides the multiplier. The post also notes every experiment uses a closed setting with questions and options given in advance."
+        "zh-tw": "加速倍數完全取決於拿誰當對照：Thinking 模式要先生成大量推理 Token，當然慢很多；Instruct 模式本來就直接作答，差距自然縮小。看到驚人的加速數字時，第一件事是確認基準是什麼。",
+        "en": "A speed-up depends entirely on the baseline: a thinking mode generates many reasoning tokens first, so it is much slower; an instruct mode already answers directly, so the gap shrinks. When you see a dramatic speed-up, first check what it was measured against."
       }
     }
   ]
