@@ -25,6 +25,11 @@
  *   POST /api/chat                                       -> SSE answer grounded in the post (Turnstile + daily
  *                                                           quota in D1 chat_usage; chat content never stored)
  *
+ * v4 (site-wide assistant, see src/chat.js, src/agent-tools.js, src/search.js, src/system-prompt.js):
+ *   POST /api/chat takes { lang, messages, page_context, local_done_slugs? } and runs a read-only pi-agent-core
+ *   loop (6 tools, max 3 tool rounds); SSE adds `status` (tool progress) and `sources` events. Search uses the
+ *   D1 FTS5 table article_chunks_fts (migration 0006) + optional Workers AI / Vectorize (RRF hybrid).
+ *
  * CORS: Origin must be in ALLOWED_ORIGIN (comma-separated; www. variant of the apex is implied) or
  * http://localhost:<port> / http://127.0.0.1:<port>; credentialed responses echo that exact origin.
  */

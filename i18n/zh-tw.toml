@@ -400,7 +400,7 @@ other = "先不用，繼續閱讀"
 [authNewsletterOptIn]
 other = "同時訂閱 DataSci Ocean 電子報（每週精選 AI 論文筆記，隨時可退訂）"
 
-# v3 article AI assistant (layouts/_partials/article-chat.html, assets/js/chat.js)
+# v3 AI assistant strings (layouts/_partials/site-chat.html, assets/js/chat.js)
 [chatFab]
 other = "問 AI"
 
@@ -469,6 +469,67 @@ other = "送出"
 
 [chatDisclaimer]
 other = "AI 可能出錯，請以原文為準；對話內容不會被保存。"
+
+# v4 site-wide AI assistant (layouts/_partials/site-chat.html, assets/js/chat.js)
+[chatOpenSite]
+other = "打開 AI 助教：問文章、找學習路線、推薦下一篇"
+
+[chatIntroSite]
+other = "嗨！我是 DataSci Ocean 的 AI 助教。我可以幫你解釋目前這頁的內容、在站內找相關文章、看懂知識圖譜，或依你的進度推薦下一篇。我沒有聯網能力，只回答站內有寫的東西。"
+
+[chatSubtitleHome]
+other = "全站文章、學習路線與知識圖譜"
+
+[chatPlaceholderSite]
+other = "問我任何站內文章的問題…"
+
+[chatDisclaimerSite]
+other = "AI 可能出錯，請以原文為準；對話只存在你的瀏覽器。"
+
+[chatSources]
+other = "參考來源"
+
+[chatWorking]
+other = "正在整理資料…"
+
+[chatNewChat]
+other = "開新對話"
+
+[chatChip_home_1]
+other = "Agent 的長期記憶該怎麼設計？"
+
+[chatChip_home_2]
+other = "我是新手，該從哪條學習路線開始？"
+
+[chatChip_home_3]
+other = "知識圖譜有哪些主題群？"
+
+[chatChip_post_1]
+other = "這篇文章的重點是什麼？"
+
+[chatChip_post_2]
+other = "這段在講什麼？"
+
+[chatChip_post_3]
+other = "推薦我下一篇該讀什麼"
+
+[chatChip_roadmap_1]
+other = "這條學習路線該怎麼讀？"
+
+[chatChip_roadmap_2]
+other = "根據我的進度推薦下一篇"
+
+[chatChip_roadmap_3]
+other = "有哪些學習路線？"
+
+[chatChip_tags_1]
+other = "這個標籤的相關主題有哪些？"
+
+[chatChip_tags_2]
+other = "知識圖譜有哪些主題群？"
+
+[chatChip_tags_3]
+other = "RAG 和 Agent 記憶有什麼關係？"
 
 # --- Article ending & quiz celebration (UI polish) ---
 [doneSubDone]

@@ -21,3 +21,8 @@ plans/*/work/
 
 # Per-repo git worktrees
 .worktrees/
+
+# Worker npm deps (pi-agent-core / pi-ai) and generated search-index payloads
+cloudflare-worker/node_modules/
+cloudflare-worker/.search-index/
+cloudflare-worker/.wrangler/

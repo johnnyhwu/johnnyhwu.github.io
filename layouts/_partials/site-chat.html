@@ -1,14 +1,30 @@
 {{- /*
-  v3 article AI assistant: floating "Ask AI" button + side drawer (desktop) / bottom sheet (mobile).
-  Driven by assets/js/chat.js; talks to the Worker's GET /api/chat/quota and POST /api/chat (SSE).
-  Rendered only when [chat] enable = true and [auth] apiEndpoint is set (see config/_default/params.toml).
-  Chat content lives only in this tab's memory: nothing is written to localStorage or the server.
+  Site-wide AI assistant (v4): floating "Ask AI" button + side drawer (desktop) / bottom sheet (mobile) on every
+  page (home, posts, /roadmap/, /tags/, lists). Rendered once from layouts/baseof.html when [chat] enable = true
+  and [auth] apiEndpoint is set (config/_default/params.toml). Driven by assets/js/chat.js, which talks to the
+  Worker's GET /api/chat/quota and POST /api/chat (SSE: meta / status / delta / sources / done / error).
+  The conversation is kept in this browser only (localStorage 'dso-chat-v1', last 20 messages) so it survives
+  page changes; nothing is stored server-side.
+  page: the server-known part of page_context; chat.js adds url, active_heading, selected_tag, active_roadmap.
 */ -}}
 {{- $chat := .Site.Params.chat -}}
 {{- $api := .Site.Params.auth.apiEndpoint | default "" -}}
-{{- if and $chat $chat.enable $api .File -}}
-{{- $postKey := strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .File.Dir "\\" "/")) -}}
+{{- if and $chat $chat.enable $api -}}
+{{- $isEn := eq .Site.Language.Lang "en" -}}
+{{- $pageType := "other" -}}
+{{- $postKey := "" -}}
+{{- $selectedTag := "" -}}
+{{- if .IsHome -}}{{- $pageType = "home" -}}
+{{- else if and .IsPage (eq .Section "posts") .File -}}
+  {{- $pageType = "post" -}}
+  {{- $postKey = strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .File.Dir "\\" "/")) -}}
+{{- else if or (eq .Type "roadmap") (and .File (eq (path.Base (strings.TrimSuffix "/" .File.Dir)) "roadmap")) -}}{{- $pageType = "roadmap" -}}
+{{- else if and (eq .Kind "taxonomy") (eq .Data.Plural "tags") -}}{{- $pageType = "tags" -}}
+{{- else if and (eq .Kind "term") (eq .Data.Plural "tags") -}}{{- $pageType = "tag" -}}{{- $selectedTag = .Title -}}
+{{- else if in (slice "section" "taxonomy" "term") .Kind -}}{{- $pageType = "list" -}}
+{{- end -}}
 {{- $related := slice -}}
+{{- if $postKey -}}
 {{- range hugo.Data.clusters -}}
   {{- if in .posts $postKey -}}
     {{- range .posts -}}
@@ -20,11 +36,15 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
+{{- end -}}
+{{- $chipSet := cond (in (slice "post" "roadmap" "tags" "tag") $pageType) (cond (eq $pageType "tag") "tags" $pageType) "home" -}}
+{{- $subtitle := cond (eq $pageType "home") (T "chatSubtitleHome") .Title -}}
 {{- $data := dict
+  "lang" (cond $isEn "en" "zh-tw")
   "slug" $postKey
-  "lang" (cond (eq .Site.Language.Lang "en") "en" "zh-tw")
-  "title" .Title
   "related" $related
+  "page" (dict "page_type" $pageType "slug" $postKey "title" (cond (eq $pageType "home") .Site.Title .Title) "selected_tag" $selectedTag)
+  "chips" (slice (T (printf "chatChip_%s_1" $chipSet)) (T (printf "chatChip_%s_2" $chipSet)) (T (printf "chatChip_%s_3" $chipSet)))
   "i18n" (dict
     "quotaAnon" (T "chatQuotaAnon")
     "quotaAuth" (T "chatQuotaAuth")
@@ -37,9 +57,12 @@
     "turnstileFailed" (T "chatTurnstileFailed")
     "authRequired" (T "chatAuthRequired")
     "quotaExceeded" (T "chatQuotaExceeded")
+    "sources" (T "chatSources")
+    "working" (T "chatWorking")
+    "newChat" (T "chatNewChat")
   )
 -}}
-<button type="button" id="dso-chat-fab" class="chat-fab" aria-controls="dso-chat" aria-expanded="false" aria-label="{{ T "chatOpen" }}" title="{{ T "chatOpen" }}">
+<button type="button" id="dso-chat-fab" class="chat-fab" aria-controls="dso-chat" aria-expanded="false" aria-label="{{ T "chatOpenSite" }}" title="{{ T "chatOpenSite" }}">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/><path d="M12 7.6 13 10l2.4 1-2.4 1-1 2.4-1-2.4-2.4-1L11 10Z" fill="currentColor" stroke="none"/></svg>
   <span class="chat-fab-label">{{ T "chatFab" }}</span>
 </button>
@@ -52,23 +75,29 @@
       </span>
       <div class="chat-head-text">
         <h2 id="dso-chat-title" class="chat-title">{{ T "chatTitle" }}</h2>
-        <p class="chat-subtitle">{{ .Title }}</p>
+        <p class="chat-subtitle" data-chat-subtitle>{{ $subtitle }}</p>
       </div>
     </div>
-    <button type="button" class="chat-close" data-chat-close aria-label="{{ T "authClose" }}">✕</button>
+    <div class="chat-head-actions">
+      <button type="button" class="chat-new" data-chat-new aria-label="{{ T "chatNewChat" }}" title="{{ T "chatNewChat" }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span class="chat-new-label">{{ T "chatNewChat" }}</span>
+      </button>
+      <button type="button" class="chat-close" data-chat-close aria-label="{{ T "authClose" }}">✕</button>
+    </div>
   </header>
   <div class="chat-quota" data-chat-quota data-state="loading" aria-live="polite">{{ T "chatQuotaLoading" }}</div>
 
   <div class="chat-body" data-chat-body>
     <div class="chat-log" data-chat-log aria-live="polite">
       <div class="chat-msg is-assistant chat-intro">
-        <div class="chat-bubble">{{ T "chatIntro" }}</div>
+        <div class="chat-bubble">{{ T "chatIntroSite" }}</div>
       </div>
     </div>
     <div class="chat-suggest" data-chat-suggest>
-      <button type="button" class="chat-chip" data-chat-chip>{{ T "chatSuggest1" }}</button>
-      <button type="button" class="chat-chip" data-chat-chip>{{ T "chatSuggest2" }}</button>
-      <button type="button" class="chat-chip" data-chat-chip>{{ T "chatSuggest3" }}</button>
+      {{- range $data.chips }}
+      <button type="button" class="chat-chip" data-chat-chip>{{ . }}</button>
+      {{- end }}
     </div>
     <div class="chat-login-card" data-chat-login hidden>
       <p class="chat-login-title">{{ T "chatLoginTitle" }}</p>
@@ -90,15 +119,15 @@
   <form class="chat-form" data-chat-form autocomplete="off">
     <div class="chat-turnstile" data-chat-turnstile hidden></div>
     <div class="chat-input-row">
-      <label class="visually-hidden" for="dso-chat-input">{{ T "chatPlaceholder" }}</label>
-      <textarea id="dso-chat-input" class="chat-input" data-chat-input rows="1" maxlength="600" placeholder="{{ T "chatPlaceholder" }}"></textarea>
+      <label class="visually-hidden" for="dso-chat-input">{{ T "chatPlaceholderSite" }}</label>
+      <textarea id="dso-chat-input" class="chat-input" data-chat-input rows="1" maxlength="600" placeholder="{{ T "chatPlaceholderSite" }}"></textarea>
       <button type="submit" class="chat-send" data-chat-send aria-label="{{ T "chatSend" }}" title="{{ T "chatSend" }}" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
       </button>
     </div>
     <div class="chat-foot">
       <span data-chat-count>0/600</span>
-      <span class="chat-foot-note">{{ T "chatDisclaimer" }} <a href="{{ "privacy/" | relLangURL }}">{{ T "authPrivacyLink" }}</a></span>
+      <span class="chat-foot-note">{{ T "chatDisclaimerSite" }} <a href="{{ "privacy/" | relLangURL }}">{{ T "authPrivacyLink" }}</a></span>
     </div>
   </form>
   <script type="application/json" id="dso-chat-data">{{ $data | jsonify | safeJS }}</script>

@@ -1,17 +1,21 @@
 /*
- * DataSci Ocean — article AI assistant (v3), layouts/_partials/article-chat.html.
+ * DataSci Ocean — site-wide AI assistant (v4), layouts/_partials/site-chat.html (rendered on every page).
  *
  *  - Floating "Ask AI" button -> right-side drawer (>= 768px) or full-width bottom sheet (< 768px).
- *  - Quota from GET {api}/api/chat/quota (fetched lazily on first open, refreshed when the sign-in state
- *    changes): anonymous "free trial X/2", signed in "X/10 left today".
- *  - POST {api}/api/chat streams Server-Sent Events (meta / delta / done / error). 429 AUTH_REQUIRED (or an
- *    anonymous reader at 0) shows the Google / GitHub card, which opens #dso-auth-modal via
- *    window.dsoAuth.openLoginModal({ source: 'chat' }) (auth.js); 'dso:auth-change' refreshes the quota.
- *  - Answers are rendered with a small safe Markdown renderer: everything is HTML-escaped first, only
- *    http(s) and site-relative links survive, and \( \) / $$ $$ math goes through KaTeX (lazy-loaded).
- *  - Cloudflare Turnstile is loaded only for anonymous questions when a site key is configured.
- *  - API missing, offline or not configured: a soft notice, never a JS error. Chat content is kept in
- *    memory only (no localStorage, nothing stored server-side).
+ *  - Conversation survives page changes: localStorage['dso-chat-v1'] keeps the last 20 messages (with their
+ *    sources); "New chat" in the title bar clears it. Clicking a cited post re-opens the drawer on that page.
+ *  - page_context sent with every question: page_type, url, lang, slug, title, active_heading (IntersectionObserver
+ *    over the post's h2 / h3), selected_tag (/tags/ 'dso:tag-select' event, or the tag page itself),
+ *    active_roadmap (roadmap card in view on /roadmap/, or the post's first learning-track pill).
+ *    Signed-out readers also send local_done_slugs (posts marked done in localStorage['dso-learning-v1']).
+ *  - 3 quick-question chips per page type (home / post / roadmap / tags).
+ *  - Quota from GET {api}/api/chat/quota (fetched lazily on first open, refreshed on 'dso:auth-change').
+ *  - POST {api}/api/chat streams Server-Sent Events: meta / status (soft tool progress line) / delta / sources
+ *    (collapsible "Sources" chips under the answer) / done / error. 429 AUTH_REQUIRED shows the Google / GitHub
+ *    card, which opens #dso-auth-modal via window.dsoAuth.openLoginModal({ source: 'chat' }).
+ *  - Answers are rendered with a small safe Markdown renderer: everything is HTML-escaped first, only http(s) and
+ *    site-relative links survive, and \( \) / $$ $$ math goes through KaTeX (lazy-loaded).
+ *  - API missing, offline or not configured: a soft notice, never a JS error.
  */
 (function () {
   'use strict';
@@ -29,6 +33,10 @@
   const SITE_KEY = String(CONFIG.turnstileSiteKey || '');
   const MAX_CHARS = 600;
   const MAX_ROUNDS = 4;
+  const MAX_STORED = 20;
+  const STORE_KEY = 'dso-chat-v1';
+  const REOPEN_KEY = 'dso-chat-reopen';
+  const PAGE = DATA.page || {};
   const root = document.documentElement;
 
   const q = (sel) => drawer.querySelector(sel);
@@ -44,6 +52,7 @@
   const sendBtn = q('[data-chat-send]');
   const countEl = q('[data-chat-count]');
   const tsBox = q('[data-chat-turnstile]');
+  const newBtn = q('[data-chat-new]');
 
   function t(key, vars) {
     let s = I18N[key] || '';
@@ -56,7 +65,91 @@
   let status = 'idle';       // idle | loading | ready | offline | disabled
   let busy = false;
   let loadedOnce = false;
-  const history = [];        // [{ role, content }] in memory only
+  // [{ role, content, sources? }], persisted across pages in localStorage (last MAX_STORED messages).
+  const history = loadHistory();
+
+  function loadHistory() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (!raw || raw.v !== 1 || !Array.isArray(raw.messages)) return [];
+      return raw.messages
+        .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+        .slice(-MAX_STORED)
+        .map((m) => ({ role: m.role, content: m.content.slice(0, 4000), sources: Array.isArray(m.sources) ? m.sources.slice(0, 6) : undefined }));
+    } catch (e) { return []; }
+  }
+
+  function saveHistory() {
+    while (history.length > MAX_STORED) history.shift();
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, updated: Date.now(), messages: history })); } catch (e) { /* private mode */ }
+  }
+
+  /* ------------------------------------------------------------ page_context */
+  let activeHeading = '';
+  let selectedTag = PAGE.selected_tag || '';
+  let activeRoadmap = '';
+
+  function watchHeadings() {
+    if (PAGE.page_type !== 'post' || typeof IntersectionObserver !== 'function') return;
+    const heads = Array.from(document.querySelectorAll('.content h2[id], .content h3[id]'));
+    if (!heads.length) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) activeHeading = (e.target.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      });
+    }, { rootMargin: '0px 0px -65% 0px' });
+    heads.forEach((h) => io.observe(h));
+  }
+
+  function headingNow() {
+    // IntersectionObserver keeps activeHeading fresh; fall back to the last heading above 35% of the viewport.
+    if (PAGE.page_type !== 'post') return '';
+    if (activeHeading) return activeHeading;
+    let best = '';
+    document.querySelectorAll('.content h2[id], .content h3[id]').forEach((h) => {
+      if (h.getBoundingClientRect().top < window.innerHeight * 0.35) best = (h.textContent || '').replace(/\s+/g, ' ').trim();
+    });
+    return best.slice(0, 120);
+  }
+
+  function watchRoadmap() {
+    const pill = document.querySelector('[data-track-pill]');
+    if (pill) activeRoadmap = pill.getAttribute('data-track-pill') || '';
+    if (PAGE.page_type !== 'roadmap') return;
+    const tracks = Array.from(document.querySelectorAll('.rm-track[id]'));
+    if (!tracks.length) return;
+    activeRoadmap = (location.hash && document.getElementById(location.hash.slice(1)) && location.hash.slice(1)) || tracks[0].id;
+    if (typeof IntersectionObserver !== 'function') return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) activeRoadmap = e.target.id; });
+    }, { rootMargin: '-30% 0px -55% 0px' });
+    tracks.forEach((t) => io.observe(t));
+  }
+
+  window.addEventListener('dso:tag-select', (e) => {
+    selectedTag = (e.detail && e.detail.name) || '';
+  });
+
+  function pageContext() {
+    return {
+      page_type: PAGE.page_type || 'other',
+      url: location.pathname,
+      lang: DATA.lang,
+      slug: PAGE.slug || '',
+      title: PAGE.title || document.title,
+      active_heading: headingNow(),
+      selected_tag: selectedTag,
+      active_roadmap: activeRoadmap,
+    };
+  }
+
+  function localDoneSlugs() {
+    try {
+      const st = JSON.parse(localStorage.getItem('dso-learning-v1') || 'null');
+      const posts = st && st.posts ? st.posts : {};
+      return Object.keys(posts).filter((k) => posts[k] && posts[k].done).slice(0, 400);
+    } catch (e) { return []; }
+  }
 
   function apiFetch(path, opts) {
     const o = opts || {};
@@ -326,6 +419,76 @@
     scrollToEnd();
   }
 
+  const SITE_PATH_RE = /^\/(?![/\\])[A-Za-z0-9._~%/#-]*$/;
+  function cleanSources(list) {
+    const seen = new Set();
+    return (Array.isArray(list) ? list : [])
+      .filter((x) => x && typeof x.url === 'string' && typeof x.title === 'string' && SITE_PATH_RE.test(x.url) && !seen.has(x.url) && seen.add(x.url))
+      .slice(0, 6)
+      .map((x) => ({ title: x.title.slice(0, 160), url: x.url }));
+  }
+
+  /** Collapsible "Sources" chips under an answer (closed by default). */
+  function addSources(bubble, sources) {
+    const list = cleanSources(sources);
+    if (!list.length || !bubble || !bubble.parentNode) return;
+    const box = document.createElement('details');
+    box.className = 'chat-sources';
+    const sum = document.createElement('summary');
+    sum.className = 'chat-sources-sum';
+    sum.textContent = `${t('sources')} · ${list.length}`;
+    box.appendChild(sum);
+    const wrap = document.createElement('div');
+    wrap.className = 'chat-sources-list';
+    list.forEach((x) => {
+      const a = document.createElement('a');
+      a.className = 'chat-source';
+      a.href = x.url;
+      a.textContent = x.title;
+      a.setAttribute('data-chat-source', '');
+      wrap.appendChild(a);
+    });
+    box.appendChild(wrap);
+    bubble.parentNode.appendChild(box);
+  }
+
+  function setStatus(bubble, label) {
+    let el = bubble.querySelector('.chat-status');
+    if (!el) {
+      bubble.innerHTML = '';
+      el = document.createElement('div');
+      el.className = 'chat-status';
+      el.setAttribute('role', 'status');
+      bubble.appendChild(el);
+    }
+    el.innerHTML = `<span class="chat-status-dot" aria-hidden="true"></span><span class="chat-status-text">${esc(label)}</span>`;
+    scrollToEnd();
+  }
+
+  /** Re-draws the stored conversation (after a page change or on load). */
+  function renderHistory() {
+    if (!log) return;
+    log.querySelectorAll('.chat-msg:not(.chat-intro)').forEach((n) => n.remove());
+    history.forEach((m) => {
+      if (m.role === 'user') addUser(m.content);
+      else {
+        const bubble = addBubble('assistant', '');
+        finishAnswer(bubble, m.content);
+        if (m.sources) addSources(bubble, m.sources);
+      }
+    });
+  }
+
+  function newChat() {
+    if (busy) return;
+    history.length = 0;
+    saveHistory();
+    renderHistory();
+    showNotice('');
+    render();
+    if (input && !input.disabled) input.focus({ preventScroll: true });
+  }
+
   /* ------------------------------------------------------------ Turnstile */
   let tsLoading = null;
   let tsWidget = null;
@@ -429,8 +592,9 @@
     busy = true;
     showNotice('');
     addUser(text);
-    const messages = history.slice(-MAX_ROUNDS * 2).concat([{ role: 'user', content: text }]);
+    const messages = history.slice(-MAX_ROUNDS * 2).map((m) => ({ role: m.role, content: m.content })).concat([{ role: 'user', content: text }]);
     history.push({ role: 'user', content: text });
+    saveHistory();
     if (input) { input.value = ''; autosize(); }
     render();
     const bubble = addBubble('assistant', `<span class="chat-typing" aria-label="${esc(t('thinking'))}"><i></i><i></i><i></i></span>`);
@@ -443,24 +607,25 @@
       scrollToEnd();
     };
 
+    let sources = [];
     const fail = (msg, opts) => {
       bubble.classList.remove('is-streaming');
       bubble.parentNode.classList.add('is-error');
       bubble.textContent = msg;
-      if (!(opts && opts.keepQuestion)) history.pop();
+      if (!(opts && opts.keepQuestion)) { history.pop(); saveHistory(); }
       scrollToEnd();
     };
 
     turnstileToken()
       .then((turnstileTokenValue) => apiFetch('/api/chat', {
         method: 'POST',
-        body: {
-          slug: DATA.slug,
+        body: Object.assign({
           lang: DATA.lang,
           messages,
-          related: Array.isArray(DATA.related) ? DATA.related : [],
+          page_context: pageContext(),
           turnstileToken: turnstileTokenValue,
-        },
+        }, DATA.slug ? { slug: DATA.slug, related: Array.isArray(DATA.related) ? DATA.related : [] } : {},
+        quota && quota.authenticated ? {} : { local_done_slugs: localDoneSlugs() }),
       }))
       .then((res) => {
         const type = res.headers.get('Content-Type') || '';
@@ -492,6 +657,10 @@
             if (typeof payload.remaining === 'number') setRemaining(payload.remaining);
             if (quota && typeof payload.limit === 'number') quota.limit = payload.limit;
             render();
+          } else if (event === 'status' && payload && typeof payload.label === 'string') {
+            if (!answer) setStatus(bubble, payload.label.slice(0, 80) || t('working'));
+          } else if (event === 'sources' && Array.isArray(payload)) {
+            sources = cleanSources(payload);
           } else if (event === 'delta' && payload && typeof payload.t === 'string') {
             answer += payload.t;
             if (!frame) frame = typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame(paint) : setTimeout(paint, 16);
@@ -505,7 +674,9 @@
           frame = 0;
           if (answer) {
             finishAnswer(bubble, answer);
-            history.push({ role: 'assistant', content: answer });
+            addSources(bubble, sources);
+            history.push({ role: 'assistant', content: answer, sources: sources.length ? sources : undefined });
+            saveHistory();
           } else if (!bubble.parentNode.classList.contains('is-error')) {
             fail(t('error'));
           }
@@ -544,6 +715,24 @@
       chip.addEventListener('click', () => ask(chip.textContent));
     });
   }
+  if (newBtn) newBtn.addEventListener('click', newChat);
+  // A site link inside the drawer (answer or sources) opens the drawer again on the next page.
+  drawer.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank') return;
+    const href = a.getAttribute('href') || '';
+    if (/^\/(?![/\\])/.test(href) || href.startsWith(location.origin + '/')) {
+      try { sessionStorage.setItem(REOPEN_KEY, '1'); } catch (err) { /* ignore */ }
+    }
+  });
+  // Another tab cleared or extended the conversation.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORE_KEY || busy) return;
+    history.length = 0;
+    loadHistory().forEach((m) => history.push(m));
+    renderHistory();
+    render();
+  });
   drawer.querySelectorAll('[data-chat-login-open]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (window.dsoAuth && typeof window.dsoAuth.openLoginModal === 'function') window.dsoAuth.openLoginModal({ source: 'chat' });
@@ -560,6 +749,17 @@
     else render();
   });
 
+  watchHeadings();
+  watchRoadmap();
+  renderHistory();
   render();
-  window.DSOChat = { open, close, ask, state: () => ({ status, quota: quota ? { ...quota } : null, busy }), renderMarkdown };
+  let reopen = false;
+  try { reopen = sessionStorage.getItem(REOPEN_KEY) === '1'; sessionStorage.removeItem(REOPEN_KEY); } catch (e) { reopen = false; }
+  if (reopen) open();
+  window.DSOChat = {
+    open, close, ask, newChat,
+    state: () => ({ status, quota: quota ? { ...quota } : null, busy, messages: history.length }),
+    pageContext,
+    renderMarkdown,
+  };
 })();

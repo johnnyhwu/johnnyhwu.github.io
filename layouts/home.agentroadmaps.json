@@ -1,0 +1,22 @@
+{{- /*
+  /api-data/roadmaps.json (and /en/api-data/roadmaps.json): data/roadmaps.yaml resolved in this language, each
+  track sorted exactly like /roadmap/ (layouts/_partials/roadmap-nodes.html: difficulty ASC, then date ASC).
+  Read by the AI assistant's list_roadmaps / get_roadmap tools.
+*/ -}}
+{{- $isEn := eq .Site.Language.Lang "en" -}}
+{{- $rmURL := "roadmap/" | relLangURL -}}
+{{- $tracks := slice -}}
+{{- range hugo.Data.roadmaps -}}
+  {{- $c := . -}}
+  {{- $nodes := partialCached "roadmap-nodes.html" (dict "rm" $c "site" $.Site) $c.id $.Site.Language.Lang -}}
+  {{- $posts := slice -}}
+  {{- range $nodes }}{{ $posts = $posts | append (dict "k" .key "t" .page.Title "u" .page.RelPermalink "lv" .difficulty "d" .date) }}{{ end -}}
+  {{- $tracks = $tracks | append (dict
+      "id" $c.id
+      "group" $c.group
+      "title" (cond $isEn $c.title_en $c.title_zh)
+      "desc" (cond $isEn $c.desc_en $c.desc_zh)
+      "url" (printf "%s#%s" $rmURL $c.id)
+      "posts" $posts) -}}
+{{- end -}}
+{{- dict "version" 1 "lang" (cond $isEn "en" "zh-tw") "url" $rmURL "tracks" $tracks | jsonify -}}

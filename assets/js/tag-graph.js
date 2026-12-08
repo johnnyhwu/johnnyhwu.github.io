@@ -635,6 +635,8 @@
     var wasOpen = !!state.selected;
     state.selected = id;
     state.hover = null;
+    // Site-wide AI assistant (chat.js) reads the selected tag as page_context.selected_tag.
+    try { window.dispatchEvent(new CustomEvent('dso:tag-select', { detail: { id: id || '', name: id ? byId[id].name : '' } })); } catch (e) { /* old browsers */ }
     applyClasses();
     renderPanel();
     if (!id && wasOpen && document.activeElement && panel.contains(document.activeElement)) {

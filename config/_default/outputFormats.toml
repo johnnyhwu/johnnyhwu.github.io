@@ -23,3 +23,19 @@
   mediaType = "application/feed+json"
   isPlainText = true
   notAlternative = true
+
+# Read-only knowledge assets for the site-wide AI assistant (cloudflare-worker/src/agent-tools.js reads them
+# through the Cache API, 1 h): /api-data/graph.json and /api-data/roadmaps.json (+ /en/api-data/...).
+[AgentGraph]
+  mediaType = "application/json"
+  baseName = "graph"
+  path = "api-data"
+  isPlainText = true
+  notAlternative = true
+
+[AgentRoadmaps]
+  mediaType = "application/json"
+  baseName = "roadmaps"
+  path = "api-data"
+  isPlainText = true
+  notAlternative = true

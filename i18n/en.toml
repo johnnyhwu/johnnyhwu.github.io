@@ -400,7 +400,7 @@ other = "Not now, keep reading"
 [authNewsletterOptIn]
 other = "Also subscribe to the DataSci Ocean newsletter (weekly AI paper notes, unsubscribe anytime)"
 
-# v3 article AI assistant (layouts/_partials/article-chat.html, assets/js/chat.js)
+# v3 AI assistant strings (layouts/_partials/site-chat.html, assets/js/chat.js)
 [chatFab]
 other = "Ask AI"
 
@@ -469,6 +469,67 @@ other = "Send"
 
 [chatDisclaimer]
 other = "AI can make mistakes; the article is the reference. Chats are not stored."
+
+# v4 site-wide AI assistant (layouts/_partials/site-chat.html, assets/js/chat.js)
+[chatOpenSite]
+other = "Open the AI assistant: ask about posts, roadmaps or what to read next"
+
+[chatIntroSite]
+other = "Hi! I'm the DataSci Ocean AI assistant. I can explain the page you're on, find related posts, walk you through the knowledge graph, or suggest what to read next based on your progress. I have no internet access, so I only answer from this blog."
+
+[chatSubtitleHome]
+other = "All posts, learning roadmaps and the knowledge graph"
+
+[chatPlaceholderSite]
+other = "Ask anything about the posts on this blog…"
+
+[chatDisclaimerSite]
+other = "AI can make mistakes; check the original post. The chat stays in your browser."
+
+[chatSources]
+other = "Sources"
+
+[chatWorking]
+other = "Gathering information…"
+
+[chatNewChat]
+other = "New chat"
+
+[chatChip_home_1]
+other = "How should an AI agent manage long-term memory?"
+
+[chatChip_home_2]
+other = "I'm new here. Which learning roadmap should I start with?"
+
+[chatChip_home_3]
+other = "What topic groups are in the knowledge graph?"
+
+[chatChip_post_1]
+other = "Summarize the key points of this post"
+
+[chatChip_post_2]
+other = "Explain this section in plain words"
+
+[chatChip_post_3]
+other = "Recommend my next post to read"
+
+[chatChip_roadmap_1]
+other = "How should I read this learning path?"
+
+[chatChip_roadmap_2]
+other = "Recommend my next post based on my progress"
+
+[chatChip_roadmap_3]
+other = "Which learning roadmaps are there?"
+
+[chatChip_tags_1]
+other = "What are the related topics of this tag?"
+
+[chatChip_tags_2]
+other = "What topic groups are in the knowledge graph?"
+
+[chatChip_tags_3]
+other = "How do RAG and agent memory relate?"
 
 # --- Article ending & quiz celebration (UI polish) ---
 [doneSubDone]

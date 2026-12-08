@@ -1,0 +1,475 @@
+#!/usr/bin/env node
+/*
+ * Playwright E2E for the site-wide AI assistant (v4): layouts/_partials/site-chat.html + assets/js/chat.js
+ * against the REAL Worker (cloudflare-worker/metrics-worker.js) running in this process as an HTTP server:
+ *   - LLM_PROVIDER=fake (pi-agent-core loop + Fake LLM, real tool calls), FAKE_LLM_DELAY_MS so the status
+ *     line is observable, genuine streamed text/event-stream over HTTP (no buffered mock)
+ *   - D1 = node:sqlite with cloudflare-worker/schema.sql + the generated FTS5 search index
+ *     (scripts/build_search_index.py, built automatically when missing)
+ *   - the Worker's own fetches of SITE_ORIGIN (index.md, /api-data/*.json) are served from --root
+ * The browser's requests to https://api.datasciocean.com are re-pointed to that local Worker by an init script;
+ * every other external host is blocked.
+ *
+ * Covers: drawer on home / post / /roadmap/ / /tags/ (zh-TW + en), page-type quick chips, status line while tools
+ * run, collapsible "Sources" chips with site links, page_context (slug, active_heading, selected_tag,
+ * active_roadmap, local_done_slugs), clicking a source keeps the conversation and re-opens the drawer on the next
+ * page, "New chat", 20-message cap, honest no-internet answer, light / dark and 390px mobile with 0 horizontal
+ * overflow and 0 pageerror. --shots DIR writes desktop-post-chat-{light,dark}.png, desktop-tags-chat-light.png,
+ * desktop-roadmap-chat-light.png, mobile-post-chat-light.png.
+ *
+ * Usage: scripts/node.sh tests/check_chat_e2e.js --root public [--shots /tmp/dso-agent-p2]
+ */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { execSync, execFileSync } = require('child_process');
+
+const origEmitWarning = process.emitWarning;
+process.emitWarning = function (w, ...rest) {
+  if (String((w && w.message) || w).includes('SQLite')) return;
+  return origEmitWarning.call(process, w, ...rest);
+};
+const { DatabaseSync } = require('node:sqlite');
+
+function loadPlaywright() {
+  const tries = ['playwright'];
+  try { tries.push(path.join(execSync('npm root -g', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(), 'playwright')); } catch (e) {}
+  for (const t of tries) { try { return require(t); } catch (e) {} }
+  return null;
+}
+
+const ROOT_DIR = path.resolve(__dirname, '..');
+const WORKER_DIR = path.join(ROOT_DIR, 'cloudflare-worker');
+const args = process.argv.slice(2);
+const rootIdx = args.indexOf('--root');
+const root = path.resolve(rootIdx >= 0 ? args[rootIdx + 1] : 'public');
+const shotsIdx = args.indexOf('--shots');
+const SHOTS_DIR = shotsIdx >= 0 ? path.resolve(args[shotsIdx + 1]) : '';
+const pw = loadPlaywright();
+if (!pw) { console.error('SKIPPED: playwright is not installed; AI assistant NOT checked.'); process.exit(2); }
+if (!fs.existsSync(path.join(root, 'api-data', 'graph.json'))) { console.error(`FAIL: ${root}/api-data/graph.json not found; build first.`); process.exit(1); }
+
+const API_ORIGIN = 'https://api.datasciocean.com';
+const SITE = 'https://datasciocean.com';
+const POST = 'paper-intro/mem0';
+const ZH = {
+  home: ['Agent 的長期記憶該怎麼設計？', '我是新手，該從哪條學習路線開始？', '知識圖譜有哪些主題群？'],
+  post: ['這篇文章的重點是什麼？', '這段在講什麼？', '推薦我下一篇該讀什麼'],
+  roadmap: ['這條學習路線該怎麼讀？', '根據我的進度推薦下一篇', '有哪些學習路線？'],
+  tags: ['這個標籤的相關主題有哪些？', '知識圖譜有哪些主題群？', 'RAG 和 Agent 記憶有什麼關係？'],
+};
+
+const failures = [];
+let checks = 0;
+function expect(cond, tag, msg) {
+  checks++;
+  if (!cond) { failures.push(`${tag}: ${msg}`); console.log(`FAIL ${tag}: ${msg}`); }
+  return !!cond;
+}
+
+/* ------------------------------------------------------------ static site */
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.md': 'text/plain; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
+function sitePath(urlPath) {
+  let p = path.join(root, decodeURIComponent(urlPath.split('?')[0]));
+  if (!p.startsWith(root)) return null;
+  if (p.endsWith(path.sep) || (fs.existsSync(p) && fs.statSync(p).isDirectory())) p = path.join(p, 'index.html');
+  return p;
+}
+const site = http.createServer((req, res) => {
+  const p = sitePath(req.url);
+  fs.readFile(p || '', (err, buf) => {
+    if (err) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); res.end(buf);
+  });
+});
+
+/* ------------------------------------------------------------ the real Worker, in process */
+function createD1() {
+  const idx = path.join(WORKER_DIR, '.search-index', 'd1-article-chunks.sql');
+  if (!fs.existsSync(idx)) execFileSync('python3', [path.join(ROOT_DIR, 'scripts', 'build_search_index.py')], { stdio: 'inherit' });
+  const db = new DatabaseSync(':memory:');
+  db.exec(fs.readFileSync(path.join(WORKER_DIR, 'schema.sql'), 'utf8'));
+  db.exec(fs.readFileSync(idx, 'utf8'));
+  class Stmt {
+    constructor(sql, params = []) { this.sql = sql; this.params = params; }
+    bind(...params) { return new Stmt(this.sql, params); }
+    async first() { const r = db.prepare(this.sql).get(...this.params); return r === undefined ? null : { ...r }; }
+    async all() { return { results: db.prepare(this.sql).all(...this.params).map((r) => ({ ...r })), success: true }; }
+    async run() { const info = db.prepare(this.sql).run(...this.params); return { success: true, meta: { changes: Number(info.changes) } }; }
+  }
+  return {
+    raw: db,
+    prepare: (sql) => new Stmt(sql),
+    async batch(stmts) { const out = []; for (const s of stmts) out.push(await s.run()); return out; },
+  };
+}
+
+// The Worker fetches SITE_ORIGIN files (index.md, api-data) from the built site; nothing else may leave.
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+  const url = String(input instanceof Request ? input.url : input);
+  if (url.startsWith(`${SITE}/`)) {
+    const p = sitePath(url.slice(SITE.length));
+    if (p && fs.existsSync(p)) return new Response(fs.readFileSync(p), { status: 200, headers: { 'Content-Type': MIME[path.extname(p)] || 'text/plain' } });
+    return new Response('not found', { status: 404 });
+  }
+  throw new Error(`unexpected Worker fetch ${url}`);
+};
+void realFetch;
+
+const chatBodies = [];
+async function startWorker() {
+  const worker = (await import(path.join(WORKER_DIR, 'metrics-worker.js'))).default;
+  const env = {
+    DB: createD1(),
+    ALLOWED_ORIGIN: SITE,
+    SITE_ORIGIN: SITE,
+    AUTH_ORIGIN: API_ORIGIN,
+    COOKIE_DOMAIN: '.datasciocean.com',
+    JWT_SECRET: 'e2e-secret-0123456789abcdef0123456789abcdef',
+    LLM_PROVIDER: 'fake',
+    FAKE_LLM_DELAY_MS: '45',
+    DAILY_QUOTA_ANON: '200',
+  };
+  const server = http.createServer(async (req, res) => {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const body = chunks.length ? Buffer.concat(chunks) : undefined;
+    const headers = new Headers();
+    for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
+    headers.set('CF-Connecting-IP', '203.0.113.50');
+    if (req.url.startsWith('/api/chat') && req.method === 'POST' && body) {
+      try { chatBodies.push(JSON.parse(body.toString('utf8'))); } catch (e) { /* not JSON */ }
+    }
+    const request = new Request(`${API_ORIGIN}${req.url}`, { method: req.method, headers, body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body });
+    let response;
+    try { response = await worker.fetch(request, env, { waitUntil() {} }); } catch (e) { res.writeHead(500); res.end(String(e)); return; }
+    const out = {};
+    response.headers.forEach((v, k) => { out[k] = v; });
+    res.writeHead(response.status, out);
+    if (!response.body) { res.end(); return; }
+    const reader = response.body.getReader();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      res.write(Buffer.from(value)); // real streaming: one write per SSE chunk
+    }
+    res.end();
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return { server, url: `http://127.0.0.1:${server.address().port}` };
+}
+
+/* ------------------------------------------------------------ browser helpers */
+async function newScenario(browser, apiUrl, { width, height, theme, init }) {
+  const context = await browser.newContext({ viewport: { width, height: height || (width < 600 ? 844 : 900) }, colorScheme: theme });
+  await context.addInitScript(([t, api, apiOrigin, seed]) => {
+    try {
+      localStorage.setItem('dso-theme', t);
+      localStorage.setItem('dso-muted', 'true');
+      if (seed && !sessionStorage.getItem('dso-e2e-seeded')) {
+        Object.keys(seed).forEach((k) => localStorage.setItem(k, seed[k]));
+        sessionStorage.setItem('dso-e2e-seeded', '1');
+      }
+    } catch (e) {}
+    // Re-point the production API origin to the local Worker (same paths, real CORS + SSE).
+    const orig = window.fetch.bind(window);
+    window.fetch = (input, opts) => {
+      const u = typeof input === 'string' ? input : input && input.url;
+      if (typeof u === 'string' && u.startsWith(apiOrigin)) return orig(api + u.slice(apiOrigin.length), opts);
+      return orig(input, opts);
+    };
+  }, [theme, apiUrl, API_ORIGIN, init || null]);
+  await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => {
+    const u = route.request().url();
+    if (/workers\.dev\//.test(u)) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"ok":true,"hits":0,"likes":0}' });
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  return { context, page, errors };
+}
+
+async function overflow(page) {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}
+
+async function openDrawer(page) {
+  await page.locator('#dso-chat-fab').click();
+  await page.waitForFunction(() => document.getElementById('dso-chat').getAttribute('data-state') === 'ready', null, { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(400); // slide-in transition
+}
+
+async function chipTexts(page) {
+  return page.$$eval('#dso-chat [data-chat-chip]', (els) => els.map((e) => e.textContent.trim()));
+}
+
+/** Clicks a chip (or types a question) and follows the answer; returns what the UI showed. */
+async function askAndWait(page, { chip, text }) {
+  const before = chatBodies.length;
+  // The status line lives only until the first text delta (a few hundred ms): record it from inside the page.
+  await page.evaluate(() => {
+    window.__dsoStatus = [];
+    if (window.__dsoStatusObs) window.__dsoStatusObs.disconnect();
+    window.__dsoStatusObs = new MutationObserver(() => {
+      document.querySelectorAll('#dso-chat .chat-status-text').forEach((el) => {
+        if (!window.__dsoStatus.includes(el.textContent)) window.__dsoStatus.push(el.textContent);
+      });
+    });
+    window.__dsoStatusObs.observe(document.getElementById('dso-chat'), { childList: true, subtree: true, characterData: true });
+  });
+  if (typeof chip === 'number') await page.locator('#dso-chat [data-chat-chip]').nth(chip).click();
+  else {
+    await page.locator('#dso-chat [data-chat-input]').fill(text);
+    await page.locator('#dso-chat [data-chat-send]').click();
+  }
+  await page.waitForFunction(() => window.DSOChat && !window.DSOChat.state().busy, null, { timeout: 20000 }).catch(() => {});
+  const statuses = await page.evaluate(() => window.__dsoStatus || []);
+  const sawStatus = statuses.length > 0;
+  const statusText = statuses.join(' | ');
+  await page.waitForTimeout(80);
+  const ui = await page.evaluate(() => {
+    const msgs = Array.from(document.querySelectorAll('#dso-chat .chat-msg.is-assistant:not(.chat-intro)'));
+    const last = msgs[msgs.length - 1];
+    const src = last && last.querySelector('.chat-sources');
+    return {
+      answer: last ? last.querySelector('.chat-bubble').textContent : '',
+      links: last ? Array.from(last.querySelectorAll('.chat-bubble a')).map((a) => a.getAttribute('href')) : [],
+      sources: src ? Array.from(src.querySelectorAll('.chat-source')).map((a) => ({ href: a.getAttribute('href'), text: a.textContent })) : [],
+      sourcesOpen: src ? src.open : null,
+      sourcesSummary: src ? src.querySelector('summary').textContent : '',
+      error: last ? last.classList.contains('is-error') : false,
+      statusLeft: !!document.querySelector('#dso-chat .chat-status'),
+    };
+  });
+  return { ...ui, sawStatus, statusText, body: chatBodies.slice(before).pop() || null };
+}
+
+async function shot(page, name) {
+  if (!SHOTS_DIR || !name) return;
+  await page.screenshot({ path: path.join(SHOTS_DIR, name) });
+}
+
+/* ------------------------------------------------------------ scenarios */
+
+/** Home -> ask -> click a cited post: the conversation follows, the drawer re-opens; then the post page. */
+async function journeyScenario(browser, apiUrl, theme, shotName) {
+  const tag = `zh-tw 1440px ${theme} journey`;
+  const { context, page, errors } = await newScenario(browser, apiUrl, { width: 1440, theme });
+  await page.goto(`${process.env.SITE_BASE}/`, { waitUntil: 'load' });
+  expect(await page.locator('#dso-chat-fab').isVisible(), tag, '"Ask AI" button on the home page');
+  await openDrawer(page);
+  expect((await chipTexts(page)).join('|') === ZH.home.join('|'), tag, `home chips (${await chipTexts(page)})`);
+  const quota = (await page.locator('#dso-chat [data-chat-quota]').textContent()).trim();
+  expect(/200\/200/.test(quota), tag, `quota label from the real Worker (${quota})`);
+
+  let r = await askAndWait(page, { chip: 0 });
+  expect(r.sawStatus && r.statusText.includes('正在檢索站內文章'), tag, `status line while search_articles runs (${r.statusText})`);
+  expect(!r.statusLeft, tag, 'status line removed once the answer is in');
+  expect(r.body && r.body.page_context.page_type === 'home' && r.body.page_context.url === '/' && r.body.lang === 'zh-tw', tag, `home page_context (${JSON.stringify(r.body && r.body.page_context)})`);
+  expect(Array.isArray(r.body && r.body.local_done_slugs), tag, 'signed-out reader sends local_done_slugs');
+  expect(r.links.length >= 1 && r.links.every((h) => /^\/[a-z-]+\/[a-z0-9._-]+\/$/.test(h)), tag, `answer links are site-relative (${r.links})`);
+  expect(r.sources.length >= 1 && r.sourcesOpen === false && r.sourcesSummary.startsWith('參考來源'), tag, `collapsed "參考來源" chips (${r.sourcesSummary})`);
+  await page.locator('#dso-chat .chat-sources-sum').last().click();
+  expect(await page.locator('#dso-chat .chat-sources').last().evaluate((d) => d.open), tag, 'sources expand on click');
+  expect(await page.locator('#dso-chat [data-chat-suggest]').isHidden(), tag, 'chips hide once the conversation started');
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('dso-chat-v1')));
+  expect(stored && stored.v === 1 && stored.messages.length === 2 && stored.messages[1].sources.length >= 1, tag, 'conversation + sources stored in localStorage dso-chat-v1');
+
+  // Click a cited post: navigates, drawer re-opens there with the same conversation.
+  const target = r.sources[0].href;
+  await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.locator('#dso-chat .chat-source').first().click()]);
+  await page.waitForTimeout(400);
+  expect(new URL(page.url()).pathname === target, tag, `source chip navigates to ${target}`);
+  expect(await page.locator('#dso-chat').evaluate((el) => el.classList.contains('is-open')), tag, 'drawer re-opens on the cited page');
+  const kept = await page.$$eval('#dso-chat .chat-msg.is-user .chat-bubble', (els) => els.map((e) => e.textContent));
+  expect(kept.length === 1 && kept[0] === ZH.home[0], tag, `conversation kept across pages (${kept})`);
+  expect(await page.locator('#dso-chat .chat-sources').count() === 1, tag, 'sources re-rendered from storage');
+
+  // New chat: clears it, shows the post's own chips.
+  await page.locator('#dso-chat [data-chat-new]').click();
+  expect(await page.locator('#dso-chat .chat-msg.is-user').count() === 0 && await page.locator('#dso-chat [data-chat-suggest]').isVisible(), tag, '"開新對話" clears the conversation and brings the chips back');
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('dso-chat-v1')).messages.length)) === 0, tag, 'storage cleared');
+  expect((await chipTexts(page)).join('|') === ZH.post.join('|'), tag, `post chips (${await chipTexts(page)})`);
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
+/** The post page: this-post / this-section / next-post questions, screenshots. */
+async function postScenario(browser, apiUrl, { width, theme, lang, shotName }) {
+  const prefix = lang === 'en' ? '/en' : '';
+  const tag = `${lang} ${width}px ${theme} post`;
+  const seed = { 'dso-learning-v1': JSON.stringify({ v: 1, posts: { 'other/langmem-intro': { done: true, doneAt: '2026-12-01T00:00:00Z', quiz: null } } }) };
+  const { context, page, errors } = await newScenario(browser, apiUrl, { width, theme, init: seed });
+  await page.goto(`${process.env.SITE_BASE}${prefix}/${POST}/`, { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  // Scroll to the second H2 so active_heading is real.
+  const heading = await page.evaluate(() => {
+    const hs = Array.from(document.querySelectorAll('.content h2[id]'));
+    const h = hs[1] || hs[0];
+    window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 120);
+    return h.textContent.replace(/\s+/g, ' ').trim();
+  });
+  await page.waitForTimeout(500);
+  await openDrawer(page);
+  const box = await page.locator('#dso-chat').boundingBox();
+  if (width >= 768) expect(box && Math.abs(box.x + box.width - width) <= 2 && box.width <= 420, tag, `right-side drawer (${JSON.stringify(box)})`);
+  else expect(box && box.width >= width - 2 && box.y > 60, tag, `bottom sheet (${JSON.stringify(box)})`);
+
+  let r = await askAndWait(page, { chip: 1 });
+  expect(r.body && r.body.page_context.page_type === 'post' && r.body.page_context.slug === POST && r.body.slug === POST, tag, 'post page_context.slug');
+  expect(r.body && r.body.page_context.active_heading === heading, tag, `active_heading from IntersectionObserver ("${r.body && r.body.page_context.active_heading}" vs "${heading}")`);
+  expect(r.body && r.body.page_context.active_roadmap === 'agent-context-memory', tag, `active_roadmap from the post's track pill (${r.body && r.body.page_context.active_roadmap})`);
+  expect(r.answer.includes(heading.slice(0, 6)), tag, `"這段" answer is about the current section (${r.answer.slice(0, 80)})`);
+  expect(r.sawStatus, tag, 'status line shown for fetch_article');
+
+  // Chips hide after the first question, so the follow-up is typed.
+  r = await askAndWait(page, { text: lang === 'en' ? 'Recommend my next post to read' : ZH.post[2] });
+  expect(r.body && r.body.local_done_slugs.includes('other/langmem-intro'), tag, 'local_done_slugs from dso-learning-v1');
+  expect(r.answer.includes('MemGPT') && !r.links.includes(`${prefix}/other/langmem-intro/`), tag, `next-post recommendation skips what is done (${r.answer.slice(0, 120)})`);
+  await page.locator('#dso-chat .chat-sources-sum').last().click().catch(() => {});
+  await page.waitForTimeout(150);
+  expect(await overflow(page) <= 1, tag, 'no horizontal overflow with the drawer open');
+  if (width < 768) {
+    // Mobile: scroll the sheet to the latest answer for the screenshot.
+    await page.evaluate(() => { const b = document.querySelector('#dso-chat [data-chat-body]'); b.scrollTop = b.scrollHeight; });
+  }
+  await shot(page, shotName);
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
+async function tagsScenario(browser, apiUrl, { width, theme, shotName }) {
+  const tag = `zh-tw ${width}px ${theme} /tags/`;
+  const { context, page, errors } = await newScenario(browser, apiUrl, { width, theme });
+  await page.goto(`${process.env.SITE_BASE}/tags/`, { waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  if (width >= 900) {
+    await page.locator('[data-tg-node="agent-memory"] .tg-node-dot').click();
+    await page.waitForTimeout(300);
+  } else {
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('dso:tag-select', { detail: { id: 'agent-memory', name: 'Agent Memory' } })));
+  }
+  await openDrawer(page);
+  expect((await chipTexts(page)).join('|') === ZH.tags.join('|'), tag, `tags chips (${await chipTexts(page)})`);
+  const r = await askAndWait(page, { chip: 0 });
+  expect(r.body && r.body.page_context.page_type === 'tags' && r.body.page_context.selected_tag === 'Agent Memory', tag, `selected_tag from the graph (${JSON.stringify(r.body && r.body.page_context)})`);
+  expect(r.answer.includes('Agent Memory') && r.sawStatus && r.statusText.includes('知識圖譜'), tag, `explore_knowledge_graph answer (${r.answer.slice(0, 60)})`);
+  await page.locator('#dso-chat .chat-sources-sum').last().click().catch(() => {});
+  await page.waitForTimeout(150);
+  expect(await overflow(page) <= 1, tag, 'no horizontal overflow');
+  await shot(page, shotName);
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
+async function roadmapScenario(browser, apiUrl, { width, theme, shotName }) {
+  const tag = `zh-tw ${width}px ${theme} /roadmap/`;
+  const { context, page, errors } = await newScenario(browser, apiUrl, { width, theme });
+  await page.goto(`${process.env.SITE_BASE}/roadmap/`, { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  const first = await page.$eval('.rm-track[id]', (el) => el.id);
+  await openDrawer(page);
+  expect((await chipTexts(page)).join('|') === ZH.roadmap.join('|'), tag, `roadmap chips (${await chipTexts(page)})`);
+  const r = await askAndWait(page, { chip: 0 });
+  expect(r.body && r.body.page_context.page_type === 'roadmap' && r.body.page_context.active_roadmap === first, tag, `active_roadmap = track in view (${r.body && r.body.page_context.active_roadmap})`);
+  expect(r.links.length >= 3 && r.answer.includes('Lv.') && r.answer.startsWith('「'), tag, `get_roadmap answer in reading order (${r.answer.slice(0, 80)})`);
+  expect(r.sources.some((s) => s.href.startsWith('/roadmap/#')), tag, 'roadmap source chip');
+  await page.locator('#dso-chat .chat-sources-sum').last().click().catch(() => {});
+  await page.waitForTimeout(150);
+  expect(await overflow(page) <= 1, tag, 'no horizontal overflow');
+  await shot(page, shotName);
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
+/** Every page type x theme x width: drawer opens, 3 chips, no overflow, no error; English chips and honesty. */
+async function matrixScenario(browser, apiUrl, { lang, width, theme }) {
+  const prefix = lang === 'en' ? '/en' : '';
+  const tag = `${lang} ${width}px ${theme} matrix`;
+  const { context, page, errors } = await newScenario(browser, apiUrl, { width, theme });
+  for (const p of ['/', `/${POST}/`, '/roadmap/', '/tags/', '/posts/']) {
+    await page.goto(`${process.env.SITE_BASE}${prefix}${p}`, { waitUntil: 'load' });
+    await page.waitForTimeout(250);
+    const fab = await page.locator('#dso-chat-fab').boundingBox();
+    expect(fab && fab.x >= 0 && fab.x + fab.width <= width && fab.y + fab.height <= (width < 600 ? 844 : 900), tag, `${p}: FAB inside the viewport (${JSON.stringify(fab)})`);
+    const top = await page.locator('#dso-back-to-top').boundingBox();
+    if (top && fab) expect(!(fab.x < top.x + top.width && top.x < fab.x + fab.width && fab.y < top.y + top.height && top.y < fab.y + fab.height), tag, `${p}: FAB does not overlap back-to-top`);
+    await openDrawer(page);
+    expect(await page.locator('#dso-chat [data-chat-chip]').count() === 3, tag, `${p}: 3 chips`);
+    expect(await overflow(page) <= 1, tag, `${p}: no horizontal overflow (drawer open)`);
+    await page.locator('#dso-chat .chat-close').click();
+    await page.waitForTimeout(150);
+  }
+  if (lang === 'en') {
+    await openDrawer(page);
+    const r = await askAndWait(page, { text: 'What is the latest AI news today?' });
+    expect(r.answer.includes('no internet or web search access') && r.sources.length === 0 && !r.sawStatus, tag, `honest no-internet answer, no tools (${r.answer.slice(0, 60)})`);
+    expect(r.body && r.body.lang === 'en' && r.body.page_context.url === '/en/posts/', tag, 'English page_context');
+  } else {
+    await openDrawer(page);
+    const r = await askAndWait(page, { text: '今天台北天氣如何？' });
+    expect(r.answer.includes('沒有聯網搜尋能力') && r.sources.length === 0, tag, 'honest no-internet answer');
+  }
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
+async function capScenario(browser, apiUrl) {
+  const tag = 'storage cap';
+  const many = Array.from({ length: 30 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }));
+  const { context, page, errors } = await newScenario(browser, apiUrl, { width: 1440, theme: 'light', init: { 'dso-chat-v1': JSON.stringify({ v: 1, messages: many }) } });
+  await page.goto(`${process.env.SITE_BASE}/`, { waitUntil: 'load' });
+  await page.waitForTimeout(250);
+  expect(await page.evaluate(() => window.DSOChat.state().messages) === 20, tag, 'at most 20 stored messages are loaded');
+  await openDrawer(page);
+  const r = await askAndWait(page, { text: 'Mem0 是什麼？' });
+  const n = await page.evaluate(() => JSON.parse(localStorage.getItem('dso-chat-v1')).messages.length);
+  expect(n === 20 && r.body.messages.length <= 9, tag, `storage stays at 20 (${n}); only the last 4 rounds are sent (${r.body.messages.length})`);
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
+(async () => {
+  await new Promise((r) => site.listen(0, '127.0.0.1', r));
+  process.env.SITE_BASE = `http://127.0.0.1:${site.address().port}`;
+  const worker = await startWorker();
+  if (SHOTS_DIR) fs.mkdirSync(SHOTS_DIR, { recursive: true });
+  let browser;
+  try { browser = await pw.chromium.launch({ args: ['--no-sandbox'] }); }
+  catch (e) { console.error('SKIPPED: could not launch Chromium (' + e.message.split('\n')[0] + ').'); process.exit(2); }
+  try {
+    await journeyScenario(browser, worker.url, 'light');
+    await postScenario(browser, worker.url, { width: 1440, theme: 'light', lang: 'zh-tw', shotName: 'desktop-post-chat-light.png' });
+    await postScenario(browser, worker.url, { width: 1440, theme: 'dark', lang: 'zh-tw', shotName: 'desktop-post-chat-dark.png' });
+    await postScenario(browser, worker.url, { width: 390, theme: 'light', lang: 'zh-tw', shotName: 'mobile-post-chat-light.png' });
+    await postScenario(browser, worker.url, { width: 390, theme: 'dark', lang: 'en' });
+    await tagsScenario(browser, worker.url, { width: 1440, theme: 'light', shotName: 'desktop-tags-chat-light.png' });
+    await tagsScenario(browser, worker.url, { width: 390, theme: 'dark' });
+    await roadmapScenario(browser, worker.url, { width: 1440, theme: 'light', shotName: 'desktop-roadmap-chat-light.png' });
+    await roadmapScenario(browser, worker.url, { width: 390, theme: 'dark' });
+    for (const [lang, width, theme] of [['zh-tw', 1440, 'light'], ['zh-tw', 390, 'dark'], ['en', 1440, 'dark'], ['en', 390, 'light']]) {
+      await matrixScenario(browser, worker.url, { lang, width, theme });
+    }
+    await capScenario(browser, worker.url);
+  } catch (e) {
+    failures.push(`unexpected error: ${e.stack || e.message}`);
+  }
+  await browser.close();
+  worker.server.close();
+  site.close();
+  if (failures.length) {
+    console.log(`\nFAILED (${failures.length} of ${checks} checks):\n` + failures.map((f) => '  - ' + f).join('\n'));
+    process.exit(1);
+  }
+  console.log(`\nOK: ${checks} AI assistant E2E checks passed (real Worker + Fake LLM over streamed SSE; home / post / roadmap / tags; zh-TW + en; 1440px + 390px; light + dark)${SHOTS_DIR ? `; screenshots in ${SHOTS_DIR}` : ''}`);
+})();
