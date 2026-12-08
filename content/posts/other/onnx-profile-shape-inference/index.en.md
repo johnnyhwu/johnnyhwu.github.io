@@ -4,6 +4,7 @@ title: "Unlock Your ONNX Models: Advanced Shape Inference & Profiling with onnx-
 date: 2023-06-11
 lastmod: 2025-10-16
 draft: false
+difficulty: 3
 description: "Discover 'onnx-tool', a powerful utility for advanced ONNX model profiling and shape inference. Easily analyze parameters, MACs, and solve dynamic shape issues for better visualization with Netron."
 featuredImage: "featured-image.png"
 

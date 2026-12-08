@@ -4,6 +4,7 @@ title: "平行程式設計模型：Shared Memory Model 與 Race Condition 陷阱
 date: 2023-02-20
 lastmod: 2023-02-20
 draft: false
+difficulty: 2
 description: "平行程式設計三種模型中的第一種：Thread 之間如何透過 Shared Memory 隱性溝通、為什麼這麼寫很容易踩進 Race Condition，以及如何用 Lock 建立 Critical Section 解決它。"
 featuredImage: "featured-image.jpg"
 

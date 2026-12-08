@@ -4,6 +4,7 @@ title: "[論文介紹] Decoupled Planning and Execution: A Hierarchical Reasonin
 date: 2025-07-06
 lastmod: 2025-07-06
 draft: false
+difficulty: 4
 description: "本篇文章介紹 Decoupled Planning and Execution: A Hierarchical Reasoning Framework for Deep Search 論文。本篇論文針對 Deep Search 的技術提出了一個 Planner-Coordinator-Executor 的模式。相較於常見的 Planner-Executor 模式，我認為 Coordinator 的設計是本篇論文的亮點之一。透過 Coordinator 優化了 Executor 回傳給 Planner 的執行結果的資訊，也透過 Memory Mechanism 來提昇 Executor 之間資訊的傳遞。在實驗結果上，也可以看到 HiRA 相較於 Strong Baseline WebThinker 有更好的表現。"
 
 featuredImage: "featured-image.jpg"

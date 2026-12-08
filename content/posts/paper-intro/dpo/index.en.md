@@ -4,6 +4,7 @@ title: "DPO：Direct Preference Optimization"
 date: 2024-02-27
 lastmod: 2026-12-06
 draft: false
+difficulty: 4
 description: "What is Direct Preference Optimization (DPO)? Learn how the DPO loss replaces RLHF reward models, compare DPO vs PPO vs GRPO, and see a practical Hugging Face TRL DPOTrainer example."
 featuredImage: "featured-image.jpg"
 

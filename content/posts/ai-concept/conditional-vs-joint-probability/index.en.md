@@ -4,6 +4,7 @@ title: "Conditional vs Joint Probability: A Deck of Cards Clears It Up"
 date: 2022-05-14
 lastmod: 2022-05-14
 draft: false
+difficulty: 1
 description: "Conditional and joint probability confuse most beginners: similar notation, different questions. This guide compares them with a deck of cards, then covers AND and OR."
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "Dynamic Cheatsheet: The Secret to Self-Improving LLMs that Learn During 
 date: 2025-10-15
 lastmod: 2025-10-22
 draft: false
+difficulty: 3
 description: "Unlock self-improving LLMs with the Dynamic Cheatsheet method. Learn how test-time learning and adaptive memory with retrieval and curation can boost agent performance."
 featuredImage: "featured-image.jpg"
 

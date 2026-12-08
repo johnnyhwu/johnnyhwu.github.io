@@ -4,6 +4,7 @@ title: "Python 中的函式 (Function) 觀念 (Part 1)"
 date: 2022-02-24T07:05:44
 lastmod: 2026-08-06
 draft: false
+difficulty: 2
 description: "從零開始搞懂 Python 函式：如何用 def 定義函式、Parameter 與 Argument 的差別、用 return 回傳數值，以及初學者最常卡住的 NoneType 與 None。"
 featuredImage: "featured-image.jpg"
 

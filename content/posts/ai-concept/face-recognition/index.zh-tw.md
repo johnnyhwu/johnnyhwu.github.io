@@ -4,6 +4,7 @@ title: "人臉辨識為什麼比房價預測難？機器學習五步驟走向神
 date: 2022-02-05
 lastmod: 2022-02-05
 draft: false
+difficulty: 2
 description: "機器學習基礎觀念系列第 10 篇：房價預測與探索書籍風格都靠傳統模型解決，這次換成人臉辨識，五個步驟不變，但傳統模型卡關，只能換上神經網路才能讓系統真正上線。"
 featuredImage: "featured-image.jpg"
 

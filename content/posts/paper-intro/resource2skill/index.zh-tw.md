@@ -4,6 +4,7 @@ title: "Resource2Skill：只用教學影片蒸餾的技能庫，就贏過其他�
 date: 2026-09-30
 lastmod: 2026-09-30
 draft: false
+difficulty: 3
 description: "Microsoft Research 的 Resource2Skill 把教學影片、程式碼、文章與成品蒸餾成階層式技能庫，七個創作領域平均提升 11.9 個百分點；本文一併檢視其對照組與蒸餾細節的缺口。"
 featuredImage: "featured-image.png"
 

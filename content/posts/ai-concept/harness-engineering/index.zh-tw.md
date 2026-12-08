@@ -4,6 +4,7 @@ title: "掌握 Harness Engineering：結合 Ralph Loop 與 MemRL，打造具備�
 date: 2026-04-05
 lastmod: 2026-04-05
 draft: false
+difficulty: 3
 description: "深入探討 2026 AI Agent 系統工程新典範：結合 Model、Harness 與 Context 的三層架構。解析 Ralph Loop 與 MemRL 演算法，助您解決 AI 幻覺與上下文腐爛，建構具備持續學習能力的工業級 Agent。"
 featuredImage: "featured-image.jpg"
 

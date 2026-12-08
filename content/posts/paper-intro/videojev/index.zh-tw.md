@@ -4,6 +4,7 @@ title: "VideoJev 論文：影片理解不逐字生成答案，改用候選打分
 date: 2026-11-27
 lastmod: 2026-11-27
 draft: false
+difficulty: 4
 description: "多模態模型做影片時間定位與選擇題，逐字生成既慢又貴。VideoJev 改讓單一打分頭一次對所有候選打分、共用影片前綴，準確度全面贏過同骨幹 Instruct；但快 100 倍只對 Thinking 成立，封閉式設定也還沒測到 agent 工作流。"
 featuredImage: "featured-image.png"
 

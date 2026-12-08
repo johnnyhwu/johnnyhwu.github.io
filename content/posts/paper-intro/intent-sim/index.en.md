@@ -4,6 +4,7 @@ title: "Stop LLMs From Blindly Guessing: A Deep Dive into \"Clarify When Necessa
 date: 2026-02-08
 lastmod: 2026-02-08
 draft: false
+difficulty: 3
 description: "Stop LLMs from blindly guessing! Explore the \"Clarify When Necessary\" (NAACL 2025) paper and the INTENT-SIM algorithm. Learn how to teach AI to ask clarifying questions instead of hallucinating, reducing ambiguity and boosting accuracy in conversational agents."
 featuredImage: "featured-image.jpg"
 

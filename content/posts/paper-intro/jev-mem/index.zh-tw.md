@@ -4,6 +4,7 @@ title: "Jev-Mem：讓小模型打分數管 AI agent 記憶，建構速度進步 
 date: 2026-11-13
 lastmod: 2026-11-13
 draft: false
+difficulty: 4
 description: "有長期記憶的 AI agent，每存一句、每答一題都要做一串小判斷。Jev-Mem 把它們全交給只輸出 0 到 1 分數的小模型 Jev，大 LLM 只寫答案。和同一組作者先前的記憶系統 MAGMA 比，建構快約 8.9 倍、延遲少 37%，準確度提升大半來自對抗題；本文拆解記憶圖、寫入、讀取、停止規則與通用技巧 RRF。"
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "範例不是塞越多越好：Many-Shot CoT-ICL 的三個反直覺發現
 date: 2026-09-16
 lastmod: 2026-09-16
 draft: false
+difficulty: 3
 description: "長上下文時代，ICL 範例真的越多越好嗎？本文解析 Many-Shot CoT-ICL 論文的三個反直覺發現：負面 scaling、相似度檢索陷阱、順序敏感度暴增，以及 CDS 曲線排序演算法。"
 featuredImage: "featured-image.png"
 

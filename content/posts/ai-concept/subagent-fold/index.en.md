@@ -4,6 +4,7 @@ title: "When to Fold Subagents Into One Agent Loop"
 date: 2026-11-03
 lastmod: 2026-11-03
 draft: false
+difficulty: 3
 description: "Every handoff between subagents is a lossy summary. Anthropic's case for one agent loop with on-demand skills and tools, a staged eval-gated migration, and Conway's law."
 featuredImage: "featured-image.png"
 

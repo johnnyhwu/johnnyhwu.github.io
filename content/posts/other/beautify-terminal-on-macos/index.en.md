@@ -4,6 +4,7 @@ title: "5 Steps to a Beautiful macOS Terminal (No Font Glitches)"
 date: 2022-04-02
 lastmod: 2022-07-12
 draft: false
+difficulty: 1
 description: "Turn macOS's plain Terminal into a Zsh + Oh My Zsh + Powerlevel10k setup in 5 steps, with a close look at the Nerd Fonts step that trips up most tutorials."
 featuredImage: "featured-image.jpg"
 

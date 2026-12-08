@@ -4,6 +4,7 @@ title: "AI Agent Context Management: Keep, Offload, Compact?"
 date: 2026-12-04
 lastmod: 2026-12-04
 draft: false
+difficulty: 3
 description: "When an agent's context blows up, you can keep, offload, compact, delete or edit it. A decision table drawn from six studies, with what each choice saves and costs."
 featuredImage: "featured-image.png"
 synthesis: true

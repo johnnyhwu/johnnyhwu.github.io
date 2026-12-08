@@ -4,6 +4,7 @@ title: "Jev-Mem: Tiny Scorer, 8.9x Faster Agent Memory"
 date: 2026-11-13
 lastmod: 2026-11-13
 draft: false
+difficulty: 4
 description: "Jev-Mem hands every memory decision of an AI agent to a small scoring model. Memory builds 8.9x faster than MAGMA, and most of the accuracy gain is on one question type."
 featuredImage: "featured-image.png"
 

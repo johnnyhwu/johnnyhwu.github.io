@@ -4,6 +4,7 @@ title: "拒絕 AI 盲猜！NAACL 2025 論文詳解：教 LLM 學會「不懂就�
 date: 2026-02-08
 lastmod: 2026-02-08
 draft: false
+difficulty: 3
 description: "受夠了 LLM 亂猜答案？深入解析 NAACL 2025 論文《Clarify When Necessary》，了解 INTENT-SIM 演算法如何讓 AI 學會「不懂就問」。掌握讓模型主動釐清歧義、提升對話準確度的關鍵技術，拒絕 AI 盲目生成。"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "Naive Prompt Optimization: What's Left Once You Remove the Search"
 date: 2026-09-27
 lastmod: 2026-09-27
 draft: false
+difficulty: 3
 description: "Purdue's NPO claims rich rollout feedback can replace GEPA-style search — but its 'beats GEPA with fewer rollouts' claim hides an unresolved confound."
 featuredImage: "featured-image.png"
 

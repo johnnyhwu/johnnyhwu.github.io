@@ -4,6 +4,7 @@ title: "MIRIX: Multi-Agent Memory System for LLM-Based Agents"
 date: 2025-07-17
 lastmod: 2025-07-21
 draft: false
+difficulty: 4
 description: "Explore MIRIX, a powerful new memory system for LLM-based agents. Learn how its unique 6-component architecture and multi-agent design achieve state-of-the-art results, outperforming methods like LangMem, Mem0, and MemGPT."
 featuredImage: "featured-image.jpg"
 

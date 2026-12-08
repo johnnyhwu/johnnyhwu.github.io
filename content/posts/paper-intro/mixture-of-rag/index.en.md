@@ -4,6 +4,7 @@ title: "Why Your RAG Fails at Complex Tables—And How MixRAG Fixes It: A Deep D
 date: 2026-03-15
 lastmod: 2026-03-15
 draft: false
+difficulty: 4
 description: "Boost your RAG system's performance on complex hierarchical tables and text. Discover the MixRAG framework: featuring H-RCL for precise data retrieval and the RECAP strategy to eliminate LLM calculation hallucinations in heterogeneous documents."
 featuredImage: "featured-image.jpg"
 

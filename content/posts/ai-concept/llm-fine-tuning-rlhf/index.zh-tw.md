@@ -4,6 +4,7 @@ title: "解密 LLM 訓練三部曲：深入解析 SFT 與關鍵的 RLHF 技術"
 date: 2024-02-27
 lastmod: 2025-09-05
 draft: false
+difficulty: 2
 description: "探索大型語言模型 (LLM) 訓練的三大階段。本文完整解析自主監督預訓練、監督式微調 (SFT)，並深入探討「人類回饋增強學習 (RLHF)」如何讓 AI 模型更貼近人類偏好。"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "Let AI Write Flawless SQL: A Deep Dive into the SQL-of-Thought Multi-Age
 date: 2025-10-12
 lastmod: 2025-10-12
 draft: false
+difficulty: 3
 description: "Dive into SQL-of-Thought, a novel multi-agent framework designed to significantly boost LLM performance on Text-to-SQL tasks. This article breaks down its unique agentic workflow, guided error correction, and how providing an SQL Error Taxonomy leads to more accurate queries."
 featuredImage: "featured-image.jpg"
 

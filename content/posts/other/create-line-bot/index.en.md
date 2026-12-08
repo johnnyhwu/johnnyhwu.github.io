@@ -4,6 +4,7 @@ title: "How to Create a LINE Bot in LINE Developers"
 date: 2023-02-07
 lastmod: 2023-02-07
 draft: false
+difficulty: 1
 description: "A step-by-step guide to registering a LINE Developers account, creating a Provider and Channel, and enabling the Webhook so your own code can reply to users."
 featuredImage: "featured-image.jpg"
 

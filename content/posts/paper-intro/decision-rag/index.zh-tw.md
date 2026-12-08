@@ -4,6 +4,7 @@ title: "DecisionRAG：讓決策模型沿著語料樹找資料，準確度追平 
 date: 2026-11-15
 lastmod: 2026-11-15
 draft: false
+difficulty: 4
 description: "RAG 的生成模型越換越強，決定它看到什麼的檢索器卻還是 BM25。DecisionRAG 把語料整理成一棵樹，讓決策模型一層層出是非題、只留值得翻的分支：準確度和「向量檢索 + GPT-5 重排」大約打平，延遲快一個數量級。本文拆解機制、實驗與該打折的地方。"
 featuredImage: "featured-image.png"
 

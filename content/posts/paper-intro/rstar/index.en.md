@@ -4,6 +4,7 @@ title: "rStar Deep Dive: How MCTS & Mutual Reasoning Boost LLaMA2-7B Accuracy fr
 date: 2025-12-10
 lastmod: 2025-12-25
 draft: false
+difficulty: 4
 description: "Discover rStar, a breakthrough AI framework by Microsoft & Harvard that boosts Small Language Models (SLMs) like LLaMA2-7B. Learn how rStar uses Monte Carlo Tree Search (MCTS) and Mutual Reasoning to improve math problem-solving accuracy from 12% to 64% without fine-tuning or GPT-4. Explore the future of Inference Scaling Laws now."
 featuredImage: "featured-image.jpg"
 

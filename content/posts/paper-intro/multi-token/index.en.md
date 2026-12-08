@@ -4,6 +4,7 @@ title: "Better & Faster Large Language Models via Multi-token Prediction"
 date: 2024-07-18
 lastmod: 2024-07-18
 draft: false
+difficulty: 4
 description: "Explore Meta AI's groundbreaking Multi-Token Prediction Model. This deep dive explains how predicting multiple tokens at once can enhance LLM performance, detailing its unique architecture and clever techniques for reducing GPU memory usage. A must-read for AI and ML enthusiasts."
 featuredImage: "featured-image.png"
 

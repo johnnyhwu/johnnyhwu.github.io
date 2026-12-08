@@ -4,6 +4,7 @@ title: "在 macOS 上將 Django App 部署到 Heroku"
 date: 2023-02-06
 lastmod: 2023-02-06
 draft: false
+difficulty: 2
 description: "從零開始的 Heroku 部署教學：在 macOS 上用 conda 建立虛擬環境，安裝 Django、gunicorn 等套件，一步步把全新的 Django App 推上 Heroku 雲端平台。"
 featuredImage: "featured-image.jpg"
 

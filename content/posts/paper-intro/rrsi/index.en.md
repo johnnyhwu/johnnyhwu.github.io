@@ -4,6 +4,7 @@ title: "Do Self-Improving Agents Just Memorize the Test? Inside Google's RRSI"
 date: 2026-10-04
 lastmod: 2026-10-04
 draft: false
+difficulty: 4
 description: "An agent that rewrites its own harness and is scored on the same tasks looks better every round, yet the gains may not transfer. Google's RRSI adds guardrails to curb it."
 featuredImage: "featured-image.png"
 

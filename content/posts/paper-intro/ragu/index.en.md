@@ -4,6 +4,7 @@ title: "RAGU: The Paper That Accidentally Measured GraphRAG's Ceiling"
 date: 2026-08-22
 lastmod: 2026-08-22
 draft: false
+difficulty: 4
 description: "A close reading of RAGU's GraphRAG engine -- two-stage extraction, DBSCAN consolidation, Leiden clustering -- and the number in its own tables: the graph is worth 1.2 to 4.3 pp."
 featuredImage: "featured-image.png"
 

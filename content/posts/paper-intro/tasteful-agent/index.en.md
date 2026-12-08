@@ -4,6 +4,7 @@ title: "The Tasteful Agent: Measuring AI Agents' Taste"
 date: 2026-11-01
 lastmod: 2026-11-01
 draft: false
+difficulty: 4
 description: "Agent benchmarks only check if a task got done. Taste-Bench quizzes models on 502 forks from past agent runs: the best of 14 scores 59.7%, chance is 25%."
 featuredImage: "featured-image.png"
 

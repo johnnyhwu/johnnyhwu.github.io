@@ -4,6 +4,7 @@ title: "SkillOpt: Treating an Agent's Skill File as a Trainable Weight"
 date: 2026-07-22
 lastmod: 2026-07-23
 draft: false
+difficulty: 4
 description: "SkillOpt treats an agent's skill file as a trainable weight: batched rollouts, a bounded edit budget, and a strict validation gate replace ad hoc prompt patching."
 featuredImage: "featured-image.png"
 

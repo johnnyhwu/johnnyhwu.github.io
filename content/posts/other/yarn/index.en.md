@@ -4,6 +4,7 @@ title: "A Beginner's Guide to Yarn: The Fast and Secure Alternative to NPM"
 date: 2023-06-07
 lastmod: 2025-10-30
 draft: false
+difficulty: 1
 description: "Looking for a faster, more secure alternative to NPM? This beginner's guide introduces Yarn, the modern Node.js package manager. Learn how to install Yarn, set up project-specific versions, and use essential commands to streamline your development workflow."
 featuredImage: "featured-image.png"
 

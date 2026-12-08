@@ -36,7 +36,7 @@ from pathlib import Path
 # that the quiz rendered with the right question count, and that no literal bold markers leaked.
 
 LANGS = ("zh-tw", "en")
-MIN_QUESTIONS, MAX_QUESTIONS = 1, 5  # fewer, core questions beat padding; see publish-post SKILL.md step 5b
+MIN_QUESTIONS, MAX_QUESTIONS = 1, 5  # fewer, core questions beat padding; see .agents/skills/publish-post/references/quiz-guidelines.md
 POSTS_DIR = Path("content/posts")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 VOID_TAGS = {"input", "br", "img", "hr", "meta", "link", "source", "wbr",

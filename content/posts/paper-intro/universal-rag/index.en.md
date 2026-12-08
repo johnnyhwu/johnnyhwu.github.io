@@ -4,6 +4,7 @@ title: "UniversalRAG: Mastering Multimodal RAG with Intelligent Routing and Gran
 date: 2026-03-25
 lastmod: 2026-03-25
 draft: false
+difficulty: 3
 description: "Discover UniversalRAG: A breakthrough multimodal RAG framework by KAIST. Learn how its intelligent Router solves modality bias and granularity issues to optimize retrieval across text, tables, images, and video for large-scale AI applications."
 featuredImage: "featured-image.jpg"
 

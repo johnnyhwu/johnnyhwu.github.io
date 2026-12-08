@@ -4,6 +4,7 @@ title: "告別雜亂的 Python 專案！一次學會用 Package 有效管理你�
 date: 2022-06-19
 lastmod: 2025-11-01
 draft: false
+difficulty: 2
 description: "什麼是 Python Package？本文用最簡單的比喻「Module 是檔案，Package 是資料夾」帶您入門，了解 __init__.py 的用途，並透過實際範例，學習如何有效組織您的 Python 專案程式碼。"
 featuredImage: "featured-image.png"
 

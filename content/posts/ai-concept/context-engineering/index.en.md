@@ -4,6 +4,7 @@ title: "Beyond the Context Window: A Deep Dive into Context Engineering for AI A
 date: 2026-03-22
 lastmod: 2026-03-22
 draft: false
+difficulty: 2
 description: "Master Context Engineering for AI Agents. Explore how to overcome LLM context limits using advanced memory architectures, compression strategies like ACON, and autonomous sub-agent systems to build more efficient and long-term AI workflows."
 featuredImage: "featured-image.jpg"
 

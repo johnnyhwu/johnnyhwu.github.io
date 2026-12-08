@@ -4,6 +4,7 @@ title: "Google's \"Free Lunch\" for LLMs: How Prompt Repetition Fixes Attention 
 date: 2026-01-19
 lastmod: 2026-01-19
 draft: false
+difficulty: 2
 description: "Unlock the power of **Prompt Repetition**, a groundbreaking technique from Google Research (2025) that significantly boosts Non-Reasoning LLM performance. Learn how simply duplicating your prompt simulates **Bidirectional Attention** to fix causal bottlenecks—offering a **\"Free Lunch\"** improvement in accuracy with zero latency overhead. Perfect for developers optimizing AI workflows without complex architecture changes."
 featuredImage: "featured-image.jpg"
 

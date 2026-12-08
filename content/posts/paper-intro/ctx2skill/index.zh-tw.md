@@ -4,6 +4,7 @@ title: "LLM 能自己出題、自己解題，煉出技能檔嗎？拆解 Ctx2Ski
 date: 2026-10-07
 lastmod: 2026-10-07
 draft: false
+difficulty: 4
 description: "Ctx2Skill 讓出題的 Challenger 與解題的 Reasoner 自我對弈，不靠人工標註與外部反饋，從長文本提煉可重複使用的技能檔，GPT-4.1 解題率由 11.1% 升至 16.5%。"
 featuredImage: "featured-image.png"
 

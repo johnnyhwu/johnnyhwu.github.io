@@ -4,6 +4,7 @@ title: "Deep Learning, Step One: Neural Network Terminology"
 date: 2026-06-11
 lastmod: 2026-06-11
 draft: false
+difficulty: 1
 description: "Zooming out from a single sigmoid neuron to a full network: meet the input, hidden, and output layers, and see why feedforward and recurrent networks differ in one thing."
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "Beyond Prompt Engineering: Inside Agentic Context Engineering, The Futur
 date: 2025-10-27
 lastmod: 2025-10-28
 draft: false
+difficulty: 3
 description: "Discover Agentic Context Engineering (ACE), a new method for creating self-improving LLMs. This breakdown of the latest research paper explains how ACE solves key issues like Context Collapse and Brevity Bias to build smarter, constantly evolving AI."
 featuredImage: "featured-image.jpg"
 

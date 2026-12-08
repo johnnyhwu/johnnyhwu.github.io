@@ -4,6 +4,7 @@ title: "WordPress 網站備份、還原與搬家完整教學 (含新主機 IP �
 date: 2023-08-02
 lastmod: 2025-09-20
 draft: false
+difficulty: 2
 description: "擔心網站心血付之一炬？本篇 WordPress 備份教學將帶您一步步操作，使用 SSH 與 MySQL 指令完整備份網站檔案與資料庫。同時解決網站搬家、更換主機 IP 後的還原問題，完整保護您的網站內容。"
 featuredImage: "featured-image.png"
 

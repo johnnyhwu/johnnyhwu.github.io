@@ -4,6 +4,7 @@ title: "LLM 打分數老是平手？LLM-as-a-Verifier 改讀機率分佈"
 date: 2026-08-26
 lastmod: 2026-10-26
 draft: false
+difficulty: 3
 description: "LLM judge 只取分數 token 的最高機率，常讓候選打成平手。LLM-as-a-Verifier 改算整個機率分佈的期望值，平手率降到零，在機器人 benchmark 上贏過專門訓練的 reward model，但主表 SOTA 的功勞要打折。"
 featuredImage: "featured-image.png"
 

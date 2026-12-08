@@ -4,6 +4,7 @@ title: "FastAPI Race Conditions: Thread-Safe vs Async-Safe"
 date: 2025-08-31
 lastmod: 2026-12-06
 draft: False
+difficulty: 3
 description: "Is FastAPI single-threaded or multi-threaded? Learn how FastAPI combines a single event loop (async def) with a thread pool (def), why thread-safe code isn't always async-safe, and how to prevent race conditions."
 featuredImage: "featured-image.jpg"
 

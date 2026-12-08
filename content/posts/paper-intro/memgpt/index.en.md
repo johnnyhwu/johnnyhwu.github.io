@@ -4,6 +4,7 @@ title: "MemGPT: Towards LLMs as Operating Systems"
 date: 2025-05-18
 lastmod: 2025-05-18
 draft: false
+difficulty: 3
 description: "Explore MemGPT, an innovative approach treating Large Language Models (LLMs) as operating systems. This article explains how MemGPT overcomes LLM long-term memory and context window limitations through its core 'Prompt Compilation' technique and unique memory management mechanisms (Core Memory, Recall Memory, Archival Memory) to enable more persistent conversational interactions."
 featuredImage: "featured-image.png"
 

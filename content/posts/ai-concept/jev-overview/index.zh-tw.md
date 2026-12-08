@@ -4,6 +4,7 @@ title: "TypeSafe AI 的 Jev 號稱快 193.6 倍？第三方實測只到約 25 �
 date: 2026-09-22
 lastmod: 2026-09-22
 draft: false
+difficulty: 3
 description: "TypeSafe AI 的 Jev 號稱比前沿大模型快 193.6 倍、便宜 444.6 倍，且不會產生幻覺。第三方獨立測試只有 5 到 25 倍——拆解 RLCD 訓練、校準機率與官方數字背後的真相。"
 featuredImage: "featured-image.png"
 

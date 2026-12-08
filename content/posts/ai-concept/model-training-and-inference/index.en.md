@@ -4,6 +4,7 @@ title: "Model, Training, Inference: A Pottery Wheel Analogy"
 date: 2022-01-21
 lastmod: 2022-01-21
 draft: false
+difficulty: 1
 description: "Model, training and inference are three views of one idea. This article uses a pottery-wheel analogy and a house-price example to explain what each term means."
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "不微調、不靠 GPT-4！微軟 rStar 如何透過 MCTS 讓 LLaMA2-7B 
 date: 2025-12-10
 lastmod: 2025-12-25
 draft: false
+difficulty: 4
 description: "深入解析微軟亞洲研究院 rStar 論文 (ICLR 2025)：探索如何結合蒙地卡羅樹搜索 (MCTS) 與互助推理 (Mutual Reasoning) 機制。了解此方法如何在不微調、不依賴 GPT-4 的情況下，讓 LLaMA2-7B 等小模型在 GSM8K 上的準確率從 12% 暴增至 63%，解鎖小模型的深層推理潛力。"
 featuredImage: "featured-image.jpg"
 

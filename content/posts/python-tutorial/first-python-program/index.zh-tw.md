@@ -4,6 +4,7 @@ title: "第一個 Python 程式：用 input( ) 與 print( ) 寫出互動程式"
 date: 2022-01-26T03:39:20
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "把變數與資料類型組起來，寫出第一支會跟使用者互動的 Python 程式。本文逐行拆解 print( )、input( )、len( ) 的用法，並說明 str( )、int( )、float( ) 型別轉換為什麼是必要的。"
 featuredImage: "featured-image.jpg"
 

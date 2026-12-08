@@ -4,6 +4,7 @@ title: "WordPress Backup and Migration Guide: How to Manually Restore Your Site 
 date: 2023-08-02
 lastmod: 2025-09-20
 draft: false
+difficulty: 2
 description: "Learn how to back up and restore your WordPress website with our step-by-step guide. Use simple SSH and MySQL commands to protect your files and database, preventing data loss and making server migrations easy."
 featuredImage: "featured-image.png"
 

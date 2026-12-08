@@ -4,6 +4,7 @@ title: "Google Colaboratory: Write Python With Zero Setup"
 date: 2022-01-25T21:02:11
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "Learning Python usually stalls on setup, not syntax. Six questions cover Google Colab: what it is, its free-tier limits, opening one, running code, and shortcuts."
 featuredImage: "featured-image.jpg"
 

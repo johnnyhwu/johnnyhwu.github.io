@@ -4,6 +4,7 @@ title: "讓 AI 學會自我除錯！深入了解 SQL-of-Thought 如何打造更�
 date: 2025-10-12
 lastmod: 2025-10-12
 draft: false
+difficulty: 3
 description: "探索 SQL-of-Thought 如何透過創新的多代理人（Multi-Agent）框架，提升大型語言模型（LLM）處理 Text-to-SQL 的準確率。本文將深入解析其獨特的代理人工作流，以及如何利用「SQL 錯誤分類法」進行引導式錯誤修正，產生更精準的 SQL 查詢。"
 featuredImage: "featured-image.jpg"
 

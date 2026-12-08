@@ -4,6 +4,7 @@ title: "[論文介紹] MIRIX: Multi-Agent Memory System for LLM-Based Agents"
 date: 2025-07-17
 lastmod: 2025-07-21
 draft: false
+difficulty: 4
 description: "本篇文章介紹 MIRIX Agent 論文，理解 MIRIX Agent 設計了哪 6 種 Memory Component 以及如何透過 Memory 更新以及對話 Workflow 在 LOCOMO 資料集上達到 SOTA 的表現。"
 
 featuredImage: "featured-image.jpg"

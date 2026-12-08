@@ -4,6 +4,7 @@ title: "Boolean Operators in Python: and, or, not"
 date: 2022-01-26T03:55:50
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "Before a program can act on circumstances, it needs booleans. Covers the boolean type, comparison operators, == versus =, and and/or/not with their truth tables."
 featuredImage: "featured-image.jpg"
 

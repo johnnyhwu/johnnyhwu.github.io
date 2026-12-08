@@ -4,6 +4,7 @@ title: "LLM-as-a-Verifier: Why LLM Judges Tie, and a Fix"
 date: 2026-08-26
 lastmod: 2026-11-01
 draft: false
+difficulty: 3
 description: "LLM judges that keep only the top score often tie. LLM-as-a-Verifier grades with the full probability distribution instead: no ties, and a clear gain on robot tasks."
 featuredImage: "featured-image.png"
 

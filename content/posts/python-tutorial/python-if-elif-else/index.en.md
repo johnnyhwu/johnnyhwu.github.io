@@ -4,6 +4,7 @@ title: "if, elif and else in Python: Flow Control Syntax"
 date: 2022-01-26T04:22:13
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "Turning flow control into real syntax: what if, elif and else each do, the colon and indentation details beginners trip on, and why consecutive ifs differ from elifs."
 featuredImage: "featured-image.jpg"
 

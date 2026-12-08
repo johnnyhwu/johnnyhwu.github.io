@@ -4,6 +4,7 @@ title: "會自我進化的 AI Agent，只是在背考題？Google RRSI 的護欄
 date: 2026-10-04
 lastmod: 2026-10-04
 draft: false
+difficulty: 4
 description: "讓 LLM 反覆改寫 agent 的 harness，進化題的分數會一路上升，換題目卻未必有效。Google Cloud AI Research 的 RRSI 用七個護欄管住過擬合，本文也檢視證據的缺口。"
 featuredImage: "featured-image.png"
 

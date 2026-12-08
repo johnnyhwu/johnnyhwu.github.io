@@ -4,6 +4,7 @@ title: "便宜判官先判、沒把握才找 GPT-6：JEV 串接真的省錢嗎�
 date: 2026-10-06
 lastmod: 2026-10-06
 draft: false
+difficulty: 3
 description: "第三方評測 JEV：讓便宜的 LLM 判官先判，信心不足才轉給 GPT-6。簡單任務只需 27% 費用，難任務準確度不掉但只省 9% 到 33%，本文拆解門檻、AUROC 與校準。"
 featuredImage: "featured-image.png"
 

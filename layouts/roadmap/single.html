@@ -1,12 +1,18 @@
 {{ define "main" }}
 {{- $lk := cond (eq .Site.Language.Lang "en") "en" "zh-tw" -}}
-{{- $allPosts := where .Site.RegularPages "Section" "posts" -}}
+{{- $allPosts := where (where .Site.RegularPages "Section" "posts") "Draft" false -}}
 {{- $quizCount := 0 -}}
-{{- range $allPosts -}}{{- if gt (len (.Resources.Match "quiz.json")) 0 -}}{{- $quizCount = add $quizCount 1 -}}{{- end -}}{{- end -}}
-{{- $clusterKeys := slice -}}
-{{- range hugo.Data.clusters -}}{{- $clusterKeys = $clusterKeys | append .posts -}}{{- end -}}
+{{- $allKeys := slice -}}
+{{- range $allPosts -}}
+  {{- if gt (len (.Resources.Match "quiz.json")) 0 -}}{{- $quizCount = add $quizCount 1 -}}{{- end -}}
+  {{- with .File -}}{{- $allKeys = $allKeys | append (strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .Dir "\\" "/"))) -}}{{- end -}}
+{{- end -}}
+{{- $groups := slice
+  (dict "id" "frontier" "title" (T "roadmapGroupFrontier") "desc" (T "roadmapGroupFrontierDesc"))
+  (dict "id" "fundamentals" "title" (T "roadmapGroupFundamentals") "desc" (T "roadmapGroupFundamentalsDesc")) -}}
 
 <div class="roadmap-page" data-roadmap data-total="{{ len $allPosts }}">
+  <script type="application/json" data-rm-all-keys>{{ $allKeys | jsonify | safeJS }}</script>
   <header class="roadmap-hero">
     <div class="roadmap-hero-inner">
       <h1 class="article-title">{{ .Title }}</h1>
@@ -40,9 +46,9 @@
     </div>
   </header>
 
-  <section class="roadmap-body" aria-labelledby="rm-tracks-title">
-    <div class="rm-section-head">
-      <h2 id="rm-tracks-title">{{ T "roadmapTracks" }}</h2>
+  <div class="roadmap-body">
+    <div class="rm-legend-row">
+      <p class="rm-sort-note">{{ T "roadmapSortNote" }}</p>
       <ul class="rm-legend" aria-hidden="true">
         <li><span class="rm-dot"></span>{{ T "roadmapLegendTodo" }}</li>
         <li><span class="rm-dot is-next"></span>{{ T "roadmapLegendNext" }}</li>
@@ -51,68 +57,64 @@
       </ul>
     </div>
 
-    <div class="rm-tracks">
-      {{- range $i, $c := hugo.Data.clusters }}
-      {{- $nodes := slice -}}
-      {{- range $c.posts -}}
-        {{- $k := . -}}
-        {{- with $.Site.GetPage (printf "posts/%s" $k) -}}
-          {{- $nodes = $nodes | append (dict "key" $k "page" .) -}}
-        {{- end -}}
-      {{- end -}}
-      <article class="rm-track" data-rm-track="{{ $c.id }}" id="track-{{ $c.id }}">
-        <header class="rm-track-head">
-          <span class="rm-track-num">{{ printf "%02d" (add $i 1) }}</span>
-          <div class="rm-track-meta">
-            <h3 class="rm-track-title">{{ cond (eq $lk "en") $c.title_en $c.title_zh }}</h3>
-            <div class="rm-track-progress">
-              <div class="rm-bar" aria-hidden="true"><span class="rm-bar-fill" data-rm-track-bar></span></div>
-              <span class="rm-track-count" data-rm-track-count>0 / {{ len $nodes }}</span>
+    {{- $num := 0 -}}
+    {{- range $g := $groups }}
+    {{- $tracks := where hugo.Data.roadmaps "group" $g.id -}}
+    {{- with $tracks }}
+    <section class="rm-group rm-group-{{ $g.id }}" data-rm-group="{{ $g.id }}" aria-labelledby="rm-group-{{ $g.id }}">
+      <header class="rm-group-head">
+        <h2 id="rm-group-{{ $g.id }}">{{ $g.title }}</h2>
+        <p class="rm-group-desc">{{ $g.desc }}</p>
+      </header>
+      <div class="rm-tracks">
+        {{- range $c := . }}
+        {{- $num = add $num 1 -}}
+        {{- $nodes := partialCached "roadmap-nodes.html" (dict "rm" $c "site" $.Site) $c.id $.Site.Language.Lang -}}
+        <article class="rm-track" data-rm-track="{{ $c.id }}" id="{{ $c.id }}">
+          <header class="rm-track-head">
+            <span class="rm-track-num">{{ printf "%02d" $num }}</span>
+            <div class="rm-track-meta">
+              <h3 class="rm-track-title">{{ cond (eq $lk "en") $c.title_en $c.title_zh }}</h3>
+              <p class="rm-track-desc">{{ cond (eq $lk "en") $c.desc_en $c.desc_zh }}</p>
+              <div class="rm-track-progress">
+                <div class="rm-bar" aria-hidden="true"><span class="rm-bar-fill" data-rm-track-bar></span></div>
+                <span class="rm-track-count" data-rm-track-count>0 / {{ len $nodes }}</span>
+              </div>
             </div>
-          </div>
-        </header>
-        <ol class="rm-nodes">
-          {{- range $nodes }}
-          {{- $p := .page -}}
-          <li class="rm-node" data-post-key="{{ .key }}" data-state="todo">
-            <span class="rm-node-dot" aria-hidden="true"></span>
-            <a class="rm-node-link" href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>
-          </li>
-          {{- end }}
-        </ol>
-        <a class="rm-continue" data-rm-continue{{ with index $nodes 0 }} href="{{ .page.RelPermalink }}"{{ end }}>
-          <span class="rm-continue-label" data-rm-continue-label>{{ T "roadmapStart" }}</span>
-          <span class="rm-continue-title" data-rm-continue-title>{{ with index $nodes 0 }}{{ .page.Title }}{{ end }}</span>
-          <span class="rm-continue-arrow" aria-hidden="true">→</span>
-        </a>
-      </article>
-      {{- end }}
-    </div>
-
-    {{- $others := slice -}}
-    {{- range $allPosts.ByDate.Reverse -}}
-      {{- if .File -}}
-        {{- $k := strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .File.Dir "\\" "/")) -}}
-        {{- if not (in $clusterKeys $k) -}}
-          {{- $others = $others | append (dict "key" $k "page" .) -}}
-        {{- end -}}
-      {{- end -}}
-    {{- end }}
-    {{- with $others }}
-    <details class="rm-others" data-rm-others>
-      <summary>{{ T "roadmapOthers" (len .) }}</summary>
-      <ul class="rm-others-list">
-        {{- range . }}
-        {{- $p := .page -}}
-        <li class="rm-node" data-post-key="{{ .key }}" data-state="todo">
-          <span class="rm-node-dot" aria-hidden="true"></span>
-          {{- with $p.Params.categories }}{{ $cat := index . 0 }}<span class="badge-cat cat-{{ $cat }}">{{ T (printf "cat_%s" $cat) | default $cat }}</span>{{ end }}
-          <a class="rm-node-link" href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>
-        </li>
+          </header>
+          <ol class="rm-nodes">
+            {{- range $nodes }}
+            {{- $p := .page -}}
+            <li class="rm-node" data-post-key="{{ .key }}" data-state="todo" data-difficulty="{{ .difficulty }}" data-published="{{ .date }}">
+              <span class="rm-node-dot" aria-hidden="true"></span>
+              <a class="rm-node-link" href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>
+              <span class="rm-node-tags">
+                <span class="rm-new" data-rm-new hidden>{{ T "roadmapNew" }}</span>
+                <span class="rm-lv" title="{{ T "roadmapLevelTitle" .difficulty }}">Lv.{{ .difficulty }}</span>
+              </span>
+            </li>
+            {{- end }}
+          </ol>
+          <a class="rm-continue" data-rm-continue{{ with index $nodes 0 }} href="{{ .page.RelPermalink }}"{{ end }}>
+            <span class="rm-continue-label" data-rm-continue-label>{{ T "roadmapStart" }}</span>
+            <span class="rm-continue-title" data-rm-continue-title>{{ with index $nodes 0 }}{{ .page.Title }}{{ end }}</span>
+            <span class="rm-continue-arrow" aria-hidden="true">→</span>
+          </a>
+        </article>
         {{- end }}
-      </ul>
-    </details>
+      </div>
+    </section>
     {{- end }}
-  </section>
+    {{- end }}
+
+    <aside class="rm-explore" data-rm-explore>
+      <svg class="rm-explore-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
+      <p class="rm-explore-text">{{ T "roadmapExploreText" }}</p>
+      <div class="rm-explore-actions">
+        <a class="rm-explore-btn" href="{{ "posts/" | relLangURL }}">{{ T "roadmapExploreAll" }}</a>
+        <a class="rm-explore-btn is-primary" href="{{ "tags/" | relLangURL }}">{{ T "roadmapExploreGraph" }} <span aria-hidden="true">→</span></a>
+      </div>
+    </aside>
+  </div>
 </div>
 {{ end }}

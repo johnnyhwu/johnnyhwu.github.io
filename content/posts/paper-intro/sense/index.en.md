@@ -4,6 +4,7 @@ title: "SENSE Explained: How Strong and Weak LLMs Achieve State-of-the-Art Text-
 date: 2025-09-15
 lastmod: 2025-09-17
 draft: false
+difficulty: 4
 description: "Discover how the SENSE paper (ACL 2024) boosts Text-to-SQL performance for open-source models. This article breaks down its two-stage method of using synthetic data from strong LLMs for SFT and weak LLMs for DPO to achieve state-of-the-art results."
 featuredImage: "featured-image.jpg"
 

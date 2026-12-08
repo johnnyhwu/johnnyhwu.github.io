@@ -4,6 +4,7 @@ title: "Deep Learning 第一站：Neural Network 名詞介紹"
 date: 2026-06-11
 lastmod: 2026-06-11
 draft: false
+difficulty: 1
 description: "從單一顆 Sigmoid Neuron 拉高視角到整個 Neural Network：認識 Input Layer、Hidden Layer、Output Layer 三個基本組成，並說明 Feedforward 與 Recurrent Neural Network 之間，關鍵差異只在於有沒有 Feedback Loop。"
 featuredImage: "featured-image.jpg"
 

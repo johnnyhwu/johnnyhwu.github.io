@@ -4,6 +4,7 @@ title: "More Examples Isn't Better: Rethinking Many-Shot CoT-ICL"
 date: 2026-09-16
 lastmod: 2026-09-16
 draft: false
+difficulty: 3
 description: "Do more in-context examples always help? Many-Shot CoT-ICL finds negative scaling, a similarity-retrieval trap, and order sensitivity on reasoning tasks."
 featuredImage: "featured-image.png"
 

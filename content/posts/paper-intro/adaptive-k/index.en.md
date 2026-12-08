@@ -4,6 +4,7 @@ title: "Beyond Top-k: How Adaptive-k Dynamically Selects the Best Context for RA
 date: 2025-09-22
 lastmod: 2025-09-22
 draft: false
+difficulty: 3
 description: "Struggling with choosing the right 'k' in your RAG system? Discover Adaptive-k, a novel, no-tuning method that dynamically selects the best context for LLMs, improving performance without sacrificing speed."
 featuredImage: "featured-image.jpg"
 

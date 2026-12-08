@@ -4,6 +4,7 @@ title: "用房價預測，把機器學習五步驟串成一個完整範例"
 date: 2022-02-03
 lastmod: 2022-02-03
 draft: false
+difficulty: 2
 description: "前七篇分別講完機器學習五步驟後，這篇拿「房價預測」把定義問題、建立資料集、模型訓練、模型評估與模型推論一次串起來，示範監督式學習的回歸任務實際上是怎麼跑一遍的。"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "vLLM's 106x Cost Claim: The Real Engineering of Agentic Serving"
 date: 2026-09-24
 lastmod: 2026-09-24
 draft: false
+difficulty: 4
 description: "vLLM claims 14.6-106x cost savings for agentic serving, a number with a caveat. The real engineering: KV cache paging, DCP/PCP/DEP parallelism, and three failure cases."
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "SketchVLM: Letting a VLM Draw Its Own Reasoning"
 date: 2026-08-08
 lastmod: 2026-09-24
 draft: false
+difficulty: 3
 description: "A walkthrough of SketchVLM: with no retraining, a coordinate grid, XML commands and Bezier smoothing let a VLM annotate the image so its answers become verifiable."
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "使用機器學習解決問題的五步驟：模型評估"
 date: 2023-02-02
 lastmod: 2023-02-02
 draft: false
+difficulty: 2
 description: "模型訓練完之後，要怎麼知道它好不好用？本文介紹模型評估的概念、Overfitting 是什麼，以及分類與回歸任務常用的評估指標"
 featuredImage: "featured-image.jpg"
 

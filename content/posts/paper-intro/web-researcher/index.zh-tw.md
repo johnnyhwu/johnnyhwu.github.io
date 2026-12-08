@@ -4,6 +4,7 @@ title: "告別長文本帶來的「智力退化」：WebResearcher 如何透過�
 date: 2026-04-02
 lastmod: 2026-04-02
 draft: false
+difficulty: 4
 description: "深入解析 WebResearcher：透過「迭代研究 (IterResearch)」與 MDP 架構，徹底解決 AI Agent 的長文本噪音痛點。了解它如何利用 WebFrontier 數據引擎，在 HLE 博士級榜單以 36.7% 的成績超越 OpenAI 與 Gemini"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "SAG：拋開離線知識圖譜，查詢時用 SQL 連事件"
 date: 2026-08-19
 lastmod: 2026-08-19
 draft: false
+difficulty: 4
 description: "SAG 用 SQL 取代線下知識圖譜：把 chunk 轉成事件與實體標籤存進資料庫，查詢時才用 JOIN 動態串成局部超圖，在 MuSiQue 等多跳基準上超越 HippoRAG 2。"
 featuredImage: "featured-image.png"
 

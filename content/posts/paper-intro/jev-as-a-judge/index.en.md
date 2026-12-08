@@ -4,6 +4,7 @@ title: "Cheap LLM Judge First, GPT-6 Only When Unsure: Does JEV Save Money?"
 date: 2026-10-06
 lastmod: 2026-10-06
 draft: false
+difficulty: 3
 description: "A third-party test of JEV, a cheap LLM judge that escalates unsure cases to GPT-6: 27% of the cost on easy tasks, only 9-33% saved on hard ones. AUROC explained."
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "[論文介紹] Tuning LayerNorm in Attention: Towards Efficient Multi-Mo
 date: 2024-07-08
 lastmod: 2025-07-26
 draft: false
+difficulty: 4
 description: "本篇文章介紹 ICLR 2024 的 Tuning LayerNorm in Attention，理解如何只單純 Finetune Attention Block 中的 LayerNorm Layer，也可以把 LLM 訓練成很強的 MLLM。"
 featuredImage: "featured-image.png"
 

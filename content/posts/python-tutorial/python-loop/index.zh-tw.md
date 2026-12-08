@@ -4,6 +4,7 @@ title: "Python 中的迴圈 (Loop) 觀念：while、for 與 range()"
 date: 2022-01-27T06:18:52
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "一篇搞懂 Python 迴圈！本文說明 while loop 與 for loop 的差別、break 與 continue 如何改變迴圈流向，以及 range() 的 start、stop、step 三個參數怎麼用。"
 featuredImage: "featured-image.jpg"
 

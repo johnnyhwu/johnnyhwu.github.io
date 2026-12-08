@@ -4,6 +4,7 @@ title: "Understanding if __name__ == \"__main__\" in Python"
 date: 2022-06-17
 lastmod: 2025-11-01
 draft: false
+difficulty: 2
 description: "A clear guide to if __name__ == \"__main__\" in Python. Learn what the __name__ variable is and why this conditional statement is essential for writing reusable modules and runnable scripts."
 featuredImage: "featured-image.png"
 

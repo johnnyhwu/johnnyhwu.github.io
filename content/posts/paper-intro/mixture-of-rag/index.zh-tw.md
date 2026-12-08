@@ -4,6 +4,7 @@ title: "為什麼你的 RAG 遇到表格就智商歸零？KDD 2026 頂會論文 
 date: 2026-03-15
 lastmod: 2026-03-15
 draft: false
+difficulty: 4
 description: "解決 RAG 處理「複雜層級表格」與「數值計算」的痛點！深度拆解 KDD 2026 論文 MixRAG 框架：結合 H-RCL 表格表示法與 RECAP 計算策略，有效提升異質文檔的檢索精準度，讓 AI 系統不再產生計算幻覺。"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "Is a Vector 1D or 5D? The Two Meanings of Dimension"
 date: 2026-06-23
 lastmod: 2026-06-23
 draft: false
+difficulty: 1
 description: "A vector is called 1-dimensional, yet [1, 2, 3, 4, 5] is also a 5-dimensional vector. Dimension has two distinct meanings, and this post untangles both."
 featuredImage: "featured-image.jpg"
 

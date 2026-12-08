@@ -4,6 +4,7 @@ title: "Context Language Models: LLMs Edit Their Own Context"
 date: 2026-11-10
 lastmod: 2026-11-10
 draft: false
+difficulty: 4
 description: "Context Language Models (CLM) turn an agent's context into a file the model edits with Bash. Cheaper on a tight 32K budget, but its big gains shrink in absolute terms."
 featuredImage: "featured-image.png"
 

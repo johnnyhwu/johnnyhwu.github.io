@@ -4,6 +4,7 @@ title: "[論文介紹] DPO：Direct Preference Optimization"
 date: 2024-02-27
 lastmod: 2026-12-06
 draft: false
+difficulty: 4
 description: "DPO（Direct Preference Optimization）是什麼？本文完整解析 DPO 原理、Loss 函數直覺、DPO vs PPO（RLHF）vs GRPO 差異比較表，並附上 Hugging Face TRL DPOTrainer 實戰範例與常見 FAQ。"
 featuredImage: "featured-image.jpg"
 

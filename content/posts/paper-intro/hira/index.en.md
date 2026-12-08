@@ -4,6 +4,7 @@ title: "Decoupled Planning and Execution: A Hierarchical Reasoning Framework for
 date: 2025-07-06
 lastmod: 2025-07-06
 draft: false
+difficulty: 4
 description: "A detailed analysis of the HiRA paper for Deep Search. Understand its hierarchical reasoning framework, the roles of the Planner, Coordinator, and Executor agents, and why it outperforms other models."
 featuredImage: "featured-image.jpg"
 

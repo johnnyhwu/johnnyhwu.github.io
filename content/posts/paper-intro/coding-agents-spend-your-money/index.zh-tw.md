@@ -4,6 +4,7 @@ subtitle: "帳單的主角是 cache read 而不是 output，花愈多不代表�
 date: 2026-12-06
 lastmod: 2026-12-06
 draft: false
+difficulty: 3
 url: "paper-intro/:contentbasename"
 description: "拆解 Stanford、Michigan 與 All Hands AI 的實證研究：8 款前沿模型在 SWE-bench Verified 上跑 16,000 條 OpenHands 軌跡，coding agent 的 token 用量是單輪推理的 3500 倍、同題重跑成本可差 30 倍、cache read 主導帳單，模型自我估價最高相關只有 0.39 且系統性低估。附互動元件與三個成本防禦設計。"
 categories: ["paper-intro"]

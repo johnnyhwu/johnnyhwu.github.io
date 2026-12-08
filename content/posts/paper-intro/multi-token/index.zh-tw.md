@@ -4,6 +4,7 @@ title: "[論文介紹] Better & Faster Large Language Models via Multi-token Pre
 date: 2024-07-18
 lastmod: 2024-07-18
 draft: false
+difficulty: 4
 description: "本篇文章中我們介紹了 Meta 最新發表以及開源的 Multi-Token Prediction Model，有別於目前絕大多數的 LLM 都是以 Next-Token Prediction 的方式進行訓練，Meta 發現對於 3B 以上的 LLM 透過 Multi-Token Prediction Task 來訓練，反而能夠提升模型的表現。此外，在本文中我們也詳細介紹了 Multi-Token Prediction Model 的架構，以及如何透過 Sequential Prediction 的方式來減少 GPU Memory 的用量。"
 featuredImage: "featured-image.png"
 

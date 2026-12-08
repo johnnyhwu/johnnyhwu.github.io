@@ -4,6 +4,7 @@ title: "Why a Digit Classifier Needs 10 Output Neurons, Not 4"
 date: 2026-06-14
 lastmod: 2026-06-14
 draft: false
+difficulty: 2
 description: "A digit classifier's output layer uses 10 neurons, not the sufficient 4. Seeing why means stepping into the network's own eyes to watch how it reads an image."
 featuredImage: "featured-image.jpg"
 

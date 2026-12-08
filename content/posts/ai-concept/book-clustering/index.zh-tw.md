@@ -4,6 +4,7 @@ title: "使用機器學習解決問題：探索書籍風格"
 date: 2022-02-05
 lastmod: 2022-02-05
 draft: false
+difficulty: 2
 description: "延續機器學習五步驟系列，這次用「探索書籍風格」示範非監督式學習中的分群任務，說明如何透過 K-Means 與 silhouette coefficient 找出書籍的潛在風格。"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "[論文介紹] PLAN-AND-ACT: Improving Planning of Agents for Long-Horiz
 date: 2025-05-11
 lastmod: 2025-05-11
 draft: false
+difficulty: 3
 description: "深入解析 PLAN-AND-ACT 論文，了解其如何透過 Planner-Executor 框架及資料合成方法，提升大型語言模型 (LLM) 在長程任務中的規劃與執行能力，並克服相關挑戰。"
 featuredImage: "featured-image.png"
 

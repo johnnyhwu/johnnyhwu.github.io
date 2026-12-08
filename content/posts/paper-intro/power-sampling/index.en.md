@@ -4,6 +4,7 @@ title: "Your Base Model Is Smarter Than You Think: How MCMC Sampling Can Outperf
 date: 2025-12-02
 lastmod: 2025-12-03
 draft: false
+difficulty: 5
 description: "Discover how \"Reasoning with Sampling\" challenges RL in LLMs using Distribution Sharpening and MCMC. Learn why your base model is smarter than you think in this deep dive into inference-time compute."
 featuredImage: "featured-image.jpg"
 

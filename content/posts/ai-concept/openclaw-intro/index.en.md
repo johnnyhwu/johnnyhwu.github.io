@@ -4,6 +4,7 @@ title: "Beyond Prompt Engineering: The System Engineering of AI Agents — Decon
 date: 2026-03-16
 lastmod: 2026-03-16
 draft: false
+difficulty: 2
 description: "Deep dive into AI Agent architecture: Learn how to overcome LLM limitations using system engineering. Explore OpenClaw’s design philosophy, context management, autonomous tool-making, and essential security sandboxing for production-grade automated systems."
 featuredImage: "featured-image.png"
 

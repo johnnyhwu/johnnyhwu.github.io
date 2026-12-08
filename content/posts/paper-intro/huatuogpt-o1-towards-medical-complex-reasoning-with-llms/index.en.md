@@ -4,6 +4,7 @@ title: "HuatuoGPT-o1: Towards Medical Complex Reasoning with LLMs"
 date: 2025-01-31
 lastmod: 2025-01-31
 draft: false
+difficulty: 3
 description: "Understand how to train an o1-like model on specific domain"
 featuredImage: "featured-image.jpg"
 

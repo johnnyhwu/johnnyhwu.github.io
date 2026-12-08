@@ -4,6 +4,7 @@ title: "VIME 論文精讀：用自監督學習，釋放你未標註表格資料�
 date: 2023-04-15
 lastmod: 2025-10-30
 draft: false
+difficulty: 4
 description: "表格資料的標註樣本不足？本文深入解析 VIME 論文，看它如何巧妙運用自監督與半監督學習，從大量未標註資料中學習，有效提升模型性能並解決過擬合問題。"
 featuredImage: "featured-image.jpg"
 

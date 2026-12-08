@@ -4,6 +4,7 @@ title: "RecursiveMAS：讓多個 AI Agent 別再打字，直接交換向量"
 date: 2026-09-10
 lastmod: 2026-09-10
 draft: false
+difficulty: 5
 description: "深入拆解 RecursiveMAS：UIUC、Stanford、NVIDIA、MIT 團隊提出的多智能體協作框架，用連續向量取代文字溝通，讓整個 Agent 團隊可微分、可端到端訓練，僅訓練 0.31% 參數就同步提升準確率、速度與 token 效率。"
 featuredImage: "featured-image.png"
 

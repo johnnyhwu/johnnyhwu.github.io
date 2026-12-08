@@ -4,6 +4,7 @@ title: "LINE Bot 教學：打造第一個 Echo Bot"
 date: 2023-02-09
 lastmod: 2023-02-09
 draft: false
+difficulty: 2
 description: "本篇教學帶你用 Python 搭配 Django 打造第一個 LINE 聊天機器人 —— Echo Bot，涵蓋 SDK 安裝、Channel 憑證設定、Webhook URL 指定，一路到部署至 Heroku 並實測成功。"
 featuredImage: "featured-image.jpg"
 

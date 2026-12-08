@@ -33,6 +33,34 @@
       {{- end }}
     </div>
 
+    {{- /* Learning-track pill(s): only when this post sits on a track in data/roadmaps.yaml */ -}}
+    {{- $postKey := "" -}}
+    {{- with .File -}}{{- $postKey = strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .Dir "\\" "/")) -}}{{- end -}}
+    {{- $tracks := slice -}}
+    {{- range hugo.Data.roadmaps -}}
+      {{- if in .posts $postKey -}}
+        {{- $rm := . -}}
+        {{- $nodes := partialCached "roadmap-nodes.html" (dict "rm" $rm "site" $.Site) $rm.id $.Site.Language.Lang -}}
+        {{- range $i, $n := $nodes -}}
+          {{- if eq $n.key $postKey -}}
+            {{- $tracks = $tracks | append (dict "id" $rm.id "title" (cond (eq $.Site.Language.Lang "en") $rm.title_en $rm.title_zh) "pos" (add $i 1) "total" (len $nodes) "lv" $n.difficulty) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- with $tracks }}
+    <nav class="article-track-bar" aria-label="{{ T "articleTrackLabel" }}">
+      {{- range first 2 . }}
+      <a class="article-track-pill" href="{{ "roadmap/" | relLangURL }}#{{ .id }}" data-track-pill="{{ .id }}">
+        <svg class="article-track-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
+        <span class="article-track-label">{{ T "articleTrackLabel" }}</span>
+        <span class="article-track-name">{{ .title }}</span>
+        <span class="article-track-meta"><span class="article-track-sep article-track-sep-lead" aria-hidden="true">·</span>{{ T "articleTrackStop" (dict "X" .pos "Y" .total) }}<span class="article-track-sep" aria-hidden="true">·</span>Lv.{{ .lv }}<span class="article-track-arrow" aria-hidden="true">→</span></span>
+      </a>
+      {{- end }}
+    </nav>
+    {{- end }}
+
     <h1 class="article-title">{{ .Title }}</h1>
 
     {{- with .Description }}

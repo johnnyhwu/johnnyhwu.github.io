@@ -4,6 +4,7 @@ title: "Selective Clarification: Overcoming LLM Hallucinations via the CLAM Fram
 date: 2026-02-25
 lastmod: 2026-02-25
 draft: false
+difficulty: 3
 description: "Explore CLAM (CLarify-if-AMbiguous), a framework reducing LLM hallucinations by enabling meta-cognition. Learn how LLMs detect ambiguity and ask clarifying questions instead of guessing."
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "別再只會寫 Prompt：深度解構 AI Agent 的系統工程學 ——
 date: 2026-03-16
 lastmod: 2026-03-16
 draft: false
+difficulty: 2
 description: "深度解構 AI Agent 架構：從系統工程視角剖析如何克服 LLM 的物理限制。本文探討 OpenClaw 設計哲學、上下文工程、自製工具 (Tool Making) 與實體沙盒防禦，助你打造具備強大執行力與安全性的自動化 AI 系統。"
 featuredImage: "featured-image.png"
 

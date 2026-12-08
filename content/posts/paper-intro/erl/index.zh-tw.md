@@ -4,6 +4,7 @@ title: "別讓 AI 每次都從零開始！深度解析 ERL 框架：讓 LLM Agen
 date: 2026-04-10
 lastmod: 2026-04-10
 draft: false
+difficulty: 3
 description: "解決 LLM Agent 的失憶問題！深入解析 ERL (Experiential Reflective Learning) 框架：如何透過單次任務反思萃取「啟發式規則」，在不需微調參數的情況下，將 Gaia2 基準測試成功率提升 7.8%。"
 featuredImage: "featured-image.jpg"
 

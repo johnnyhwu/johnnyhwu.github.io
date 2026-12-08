@@ -4,6 +4,7 @@ title: "WikiSkill Explained: A Wiki Layer for Agent Skills"
 date: 2026-09-02
 lastmod: 2026-10-27
 draft: false
+difficulty: 4
 description: "Google's WikiSkill paper puts a wiki that is never rolled back between agent logs and skill files. It leads on five models, but its key claim is untested."
 featuredImage: "featured-image.png"
 

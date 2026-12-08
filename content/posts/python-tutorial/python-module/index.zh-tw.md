@@ -4,6 +4,7 @@ title: "一篇搞懂 Python Module (模組)：從建立到 import，寫出可重
 date: 2022-06-17
 lastmod: 2025-12-01
 draft: false
+difficulty: 2
 description: "一篇搞懂 Python Module (模組)！本篇教學將帶你了解 Python 模組是什麼、如何建立自己的模組來封裝可重複使用的程式碼，並詳細解說 4 種 import 方式的差異與最佳實踐，讓你的程式碼更簡潔、更有效率。"
 featuredImage: "featured-image.jpg"
 

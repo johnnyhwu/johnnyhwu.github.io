@@ -4,6 +4,7 @@ title: "[論文介紹] RAFT: Adapting Language Model to Domain Specific RAG"
 date: 2024-10-31
 lastmod: 2024-10-31
 draft: false
+difficulty: 3
 description: "深入解析 RAFT 論文：如何針對特定領域 (Domain-Specific) RAG 訓練 LLM，讓語言模型結合外部文件與內部知識，大幅提升在專業領域的問答能力。"
 featuredImage: "featured-image.png"
 

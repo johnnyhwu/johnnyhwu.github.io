@@ -4,6 +4,7 @@ title: "Cambrian-1: A Fully Open, Vision-Centric Exploration of Multimodal LLMs"
 date: 2024-07-29
 lastmod: 2024-07-29
 draft: false
+difficulty: 4
 description: "Explore Cambrian-1, NYU's deep dive into vision-centric Vision-Language Models (VLMs). Discover key insights on visual encoders, connector design (SVA), training strategies, and new open-source tools like CV-Bench & Cambrian-7M data to advance AI's visual understanding."
 featuredImage: "featured-image.png"
 

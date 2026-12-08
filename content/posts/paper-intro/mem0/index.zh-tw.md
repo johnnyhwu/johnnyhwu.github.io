@@ -4,6 +4,7 @@ title: "[論文介紹] Mem0: Building Production-Ready AI Agents with Scalable L
 date: 2025-05-13
 lastmod: 2025-05-13
 draft: false
+difficulty: 3
 description: "深入解析《Mem0：為 AI 代理打造可擴展的長期記憶》論文。了解 Mem0 如何解決大型語言模型 (LLM) 的長期記憶挑戰，探討其核心架構 (Mem0 與 Mem0<sup>g</sup>)、記憶管理機制及在 LOCOMO 數據集上的實驗表現。"
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "The 3 Stages of LLM Training: A Deep Dive into Reinforcement Learning fr
 date: 2024-02-27
 lastmod: 2025-09-05
 draft: false
+difficulty: 2
 description: "Explore the 3 stages of LLM training. This guide breaks down Pre-Training, Supervised Fine-Tuning (SFT), and how Reinforcement Learning from Human Feedback (RLHF) creates more helpful and aligned AI."
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "How to Build a Dataset for Machine Learning (in 4 Steps)"
 date: 2023-01-28
 lastmod: 2023-01-28
 draft: false
+difficulty: 2
 description: "Data preparation eats up roughly 80% of a machine learning project's time. Learn its four stages: collection, inspection, summary statistics, visualization."
 featuredImage: "featured-image.jpg"
 

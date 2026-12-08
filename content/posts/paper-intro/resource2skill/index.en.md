@@ -4,6 +4,7 @@ title: "Resource2Skill: Video Alone Beats Code, Articles, Artifacts Combined"
 date: 2026-09-30
 lastmod: 2026-09-30
 draft: false
+difficulty: 3
 description: "Microsoft Research's Resource2Skill distills tutorial videos, code, articles and artifacts into a hierarchical skill library, gaining 11.9 points across seven domains."
 featuredImage: "featured-image.png"
 

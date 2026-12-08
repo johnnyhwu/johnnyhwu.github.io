@@ -4,6 +4,7 @@ title: "WebResearcher: Redefining Deep Research through the Art of Iterative Sta
 date: 2026-04-02
 lastmod: 2026-04-02
 draft: false
+difficulty: 4
 description: "Dive into WebResearcher: The AI agent redefining Deep Research via Iterative Research (MDP). Learn how it achieves a SOTA 36.7% on HLE by overcoming context noise with the WebFrontier data engine, outperforming OpenAI and Gemini."
 featuredImage: "featured-image.jpg"
 

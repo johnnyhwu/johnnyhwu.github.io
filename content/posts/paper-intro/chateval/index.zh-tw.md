@@ -4,6 +4,7 @@ title: "[論文介紹] ChatEval: Towards Better LLM-Based Evaluators Through Mul
 date: 2024-06-23
 lastmod: 2025-07-27
 draft: false
+difficulty: 3
 description: "想了解 LLM 多智能體（Multi-Agent）？本文帶你讀懂 ICLR 2024 論文 ChatEval，解析其如何透過多個具備不同人設（Persona）的智能體辯論來完成評估任務。一篇絕佳的 Multi-Agent 入門介紹。"
 featuredImage: "featured-image.jpg"
 

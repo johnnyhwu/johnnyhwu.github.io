@@ -4,6 +4,7 @@ title: "拆解 Claude Code：Agentic Loop、工具系統、Skills 與權限機�
 date: 2026-07-24
 lastmod: 2026-07-24
 draft: false
+difficulty: 2
 description: "從概念層拆解 Claude Code 的架構：read-think-act 的 Agentic Loop、工具系統、CLAUDE.md 專案記憶、Hooks、Skills、MCP，以及讓自主編碼 Agent 能安全運作的權限機制。"
 featuredImage: "featured-image.png"
 

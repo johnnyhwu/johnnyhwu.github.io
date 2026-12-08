@@ -4,6 +4,7 @@ title: "FastAPI 的並行陷阱：從 Race Condition 到 Deadlock，徹底搞懂
 date: 2025-08-31
 lastmod: 2026-12-06
 draft: False
+difficulty: 3
 description: "FastAPI 是單執行緒還是多執行緒？共用全域變數會導致 Race Condition 嗎？本文解析 FastAPI 的 Event Loop（async def）與 Thread Pool（def）執行模型、Thread-Safe 與 Async-Safe 差異，以及避免 Deadlock 的實戰黃金守則。"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "RAGU：一篇替 GraphRAG 量出天花板的論文"
 date: 2026-08-22
 lastmod: 2026-08-22
 draft: false
+difficulty: 4
 description: "拆解 RAGU 這篇 GraphRAG 論文：兩階段抽取、DBSCAN 去重與 Leiden 分群的實作細節，以及它數據裡藏著的關鍵數字——整套圖相對純向量檢索只值 1.2 到 4.3 pp。"
 featuredImage: "featured-image.png"
 

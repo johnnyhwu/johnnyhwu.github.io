@@ -4,6 +4,7 @@ title: "Is Bash All You Need？只給 agent 一個 shell，比整套專用工具
 date: 2026-11-19
 lastmod: 2026-11-21
 draft: false
+difficulty: 3
 description: "企業 agent 該給一套預先定義好的工具，還是直接給一個 bash shell？Microsoft 與 CMU 在兩個企業工作 benchmark 上受控比較五種工具介面：只給 shell 分數更高、token 少 19% 到 72%。本文拆解實驗、數字，以及哪些幅度要打折。"
 featuredImage: "featured-image.png"
 

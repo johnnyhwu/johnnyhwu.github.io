@@ -4,6 +4,7 @@ title: "Python 中的加減乘除：從四則運算搞懂 Expression"
 date: 2022-01-25T21:21:45
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "第一次動手寫 Python 程式碼！本文從最熟悉的加減乘除出發，說明 Expression 由 Value 與 Operator 組成的概念，並介紹 **、% 與 // 三個進階運算子，以及初學者最常遇到的 Syntax Error。"
 featuredImage: "featured-image.jpg"
 

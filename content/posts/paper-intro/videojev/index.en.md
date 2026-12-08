@@ -4,6 +4,7 @@ title: "VideoJev: Why Video LLMs Should Score, Not Write"
 date: 2026-11-27
 lastmod: 2026-11-27
 draft: false
+difficulty: 4
 description: "VideoJev replaces token generation with candidate scoring for video timestamps and QA: 100x faster than Thinking models, only 1.2x-1.6x over Instruct."
 featuredImage: "featured-image.png"
 

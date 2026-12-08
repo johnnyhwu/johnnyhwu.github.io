@@ -4,6 +4,7 @@ title: "Dropout in Deep Learning: How It Stops Overfitting"
 date: 2026-07-20
 lastmod: 2026-12-06
 draft: false
+difficulty: 3
 description: "What is Dropout in deep learning and how should you set the dropout rate? Learn the intuition, compare Dropout vs BatchNorm vs Weight Decay, and see why modern LLMs often set dropout to 0."
 featuredImage: "featured-image.png"
 

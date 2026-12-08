@@ -4,6 +4,7 @@ subtitle: "將執行外殼與改進外殼解耦，透過對比式探測與 Appen
 date: 2026-12-02
 lastmod: 2026-12-02
 draft: false
+difficulty: 5
 url: "paper-intro/:contentbasename"
 description: "拆解 Google Cloud AI Research 的 HARNESS²：如何在缺乏標準答案的開放世界任務流中，透過任務層對比探測（Propose-Probe-Compose）與改殼層經驗庫（Harness Improvement Library）同步演化 Agent 外殼，並附互動元件與原論文實驗圖表。"
 categories: ["paper-intro"]

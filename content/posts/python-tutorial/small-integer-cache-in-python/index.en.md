@@ -4,6 +4,7 @@ title: "Python's Small Integer Cache: Faster Code with a Hidden Trick"
 date: 2024-10-03
 lastmod: 2024-10-03
 draft: false
+difficulty: 3
 description: "Discover Python's Small Integer Cache! Learn how Python optimizes common integers (-5 to 256) for faster performance and efficient memory use. Simple examples included."
 featuredImage: "featured-image.png"
 

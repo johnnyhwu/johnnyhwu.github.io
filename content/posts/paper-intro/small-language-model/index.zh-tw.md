@@ -4,6 +4,7 @@ title: "別再「殺雞用牛刀」！NVIDIA 研究揭示：為什麼小型語�
 date: 2026-01-19
 lastmod: 2026-01-19
 draft: false
+difficulty: 2
 description: "NVIDIA 研究指出：小型語言模型 (SLMs) 才是 Agentic AI 的未來！本文深入解析如何透過「異質化架構」，讓 LLM 與 SLM 分工合作，解決算力浪費並節省 40-70% 運算資源。掌握 AI Agent 開發新趨勢，打造更高效、低成本且隱私的智慧代理系統。"
 featuredImage: "featured-image.jpg"
 

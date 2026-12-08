@@ -4,6 +4,7 @@ title: "[論文介紹] Cambrian-1: A Fully Open, Vision-Centric Exploration of M
 date: 2024-07-29
 lastmod: 2024-07-29
 draft: false
+difficulty: 4
 description: "深入解析紐約大學2024年6月發表的 Cambrian-1 論文。這項開源研究以「視覺為中心」，全面探討多模態大型語言模型 (VLM) 的視覺表徵、連接器設計、訓練策略與數據集，旨在真正提升模型的視覺理解能力，並開源了 Cambrian-1 模型、CV-Bench 基準測試及 Cambrian-7M 資料集。"
 featuredImage: "featured-image.png"
 

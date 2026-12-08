@@ -4,6 +4,7 @@ title: "Probability From Zero: Marginal, Joint & Conditional"
 date: 2022-03-27
 lastmod: 2022-03-27
 draft: false
+difficulty: 1
 description: "Most probability tutorials assume prior knowledge and open with symbols. This guide starts from zero, using cards to explain marginal, joint, and conditional probability."
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "An Introduction to Stochastic Gradient Descent"
 date: 2026-07-09
 lastmod: 2026-07-09
 draft: false
+difficulty: 3
 description: "Why is plain gradient descent too slow for training a neural network? Learn how stochastic gradient descent uses mini-batches, and what batch size and epoch mean."
 featuredImage: "featured-image.jpg"
 

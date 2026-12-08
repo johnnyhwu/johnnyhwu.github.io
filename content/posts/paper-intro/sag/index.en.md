@@ -4,6 +4,7 @@ title: "SAG: Multi-Hop RAG via Query-Time SQL, Not Offline Graphs"
 date: 2026-08-19
 lastmod: 2026-08-19
 draft: false
+difficulty: 4
 description: "SAG skips the offline knowledge graph, storing events and entities in SQL, joined at query time -- beating HippoRAG 2 on multi-hop benchmarks like MuSiQue."
 featuredImage: "featured-image.png"
 

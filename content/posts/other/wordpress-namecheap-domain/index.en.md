@@ -4,6 +4,7 @@ title: "How to Connect a Custom Domain to Your AWS Lightsail WordPress Site"
 date: 2023-08-03
 lastmod: 2025-09-20
 draft: false
+difficulty: 2
 description: "Learn how to connect a custom domain to your AWS Lightsail WordPress site. This step-by-step guide covers Namecheap settings, DNS configuration, and WordPress setup to make your website professional and accessible."
 featuredImage: "featured-image.png"
 

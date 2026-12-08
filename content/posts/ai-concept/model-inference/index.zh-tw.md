@@ -4,6 +4,7 @@ title: "使用機器學習解決問題的五步驟：模型推論"
 date: 2023-02-05
 lastmod: 2023-02-05
 draft: false
+difficulty: 2
 description: "機器學習解決問題五步驟的最後一篇：模型推論。介紹模型推論與模型訓練的差異，以及 Pruning 與 Quantization 兩種模型最佳化方法。"
 featuredImage: "featured-image.jpg"
 

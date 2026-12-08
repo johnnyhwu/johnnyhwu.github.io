@@ -4,6 +4,7 @@ title: "你的 Base Model 其實比你想的更聰明！揭秘如何透過 MCMC 
 date: 2025-12-02
 lastmod: 2025-12-03
 draft: false
+difficulty: 5
 description: "深入解析《Reasoning with Sampling》論文，揭秘如何透過 MCMC 採樣與分佈銳化 (Distribution Sharpening)，讓 Base Model 不需強化學習 (RL) 也能展現驚人推理能力。探索 Inference-time Compute 如何以時間換取智能，解鎖模型隱藏潛力。"
 featuredImage: "featured-image.jpg"
 

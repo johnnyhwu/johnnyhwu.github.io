@@ -4,6 +4,7 @@ title: "賦予 AI 長效記憶：深入解析 AI Agent 的核心技術「上下�
 date: 2026-03-22
 lastmod: 2026-03-22
 draft: false
+difficulty: 2
 description: "深入了解 AI Agent 的核心技術「上下文工程 (Context Engineering)」。本文解析如何透過記憶體架構、上下文壓縮與 Sub-Agent 機制，解決 LLM 的長線任務挑戰並有效優化 Token 成本。"
 featuredImage: "featured-image.jpg"
 

@@ -13,13 +13,19 @@
  *     twice in a row, skipped under prefers-reduced-motion), auto-marks the post done (both buttons), and
  *     shows the result card: celebration header, spread buttons, and a next-post preview whose cover comes
  *     from the next post; the retired redundant badges (eyebrow, done badge, "has quiz" chips, Quiz Aced
- *     star) must not come back on the result card, the done buttons, post cards or roadmap nodes, while the
- *     post-card "✓ Done" chip still shows
+ *     star) must not come back on the result card, the done buttons, post cards or roadmap nodes; home / list
+ *     post cards carry no "✓ Done" chip at all (progress lives on the post page and /roadmap/ only)
  *   - spread buttons (quiz card + article ending) carry no "share" class / data names and no intent <a href>
  *     (ad-block social filters hide those); copy writes the text + URL, Threads / X call window.open with the
  *     right intent URL
  *   - the article ending: >= 1080px leaves heart / views to the sticky sidebar, < 1080px shows them in the footer
  *   - Mark as Done toggles by hand, and /roadmap/ reflects progress (counts, nodes, CTA)
+ *   - learning tracks (data/roadmaps.yaml): /roadmap/ shows 11 tracks in two groups (frontier 8, fundamentals 3),
+ *     each card with id="<track-id>", a description, Lv.1-Lv.5 tags and nodes sorted by (difficulty, date); a
+ *     post published <= 30 days ago shows NEW until the reader marks it done (clock pinned with page.clock);
+ *     the retired "other posts" list is gone and a closing banner links to all posts and the topic graph;
+ *     a post on a track shows the hero track pill linking to /roadmap/#<track-id>, and its perfect-score
+ *     "next" card recommends the track's next stop
  *   - anonymous events go to POST /event (intercepted here; nothing reaches production)
  *   - v2 sign-in: with the API unreachable the sign-in UI hides itself and the roadmap CTA only shows a
  *     soft notice (local-only mode); with a mocked api.datasciocean.com (the Worker's real progress.js merge
@@ -59,7 +65,11 @@ if (!pw) { console.error('SKIPPED: playwright is not installed; learning feature
 if (!fs.existsSync(path.join(root, 'roadmap', 'index.html'))) { console.error(`FAIL: ${root}/roadmap/index.html not found; build first.`); process.exit(1); }
 
 const MAIN_POST = 'paper-intro/mem0';
-const CLUSTER_NEXT = 'ai-concept/context-engineering'; // first post of mem0's first cluster (agent-memory)
+// mem0 sits on the agent-context-memory track; sorted by (difficulty, date) that track starts with
+// langmem-intro, and the stop right after mem0 is memgpt.
+const TRACK_ID = 'agent-context-memory';
+const TRACK_FIRST = 'other/langmem-intro';
+const TRACK_NEXT = 'paper-intro/memgpt';
 const QUIZ_POSTS = fs.readdirSync(path.join('content', 'posts'))
   .flatMap((sec) => {
     const dir = path.join('content', 'posts', sec);
@@ -165,6 +175,16 @@ async function mainScenario(browser, base, lang, width, theme) {
 
   expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === theme, tag, `theme is not ${theme}`);
   await chatOfflineCheck(page, tag);
+  const pill = await page.evaluate(() => {
+    const a = document.querySelector('.article-hero-inner .article-track-bar .article-track-pill');
+    const h1 = document.querySelector('.article-hero-inner .article-title');
+    if (!a || !h1) return null;
+    const r = a.getBoundingClientRect();
+    return { href: a.getAttribute('href'), text: a.textContent.replace(/\s+/g, ' ').trim(), beforeTitle: !!(a.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING), fits: r.right <= window.innerWidth + 1, h: r.height, h1Size: parseFloat(getComputedStyle(h1).fontSize) };
+  });
+  expect(pill && pill.href === `${lang === 'en' ? '/en' : ''}/roadmap/#${TRACK_ID}`, tag, `hero track pill should link to the roadmap anchor (${JSON.stringify(pill)})`);
+  expect(pill && pill.beforeTitle && pill.fits && /Lv\.3/.test(pill.text) && (lang === 'en' ? /Stop 3 of 10/ : /第 3 \/ 10 站/).test(pill.text), tag, `hero track pill should read "<track> · stop 3 / 10 · Lv.3" above the title and fit the viewport (${JSON.stringify(pill)})`);
+  expect(pill && pill.h < pill.h1Size * 2.6, tag, `hero track pill should stay compact (height ${pill && pill.h}px)`);
   const nq = await page.locator('[data-quiz-q]').count();
   expect(nq >= 1 && nq <= 5, tag, `quiz should render 1-5 questions, found ${nq}`);
   expect(await page.locator('.article-quiz .katex').count() > 0, tag, 'inline KaTeX inside the quiz did not render');
@@ -260,6 +280,7 @@ async function mainScenario(browser, base, lang, width, theme) {
   expect(qs.opened[1] && /^https:\/\/twitter\.com\/intent\/tweet\?text=.+&url=/.test(qs.opened[1][0]) && decodeURIComponent(qs.opened[1][0].split('&url=')[1]) === quizUrl, tag, `quiz X intent URL (${qs.opened[1] && qs.opened[1][0]})`);
   const nextHref = await page.locator('[data-quiz-next-link]').getAttribute('href');
   expect(await page.locator('[data-quiz-next]').isVisible() && nextHref && !nextHref.includes('/mem0/'), tag, `next-post recommendation missing or points to itself (${nextHref})`);
+  expect(nextHref && nextHref.endsWith(`/${TRACK_NEXT}/`), tag, `perfect-score "next" should be the learning track's next stop ${TRACK_NEXT} (got ${nextHref})`);
   expect(await overflow(page) <= 1, tag, 'horizontal overflow on the graded quiz');
   const fx = await page.evaluate(() => document.documentElement.getAttribute('data-dso-celebration'));
   expect(['confetti', 'sparkle', 'bubbles', 'shimmer'].includes(fx), tag, `perfect score should pick one of the 4 celebrations (got ${fx})`);
@@ -333,9 +354,9 @@ async function roadmapScenario(page, base, prefix, tag) {
   const rtag = `${tag} /roadmap/`;
   await page.goto(`${base}${prefix}/roadmap/`, { waitUntil: 'load' });
   await page.waitForTimeout(500);
-  const r = await page.evaluate((key) => {
+  const r = await page.evaluate(([key, trackId]) => {
     const q = (s) => document.querySelector(s);
-    const track = q('[data-rm-track="agent-memory"]');
+    const track = q(`[data-rm-track="${trackId}"]`);
     const node = track && track.querySelector(`.rm-node[data-post-key="${key}"]`);
     const cta = track && track.querySelector('[data-rm-continue]');
     return {
@@ -349,16 +370,42 @@ async function roadmapScenario(page, base, prefix, tag) {
       trackCount: track ? track.querySelector('[data-rm-track-count]').textContent.trim() : '',
       ctaHref: cta ? cta.getAttribute('href') : null,
       nextNode: track ? (track.querySelector('.rm-node.is-next') || {}).dataset?.postKey : null,
-      allKeys: new Set(Array.from(document.querySelectorAll('.rm-node[data-post-key]')).map((n) => n.dataset.postKey)).size,
+      allKeys: (JSON.parse((q('[data-rm-all-keys]') || {}).textContent || '[]') || []).length,
+      groups: Array.from(document.querySelectorAll('[data-rm-group]')).map((g) => [g.dataset.rmGroup, g.querySelectorAll('[data-rm-track]').length, (g.querySelector('.rm-group-desc') || {}).textContent || '']),
+      cards: Array.from(document.querySelectorAll('[data-rm-track]')).map((t) => {
+        const nodes = Array.from(t.querySelectorAll('.rm-node'));
+        const sorted = nodes.every((n, i) => {
+          if (!i) return true;
+          const a = nodes[i - 1];
+          const da = +a.dataset.difficulty, db = +n.dataset.difficulty;
+          return da < db || (da === db && a.dataset.published <= n.dataset.published);
+        });
+        return {
+          id: t.id, track: t.dataset.rmTrack, desc: ((t.querySelector('.rm-track-desc') || {}).textContent || '').trim().length,
+          n: nodes.length, sorted,
+          lv: nodes.every((n) => (n.querySelector('.rm-lv') || {}).textContent === `Lv.${n.dataset.difficulty}` && /^[1-5]$/.test(n.dataset.difficulty)),
+          dates: nodes.every((n) => /^\d{4}-\d{2}-\d{2}$/.test(n.dataset.published || '')),
+          scrollMargin: parseFloat(getComputedStyle(t).scrollMarginTop) || 0,
+        };
+      }),
+      others: document.querySelectorAll('[data-rm-others], .rm-others, details.rm-others').length,
+      explore: Array.from(document.querySelectorAll('[data-rm-explore] a')).map((a) => a.getAttribute('href')),
+      exploreText: ((q('[data-rm-explore] .rm-explore-text') || {}).textContent || '').trim().length,
     };
-  }, MAIN_POST);
+  }, [MAIN_POST, TRACK_ID]);
   expect(r.hydrated, rtag, 'roadmap was not hydrated by learning.js');
-  expect(r.tracks === 8, rtag, `expected 8 topic tracks, found ${r.tracks}`);
+  expect(r.tracks === 11, rtag, `expected 11 learning tracks, found ${r.tracks}`);
+  expect(JSON.stringify(r.groups.map((g) => [g[0], g[1]])) === JSON.stringify([['frontier', 8], ['fundamentals', 3]]) && r.groups.every((g) => g[2].trim().length > 0), rtag, `tracks should sit in two described groups, frontier 8 + fundamentals 3 (${JSON.stringify(r.groups)})`);
+  const badCards = r.cards.filter((c) => c.id !== c.track || !c.desc || c.n < 5 || c.n > 10 || !c.sorted || !c.lv || !c.dates || c.scrollMargin < 40);
+  expect(badCards.length === 0, rtag, `every track card needs id=<track-id>, a description, 5-10 nodes sorted by (difficulty, date), Lv tags, data-published and a scroll-margin-top (${JSON.stringify(badCards)})`);
+  expect(r.others === 0, rtag, 'the retired "other posts" list must not come back');
+  const pfx = prefix || '';
+  expect(r.explore.length === 2 && r.explore[0] === `${pfx}/posts/` && r.explore[1] === `${pfx}/tags/` && r.exploreText > 10, rtag, `closing banner should link to all posts and the topic graph (${JSON.stringify(r.explore)})`);
   expect(r.done === 1 && r.aced === 1, rtag, `overview should show 1 done / 1 aced (got ${r.done} / ${r.aced})`);
-  expect(r.total > 50 && r.allKeys === r.total, rtag, `tracks + "other posts" should cover every post (${r.allKeys} of ${r.total})`);
+  expect(r.total > 50 && r.allKeys === r.total, rtag, `overall progress should count every published post (${r.allKeys} of ${r.total})`);
   expect(r.nodeDone && r.nodeAced, rtag, 'mem0 node is not shown as done + aced');
-  expect(/^1 \/ \d+$/.test(r.trackCount), rtag, `agent-memory track count should be 1 / N (got "${r.trackCount}")`);
-  expect(r.nextNode === CLUSTER_NEXT && r.ctaHref && r.ctaHref.includes(`/${CLUSTER_NEXT}/`), rtag, `"continue" should point to ${CLUSTER_NEXT} (got ${r.ctaHref}, next ${r.nextNode})`);
+  expect(/^1 \/ \d+$/.test(r.trackCount), rtag, `${TRACK_ID} track count should be 1 / N (got "${r.trackCount}")`);
+  expect(r.nextNode === TRACK_FIRST && r.ctaHref && r.ctaHref.includes(`/${TRACK_FIRST}/`), rtag, `"continue" should point to ${TRACK_FIRST} (got ${r.ctaHref}, next ${r.nextNode})`);
   expect(await overflow(page) <= 1, rtag, 'horizontal overflow');
 
   // API unreachable (aborted in this scenario): sign-in UI hidden, CTA shows a soft local-only notice.
@@ -368,9 +415,6 @@ async function roadmapScenario(page, base, prefix, tag) {
   await page.waitForTimeout(200);
   expect(await page.locator('[data-rm-sync-toast]').isVisible(), rtag, 'login CTA should show the "sign-in unavailable" notice when the API is down');
   expect(!(await page.evaluate(() => document.getElementById('dso-auth-modal').open)), rtag, 'sign-in modal must not open when the API is down');
-  await page.locator('[data-rm-others] summary').click();
-  await page.waitForTimeout(200);
-  expect(await overflow(page) <= 1, rtag, 'horizontal overflow with "other posts" expanded');
 
   // Un-marking on the post page must flow back to the roadmap.
   await page.goto(`${base}${prefix}/${MAIN_POST}/`, { waitUntil: 'load' });
@@ -381,29 +425,69 @@ async function roadmapScenario(page, base, prefix, tag) {
   expect(after === 0, rtag, `done count should drop to 0 after un-marking (got ${after})`);
   expect(await page.locator('.rm-node-quiz').count() === 0, rtag, 'roadmap nodes must not show the retired "has quiz" tag');
 
-  // Post cards (home): the "has quiz" chip is retired, the "✓ Done" chip still follows the Progress Store.
+  // Post cards (home): no progress chips at all ("has quiz" and "✓ Done" are both retired), even for a done post.
   const htag = `${tag} home cards`;
   await page.goto(`${base}${prefix}/`, { waitUntil: 'load' });
   const firstKey = await page.locator('.post-card[data-post-key]').first().getAttribute('data-post-key');
-  expect(await page.locator('.post-card-chip.chip-quiz').count() === 0, htag, 'post cards must not show the retired "has quiz" chip');
-  expect(await page.locator(`.post-card[data-post-key="${firstKey}"] [data-card-done]`).isHidden(), htag, 'done chip should stay hidden for an unread post');
   await page.evaluate((k) => {
     const s = JSON.parse(localStorage.getItem('dso-learning-v1') || '{}');
+    s.v = 1;
     s.posts = s.posts || {};
     s.posts[k] = { done: true, doneAt: Date.now(), quiz: { best: 3, total: 3, perfect: true, attempts: 1 } };
     localStorage.setItem('dso-learning-v1', JSON.stringify(s));
   }, firstKey);
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(200);
-  const chip = page.locator(`.post-card[data-post-key="${firstKey}"] [data-card-done]`);
-  expect(await chip.isVisible(), htag, `"✓ Done" chip should show on a done post card (${firstKey})`);
-  expect(/✓/.test(await chip.textContent()) && (await chip.getAttribute('class')).includes('is-aced'), htag, 'done chip should keep its ✓ label and aced state');
+  const chips = await page.locator('.post-card-chip, .chip-done, .chip-quiz, [data-card-done]').count();
+  expect(chips === 0, htag, `home post cards must not show done / quiz chips (found ${chips})`);
   expect(await overflow(page) <= 1, htag, 'horizontal overflow');
   await page.evaluate((k) => {
     const s = JSON.parse(localStorage.getItem('dso-learning-v1') || '{}');
     if (s.posts) delete s.posts[k];
     localStorage.setItem('dso-learning-v1', JSON.stringify(s));
   }, firstKey);
+}
+
+/* NEW tag on /roadmap/: shown while a post is <= 30 days old and unread, hidden once marked done or older.
+   The clock is pinned so the check does not depend on today's date. */
+async function newTagScenario(browser, base, lang) {
+  const prefix = lang === 'en' ? '/en' : '';
+  const tag = `${lang} /roadmap/ NEW`;
+  const { context, page, errors } = await newScenario(browser, base, { width: 1440, theme: 'light' });
+  const pub = await (async () => {
+    await page.goto(`${base}${prefix}/roadmap/`, { waitUntil: 'load' });
+    return page.locator(`[data-rm-track="${TRACK_ID}"] .rm-node[data-post-key="${TRACK_NEXT}"]`).getAttribute('data-published');
+  })();
+  const day = 24 * 3600 * 1000;
+  const t0 = Date.parse(`${pub}T00:00:00`);
+  const nodeNew = (k) => page.locator(`[data-rm-track="${TRACK_ID}"] .rm-node[data-post-key="${k}"] [data-rm-new]`);
+  const visibleNew = () => page.evaluate(() => Array.from(document.querySelectorAll('[data-rm-new]')).filter((el) => !el.hidden).map((el) => el.closest('.rm-node').dataset.published));
+
+  await page.clock.setFixedTime(new Date(t0 + 5 * day));
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(200);
+  expect(await nodeNew(TRACK_NEXT).isVisible(), tag, `${TRACK_NEXT} (published ${pub}) should show NEW 5 days later`);
+  const fresh = await visibleNew();
+  expect(fresh.length > 0 && fresh.every((d) => { const age = t0 + 5 * day - Date.parse(`${d}T00:00:00`); return age <= 30 * day && age >= -30 * day; }), tag, `NEW only on posts <= 30 days old (${JSON.stringify(fresh)})`);
+
+  await page.evaluate((k) => {
+    const s = JSON.parse(localStorage.getItem('dso-learning-v1') || '{}');
+    s.v = 1;
+    s.posts = s.posts || {};
+    s.posts[k] = { done: true, doneAt: new Date().toISOString() };
+    localStorage.setItem('dso-learning-v1', JSON.stringify(s));
+  }, TRACK_NEXT);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(200);
+  expect(await nodeNew(TRACK_NEXT).isHidden(), tag, 'NEW should hide as soon as the reader marks the post done');
+
+  await page.evaluate(() => localStorage.removeItem('dso-learning-v1'));
+  await page.clock.setFixedTime(new Date(t0 + 31 * day));
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(200);
+  expect(await nodeNew(TRACK_NEXT).isHidden(), tag, 'NEW should hide once the post is more than 30 days old');
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
 }
 
 /* Mock of the v2 Worker on api.datasciocean.com. Uses the Worker's own progress.js merge helpers so the
@@ -476,7 +560,7 @@ function createSsoMock(progressLib, remotePosts) {
 async function ssoScenario(browser, base, progressLib, lang, width, theme) {
   const prefix = lang === 'en' ? '/en' : '';
   const tag = `${lang} ${width}px ${theme} SSO`;
-  const REMOTE_ONLY = CLUSTER_NEXT;
+  const REMOTE_ONLY = TRACK_FIRST;
   const sso = createSsoMock(progressLib, {
     // Progress made on "another device", already in D1.
     [REMOTE_ONLY]: { done: true, doneAt: '2026-11-01T08:00:00.000Z', quiz: { best: 3, total: 3, perfect: true, attempts: 1 } },
@@ -944,6 +1028,7 @@ async function runPool(tasks, size) {
       for (const width of [1440, 390]) {
         for (const theme of ['light', 'dark']) mains.push(() => mainScenario(browser, base, lang, width, theme));
       }
+      mains.push(() => newTagScenario(browser, base, lang).then(() => console.log(`ok   ${lang} /roadmap/ NEW`)));
     }
     await runPool(mains, 4);
     const progressLib = await import(path.join(__dirname, '..', 'cloudflare-worker', 'src', 'progress.js'));

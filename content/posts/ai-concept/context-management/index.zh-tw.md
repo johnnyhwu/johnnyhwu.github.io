@@ -4,6 +4,7 @@ title: "AI Agent Context 管理：爆了該保留、存檔、壓縮還是刪？6
 date: 2026-12-04
 lastmod: 2026-12-04
 draft: false
+difficulty: 3
 description: "Agent 跑到第 30 輪，context 爆表、帳單飆漲、規則開始失憶。綜合站內 6 篇論文與工程拆解，整理一張「一塊 context 的五種去處」決策表，看外移、壓縮、丟光歷史、切 Subagent 各自省多少、按錯賠什麼，最後給一份照著做的導入清單。"
 featuredImage: "featured-image.png"
 synthesis: true

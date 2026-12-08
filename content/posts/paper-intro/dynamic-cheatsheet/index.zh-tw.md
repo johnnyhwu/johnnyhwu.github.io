@@ -4,6 +4,7 @@ title: "AI 如何邊工作邊學習？深入解析《Dynamic Cheatsheet》的自
 date: 2025-10-15
 lastmod: 2025-10-22
 draft: false
+difficulty: 3
 description: "如何讓 LLM 在上線後還能不斷學習進化？本文介紹《Dynamic Cheatsheet》的關鍵技術，理解其如何透過 Adaptive Memory 與 Retrieval 技術，實現一個簡單卻強大的 Self-Improving LLM。"
 featuredImage: "featured-image.jpg"
 

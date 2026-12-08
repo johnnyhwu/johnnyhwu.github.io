@@ -4,6 +4,7 @@ title: "Is Bash All You Need? A Shell Beats Typed Tools"
 date: 2026-11-19
 lastmod: 2026-11-21
 draft: false
+difficulty: 3
 description: "Should an enterprise AI agent get typed tools or a bash shell? In a controlled test of five interfaces, the shell scored higher with 19% to 72% fewer tokens."
 featuredImage: "featured-image.png"
 

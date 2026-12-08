@@ -4,6 +4,7 @@ title: "Stop Using Giant LLMs for Everything: Why NVIDIA Research Says Small Lan
 date: 2026-01-19
 lastmod: 2026-01-19
 draft: false
+difficulty: 2
 description: "Discover why NVIDIA Research argues Small Language Models (SLMs) are the future of Agentic AI. Learn how heterogeneous architectures, combining LLM managers with efficient SLM workers, reduce costs, improve privacy, and save 40-70% of compute resources. A must-read analysis for AI developers."
 featuredImage: "featured-image.jpg"
 

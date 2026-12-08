@@ -4,6 +4,7 @@ title: "Deep Learning 基本功：認識 MNIST 資料集與損失函數"
 date: 2026-06-20
 lastmod: 2026-06-20
 draft: false
+difficulty: 2
 description: "Neural Network 要學什麼、又怎麼知道自己學得好不好？本文介紹 MNIST 資料集的組成與 One-Hot Encoding 標籤，並說明 Cost Function 如何把一組 weight 與 bias 的好壞濃縮成一個數字。"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "Do Agents Need a Map to Search Documents? Inside CorpusMap"
 date: 2026-10-17
 lastmod: 2026-10-17
 draft: false
+difficulty: 3
 description: "CorpusMap precomputes an entity-document map so search agents follow links, not rediscover them: +6.4 to 11.7 Overall Quality points and 34% to 57% fewer input tokens."
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "Model Inference: The Final Step in the Machine Learning Workflow"
 date: 2023-02-05
 lastmod: 2023-02-05
 draft: false
+difficulty: 2
 description: "The last step in the ML workflow is model inference: deploying a trained model and running predictions. See how it differs from training, plus Pruning and Quantization."
 featuredImage: "featured-image.jpg"
 

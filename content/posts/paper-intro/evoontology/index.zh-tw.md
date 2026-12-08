@@ -4,6 +4,7 @@ title: "EvoOntology 解析：在 data agent 與資料之間，加一層會自己
 date: 2026-10-28
 lastmod: 2026-10-28
 draft: false
+difficulty: 4
 description: "data agent 每次任務都得重新摸索資料長什麼樣子。EvoOntology 在 agent 與資料之間加一層可查詢、會自我修補的 ontology：DDR-Bench 六個 backbone 平均 +17.8 分，把 semantic layer 整包塞進 prompt 反而退步，但換模型就得重新演化。"
 featuredImage: "featured-image.png"
 

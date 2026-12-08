@@ -4,6 +4,7 @@ title: "CIFAR-10 新手 Kaggle：Transfer Learning 只要 5 個 Epoch 就贏了"
 date: 2022-07-05
 lastmod: 2022-07-05
 draft: false
+difficulty: 3
 description: "從陽春 CNN、Dropout、BatchNorm 一路比較到 Transfer Learning，用同一份資料與訓練迴圈，帶你完成人生第一場 Kaggle 競賽 CIFAR-10。"
 featuredImage: "featured-image.jpg"
 

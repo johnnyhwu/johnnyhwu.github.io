@@ -4,6 +4,7 @@ title: "拒絕 Text-to-SQL 玩具！從 OpenAI 內部 Data Agent 看企業級 AI
 date: 2026-04-25
 lastmod: 2026-04-25
 draft: false
+difficulty: 3
 description: "深入剖析 OpenAI 內部的 Data Agent 架構。學習他們如何利用六層脈絡、閉環修正處理 600 PB 數據，並探討 4 個文章未明說的落地挑戰。"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "AgentOpt: How to Optimize Client-Side LLM Agents and Cut API Costs by 67
 date: 2026-04-17
 lastmod: 2026-04-17
 draft: false
+difficulty: 3
 description: "Optimize your LLM agents with AgentOpt. Discover how this open-source, client-side framework uses MAB to find the best model combo and cut API costs by 67%."
 featuredImage: "featured-image.jpg"
 

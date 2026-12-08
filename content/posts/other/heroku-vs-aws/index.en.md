@@ -4,6 +4,7 @@ title: "What Is Heroku, and How Is It Different From AWS?"
 date: 2023-02-08
 lastmod: 2023-02-08
 draft: false
+difficulty: 1
 description: "Heroku looks like the fast way to ship an app, but it actually runs on top of AWS. This post explains Heroku, Dynos, and why teams choose a PaaS over AWS directly."
 featuredImage: "featured-image.jpg"
 

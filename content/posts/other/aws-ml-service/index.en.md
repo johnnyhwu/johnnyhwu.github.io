@@ -4,6 +4,7 @@ title: "Introduction to AWS ML Services and Amazon SageMaker"
 date: 2023-02-11
 lastmod: 2023-02-11
 draft: false
+difficulty: 2
 description: "AWS ML Services, led by Amazon SageMaker, help teams build, train, and deploy their own models. This post covers SageMaker Studio, Distributed Training, and Clarify."
 featuredImage: "featured-image.jpeg"
 

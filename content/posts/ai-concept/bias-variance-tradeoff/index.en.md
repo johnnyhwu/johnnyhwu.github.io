@@ -4,6 +4,7 @@ title: "Machine Learning Basics: The Bias-Variance Tradeoff"
 date: 2026-06-16
 lastmod: 2026-06-16
 draft: false
+difficulty: 3
 description: "A model's error splits into bias and variance, and reducing one raises the other. Learn underfitting, overfitting, and how to balance them via total error."
 featuredImage: "featured-image.png"
 

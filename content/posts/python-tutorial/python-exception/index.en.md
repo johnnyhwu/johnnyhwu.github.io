@@ -4,6 +4,7 @@ title: "Python Error Handling: A Beginner's Guide to try and except"
 date: 2022-05-22
 lastmod: 2025-11-27
 draft: false
+difficulty: 2
 description: "A beginner's guide to error handling in Python. Learn how to use try, except, and pass to prevent your programs from crashing and gracefully manage runtime errors."
 featuredImage: "featured-image.png"
 

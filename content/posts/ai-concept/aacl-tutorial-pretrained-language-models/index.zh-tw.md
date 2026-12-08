@@ -4,6 +4,7 @@ title: "從 BERTology 到 PEFT：AACL 2022 Tutorial 筆記"
 date: 2023-09-01
 lastmod: 2023-09-01
 draft: false
+difficulty: 3
 description: "整理 2022 AACL Tutorial 的內容：BERT 每層學到什麼、為什麼 Sentence Representation 學不好，以及 Adapter、LoRA、Prefix Tuning 等 PEFT 方法如何運作。"
 featuredImage: "featured-image.png"
 

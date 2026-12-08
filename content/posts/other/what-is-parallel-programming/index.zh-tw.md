@@ -4,6 +4,7 @@ title: "什麼是平行程式設計？新手入門指南"
 date: 2023-02-10
 lastmod: 2023-02-10
 draft: false
+difficulty: 1
 description: "說明什麼是「平行程式設計」(Parallel Programming)，它跟熟悉的單線程 (Serial) 程式設計差在哪，以及為什麼今天的軟體工程師需要用到多核心平行運算技術。"
 featuredImage: "featured-image.jpg"
 

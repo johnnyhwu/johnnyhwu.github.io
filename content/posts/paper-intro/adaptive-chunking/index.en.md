@@ -4,6 +4,7 @@ title: "Adaptive Chunking: A Smarter, Per-Document Way to Split Text for RAG"
 date: 2026-07-22
 lastmod: 2026-07-23
 draft: false
+difficulty: 3
 description: "One-size-fits-all text splitting quietly wrecks RAG pipelines. See how Adaptive Chunking scores candidate splits with five metrics and keeps the best per document."
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "What Is Parallel Programming? A Beginner's Guide"
 date: 2023-02-10
 lastmod: 2023-02-10
 draft: false
+difficulty: 1
 description: "Learn what parallel programming is, how it differs from traditional single-threaded (serial) code, and why today's multi-core hardware makes it essential for engineers."
 featuredImage: "featured-image.jpg"
 

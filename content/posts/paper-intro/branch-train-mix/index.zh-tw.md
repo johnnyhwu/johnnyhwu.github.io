@@ -4,6 +4,7 @@ title: "[論文介紹] Branch-Train-MiX: Mixing Expert LLMs into a Mixture-of-Ex
 date: 2024-04-24
 lastmod: 2025-09-15
 draft: false
+difficulty: 4
 description: "深入解析 Meta 發表的 Branch-Train-MiX (BTX) 論文。本文將帶您了解如何透過專家混合模型 (MoE) 技術，將多個領域專家 LLM 整合為單一強大模型，有效解決分散式訓練的效能瓶頸，並避免災難性遺忘問題。"
 featuredImage: "featured-image.png"
 

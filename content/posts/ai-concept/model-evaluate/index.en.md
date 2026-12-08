@@ -4,6 +4,7 @@ title: "Machine Learning in 5 Steps: How to Evaluate a Model"
 date: 2023-02-02
 lastmod: 2023-02-02
 draft: false
+difficulty: 2
 description: "Once training is done, how do you know a model is any good? A look at model evaluation, what overfitting is, and the metrics used for classification and regression tasks."
 featuredImage: "featured-image.jpg"
 

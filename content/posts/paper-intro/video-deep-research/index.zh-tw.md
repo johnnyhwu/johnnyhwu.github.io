@@ -4,6 +4,7 @@ title: "VideoDR：多模態 AI 的新戰場 — 當「影片理解」遇上「�
 date: 2026-01-25
 lastmod: 2026-01-25
 draft: false
+difficulty: 3
 description: "VideoDR 論文導讀：打破影片理解與 Agentic Search 的隔閡。本文深度解析全新的 Video Deep Research 任務，揭示多模態 AI 在處理長序列時的「目標漂移」挑戰。透過 Workflow 與 Agent 的對比實驗，了解視覺錨點 (Visual Anchors) 如何結合開放網路搜尋，重新定義 Video QA 的未來。"
 featuredImage: "featured-image.jpg"
 

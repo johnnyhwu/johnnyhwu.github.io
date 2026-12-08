@@ -4,6 +4,7 @@ title: "vLLM Semantic Router 重點介紹"
 date: 2026-03-29
 lastmod: 2026-03-29
 draft: false
+difficulty: 2
 description: "深入解析 vLLM Semantic Router Athena 如何透過應用邏輯與模型調度解耦，優化 LLM 基礎設施。掌握自動路由、降低 5 倍成本及即時幻覺偵測等關鍵 AI 技術演進。"
 featuredImage: "featured-image.jpg"
 

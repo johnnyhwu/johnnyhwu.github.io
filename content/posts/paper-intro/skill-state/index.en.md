@@ -4,6 +4,7 @@ title: "SKILL.state: Agents Keep State, Not History"
 date: 2026-11-23
 lastmod: 2026-11-23
 draft: false
+difficulty: 4
 description: "Long-running agents paste their history into every prompt, so cost grows with the square of the steps. SKILL.state keeps one state: 41x fewer tokens, shakier accuracy."
 featuredImage: "featured-image.png"
 

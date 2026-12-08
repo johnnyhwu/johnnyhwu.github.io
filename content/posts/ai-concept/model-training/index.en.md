@@ -4,6 +4,7 @@ title: "Machine Learning Problem-Solving in 5 Steps: Model Training"
 date: 2023-01-29
 lastmod: 2023-01-29
 draft: false
+difficulty: 2
 description: "Third in our beginner's ML series: what training a model really means, how parameters and the loss function relate, plus hyperparameters, libraries, and model types."
 featuredImage: "featured-image.jpg"
 

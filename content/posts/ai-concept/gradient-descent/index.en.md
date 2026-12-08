@@ -4,6 +4,7 @@ title: "Deep Learning Fundamentals: An Introduction to Gradient Descent"
 date: 2026-06-28
 lastmod: 2026-06-28
 draft: false
+difficulty: 2
 description: "Understand gradient descent through the ball-in-a-valley analogy: derive the gradient vector and the parameter update rule, and see what the learning rate does."
 featuredImage: "featured-image.jpg"
 

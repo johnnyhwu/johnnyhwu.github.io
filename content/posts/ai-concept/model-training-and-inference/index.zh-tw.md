@@ -4,6 +4,7 @@ title: "模型、訓練與推論是什麼？用手拉坯比喻搞懂三者關係
 date: 2022-01-21
 lastmod: 2022-01-21
 draft: false
+difficulty: 1
 description: "透過手拉坯的比喻，說明機器學習中模型、訓練與推論三個概念的關係，並用房價預測的例子貫穿：模型是函式、訓練是調整參數、推論是使用訓練好的模型。"
 featuredImage: "featured-image.jpg"
 

@@ -446,26 +446,6 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. Post-card "Done" chips on lists, home, taxonomy pages
-     ------------------------------------------------------------------------ */
-  function renderCardChips() {
-    const posts = Store.all().posts;
-    document.querySelectorAll('.post-card[data-post-key]').forEach((card) => {
-      const chip = card.querySelector('[data-card-done]');
-      if (!chip) return;
-      const p = posts[card.getAttribute('data-post-key')];
-      const done = !!(p && p.done);
-      chip.hidden = !done;
-      if (done && p.quiz && p.quiz.perfect) chip.classList.add('is-aced');
-      else chip.classList.remove('is-aced');
-    });
-  }
-  if (document.querySelector('.post-card[data-post-key]')) {
-    renderCardChips();
-    Store.subscribe(renderCardChips);
-  }
-
-  /* ------------------------------------------------------------------------
      6. Smooth jump to a section heading with a 2s soft glow
      ------------------------------------------------------------------------ */
   let backPill = null;
@@ -674,13 +654,19 @@
       try { list = JSON.parse(quiz.getAttribute('data-next') || '[]') || []; } catch (e) { list = []; }
       const posts = Store.all().posts;
       const pending = list.filter((p) => !(posts[p.key] && posts[p.key].done));
-      // Prefer the nearest unread sibling that also has a quiz, otherwise the nearest unread one.
-      const pick = pending.find((p) => p.quiz && list.indexOf(p) < 4) || pending[0] || null;
+      // A post on a learning track (data/roadmaps.yaml) recommends that track's next unread stop first.
+      // Otherwise (clusters.yaml siblings) prefer the nearest unread sibling with a quiz, then the nearest unread one.
+      const pick = pending.find((p) => p.rm) || pending.find((p) => p.quiz && list.indexOf(p) < 4) || pending[0] || null;
       const nextBox = quiz.querySelector('[data-quiz-next]');
       const nextLink = quiz.querySelector('[data-quiz-next-link]');
       const allDone = quiz.querySelector('[data-quiz-next-done]');
       if (pick && nextBox && nextLink) {
         nextLink.href = pick.url;
+        const labelEl = nextLink.querySelector('[data-quiz-next-label]');
+        if (labelEl) {
+          if (!labelEl.dataset.base) labelEl.dataset.base = labelEl.textContent;
+          labelEl.textContent = pick.rm ? (t('quizNextTrack') || labelEl.dataset.base) : labelEl.dataset.base;
+        }
         const titleEl = nextLink.querySelector('[data-quiz-next-title]');
         if (titleEl) titleEl.textContent = pick.title;
         else nextLink.textContent = pick.title + ' →';
@@ -730,13 +716,28 @@
      ------------------------------------------------------------------------ */
   const roadmap = document.querySelector('[data-roadmap]');
 
+  // "NEW" = published within the last 30 days (and, at the call site, not yet marked done by this reader).
+  const NEW_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+  function isFresh(published) {
+    if (!published) return false;
+    const ts = Date.parse(published + 'T00:00:00');
+    if (isNaN(ts)) return false;
+    const age = Date.now() - ts;
+    return age >= -NEW_WINDOW_MS && age <= NEW_WINDOW_MS;
+  }
+
   function renderRoadmap() {
     if (!roadmap) return;
     const posts = Store.all().posts;
     const isDone = (k) => !!(posts[k] && posts[k].done);
     const isAced = (k) => !!(posts[k] && posts[k].quiz && posts[k].quiz.perfect);
 
+    // Overall counts cover every published post (embedded as JSON), not only the curated tracks.
     const allKeys = new Set();
+    try {
+      const keysEl = roadmap.querySelector('[data-rm-all-keys]');
+      (JSON.parse((keysEl && keysEl.textContent) || '[]') || []).forEach((k) => allKeys.add(k));
+    } catch (e) {}
     roadmap.querySelectorAll('.rm-node[data-post-key]').forEach((n) => allKeys.add(n.getAttribute('data-post-key')));
     let doneCount = 0;
     let acedCount = 0;
@@ -763,6 +764,8 @@
         n.classList.remove('is-next');
         n.setAttribute('data-state', d ? (a ? 'aced' : 'done') : 'todo');
         if (!d && !nextNode) nextNode = n;
+        const newTag = n.querySelector('[data-rm-new]');
+        if (newTag) newTag.hidden = d || !isFresh(n.getAttribute('data-published'));
       });
       if (nextNode) { nextNode.classList.add('is-next'); nextNode.setAttribute('data-state', 'next'); }
       const countEl = track.querySelector('[data-rm-track-count]');
@@ -790,12 +793,6 @@
       }
     });
 
-    roadmap.querySelectorAll('[data-rm-others] .rm-node[data-post-key]').forEach((n) => {
-      const k = n.getAttribute('data-post-key');
-      n.classList.toggle('is-done', isDone(k));
-      n.classList.toggle('is-aced', isDone(k) && isAced(k));
-      n.setAttribute('data-state', isDone(k) ? (isAced(k) ? 'aced' : 'done') : 'todo');
-    });
     roadmap.classList.add('is-hydrated');
   }
 
