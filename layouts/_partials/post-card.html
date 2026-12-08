@@ -21,7 +21,6 @@
 {{- if and (eq .Section "posts") .File -}}
   {{- $postKey = strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .File.Dir "\\" "/")) -}}
 {{- end -}}
-{{- $hasQuiz := gt (len (.Resources.Match "quiz.json")) 0 -}}
 
 <article class="post-card"{{ with $postKey }} data-post-key="{{ . }}"{{ end }}>
   <a class="post-card-cover" href="{{ .RelPermalink }}">
@@ -52,9 +51,6 @@
       {{- end }}
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
       <span>· {{ T "readingTime" .ReadingTime }}</span>
-      {{- if $hasQuiz }}
-      <span class="post-card-chip chip-quiz">{{ T "cardHasQuiz" }}</span>
-      {{- end }}
       {{- if $postKey }}
       <span class="post-card-chip chip-done" data-card-done hidden>✓ {{ T "cardDone" }}</span>
       {{- end }}

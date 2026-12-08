@@ -10,9 +10,14 @@
  *   - a wrong answer shows the soft amber "review" state (never a red cross), and
  *     "Back to the section" scrolls to the anchored heading and glows it for ~2s
  *   - a perfect score plays one of 4 celebrations (confetti / sparkle / bubbles / shimmer, never the same
- *     twice in a row, skipped under prefers-reduced-motion), auto-marks the post done (both buttons, with
- *     the Quiz Aced star), and shows the result card: eyebrow + done badge, share links, and a next-post
- *     preview whose cover comes from the next post
+ *     twice in a row, skipped under prefers-reduced-motion), auto-marks the post done (both buttons), and
+ *     shows the result card: celebration header, spread buttons, and a next-post preview whose cover comes
+ *     from the next post; the retired redundant badges (eyebrow, done badge, "has quiz" chips, Quiz Aced
+ *     star) must not come back on the result card, the done buttons, post cards or roadmap nodes, while the
+ *     post-card "✓ Done" chip still shows
+ *   - spread buttons (quiz card + article ending) carry no "share" class / data names and no intent <a href>
+ *     (ad-block social filters hide those); copy writes the text + URL, Threads / X call window.open with the
+ *     right intent URL
  *   - the article ending: >= 1080px leaves heart / views to the sticky sidebar, < 1080px shows them in the footer
  *   - Mark as Done toggles by hand, and /roadmap/ reflects progress (counts, nodes, CTA)
  *   - anonymous events go to POST /event (intercepted here; nothing reaches production)
@@ -124,8 +129,18 @@ async function doneState(page) {
   return page.evaluate(() => Array.from(document.querySelectorAll('[data-done-btn]')).map((b) => ({
     pressed: b.getAttribute('aria-pressed'),
     label: (b.querySelector('[data-done-label]') || {}).textContent,
-    star: !(b.querySelector('[data-done-star]') || { hidden: true }).hidden,
+    star: !!b.querySelector('[data-done-star], .done-star'),
   })));
+}
+
+/* Record window.open / clipboard writes instead of opening tabs (spread buttons). */
+async function stubSpread(page) {
+  await page.evaluate(() => {
+    window.__dsoOpened = [];
+    window.__dsoCopied = [];
+    window.open = (u, target, features) => { window.__dsoOpened.push([u, target, features]); return null; };
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (txt) => { window.__dsoCopied.push(txt); return Promise.resolve(); } } });
+  });
 }
 
 /* Answer every question; `wrong` lists question indexes to answer incorrectly. */
@@ -227,12 +242,22 @@ async function mainScenario(browser, base, lang, width, theme) {
   const s = await store(page, MAIN_POST);
   expect(s && s.done && s.quiz && s.quiz.perfect, tag, `perfect quiz should store done + perfect (${JSON.stringify(s)})`);
   const btns = await doneState(page);
-  expect(btns.length === 2 && btns.every((b) => b.pressed === 'true' && b.star), tag, `both Mark-as-Done buttons should show Completed + star (${JSON.stringify(btns)})`);
+  expect(btns.length === 2 && btns.every((b) => b.pressed === 'true' && b.label === (lang === 'en' ? 'Completed' : '已精讀') && !b.star), tag, `both Mark-as-Done buttons should show Completed without the retired Quiz Aced star (${JSON.stringify(btns)})`);
   expect(await page.locator('[data-quiz-perfect]').isVisible(), tag, 'perfect-score panel not shown');
-  const threadsHref = await page.locator('[data-quiz-share="threads"]').getAttribute('href');
-  expect(/threads\.net\/intent\/post\?text=/.test(threadsHref || ''), tag, 'Threads share link not prepared');
-  const xHref = await page.locator('[data-quiz-share="x"]').getAttribute('href');
-  expect(/twitter\.com\/intent\/tweet\?text=.*&url=/.test(xHref || ''), tag, 'X share link not prepared');
+  await stubSpread(page);
+  const quizUrl = await page.locator('#dso-quiz').getAttribute('data-url'); // the canonical permalink
+  const pageUrl = `${base}${prefix}/${MAIN_POST}/`;
+  for (const act of ['copy', 'threads', 'x']) {
+    const btn = page.locator(`[data-quiz-action="${act}"]`);
+    expect(await btn.isVisible() && (await btn.evaluate((b) => b.tagName)) === 'BUTTON', tag, `quiz "${act}" spread button should be a visible <button>`);
+    await btn.click();
+  }
+  await page.waitForTimeout(80);
+  const qs = await page.evaluate(() => ({ opened: window.__dsoOpened, copied: window.__dsoCopied, copiedState: document.querySelector('[data-quiz-action="copy"]').classList.contains('is-copied') }));
+  expect(qs.copied.length === 1 && qs.copied[0].endsWith(' ' + quizUrl) && qs.copiedState, tag, `quiz copy should write "<score text> <url>" and show the copied state (${JSON.stringify(qs.copied)})`);
+  expect(qs.opened.length === 2 && qs.opened.every((o) => o[1] === '_blank' && /noopener/.test(o[2] || '')), tag, `quiz Threads / X should window.open(_blank, noopener) (${JSON.stringify(qs.opened)})`);
+  expect(qs.opened[0] && /^https:\/\/www\.threads\.net\/intent\/post\?text=.+/.test(qs.opened[0][0]) && decodeURIComponent(qs.opened[0][0]).endsWith(' ' + quizUrl), tag, `quiz Threads intent URL (${qs.opened[0] && qs.opened[0][0]})`);
+  expect(qs.opened[1] && /^https:\/\/twitter\.com\/intent\/tweet\?text=.+&url=/.test(qs.opened[1][0]) && decodeURIComponent(qs.opened[1][0].split('&url=')[1]) === quizUrl, tag, `quiz X intent URL (${qs.opened[1] && qs.opened[1][0]})`);
   const nextHref = await page.locator('[data-quiz-next-link]').getAttribute('href');
   expect(await page.locator('[data-quiz-next]').isVisible() && nextHref && !nextHref.includes('/mem0/'), tag, `next-post recommendation missing or points to itself (${nextHref})`);
   expect(await overflow(page) <= 1, tag, 'horizontal overflow on the graded quiz');
@@ -242,12 +267,13 @@ async function mainScenario(browser, base, lang, width, theme) {
     const q = (sel) => document.querySelector(sel);
     return {
       title: (q('[data-quiz-next-title]') || {}).textContent || '',
-      eyebrow: !!q('[data-quiz-eyebrow]') && !q('[data-quiz-eyebrow]').hidden,
-      badge: !!q('[data-quiz-done-badge]') && !q('[data-quiz-done-badge]').hidden,
+      retired: document.querySelectorAll('.quiz-result-eyebrow-row, .quiz-result-eyebrow, [data-quiz-eyebrow], .quiz-done-badge, [data-quiz-done-badge], .quiz-next-chip, [data-quiz-next-chip]').length,
+      medal: (() => { const m = q('.quiz-medal'), t = q('.quiz-result-text'); if (!m || !t) return null; const a = m.getBoundingClientRect(), b = t.getBoundingClientRect(); return Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)); })(),
       thumb: !!q('[data-quiz-next-thumb] img'),
     };
   });
-  expect(card.title.length > 0 && card.eyebrow && card.badge, tag, `perfect card should show eyebrow, done badge and next-post title (${JSON.stringify(card)})`);
+  expect(card.title.length > 0 && card.retired === 0, tag, `perfect card should show the next-post title and none of the retired eyebrow / done badge / "has quiz" chip (${JSON.stringify(card)})`);
+  expect(card.medal !== null && card.medal <= 4, tag, `medal and title block should be vertically centred (offset ${card.medal}px)`);
   expect(card.thumb, tag, 'next-post preview should show the sibling post cover');
   const thumbSrc = await page.locator('[data-quiz-next-thumb] img').getAttribute('src').catch(() => '');
   expect(!thumbSrc || !thumbSrc.includes('/mem0/'), tag, `next-post thumbnail must come from the next post, not this one (${thumbSrc})`);
@@ -255,7 +281,27 @@ async function mainScenario(browser, base, lang, width, theme) {
   // Ending: desktop leaves heart / views to the sticky sidebar; mobile shows them in the footer like row.
   const likeRowVisible = await page.locator('.reaction-bar .reaction-like').isVisible();
   expect(likeRowVisible === (width < 1080), tag, `footer like row (heart + views) visibility should be ${width < 1080} (was ${likeRowVisible})`);
-  expect(await page.locator('.reaction-bar .reaction-share').isVisible(), tag, 'footer share row should always show');
+  expect(await page.locator('.reaction-bar .dso-spread-row').isVisible(), tag, 'footer spread row should always show');
+  const leaks = await page.evaluate(() => Array.from(document.querySelectorAll('.article-quiz *, .reaction-bar *'))
+    .filter((el) => /share|social/i.test(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className || '')
+      || Array.from(el.attributes).some((a) => a.name.startsWith('data-') && /share|social/i.test(a.name))
+      || /\/intent\//.test(el.getAttribute('href') || ''))
+    .map((el) => el.outerHTML.slice(0, 80)));
+  expect(leaks.length === 0, tag, `ad-block bait in the quiz card / article ending: ${JSON.stringify(leaks)}`);
+  await page.evaluate(() => { window.__dsoOpened.length = 0; window.__dsoCopied.length = 0; });
+  for (const act of ['copy', 'threads', 'x']) {
+    const btn = page.locator(`.reaction-bar [data-end-action="${act}"]`);
+    expect(await btn.isVisible() && (await btn.evaluate((b) => b.tagName)) === 'BUTTON', tag, `footer "${act}" spread button should be a visible <button>`);
+    await btn.click();
+  }
+  await page.waitForTimeout(80);
+  const fs2 = await page.evaluate(() => ({ opened: window.__dsoOpened, copied: window.__dsoCopied, copiedState: document.querySelector('.reaction-bar [data-end-action="copy"]').classList.contains('is-copied') }));
+  const canon = await page.evaluate(() => document.querySelector('[data-end-spread]').getAttribute('data-end-url'));
+  expect(fs2.copied.length === 1 && fs2.copied[0] === pageUrl && fs2.copiedState, tag, `footer copy should write the page URL and show the copied state (${JSON.stringify(fs2.copied)})`);
+  expect(/^https?:\/\/[^/]+\/(en\/)?paper-intro\/mem0\/$/.test(canon || '') && (lang === 'en') === /\/en\//.test(canon), tag, `footer spread URL should be the post permalink (${canon})`);
+  expect(fs2.opened.length === 2 && fs2.opened.every((o) => o[1] === '_blank' && /noopener/.test(o[2] || '')), tag, `footer Threads / X should window.open(_blank, noopener) (${JSON.stringify(fs2.opened)})`);
+  expect(fs2.opened[0] && /^https:\/\/www\.threads\.net\/intent\/post\?text=.+/.test(fs2.opened[0][0]) && decodeURIComponent(fs2.opened[0][0]).endsWith(' ' + canon), tag, `footer Threads intent URL (${fs2.opened[0] && fs2.opened[0][0]})`);
+  expect(fs2.opened[1] && /^https:\/\/twitter\.com\/intent\/tweet\?text=.+&url=/.test(fs2.opened[1][0]) && decodeURIComponent(fs2.opened[1][0].split('&url=')[1]) === canon, tag, `footer X intent URL (${fs2.opened[1] && fs2.opened[1][0]})`);
   const rm = await page.evaluate(() => {
     const a = document.querySelector('.done-checkpoint .done-roadmap-link');
     return a ? { href: a.getAttribute('href'), nested: !!a.closest('button') } : null;
@@ -333,6 +379,31 @@ async function roadmapScenario(page, base, prefix, tag) {
   await page.waitForTimeout(300);
   const after = await page.evaluate(() => parseInt(document.querySelector('[data-rm-done-count]').textContent, 10));
   expect(after === 0, rtag, `done count should drop to 0 after un-marking (got ${after})`);
+  expect(await page.locator('.rm-node-quiz').count() === 0, rtag, 'roadmap nodes must not show the retired "has quiz" tag');
+
+  // Post cards (home): the "has quiz" chip is retired, the "✓ Done" chip still follows the Progress Store.
+  const htag = `${tag} home cards`;
+  await page.goto(`${base}${prefix}/`, { waitUntil: 'load' });
+  const firstKey = await page.locator('.post-card[data-post-key]').first().getAttribute('data-post-key');
+  expect(await page.locator('.post-card-chip.chip-quiz').count() === 0, htag, 'post cards must not show the retired "has quiz" chip');
+  expect(await page.locator(`.post-card[data-post-key="${firstKey}"] [data-card-done]`).isHidden(), htag, 'done chip should stay hidden for an unread post');
+  await page.evaluate((k) => {
+    const s = JSON.parse(localStorage.getItem('dso-learning-v1') || '{}');
+    s.posts = s.posts || {};
+    s.posts[k] = { done: true, doneAt: Date.now(), quiz: { best: 3, total: 3, perfect: true, attempts: 1 } };
+    localStorage.setItem('dso-learning-v1', JSON.stringify(s));
+  }, firstKey);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(200);
+  const chip = page.locator(`.post-card[data-post-key="${firstKey}"] [data-card-done]`);
+  expect(await chip.isVisible(), htag, `"✓ Done" chip should show on a done post card (${firstKey})`);
+  expect(/✓/.test(await chip.textContent()) && (await chip.getAttribute('class')).includes('is-aced'), htag, 'done chip should keep its ✓ label and aced state');
+  expect(await overflow(page) <= 1, htag, 'horizontal overflow');
+  await page.evaluate((k) => {
+    const s = JSON.parse(localStorage.getItem('dso-learning-v1') || '{}');
+    if (s.posts) delete s.posts[k];
+    localStorage.setItem('dso-learning-v1', JSON.stringify(s));
+  }, firstKey);
 }
 
 /* Mock of the v2 Worker on api.datasciocean.com. Uses the Worker's own progress.js merge helpers so the
@@ -804,34 +875,59 @@ async function reducedMotionScenario(browser, base) {
   console.log(`ok   ${tag}`);
 }
 
+/* Every other quiz post x 2 languages x 2 widths (~600 pages). Each page still gets its own isolated context,
+   but they run in a small pool and wait on real signals (submit enabled, .is-graded) instead of fixed sleeps:
+   run serially with sleeps this alone took ~8 minutes. */
+const OTHER_POSTS_CONCURRENCY = 6;
+async function otherPostCheck(browser, base, post, expected, lang, prefix, width) {
+  const tag = `${post} ${lang} ${width}px`;
+  const { context, page, errors } = await newScenario(browser, base, { width, theme: width === 390 ? 'dark' : 'light' });
+  try {
+    await page.goto(`${base}${prefix}/${post}/`, { waitUntil: 'load' });
+    const n = await page.locator('[data-quiz-q]').count();
+    expect(n === expected, tag, `quiz renders ${n} questions, quiz.json has ${expected}`);
+    expect(await page.locator('.article-quiz .katex-error').count() === 0, tag, 'KaTeX error inside the quiz');
+    const anchors = await page.evaluate(() => Array.from(document.querySelectorAll('[data-quiz-q]'))
+      .map((q) => [q.getAttribute('data-anchor'), !!document.getElementById(q.getAttribute('data-anchor'))]));
+    anchors.forEach(([a, ok], i) => expect(ok, tag, `Q${i + 1} anchor #${a} missing from the page`));
+    await page.locator('#dso-quiz').scrollIntoViewIfNeeded();
+    await answerQuiz(page, []);
+    await page.locator('[data-quiz-submit]:not([disabled])').click({ timeout: 5000 });
+    await page.waitForSelector('#dso-quiz.is-graded', { timeout: 5000 });
+    await page.waitForFunction((k) => {
+      try { return !!((JSON.parse(localStorage.getItem('dso-learning-v1') || '{}').posts || {})[k] || {}).done; } catch (e) { return false; }
+    }, post, { timeout: 3000 }).catch(() => {});
+    expect(((await store(page, post)) || {}).done, tag, 'perfect score did not mark the post done');
+    expect(await overflow(page) <= 1, tag, 'horizontal overflow');
+    expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+    console.log(`ok   ${tag}`);
+  } catch (e) {
+    expect(false, tag, `unexpected error: ${e.message.split('\n')[0]}`);
+  } finally {
+    await context.close();
+  }
+}
+
 async function otherPostsScenario(browser, base) {
+  const jobs = [];
   for (const post of QUIZ_POSTS.filter((p) => p !== MAIN_POST)) {
     const expected = JSON.parse(fs.readFileSync(path.join('content', 'posts', post, 'quiz.json'), 'utf8')).questions.length;
     for (const [lang, prefix] of [['zh-tw', ''], ['en', '/en']]) {
-      for (const width of [1440, 390]) {
-        const tag = `${post} ${lang} ${width}px`;
-        const { context, page, errors } = await newScenario(browser, base, { width, theme: width === 390 ? 'dark' : 'light' });
-        await page.goto(`${base}${prefix}/${post}/`, { waitUntil: 'load' });
-        await page.waitForTimeout(600);
-        const n = await page.locator('[data-quiz-q]').count();
-        expect(n === expected, tag, `quiz renders ${n} questions, quiz.json has ${expected}`);
-        expect(await page.locator('.article-quiz .katex-error').count() === 0, tag, 'KaTeX error inside the quiz');
-        for (let i = 0; i < n; i++) {
-          const a = await page.locator('[data-quiz-q]').nth(i).getAttribute('data-anchor');
-          expect(await page.evaluate((id) => !!document.getElementById(id), a), tag, `Q${i + 1} anchor #${a} missing from the page`);
-        }
-        await page.locator('#dso-quiz').scrollIntoViewIfNeeded();
-        await answerQuiz(page, []);
-        await page.locator('[data-quiz-submit]').click();
-        await page.waitForTimeout(400);
-        expect(((await store(page, post)) || {}).done, tag, 'perfect score did not mark the post done');
-        expect(await overflow(page) <= 1, tag, 'horizontal overflow');
-        expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
-        await context.close();
-        console.log(`ok   ${tag}`);
-      }
+      for (const width of [1440, 390]) jobs.push([post, expected, lang, prefix, width]);
     }
   }
+  await runPool(jobs.map((job) => () => otherPostCheck(browser, base, ...job)), OTHER_POSTS_CONCURRENCY);
+}
+
+/* Run async tasks with at most `size` in flight; a task that throws is recorded, the rest keep going. */
+async function runPool(tasks, size) {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(size, tasks.length) }, async () => {
+    while (next < tasks.length) {
+      const i = next++;
+      try { await tasks[i](); } catch (e) { failures.push(`unexpected error: ${e.stack || e.message}`); }
+    }
+  }));
 }
 
 (async () => {
@@ -842,20 +938,19 @@ async function otherPostsScenario(browser, base) {
   catch (e) { console.error('SKIPPED: could not launch Chromium (' + e.message.split('\n')[0] + ').'); server.close(); process.exit(2); }
 
   try {
+    // Every scenario owns an isolated browser context, so independent ones run side by side.
+    const mains = [];
     for (const lang of ['zh-tw', 'en']) {
       for (const width of [1440, 390]) {
-        for (const theme of ['light', 'dark']) {
-          await mainScenario(browser, base, lang, width, theme);
-        }
+        for (const theme of ['light', 'dark']) mains.push(() => mainScenario(browser, base, lang, width, theme));
       }
     }
+    await runPool(mains, 4);
     const progressLib = await import(path.join(__dirname, '..', 'cloudflare-worker', 'src', 'progress.js'));
-    for (const [lang, width, theme] of [['zh-tw', 1440, 'light'], ['en', 390, 'dark'], ['zh-tw', 390, 'light'], ['en', 1440, 'dark']]) {
-      await ssoScenario(browser, base, progressLib, lang, width, theme);
-    }
-    for (const [lang, width, theme] of [['zh-tw', 1440, 'light'], ['en', 1440, 'dark'], ['zh-tw', 390, 'dark'], ['en', 390, 'light']]) {
-      await chatScenario(browser, base, lang, width, theme);
-    }
+    await runPool([['zh-tw', 1440, 'light'], ['en', 390, 'dark'], ['zh-tw', 390, 'light'], ['en', 1440, 'dark']]
+      .map(([lang, width, theme]) => () => ssoScenario(browser, base, progressLib, lang, width, theme)), 4);
+    await runPool([['zh-tw', 1440, 'light'], ['en', 1440, 'dark'], ['zh-tw', 390, 'dark'], ['en', 390, 'light']]
+      .map(([lang, width, theme]) => () => chatScenario(browser, base, lang, width, theme)), 4);
     await celebrationScenario(browser, base);
     await reducedMotionScenario(browser, base);
     await otherPostsScenario(browser, base);

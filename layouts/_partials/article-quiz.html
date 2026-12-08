@@ -99,34 +99,27 @@
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 17.04l-5.66 2.97 1.08-6.3L2.85 9.25l6.32-.92L12 2.6z"/></svg>
       </span>
       <div class="quiz-result-text">
-        <div class="quiz-result-eyebrow-row">
-          <p class="quiz-result-eyebrow" data-quiz-eyebrow hidden>{{ T "quizAcedEyebrow" }} · <span data-quiz-eyebrow-score></span></p>
-          <span class="quiz-done-badge" data-quiz-done-badge hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.5 12.5 3.5 3.5 7.5-8"/></svg>
-            {{ T "doneDone" }}
-          </span>
-        </div>
         <p class="quiz-result-score" data-quiz-score></p>
         <p class="quiz-result-hint" data-quiz-result-hint></p>
       </div>
     </div>
     <div class="quiz-perfect" data-quiz-perfect hidden>
-      <div class="quiz-share">
-        <div class="quiz-share-copy">
-          <span class="quiz-share-label">{{ T "quizShareTitle" }}</span>
-          <span class="quiz-share-sub">{{ T "quizShareSub" }}</span>
+      <div class="quiz-celebrate-spread">
+        <div class="quiz-spread-copy">
+          <span class="quiz-spread-label">{{ T "quizShareTitle" }}</span>
+          <span class="quiz-spread-sub">{{ T "quizShareSub" }}</span>
         </div>
-        <div class="share-actions">
-          <button type="button" class="share-btn" data-quiz-share="copy">{{ T "quizShareCopy" }}</button>
-          <a class="share-btn" data-quiz-share="threads" href="#" target="_blank" rel="noopener noreferrer">Threads</a>
-          <a class="share-btn" data-quiz-share="x" href="#" target="_blank" rel="noopener noreferrer">X</a>
+        <div class="dso-spread-actions" role="group" aria-label="{{ T "quizShareTitle" }}">
+          <button type="button" class="dso-pill-btn" data-quiz-action="copy">{{ T "quizShareCopy" }}</button>
+          <button type="button" class="dso-pill-btn" data-quiz-action="threads">Threads</button>
+          <button type="button" class="dso-pill-btn" data-quiz-action="x">X</button>
         </div>
       </div>
       <div class="quiz-next" data-quiz-next hidden>
         <a class="quiz-next-card" data-quiz-next-link href="#">
           <span class="quiz-next-thumb" data-quiz-next-thumb aria-hidden="true"></span>
           <span class="quiz-next-body">
-            <span class="quiz-next-label">{{ T "quizNextTitle" }}<span class="quiz-next-chip" data-quiz-next-chip hidden>{{ T "quizNextHasQuiz" }}</span></span>
+            <span class="quiz-next-label">{{ T "quizNextTitle" }}</span>
             <span class="quiz-next-title" data-quiz-next-title></span>
             <span class="quiz-next-meta">
               <span class="quiz-next-min" data-quiz-next-min data-tpl="{{ T "readingTime" 0 }}"></span>

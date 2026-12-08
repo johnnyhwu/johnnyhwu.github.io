@@ -154,14 +154,15 @@
       {{ .TableOfContents }}
     </div>
     {{- end }}
+    {{- /* Reader tools: two identical full-width action rows (like, mark as done) + a static views row under a hairline. */ -}}
     <div class="reaction-card">
-      {{- partial "heart-button.html" (dict "uid" "side") -}}
+      {{- partial "heart-button.html" (dict "uid" "side" "label" true) -}}
       {{- partial "done-button.html" (dict "variant" "side") -}}
       {{- if $showHits }}
       <div class="metric-pill" title="{{ T "hitsLabel" }}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-        <span data-hit-count>{{ $baseHits }}</span>
-        <span>{{ T "hitsLabel" }}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="metric-label">{{ T "viewsLabel" }}</span>
+        <span class="metric-value" data-hit-count>{{ $baseHits }}</span>
       </div>
       {{- end }}
     </div>
@@ -202,16 +203,18 @@
             {{- end }}
           </div>
         </div>
-        {{- $shareText := printf "%s %s" .Title .Permalink -}}
-        <div class="reaction-share">
-          <span class="reaction-share-label">{{ T "endShareTitle" }}</span>
-          <div class="share-actions" aria-label="{{ T "shareTo" }}">
-            <button type="button" class="share-btn" data-copy-link data-label="{{ T "copyLink" }}" data-copied="{{ T "copiedLink" }}">
+        {{- /* Class / data names avoid "share" / "social" on purpose: ad-block social filters (uBlock, Brave, AdGuard)
+               hide anything that looks like a share widget or an intent link, so Threads / X are buttons that
+               build the intent URL in assets/js/site.js and open it with window.open. */ -}}
+        <div class="dso-spread-row">
+          <span class="dso-spread-label">{{ T "endShareTitle" }}</span>
+          <div class="dso-spread-actions" role="group" aria-label="{{ T "shareTo" }}" data-end-spread data-end-title="{{ .Title }}" data-end-url="{{ .Permalink }}">
+            <button type="button" class="dso-pill-btn" data-copy-link data-end-action="copy" data-label="{{ T "copyLink" }}" data-copied="{{ T "copiedLink" }}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
               <span>{{ T "copyLink" }}</span>
             </button>
-            <a class="share-btn" href="https://www.threads.net/intent/post?text={{ $shareText | urlquery }}" target="_blank" rel="noopener noreferrer" title="Share on Threads">Threads</a>
-            <a class="share-btn" href="https://twitter.com/intent/tweet?text={{ .Title | urlquery }}&url={{ .Permalink | urlquery }}" target="_blank" rel="noopener noreferrer" title="Share on X">X</a>
+            <button type="button" class="dso-pill-btn" data-end-action="threads">Threads</button>
+            <button type="button" class="dso-pill-btn" data-end-action="x">X</button>
           </div>
         </div>
       </div>

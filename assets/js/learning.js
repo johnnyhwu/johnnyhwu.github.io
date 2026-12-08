@@ -422,8 +422,6 @@
       btn.classList.toggle('is-aced', done && aced);
       const label = btn.querySelector('[data-done-label]');
       if (label) label.textContent = done ? t('doneDone') : t('doneMark');
-      const star = btn.querySelector('[data-done-star]');
-      if (star) star.hidden = !(done && aced);
     });
   }
 
@@ -600,14 +598,6 @@
       if (hintEl) hintEl.textContent = perfect ? t('quizPerfectHint') : t('quizScoreHint');
       if (resultEl) resultEl.hidden = false;
       if (perfectEl) perfectEl.hidden = !perfect;
-      const eyebrow = quiz.querySelector('[data-quiz-eyebrow]');
-      if (eyebrow) {
-        eyebrow.hidden = !perfect;
-        const es = eyebrow.querySelector('[data-quiz-eyebrow-score]');
-        if (es) es.textContent = `${score} / ${total}`;
-      }
-      const badge = quiz.querySelector('[data-quiz-done-badge]');
-      if (badge) badge.hidden = !perfect;
 
       if (perfect) {
         track('quiz_perfect', { slug: key, value: total });
@@ -645,27 +635,32 @@
       if (first) first.focus({ preventScroll: true });
     }
 
+    // Score card spread buttons. Threads / X are <button>s (not intent <a href>s) and nothing here is named
+    // "share": ad-block social filters hide such widgets. The intent URLs only exist at click time.
+    const spread = { text: '', url: '' };
     function setupShare(score, total) {
       const title = quiz.getAttribute('data-title') || document.title;
-      const url = quiz.getAttribute('data-url') || window.location.href.split('#')[0];
-      const text = t('quizShareText', { title, score, total });
-      const threads = quiz.querySelector('[data-quiz-share="threads"]');
-      const x = quiz.querySelector('[data-quiz-share="x"]');
-      const copy = quiz.querySelector('[data-quiz-share="copy"]');
-      if (threads) threads.href = 'https://www.threads.net/intent/post?text=' + encodeURIComponent(`${text} ${url}`);
-      if (x) x.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);
-      [threads, x].forEach((a) => {
-        if (a && !a.dataset.bound) {
-          a.dataset.bound = '1';
-          a.addEventListener('click', () => track('quiz_share_click', { slug: key, label: a.getAttribute('data-quiz-share') }));
-        }
+      spread.url = quiz.getAttribute('data-url') || window.location.href.split('#')[0];
+      spread.text = t('quizShareText', { title, score, total });
+      const copy = quiz.querySelector('[data-quiz-action="copy"]');
+      quiz.querySelectorAll('[data-quiz-action="threads"], [data-quiz-action="x"]').forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-quiz-action');
+          track('quiz_share_click', { slug: key, label: target });
+          const u = target === 'threads'
+            ? 'https://www.threads.net/intent/post?text=' + encodeURIComponent(`${spread.text} ${spread.url}`)
+            : 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(spread.text) + '&url=' + encodeURIComponent(spread.url);
+          window.open(u, '_blank', 'noopener,noreferrer');
+        });
       });
       if (copy && !copy.dataset.bound) {
         copy.dataset.bound = '1';
         copy.addEventListener('click', async () => {
           track('quiz_share_click', { slug: key, label: 'copy' });
           try {
-            await navigator.clipboard.writeText(`${text} ${url}`);
+            await navigator.clipboard.writeText(`${spread.text} ${spread.url}`);
             copy.textContent = t('quizShareCopied');
             copy.classList.add('is-copied');
             setTimeout(() => { copy.textContent = t('quizShareCopy'); copy.classList.remove('is-copied'); }, 1600);
@@ -705,8 +700,6 @@
           thumb.classList.toggle('is-contain', !!r && (r > 2.3 || r < 1.4));
           nextLink.classList.toggle('has-thumb', !!pick.img);
         }
-        const chip = nextLink.querySelector('[data-quiz-next-chip]');
-        if (chip) chip.hidden = !pick.quiz;
         const minEl = nextLink.querySelector('[data-quiz-next-min]');
         if (minEl) {
           const tpl = minEl.getAttribute('data-tpl') || '';

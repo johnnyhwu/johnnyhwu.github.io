@@ -249,16 +249,71 @@
 .widget-stage { padding: 20px 18px; }
 
 /* 4. Josh Comeau-Inspired Sparkle Heart + Hit Counter */
+/* Sidebar reader tools (>= 1080px, under the TOC). Two interchangeable action rows — like and mark as done — share
+   one box (full width, 40px, radius-md, 1px border, same type and hover), then a static views row sits under a
+   hairline, flush with the buttons' edges, so "things to click" and "numbers to read" are clearly apart. */
 .reaction-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 16px 14px;
+  --rt-pad-x: 12px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+.reaction-card .heart-btn,
+.reaction-card .done-btn-side {
+  width: 100%;
+  min-height: 40px;
+  justify-content: flex-start;
   gap: 10px;
-  box-shadow: var(--shadow-xs);
+  padding: 0 var(--rt-pad-x);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: none;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 650;
+  line-height: 1.3;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+.reaction-card .heart-btn:hover { border-color: var(--rose-border); background: var(--rose-bg); box-shadow: none; color: var(--text-heading); }
+.reaction-card .heart-btn:active, .reaction-card .heart-btn.pop { transform: none; }
+.reaction-card .heart-btn.liked { border-color: var(--rose-border); background: var(--rose-bg); color: var(--rose); }
+.reaction-card .heart-btn.liked:hover { border-color: var(--rose); }
+.reaction-card .heart-icon { width: 22px; height: 22px; flex-shrink: 0; transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.reaction-card .heart-btn:active .heart-icon { transform: scale(0.86); }
+.reaction-card .heart-btn.pop .heart-icon { transform: scale(1.2); }
+.reaction-card .heart-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* Particles burst from the heart icon (left of the row), not from the middle of the wide button. */
+.reaction-card .heart-particle, .reaction-card .heart-float-plus { left: calc(var(--rt-pad-x) + 11px); }
+.reaction-card .metric-pill {
+  display: flex;
+  margin-top: 4px;
+  padding: 10px var(--rt-pad-x) 0;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.reaction-card .metric-pill svg { width: 16px; height: 16px; margin: 0 3px; flex-shrink: 0; }
+.reaction-card .metric-value {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
 }
 
 /* End-of-article ending: a quiet editorial block (hairline rules, no boxed card).
@@ -281,7 +336,7 @@
 .reaction-like-prompt { text-wrap: balance; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; }
 .reaction-like .metric-pill { font-size: 0.76rem; color: var(--text-muted); }
 .reaction-like .metric-pill svg { width: 13px; height: 13px; }
-.reaction-share {
+.dso-spread-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -290,8 +345,8 @@
   padding-top: 16px;
   border-top: 1px dashed var(--border);
 }
-.reaction-share-label { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; }
-.reaction-share .share-actions { flex-wrap: wrap; }
+.dso-spread-label { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; }
+.dso-spread-row .dso-spread-actions { flex-wrap: wrap; }
 @media (min-width: 1080px) {
   .reaction-mobile-only { display: none; }
 }
@@ -510,14 +565,14 @@
 }
 .lightbox-caption { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.45; }
 
-/* 6. Article Footer Share Actions */
-.share-actions {
+/* 6. Spread buttons (end-of-article row + quiz score card). Names avoid "share" so ad-block social filters leave them alone. */
+.dso-spread-actions {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.share-btn {
+.dso-pill-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -533,19 +588,19 @@
   transition: all 0.15s ease;
 }
 
-.share-btn svg {
+.dso-pill-btn svg {
   width: 13px;
   height: 13px;
   flex-shrink: 0;
 }
 
-.share-btn:hover {
+.dso-pill-btn:hover {
   border-color: var(--accent-border);
   background: var(--accent-bg);
   color: var(--accent);
 }
 
-.share-btn.is-copied {
+.dso-pill-btn.is-copied {
   border-color: var(--emerald-border);
   background: var(--emerald-bg);
   color: var(--emerald);
@@ -608,21 +663,6 @@
 .done-btn.is-done .done-sub-todo { display: none; }
 .done-btn.is-done .done-sub-done { display: inline; }
 
-.done-star {
-  display: inline-flex;
-  align-items: center;
-  margin-left: auto;
-  padding: 1px 8px;
-  border-radius: var(--radius-full);
-  background: var(--gold-bg);
-  border: 1px solid var(--gold-border);
-  color: var(--gold);
-  font-size: 0.7rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.done-star[hidden] { display: none; }
-
 /* Pop + ripple when a post becomes done */
 .done-btn.just-done .done-mark { animation: dso-done-pop 0.46s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .done-btn.just-done .done-mark::after {
@@ -637,20 +677,11 @@
 @keyframes dso-done-pop { 0% { transform: scale(0.8); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes dso-done-ripple { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(2.1); } }
 
-/* Sidebar: a full-width pill that speaks the heart button's language (hairline border, same rhythm). Both states
-   keep the same box, so toggling only cross-fades the border / fill and nothing jumps. */
-.done-btn-side {
-  width: 100%;
-  justify-content: center;
-  padding: 9px 14px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-full);
-  background: var(--bg-surface);
-}
-.done-btn-side:hover { border-color: var(--accent-border); background: var(--accent-bg); }
-.done-btn-side.is-done { border-color: var(--emerald-border); background: var(--emerald-bg); }
-.done-btn-side.is-done:hover { border-color: var(--emerald); }
-.done-btn-side .done-star { margin-left: 2px; }
+/* Sidebar: box metrics live in the .reaction-card rules above (shared with the heart row). Both states keep the
+   same box, so toggling only cross-fades the border / fill and nothing jumps. */
+.reaction-card .done-btn-side:hover { border-color: var(--accent-border); background: var(--accent-bg); color: var(--text-heading); }
+.reaction-card .done-btn-side.is-done { border-color: var(--emerald-border); background: var(--emerald-bg); color: var(--emerald); }
+.reaction-card .done-btn-side.is-done:hover { border-color: var(--emerald); }
 
 /* Footer: the reading checkpoint card = toggle (left) + "View roadmap" link (right, a sibling, not nested) */
 .done-checkpoint {
@@ -682,7 +713,6 @@
 .done-btn-bar:not(.is-done) .done-mark { border-color: var(--accent-border); background: var(--accent-bg); color: var(--accent); }
 .done-btn-bar:not(.is-done) .done-check { stroke-dashoffset: 0; opacity: 0.32; }
 .done-btn-bar:not(.is-done):hover .done-check { opacity: 0.75; }
-.done-btn-bar .done-star { margin-left: 4px; align-self: center; }
 
 .done-roadmap-link {
   display: inline-flex;
@@ -721,7 +751,6 @@
   border: 1px solid var(--border);
 }
 .post-card-chip[hidden] { display: none; }
-.post-card-chip.chip-quiz { color: var(--accent); background: var(--accent-bg); border-color: var(--accent-border); }
 .post-card-chip.chip-done { color: var(--emerald); background: var(--emerald-bg); border-color: var(--emerald-border); }
 .post-card-chip.chip-done.is-aced::after { content: " ★"; color: var(--gold); }
 
@@ -918,7 +947,6 @@
 .quiz-result-head { display: flex; align-items: flex-start; gap: 14px; }
 .quiz-result-text { min-width: 0; flex: 1; }
 .quiz-medal { display: none; }
-.quiz-result-eyebrow[hidden], .quiz-done-badge[hidden] { display: none; }
 .quiz-result-score { margin: 0; font-weight: 850; font-size: 1.05rem; color: var(--text-heading); }
 .quiz-result-hint { margin: 4px 0 0; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.65; }
 
@@ -933,7 +961,8 @@
 }
 .is-perfect .quiz-result-head {
   position: relative;
-  padding: 24px 22px 20px;
+  align-items: center;
+  padding: 22px 22px;
   gap: 16px;
   background:
     radial-gradient(120% 140% at 0% 0%, var(--gold-bg) 0%, transparent 62%),
@@ -954,38 +983,13 @@
 }
 .is-perfect .quiz-medal svg { width: 26px; height: 26px; filter: drop-shadow(0 1px 0 rgba(120, 80, 10, 0.35)); }
 @keyframes dso-medal-in { 0% { transform: scale(0.4) rotate(-25deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
-.quiz-result-eyebrow {
-  margin: 0 0 4px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
 .quiz-result-score, .quiz-next-title { text-wrap: balance; }
 .is-perfect .quiz-result-score { font-family: var(--font-display); font-size: 1.28rem; line-height: 1.35; letter-spacing: -0.01em; }
 .is-perfect .quiz-result-hint { margin-top: 6px; }
-.quiz-result-eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 4px; }
-.quiz-result-eyebrow-row .quiz-result-eyebrow { margin: 0; }
-.article-quiz:not(.is-perfect) .quiz-result-eyebrow-row { display: none; }
-.quiz-done-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 9px 1px 6px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--emerald-border);
-  background: var(--emerald-bg);
-  color: var(--emerald);
-  font-size: 0.76rem;
-  font-weight: 800;
-}
-.quiz-done-badge svg { width: 12px; height: 12px; }
 
 .quiz-perfect { display: grid; }
 .quiz-perfect[hidden] { display: none; }
-.quiz-share {
+.quiz-celebrate-spread {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -994,10 +998,10 @@
   padding: 14px 22px;
   border-top: 1px solid var(--border);
 }
-.quiz-share-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.quiz-share-label { font-size: 0.86rem; font-weight: 800; color: var(--text-heading); }
-.quiz-share-sub { font-size: 0.8rem; color: var(--text-muted); }
-.quiz-share .share-actions { flex-wrap: wrap; }
+.quiz-spread-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.quiz-spread-label { font-size: 0.86rem; font-weight: 800; color: var(--text-heading); }
+.quiz-spread-sub { font-size: 0.8rem; color: var(--text-muted); }
+.quiz-celebrate-spread .dso-spread-actions { flex-wrap: wrap; }
 
 .quiz-next { padding: 16px 18px 18px; border-top: 1px solid var(--border); background: var(--bg-page); }
 .quiz-next[hidden], .quiz-next-done[hidden] { display: none; }
@@ -1045,18 +1049,6 @@
   text-transform: uppercase;
   color: var(--accent);
 }
-.quiz-next-chip {
-  padding: 0 7px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--accent-border);
-  background: var(--accent-bg);
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  letter-spacing: 0;
-  text-transform: none;
-  line-height: 1.6;
-}
-.quiz-next-chip[hidden] { display: none; }
 .quiz-next-title {
   font-family: var(--font-display);
   font-size: 1.04rem;
@@ -1082,7 +1074,7 @@
   .is-perfect .quiz-medal { width: 42px; height: 42px; }
   .is-perfect .quiz-medal svg { width: 21px; height: 21px; }
   .is-perfect .quiz-result-score { font-size: 1.12rem; }
-  .quiz-share { padding: 14px 16px; }
+  .quiz-celebrate-spread { padding: 14px 16px; }
   .quiz-next { padding: 14px 12px 14px; }
   .quiz-next-card { flex-direction: column; gap: 12px; }
   .quiz-next-card.has-thumb .quiz-next-thumb { flex: none; width: 100%; aspect-ratio: 2 / 1; }
@@ -1217,7 +1209,6 @@
 .rm-node { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; font-size: 0.89rem; line-height: 1.5; min-width: 0; }
 .rm-node-link { flex: 1; min-width: 0; color: var(--text-primary); text-decoration: none; overflow-wrap: anywhere; }
 .rm-node-link:hover { color: var(--accent); text-decoration: underline; }
-.rm-node-quiz { flex-shrink: 0; padding: 0 7px; border-radius: var(--radius-full); border: 1px solid var(--accent-border); background: var(--accent-bg); color: var(--accent); font-size: 0.68rem; font-weight: 800; line-height: 1.6; margin-top: 2px; }
 .rm-dot, .rm-node-dot {
   position: relative;
   z-index: 1;
