@@ -40,8 +40,8 @@
         "en": "observation-masking-brute-force-erasing"
       },
       "question": {
-        "zh-tw": "Observation Masking 把冗長的工具輸出換成 `[詳見 log1.txt]`，在 SWE-bench 上表現與 LLM 摘要持平。它最主要的代價是什麼？",
-        "en": "Observation masking replaces long tool output with `[see log1.txt]` and matches LLM summarization on SWE-bench. What is its main cost?"
+        "zh-tw": "Observation Masking 把冗長的工具輸出換成 `[詳見 log1.txt]` 這類指標，省下大量 Context。它最主要的代價是什麼？",
+        "en": "Observation masking swaps long tool output for a pointer like `[see log1.txt]`, saving a lot of context. What is its main cost?"
       },
       "options": {
         "zh-tw": [
@@ -61,37 +61,6 @@
       "explanation": {
         "zh-tw": "記憶被抹除後，模型常出現 Trajectory Elongation，例如忘記已經檢查過某個檔案而重複呼叫。至於漏掉系統限制，是一般摘要造成的「上下文崩塌」，不是 Masking 的問題。",
         "en": "Once memory is erased, the model often shows trajectory elongation, for example re-checking a file it already inspected. Dropping system constraints is the context-collapse problem of ordinary summarization, not of masking."
-      }
-    },
-    {
-      "id": "acon",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "上下文崩塌-context-collapse-與-acon-方法",
-        "en": "context-collapse-and-the-acon-method"
-      },
-      "question": {
-        "zh-tw": "ACON 方法怎麼緩解摘要造成的「上下文崩塌」？",
-        "en": "How does ACON mitigate the context collapse caused by summarization?"
-      },
-      "options": {
-        "zh-tw": [
-          "依任務成敗發放獎勵，用強化學習聯合訓練摘要與執行模型",
-          "把所有工具輸出存到硬碟，只在 Prompt 留下指標",
-          "直接換成 Context Window 更長的模型",
-          "讓 Reflector LLM 比較成功軌跡與失敗摘要，產生壓縮指南（Feedback），不需要微調權重"
-        ],
-        "en": [
-          "Reward task success and jointly train the summarizer and executor with reinforcement learning",
-          "Store all tool output on disk and keep only pointers in the prompt",
-          "Switch to a model with a longer context window",
-          "A Reflector LLM compares successful trajectories with failed summaries and writes compression guidelines (feedback), with no weight updates"
-        ]
-      },
-      "answer": 3,
-      "explanation": {
-        "zh-tw": "ACON 的重點是「不改權重」：Reflector 從成功與失敗的對比中寫出壓縮指南。第二個選項描述的是 SUPO，它用任務成敗當獎勵做 RL，兩者很容易混在一起。",
-        "en": "ACON's key point is that it changes no weights: the Reflector writes compression guidelines by contrasting successes and failures. The second option describes SUPO, which uses task success as an RL reward; the two are easy to mix up."
       }
     },
     {

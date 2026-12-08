@@ -129,8 +129,8 @@
         "en": "conclusion"
       },
       "question": {
-        "zh-tw": "文中指出 ERL 目前的檢索方式最主要的擴展性問題是什麼？",
-        "en": "What is the main scalability problem with ERL's current retrieval approach?"
+        "zh-tw": "ERL 目前的經驗檢索方式，最主要的擴展性問題是什麼？",
+        "en": "What is the main scalability problem with ERL's current experience retrieval?"
       },
       "options": {
         "zh-tw": [

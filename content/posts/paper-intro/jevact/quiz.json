@@ -40,27 +40,27 @@
         "en": "kev-says-no-only-when-it-is-95-sure"
       },
       "question": {
-        "zh-tw": "Kev 對「使用者有沒有明確確認要取消？」給出 \\(P(\\text{是}) = 0.20\\)。在 write gate 的門檻下，這題怎麼判？",
-        "en": "Kev gives \\(P(\\text{yes}) = 0.20\\) for 'Did the user explicitly confirm the cancellation?'. Under the write gate's threshold, how is it judged?"
+        "zh-tw": "JevAct 的 write gate 只有在 Kev 非常確定答案是「否」時才會擋下動作，而不是機率低於 0.5 就擋。這樣設計的主要考量是什麼？",
+        "en": "JevAct's write gate blocks only when Kev is very sure the answer is \"no\", not whenever the probability falls below 0.5. What is the main reasoning?"
       },
       "options": {
         "zh-tw": [
-          "擋下，因為低於 0.5",
-          "交給人工複查",
-          "放行，因為只有 \\(P(\\text{是}) \\le 0.05\\) 才算「否」",
-          "重新問 Kev 一次"
+          "讓 Kev 的分數自動變得校準",
+          "因為寫入型動作通常都是安全的",
+          "為了減少呼叫 Kev 的次數",
+          "誤擋正確動作的代價很高，寧可放過「大概沒確認」的情況，只攔下證據明確的違規"
         ],
         "en": [
-          "Blocked, since it's below 0.5",
-          "Sent to human review",
-          "Allowed, since only \\(P(\\text{yes}) \\le 0.05\\) counts as 'no'",
-          "Kev is asked again"
+          "It makes Kev's scores calibrated automatically",
+          "Because write actions are usually safe",
+          "To reduce the number of calls to Kev",
+          "Wrongly blocking a correct action is costly, so it lets \"probably not confirmed\" cases through and stops only clear violations"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "Kev 要有 95% 以上把握認為「不是」才會擋。這樣寧可放過「大概沒確認」的情況，也不錯擋正確的動作。",
-        "en": "Kev must be at least 95% sure the answer is 'no' to block. The design would rather let a 'probably not confirmed' case through than block a correct action."
+        "zh-tw": "閘門一擋下，agent 就無法完成使用者要的事，誤擋的代價很高。所以門檻設得很不對稱：只有 Kev 有很高把握認為「不是」才擋。這是精確率與召回率的取捨，代價是會漏掉一些模糊的違規。",
+        "en": "Once the gate blocks, the agent can't do what the user asked, so false blocks are expensive. The threshold is therefore lopsided: block only when Kev is highly confident the answer is \"no\". It trades recall for precision, at the cost of missing some ambiguous violations."
       }
     },
     {
@@ -123,33 +123,29 @@
     },
     {
       "id": "credit-split",
-      "type": "mc",
+      "type": "tf",
       "sectionAnchor": {
         "zh-tw": "功勞拆解大部分是計算機的功勞",
         "en": "credit-split-most-of-it-goes-to-the-calculator"
       },
       "question": {
-        "zh-tw": "在 Airline、GPT-4.1 的消融中，完整 JevAct 從 50.0 提升到 72.0。這 22 點的功勞主要屬於誰？",
-        "en": "In the Airline ablation with GPT-4.1, full JevAct rose from 50.0 to 72.0. Who earns most of those 22 points?"
+        "zh-tw": "在 agent 的動作閘門裡，像「距離訂票過了幾小時」這類能從工具紀錄算出來的規則，交給程式確定性地計算，通常比交給小模型以是非題判斷更可靠。",
+        "en": "In an agent's action gate, rules that can be computed from tool records, such as \"how many hours since booking\", are usually more reliable when computed deterministically in code than when judged by a small model as yes/no questions."
       },
       "options": {
         "zh-tw": [
-          "Kev 的題目",
-          "安慰劑組多給的重來機會",
-          "放棄前清單",
-          "計算機（程式檢查），單獨就貢獻 18 點"
+          "正確",
+          "錯誤"
         ],
         "en": [
-          "Kev's questions",
-          "The extra retry from the placebo",
-          "The pre-hand-off checklist",
-          "The calculator (code checks), which alone contributes 18 points"
+          "True",
+          "False"
         ]
       },
-      "answer": 3,
+      "answer": 0,
       "explanation": {
-        "zh-tw": "Kev 在計算機之上只再多 4 點，約 50 題中的 2 題，落在雜訊範圍內。另一個限制是：從政策編出的題目看不到使用者的具體要求，最多只能抓到約 58% 的錯誤呼叫。",
-        "en": "Kev adds only 4 points on top of the calculator, about 2 of 50 tasks, within noise. Another limit: questions compiled from policy can't see the user's specific request, so they catch at most about 58% of wrong calls."
+        "zh-tw": "正確。消融顯示大部分提升來自計算機（程式檢查），小模型的題目在其上只多出落在雜訊範圍內的幫助。能算的交給程式，需要讀懂對話意圖的才交給模型；而且從政策編出的題目看不到使用者的具體要求，本來就抓不到所有錯誤呼叫。",
+        "en": "True. The ablation shows most of the gain came from the calculator (code checks); the small model's questions added only noise-level help on top. Compute what can be computed in code and leave intent-reading to the model; questions compiled from policy also can't see the user's specific request, so they can never catch every wrong call."
       }
     }
   ]

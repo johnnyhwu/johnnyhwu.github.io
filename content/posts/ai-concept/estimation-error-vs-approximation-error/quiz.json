@@ -2,35 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "function-class-map",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "訓練一個模型",
-        "en": "training-a-model"
-      },
-      "question": {
-        "zh-tw": "決定好模型架構、參數還有無限多種可能時，這一整片可能性對應到圖中的哪個元素？",
-        "en": "Once you pick an architecture and its parameters can still take infinitely many values, which element of the figure is that whole space?"
-      },
-      "options": {
-        "zh-tw": [
-          "Best Function",
-          "Function Class",
-          "Learned Function"
-        ],
-        "en": [
-          "Best Function",
-          "Function Class",
-          "Learned Function"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "決定架構等於先在所有函數裡圈出一塊範圍，也就是 Function Class；訓練則是在範圍裡挑出一個點，得到 Learned Function。Best Function 是我們想要的完美模型。",
-        "en": "Choosing an architecture fences off a region of all possible functions: the Function Class. Training then picks one point inside it, the Learned Function. The Best Function is the perfect model we wish we had."
-      }
-    },
-    {
       "id": "approx-error-def",
       "type": "mc",
       "sectionAnchor": {
@@ -38,25 +9,25 @@
         "en": "estimation-error-and-approximation-error"
       },
       "question": {
-        "zh-tw": "近似誤差 (Approximation Error) 指的是哪一段距離？",
-        "en": "Which distance is the approximation error?"
+        "zh-tw": "近似誤差 (Approximation Error) 衡量的是哪一段落差？",
+        "en": "What gap does approximation error measure?"
       },
       "options": {
         "zh-tw": [
-          "綠色點到 Learned Function 的距離",
-          "Learned Function 到資料集的距離",
-          "綠色點（Function Class 中最接近 Best Function 的函數）到 Best Function 的距離"
+          "訓練過程沒能在架構內找到最好的函數，所造成的落差",
+          "所選架構裡最好的函數與真正最佳函數的落差，跟訓練好壞無關",
+          "模型在訓練資料與測試資料上的表現落差"
         ],
         "en": [
-          "From the green point to the Learned Function",
-          "From the Learned Function to the dataset",
-          "From the green point (the function in the class closest to the Best Function) to the Best Function"
+          "The gap caused by training failing to find the best function within the architecture",
+          "The gap between the best function the architecture can express and the true best function, regardless of training",
+          "The gap between the model's performance on training and test data"
         ]
       },
-      "answer": 2,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "近似誤差是架構本身的極限，和訓練好不好無關，所以量的是綠色點到 Best Function。綠色點到 Learned Function 則是估計誤差，代表訓練沒把模型帶到位。",
-        "en": "Approximation error is the architecture's own limit, independent of training, so it is the distance from the green point to the Best Function. Green point to Learned Function is the estimation error, the part training failed to close."
+        "zh-tw": "近似誤差是模型架構本身的極限：就算訓練完美，也只能走到 Function Class 裡最接近 Best Function 的那一點。「訓練沒找到架構內最好的函數」是估計誤差 (Estimation Error)；訓練與測試表現的落差則是泛化問題，是另一個角度。",
+        "en": "Approximation error is the ceiling of the architecture itself: even with perfect training you can only reach the function in the class closest to the best function. Training failing to find the best function in the class is estimation error; a train/test gap is a generalization question, a different lens."
       }
     },
     {

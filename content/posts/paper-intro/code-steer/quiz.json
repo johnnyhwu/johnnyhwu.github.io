@@ -9,8 +9,8 @@
         "en": "openai-gpt-4o-code-execution-vs-textual-output"
       },
       "question": {
-        "zh-tw": "在數字乘法與 Game 24 任務中，GPT-4o 在哪一種難度的題目上最容易出錯？",
-        "en": "On number multiplication and Game 24, at which difficulty level is GPT-4o most likely to fail?"
+        "zh-tw": "在乘法或湊 24 這類需要精確計算的任務中，強大的 LLM 最容易在哪一種難度的題目上出錯？",
+        "en": "On tasks needing exact computation, like multiplication or the 24 game, at which difficulty level is a strong LLM most likely to fail?"
       },
       "options": {
         "zh-tw": [
@@ -28,8 +28,8 @@
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "GPT-4o 簡單題用文字推理答對、困難題知道要寫程式，但中等難度（例如 4 位數乘法）仍很有自信地用文字推理而答錯。GPT-3.5-turbo 則一律寫程式，在這類任務上反而表現更好。",
-        "en": "GPT-4o gets easy problems right in text and knows to use code on hard ones, but on medium problems such as 4-digit multiplication it confidently sticks to text and gets them wrong. GPT-3.5-turbo always writes code, so it actually does better on these tasks."
+        "zh-tw": "簡單題用文字推理就能答對，困難題模型也知道要改寫程式；最危險的是中等難度（例如多位數乘法），模型仍自信地用文字硬算而答錯。這說明「何時該切換成 Code」本身就是需要被引導的能力，較弱但一律寫程式的模型在這類題目上反而可能表現更好。",
+        "en": "Easy problems are solved fine in text, and on hard ones the model knows to switch to code. The danger zone is medium difficulty (like multi-digit multiplication), where the model confidently computes in text and gets it wrong. Knowing when to switch to code is itself a skill that needs steering; a weaker model that always writes code can even do better here."
       }
     },
     {
@@ -67,8 +67,8 @@
         "en": "experimental-results"
       },
       "question": {
-        "zh-tw": "在 14 種任務的大規模實驗中，有些任務用 Code Execution 推理反而不如文字推理。下列哪一項是文中提到的原因？",
-        "en": "In the 14-task experiment, code-based reasoning sometimes lost to text reasoning. Which of these is a reason the post gives?"
+        "zh-tw": "在大規模的多任務實驗中，有些任務用 Code Execution 推理反而不如文字推理。下列哪一項是合理的原因？",
+        "en": "In large multi-task experiments, code-based reasoning sometimes lost to text reasoning. Which of these is a plausible reason?"
       },
       "options": {
         "zh-tw": [
@@ -86,8 +86,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "文中的兩個原因是：任務要考慮的面向太多、程式碼沒有涵蓋完整；以及程式碼限制了輸出的 Token、限制了思考。每個任務都有超過 300 個樣本，隨機變異可以忽略。",
-        "en": "The two reasons are: some tasks have too many aspects for the code to cover, and code restricts the output tokens and therefore the thinking. Each task has over 300 samples, so random variance is negligible."
+        "zh-tw": "文中的兩個原因是：任務要考慮的面向太多、程式碼沒有涵蓋完整；以及程式碼限制了能輸出的 Token、也就限制了思考。每個任務的樣本數都夠多，不是隨機變異造成的。",
+        "en": "The two reasons given are: some tasks have too many aspects for the code to cover, and code restricts the output tokens and therefore the thinking. Each task has plenty of samples, so it isn't random variance."
       }
     },
     {
@@ -98,25 +98,25 @@
         "en": "experimental-results-1"
       },
       "question": {
-        "zh-tw": "作者提出的三種方法中，哪一種整體表現最好？",
-        "en": "Of the three methods the authors propose, which performed best overall?"
+        "zh-tw": "既然 Code 推理與文字推理各有擅長的任務，下列哪一種策略整體最穩健？",
+        "en": "Since code reasoning and text reasoning each win on different tasks, which strategy is most robust overall?"
       },
       "options": {
         "zh-tw": [
-          "Code + Text + Sum.：同時用程式與文字各推理一次，再讓 LLM 綜合兩個答案",
-          "Code Interpreter+",
-          "Self-estimate Score：先讓 LLM 給兩種推理方式打分，再用分數高的方式"
+          "先讓 LLM 替兩種推理方式打分，只採用分數較高的那一種",
+          "同時用程式與文字各推理一次，再讓 LLM 綜合兩個答案",
+          "一律強制使用 Code Interpreter，並在出錯時重試"
         ],
         "en": [
-          "Code + Text + Sum.: reason once with code and once with text, then have an LLM combine the two answers",
-          "Code Interpreter+",
-          "Self-estimate Score: have the LLM score both reasoning modes, then use the higher-scoring one"
+          "Have the LLM score both modes first, then use only the higher-scoring one",
+          "Reason once with code and once with text, then have an LLM combine the two answers",
+          "Always force the code interpreter and retry on errors"
         ]
       },
-      "answer": 0,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "與其讓 LLM 只挑一種推理方式，不如同時考慮兩種推理的結果再總結，這是 Table 1 與 Table 2 中表現最好的方法。",
-        "en": "Rather than having the LLM pick one reasoning mode, considering both results and then summarizing worked best in Tables 1 and 2."
+        "zh-tw": "LLM 事先判斷「該用哪一種」並不可靠，一律寫程式又會在需要語意推理的任務上吃虧。同時取得兩種推理結果再總結，等於讓模型拿著兩份證據做決定，是實驗中整體最好的做法。",
+        "en": "LLMs are not reliable at deciding up front which mode to use, and always writing code hurts on tasks that need semantic reasoning. Getting both results and then summarizing lets the model decide with two pieces of evidence, which worked best overall."
       }
     }
   ]

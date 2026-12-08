@@ -89,30 +89,32 @@
       }
     },
     {
-      "id": "skillzip-average",
-      "type": "tf",
+      "id": "state-only-bet",
+      "type": "mc",
       "sectionAnchor": {
-        "zh-tw": "壓縮的真實帳單",
-        "en": "the-real-bill-for-compression"
+        "zh-tw": "生死賭注當下能不能判斷相關性",
+        "en": "the-real-bet-can-relevance-be-judged-in-the-moment"
       },
       "question": {
-        "zh-tw": "SkillZip 的宏平均準確率從 0.570 微升到 0.577，代表 9 個測試設定在壓縮後全部沒有退步。",
-        "en": "SkillZip's macro-average accuracy rising from 0.570 to 0.577 means none of the 9 settings got worse after compression."
+        "zh-tw": "把歷史全部刪掉、只留一份結構化狀態 JSON，這種作法在什麼情境下最容易出事？",
+        "en": "Dropping all history and keeping only a structured state JSON: when is this most likely to go wrong?"
       },
       "options": {
         "zh-tw": [
-          "正確",
-          "錯誤"
+          "任務步數很多時，狀態 JSON 會長得比完整歷史還快",
+          "模型能力太強時，會忽略狀態 JSON 而自行回想歷史",
+          "早期看似無關的觀察後來才變關鍵，但原始紀錄已經找不回來"
         ],
         "en": [
-          "True",
-          "False"
+          "On long tasks the state JSON grows faster than the full history would",
+          "A very strong model ignores the state JSON and recalls the history on its own",
+          "An early observation that looked irrelevant turns out to matter, and the original is gone"
         ]
       },
-      "answer": 1,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "錯誤。逐設定拆開看，9 個設定裡有 4 個其實退步，最差的是 Kimi-K2.6 在 BFCL-V4 從 0.772 掉到 0.747。平均的小幅上升掩蓋了將近一半設定在退步，所以壓完要逐設定檢查。",
-        "en": "False. Broken down by setting, 4 of the 9 actually regressed, the worst being Kimi-K2.6 on BFCL-V4 falling from 0.772 to 0.747. The small average gain hides that nearly half the settings got worse, so check each one after compressing."
+        "zh-tw": "這條路線押的是「資訊出現的當下就能正確判斷相關性」。保留歷史時判斷錯了還能回頭翻，丟棄歷史後就沒有回頭路；Schema 中途才發現要多追蹤一個欄位、或軌跡本身就是稽核產出物時也會失效。狀態 JSON 的長度是可控的，問題不在它長太快；而且越弱的模型越難維護正確的狀態，不是越強越危險。",
+        "en": "This approach bets that relevance can be judged correctly the moment information appears. Keep the history and a wrong call can be revisited; drop it and there is no way back. It also fails when the schema needs a new field mid-task, or when the trajectory itself is the deliverable (audits, debugging). The state's size is controllable, so growth is not the issue, and weaker models, not stronger ones, struggle more to keep the state correct."
       }
     },
     {
@@ -130,12 +132,12 @@
         "zh-tw": [
           "因為時間格式會讓模型混淆",
           "因為 system prompt 有長度上限",
-          "因為從第一個不同的 token 開始全部要重新 prefill，改開頭等於整段重算，理論計算量可達只追加的約 7.7 倍"
+          "因為從第一個不同的 token 開始全部要重新 prefill，改在開頭等於整段 context 都要重算"
         ],
         "en": [
           "Because time formats confuse the model",
           "Because the system prompt has a length limit",
-          "Because everything from the first changed token onward must be re-prefilled; editing the start recomputes the whole thing, up to about 7.7× the compute of appending"
+          "Because everything from the first changed token onward must be re-prefilled, so editing the start recomputes the entire context"
         ]
       },
       "answer": 2,

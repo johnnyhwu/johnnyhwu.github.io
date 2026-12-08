@@ -31,33 +31,6 @@
       }
     },
     {
-      "id": "overfitting-def",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "模型評估的概念",
-        "en": "the-idea-behind-model-evaluation"
-      },
-      "question": {
-        "zh-tw": "模型在訓練階段表現亮眼、評估階段卻慘不忍睹，這種狀況稱為 Overfitting。",
-        "en": "A model that shines during training but falls apart during evaluation is said to be overfitting."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。Overfitting 代表模型沒有真正學到解決問題的方法，只是把訓練資料的答案記了下來，一換成沒看過的資料就露餡。",
-        "en": "True. Overfitting means the model never learned how to solve the problem; it memorized the training answers, which falls apart as soon as it sees new data."
-      }
-    },
-    {
       "id": "mae-calc",
       "type": "mc",
       "sectionAnchor": {
@@ -87,32 +60,32 @@
       }
     },
     {
-      "id": "accuracy-for-classification",
+      "id": "metric-by-task",
       "type": "mc",
       "sectionAnchor": {
         "zh-tw": "分類任務常用的指標",
         "en": "common-metrics-for-classification-tasks"
       },
       "question": {
-        "zh-tw": "100 張圖片的分類模型分對了 92 張。文中用哪個指標描述這個結果？",
-        "en": "An image classifier gets 92 out of 100 images right. Which metric does the post use to describe that?"
+        "zh-tw": "要評估一個「判斷圖片是貓還是狗」的分類模型，下列哪個指標最直接適用？",
+        "en": "To evaluate a classifier that tells cats from dogs, which metric applies most directly?"
       },
       "options": {
         "zh-tw": [
-          "Mean Square Error (MSE)",
-          "Mean Absolute Error (MAE)",
-          "Accuracy，數值為 92%"
+          "Mean Square Error (MSE)：誤差平方的平均",
+          "Mean Absolute Error (MAE)：誤差絕對值的平均",
+          "Accuracy：分對的樣本佔全部樣本的比例"
         ],
         "en": [
-          "Mean Square Error (MSE)",
-          "Mean Absolute Error (MAE)",
-          "Accuracy, at 92%"
+          "Mean Square Error (MSE): the average squared error",
+          "Mean Absolute Error (MAE): the average absolute error",
+          "Accuracy: the share of samples classified correctly"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "分類任務的每張圖片只有對或錯，把分對的張數除以總數就是 Accuracy。MAE 與 MSE 是用來衡量回歸任務中預測值和正確答案差多少的指標。",
-        "en": "In classification each image is simply right or wrong, so correct predictions divided by the total gives Accuracy. MAE and MSE measure how far a regression prediction is from the true value."
+        "zh-tw": "指標要跟著任務類型走：分類的答案是類別，只有「對或錯」，所以看 Accuracy 這類分對比例；MSE、MAE 量的是數值差多遠，適用於預測連續數值的回歸任務。",
+        "en": "The metric follows the task type: a classifier's answer is a category, either right or wrong, so you look at the share correct, like accuracy. MSE and MAE measure how far numeric predictions are off, which suits regression on continuous values."
       }
     }
   ]

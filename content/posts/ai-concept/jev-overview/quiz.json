@@ -2,32 +2,32 @@
   "version": 1,
   "questions": [
     {
-      "id": "brier-honest",
+      "id": "proper-scoring-honest",
       "type": "mc",
       "sectionAnchor": {
-        "zh-tw": "rlcd-本身reward-怎麼設計成校準而不是討好",
-        "en": "rlcd-itself-designing-the-reward-for-calibration-instead-of-pleasing"
+        "zh-tw": "proper-scoring-rule誠實預測在數學上有必然優勢",
+        "en": "proper-scoring-rules-honest-predictions-have-a-mathematically-guaranteed-edge"
       },
       "question": {
-        "zh-tw": "某筆交易真實的異常機率是 65%。用 Brier score（越低越好）計算期望分數，誠實猜 0.65 和過度自信猜 0.97 相比如何？",
-        "en": "A transaction's true chance of being anomalous is 65%. Using the Brier score (lower is better), how does an honest guess of 0.65 compare with an overconfident 0.97 in expectation?"
+        "zh-tw": "在 Brier score 這類 Proper Scoring Rule 下，想讓長期的期望分數最好，預測者應該怎麼報機率？",
+        "en": "Under a proper scoring rule such as the Brier score, how should a forecaster report probabilities to get the best long-run expected score?"
       },
       "options": {
         "zh-tw": [
-          "兩者期望分數相同",
-          "猜 0.97 比較好，因為猜對時分數接近 0",
-          "誠實猜 0.65 比較好：期望約 0.2275，低於 0.97 的約 0.3298"
+          "一律報 0.5，避免任何一次被重罰",
+          "照自己真實的信心報：真心覺得 65% 就報 0.65",
+          "比真實信心講得更篤定一些，猜對時分數更漂亮"
         ],
         "en": [
-          "They have the same expected score",
-          "0.97 is better, because when it is right the score is nearly 0",
-          "The honest 0.65 is better: about 0.2275 versus about 0.3298 for 0.97"
+          "Always report 0.5 to avoid ever being punished hard",
+          "Report your true confidence: if you believe 65%, say 0.65",
+          "Sound a bit more certain than you are, so correct guesses score better"
         ]
       },
-      "answer": 2,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "0.97 在猜對時確實幾乎滿分，但猜錯時要付 (0.97 − 0)² ≈ 0.94 的重罰，加權後期望分數更差。這就是 proper scoring rule 的性質：誠實報告真實機率，期望分數最好。",
-        "en": "0.97 does score almost perfectly when right, but pays (0.97 − 0)² ≈ 0.94 when wrong, so its weighted expectation is worse. That is the defining property of a proper scoring rule: reporting your true probability gives the best expected score."
+        "zh-tw": "Proper Scoring Rule 的設計就是讓「誠實報出真實信心」的期望分數必然不輸任何其他報法。講得更篤定，猜對時確實分數漂亮，但猜錯時罰得更重，平均起來吃虧；一律報 0.5 則放棄了自己掌握的資訊。這條原理適用於天氣預報、醫療診斷等任何需要校準的預測系統。",
+        "en": "A proper scoring rule is built so that honestly reporting your true belief has an expected score no other report can beat. Sounding more certain does pay off when you are right, but costs more when you are wrong, and loses on average; always saying 0.5 throws away what you know. The same math underlies rain forecasts, medical confidence levels and any calibrated predictor."
       }
     },
     {
@@ -38,8 +38,8 @@
         "en": "isnt-an-llms-token-probability-already-usable-as-a-confidence-value-why-do-we-even-need-rlcd"
       },
       "question": {
-        "zh-tw": "既然 LLM 生成每個 token 都有 logprob，為什麼文中說還需要 RLCD？",
-        "en": "LLMs already attach a logprob to every token. Why does the post say RLCD is still needed?"
+        "zh-tw": "既然 LLM 生成每個 token 都有 logprob，為什麼還需要專門訓練模型的校準（例如 RLCD）？",
+        "en": "If an LLM already has a logprob for every token, why train specifically for calibration (as RLCD does)?"
       },
       "options": {
         "zh-tw": [
@@ -67,8 +67,8 @@
         "en": "what-does-agreement-rate-mean-and-why-isnt-it-the-same-as-correct"
       },
       "question": {
-        "zh-tw": "官方 benchmark 中 Jev 的 67.8%「一致率」，參考答案是怎麼來的？這代表什麼限制？",
-        "en": "Where does the reference answer behind Jev's 67.8% \"agreement rate\" come from, and what limitation does that create?"
+        "zh-tw": "官方 benchmark 回報的「一致率」，參考答案是怎麼來的？這代表什麼限制？",
+        "en": "Where do the reference answers behind the official benchmark's \"agreement rate\" come from, and what limitation does that create?"
       },
       "options": {
         "zh-tw": [
@@ -90,29 +90,31 @@
     },
     {
       "id": "no-hallucination",
-      "type": "tf",
+      "type": "mc",
       "sectionAnchor": {
         "zh-tw": "不會幻覺這句話問題出在哪",
         "en": "whats-actually-wrong-with-no-hallucinations"
       },
       "question": {
-        "zh-tw": "Jev 官方宣稱的 0% 錯誤率，是實測出來答案永遠正確的結果。",
-        "en": "Jev's advertised 0% error rate is a measured result showing its answers are always correct."
+        "zh-tw": "一個輸出被型別系統限制住的模型宣稱「不會幻覺、錯誤率 0%」，這個 0% 實際上保證了什麼？",
+        "en": "A model whose output is constrained by a type system claims \"no hallucinations, 0% error.\" What does that 0% actually guarantee?"
       },
       "options": {
         "zh-tw": [
-          "正確",
-          "錯誤"
+          "每個答案都和人工標註的真值一致",
+          "在任何任務上都比前沿 LLM 回答得更準確",
+          "輸出一定符合指定的型別與格式，但不保證內容正確"
         ],
         "en": [
-          "True",
-          "False"
+          "Every answer matches the human-labelled ground truth",
+          "It answers more accurately than frontier LLMs on any task",
+          "The output always fits the required type and format, not that it is right"
         ]
       },
-      "answer": 1,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "錯誤。官方承認這個 0% 是因為 schema 匹配被保證：型別系統設計成不可能輸出非法格式。它保證的是「格式不會錯」，不是「答案不會錯」，創辦人自己也承認 Jev 會 schema 合法但事實答錯。",
-        "en": "False. The company admits the 0% follows from guaranteed schema matching: the type system cannot emit an invalid format. It guarantees the format, not the answer, and the founder has acknowledged Jev can be schema-valid yet factually wrong."
+        "zh-tw": "這個 0% 是型別系統設計出來的邏輯必然（不可能輸出非法格式），不是實測出來的「答案永遠正確」。格式合法和內容正確是兩件事：模型仍然可能選錯選項、給錯分數。看到「不會幻覺」這類宣稱，先問它量的是格式還是正確性。",
+        "en": "That 0% is a logical consequence of the type system (it cannot emit an invalid format), not a measured guarantee that answers are right. Valid format and correct content are different things: the model can still pick the wrong option or give the wrong score. When you see a \"no hallucinations\" claim, first ask whether it measures format or correctness."
       }
     },
     {

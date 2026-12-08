@@ -9,8 +9,8 @@
         "en": "an-introduction-to-the-mnist-dataset"
       },
       "question": {
-        "zh-tw": "MNIST 的測試資料刻意來自和訓練資料「不同的 250 個人」。這樣設計的用意是什麼？",
-        "en": "MNIST's test images deliberately come from 250 people who are not in the training set. Why?"
+        "zh-tw": "MNIST 的測試資料刻意來自和訓練資料不同的書寫者。這樣設計的用意是什麼？",
+        "en": "MNIST's test images deliberately come from different writers than the training images. Why?"
       },
       "options": {
         "zh-tw": [
@@ -26,8 +26,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "若測試字跡和訓練出自同一批人，考得好可能只是看過類似筆跡；換成沒見過的人，才能判斷網路真的會分類。測試資料只有 10000 張，比訓練的 60000 張少；訓練資料則是高中生與人口普查局員工各半。",
-        "en": "If the same people wrote both sets, good scores might just reflect familiar handwriting; unseen writers prove the network really classifies. The test set (10,000) is smaller than training (60,000), and training data is half students, half Census Bureau staff."
+        "zh-tw": "若測試字跡和訓練出自同一批人，考得好可能只是看過類似筆跡；換成沒見過的人，才能判斷網路真的學會分類。這和評估時要用模型沒看過的資料是同一個道理。",
+        "en": "If the same people wrote both sets, good scores might just reflect familiar handwriting; unseen writers show the network has truly learned to classify. It is the same reason evaluation always uses data the model has never seen."
       }
     },
     {
@@ -60,33 +60,6 @@
       }
     },
     {
-      "id": "cost-lower-better",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "neural-network-的目標最小化損失函數-cost-function",
-        "en": "the-neural-networks-goal-minimising-the-cost-function"
-      },
-      "question": {
-        "zh-tw": "Cost Function 的輸出愈高，代表目前這組 weight 與 bias 愈好。",
-        "en": "The higher the cost function's output, the better the current weights and biases."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "錯誤。剛好相反：好的參數會讓大多數輸入的輸出 a 接近 y(x)，使 ‖ y(x) − a ‖ 變小，Cost 愈低代表參數愈好，所以 Optimizer 的目標是最小化 Cost Function。",
-        "en": "False. It is the opposite: good parameters bring the output a close to y(x) for most inputs, shrinking ‖ y(x) − a ‖. A lower cost means better parameters, which is why the optimizer minimizes it."
-      }
-    },
-    {
       "id": "three-elements",
       "type": "mc",
       "sectionAnchor": {
@@ -94,8 +67,8 @@
         "en": "introduction"
       },
       "question": {
-        "zh-tw": "要讓隨機初始化的網路輸出愈來愈準，文中列出三個元素。其中負責「根據好壞判斷去調整參數」的是哪一個？",
-        "en": "The post lists three ingredients for turning a randomly initialized network into an accurate one. Which one actually adjusts the parameters based on how good they are?"
+        "zh-tw": "訓練神經網路需要訓練資料、損失函數與最佳化演算法。其中負責「根據好壞判斷去調整參數」的是哪一個？",
+        "en": "Training a network needs training data, a cost function and an optimizer. Which one actually adjusts the parameters based on how good they are?"
       },
       "options": {
         "zh-tw": [

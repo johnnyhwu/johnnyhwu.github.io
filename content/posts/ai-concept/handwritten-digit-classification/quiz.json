@@ -31,35 +31,6 @@
       }
     },
     {
-      "id": "network-shape",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "neural-network-的設計",
-        "en": "designing-the-neural-network"
-      },
-      "question": {
-        "zh-tw": "文中設計的手寫數字分類網路，三層的 Neuron 數量依序是多少？",
-        "en": "In the post's digit-classification network, how many neurons are in each of the three layers, in order?"
-      },
-      "options": {
-        "zh-tw": [
-          "784、15、4",
-          "28、15、10",
-          "784、15、10"
-        ],
-        "en": [
-          "784, 15, 4",
-          "28, 15, 10",
-          "784, 15, 10"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "Input Layer 每個 Pixel 一個 Neuron，共 28 × 28 = 784；一層 15 個 Neuron 的 Hidden Layer；Output Layer 每個數字一個 Neuron，共 10 個。4 個 Output Neuron 正是文中討論後否決的方案。",
-        "en": "One input neuron per pixel gives 28 × 28 = 784, then one hidden layer of 15, then one output neuron per digit for 10. Four output neurons is exactly the option the post argues against."
-      }
-    },
-    {
       "id": "four-bits-better",
       "type": "tf",
       "sectionAnchor": {

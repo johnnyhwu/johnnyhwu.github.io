@@ -87,33 +87,6 @@
         "zh-tw": "\\( P(A \\cup B) = 1/6 + 1/6 - 1/36 = 11/36 \\)。直接相加得到 12/36 會把「兩件事同時發生」的 1/36 算兩次，所以要扣掉一次交集；1/36 則是 AND 的答案。",
         "en": "\\( P(A \\cup B) = 1/6 + 1/6 - 1/36 = 11/36 \\). Simply adding to 12/36 counts the both-happen case twice, so the intersection is subtracted once; 1/36 is the AND answer."
       }
-    },
-    {
-      "id": "joint-full-space",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "聯合機率-joint-probability",
-        "en": "joint-probability"
-      },
-      "question": {
-        "zh-tw": "聯合機率永遠站在完整的樣本空間上計算，不會因為其中一個事件而縮小分母。",
-        "en": "A joint probability is always computed over the full sample space; neither event shrinks the denominator."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。聯合機率問的是兩件事同時發生，分母是全部 52 張牌；只有條件機率的「前提」會把考慮範圍縮小。",
-        "en": "True. A joint probability asks whether both things happen, so the denominator is all 52 cards; only the premise in a conditional probability narrows the pool."
-      }
     }
   ]
 }

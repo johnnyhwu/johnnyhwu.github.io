@@ -67,8 +67,8 @@
         "en": "what-edges-are-for-bringing-causes-and-consequences-along"
       },
       "question": {
-        "zh-tw": "在 Mira 買腳踏車的例子中，記憶圖裡的邊主要發揮什麼作用？",
-        "en": "In the example of Mira buying a bicycle, what is the main job of the edges in the memory graph?"
+        "zh-tw": "在記憶圖中，連接各筆記憶的因果邊與實體邊，主要發揮什麼作用？",
+        "en": "In a memory graph, what is the main job of the causal and entity edges connecting memories?"
       },
       "options": {
         "zh-tw": [
@@ -86,39 +86,35 @@
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "m2 和問題很像，靠相似度就能找到；m1（舊腳踏車壞了）則是沿著邊被一起帶出來。作者推論邊的價值主要在帶出前因後果。",
-        "en": "m2 resembles the question and is found by similarity; m1 (the old bicycle broke) comes along through the edges. The author's reading is that edges mainly bring along causes and consequences."
+        "zh-tw": "和問題很像的那筆記憶，靠相似度就能找到；但造成它的前因（例如「舊的東西壞了」）往往和問題字面不像，需要沿著邊被一起帶出來。邊的價值主要在補上相似度找不到的前因後果，而不是去重或加時間戳。",
+        "en": "The memory that resembles the question is found by similarity; its cause (such as \"the old one broke\") often looks nothing like the question and has to come along through the edges. Edges mainly add the causes and consequences that similarity can't reach, not deduplication or timestamps."
       }
     },
     {
       "id": "adversarial-gain",
-      "type": "mc",
+      "type": "tf",
       "sectionAnchor": {
         "zh-tw": "實驗比-magma-快很多準確度提升主要在對抗題",
         "en": "experiments-much-faster-than-magma-with-the-accuracy-gain-mostly-on-adversarial-questions"
       },
       "question": {
-        "zh-tw": "在 LoCoMo 上，Jev-Mem 的總分從 0.700 升到 0.777，提升大半來自哪一類題目？",
-        "en": "On LoCoMo, Jev-Mem's overall score rose from 0.700 to 0.777. Where did most of the gain come from?"
+        "zh-tw": "當使用者問到對話中從來沒提過的事，好的記憶系統應該從最相似的記憶中推測出一個答案，而不是回答不知道。",
+        "en": "When a user asks about something never mentioned in the conversation, a good memory system should infer an answer from the most similar memories rather than say it doesn't know."
       },
       "options": {
         "zh-tw": [
-          "多跳推理題",
-          "時間推理題",
-          "開放領域知識題",
-          "對抗題：問對話裡從沒說過的事，正確做法是回答不知道"
+          "正確",
+          "錯誤"
         ],
         "en": [
-          "Multi-hop questions",
-          "Temporal questions",
-          "Open-domain knowledge questions",
-          "Adversarial questions, about things never said, where the right answer is 'I don't know'"
+          "True",
+          "False"
         ]
       },
-      "answer": 3,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "和同組作者的 MAGMA 相比，Jev-Mem 建構記憶快約 8.9 倍、回答延遲少 37%，但準確度提升主要集中在對抗題。",
-        "en": "Compared with the same authors' MAGMA, Jev-Mem builds memory about 8.9 times faster and cuts answer latency by 37%, but the accuracy gain is concentrated in adversarial questions."
+        "zh-tw": "錯誤。這類對抗題的正確答案就是「不知道」。相似度檢索永遠會回傳「最像的」幾筆記憶，若沒有一道判斷「證據是否真的存在」的關卡，模型就會拿不相干的記憶編出答案。Jev-Mem 的準確度提升主要就集中在這類題目，靠的是讓小模型判斷相關性、敢於回報找不到。",
+        "en": "False. For these adversarial questions the right answer is \"I don't know\". Similarity search always returns the closest memories, and without a step that checks whether evidence truly exists, the model invents an answer from unrelated ones. Jev-Mem's accuracy gain was concentrated on exactly these questions, thanks to a small model judging relevance and being willing to report nothing found."
       }
     },
     {

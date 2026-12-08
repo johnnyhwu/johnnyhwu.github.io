@@ -2,32 +2,32 @@
   "version": 1,
   "questions": [
     {
-      "id": "narrow-the-problem",
+      "id": "why-narrow-the-problem",
       "type": "mc",
       "sectionAnchor": {
         "zh-tw": "定義更具體的問題",
         "en": "narrow-the-problem-down-to-something-concrete"
       },
       "question": {
-        "zh-tw": "文中把「怎樣才能在房地產投資中獲利？」收斂成哪一個更具體的問題？",
-        "en": "The post narrows \"How can I profit from real estate investment?\" down to which more concrete question?"
+        "zh-tw": "為什麼「怎樣才能在投資中獲利？」這類大問題，要先收斂成像「預測房屋價值」這樣的具體問題，才交給機器學習？",
+        "en": "Why should a broad question like \"how do I profit from investing?\" be narrowed to something concrete like \"predict a house's value\" before handing it to machine learning?"
       },
       "options": {
         "zh-tw": [
-          "如何挑選最好的裝潢風格？",
-          "如何預測房屋的價值？",
-          "如何把房子分成幾種類型？"
+          "因為機器學習模型只能處理數值，無法處理任何文字型的問題",
+          "問題越具體，越清楚該用哪種任務與演算法，後續挑模型與備資料才有方向",
+          "因為範圍越小的問題，訓練時需要的資料量就一定越少"
         ],
         "en": [
-          "How do I pick the best renovation style?",
-          "How do I predict a house's value?",
-          "How do I group houses into types?"
+          "Because ML models only handle numbers and cannot deal with any text-based question",
+          "A concrete question makes clear which task and algorithm fit, giving model choice and data prep a direction",
+          "Because a narrower problem always needs less training data"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "獲利說白了就是用低於實際價值的價格買進，所以問題收斂成「預測房屋價值」，這樣才知道該用哪種演算法。裝潢只是原本太廣的眾多答案之一；分群則是另一種任務。",
-        "en": "Profit boils down to buying below the true value, so the question becomes \"predict a house's value,\" which tells you which algorithm to use. Renovation is one of many answers to the overly broad question, and grouping is a different task."
+        "zh-tw": "大問題有太多條可能的解法，無從下手；收斂成具體、可預測的目標後，就能辨識它是回歸還是分類，也知道要收集哪些資料。定義問題時偷懶，後面每一步都會跟著模糊。模型其實能處理文字（先向量化即可），而問題變小也不保證資料需求變少。",
+        "en": "A broad question has too many possible routes to act on; once it becomes a concrete, predictable target you can tell whether it is regression or classification and what data to collect. Skimp on this step and everything after it gets fuzzy. Models can handle text once it is vectorized, and a narrower problem does not guarantee needing less data."
       }
     },
     {

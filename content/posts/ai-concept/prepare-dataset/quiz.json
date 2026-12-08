@@ -2,35 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "eighty-percent",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "建立資料集的意義",
-        "en": "why-building-a-dataset-matters"
-      },
-      "question": {
-        "zh-tw": "根據文中引用的統計，用機器學習解決任務時，「資料準備」大約佔了多少時間？",
-        "en": "According to the statistic cited in the post, roughly how much of a machine learning project goes into data preparation?"
-      },
-      "options": {
-        "zh-tw": [
-          "約 20%",
-          "約 50%",
-          "約 80%"
-        ],
-        "en": [
-          "About 20%",
-          "About 50%",
-          "About 80%"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "資料準備花了將近 80% 的時間，其他步驟加起來只有 20%。這也是文中想打破的迷思：機器學習的重頭戲常常不是演算法，而是把資料弄到堪用。",
-        "en": "Data preparation takes close to 80% of the time, with every other step sharing the remaining 20%. That is the myth the post wants to break: the heavy lifting is usually getting the data usable, not the algorithm."
-      }
-    },
-    {
       "id": "inspection-outlier",
       "type": "mc",
       "sectionAnchor": {

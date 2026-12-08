@@ -424,3 +424,25 @@ other = "Send"
 
 [chatDisclaimer]
 other = "AI can make mistakes; the article is the reference. Chats are not stored."
+
+# --- Article ending & quiz celebration (UI polish) ---
+[doneSubDone]
+other = "Saved to your learning roadmap. Tap again to undo"
+
+[endShareTitle]
+other = "Found it useful? Share it with a friend learning AI"
+
+[quizAcedEyebrow]
+other = "Quiz aced"
+
+[quizShareSub]
+other = "Share your score and challenge a friend"
+
+[quizNextCta]
+other = "Keep reading"
+
+[quizNextHasQuiz]
+other = "Has quiz"
+
+[doneRoadmapLink]
+other = "View roadmap"

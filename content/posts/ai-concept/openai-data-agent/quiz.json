@@ -2,35 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "codex-enrichment",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "核心系統架構決定-agent-智商的六層脈絡-six-layers-of-context",
-        "en": "core-system-architecture-the-six-layers-of-context-that-determine-the-agents-intelligence"
-      },
-      "question": {
-        "zh-tw": "Agent 怎麼知道 `status = 4` 在商業上代表「流失用戶」？這來自六層脈絡中的哪一層？",
-        "en": "How does the agent learn that `status = 4` means \"churned user\"? Which of the six context layers provides that?"
-      },
-      "options": {
-        "zh-tw": [
-          "Table Usage：分析歷史查詢紀錄中的 JOIN 習慣",
-          "Codex Enrichment：用 Codex 閱讀產生這張表的 ETL 管線原始碼",
-          "Runtime Context：對資料倉儲下 `SELECT DISTINCT` 查詢"
-        ],
-        "en": [
-          "Table usage: learning JOIN habits from query history",
-          "Codex enrichment: having Codex read the ETL pipeline code that builds the table",
-          "Runtime context: running `SELECT DISTINCT` against the warehouse"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "Codex Enrichment 直接讀 Airflow、dbt 等 ETL 原始碼，從轉換邏輯萃取語意。Runtime 查詢只能看到值是 4，看不出它代表什麼；這也呼應文末的教訓：表的真正意義在程式碼裡。",
-        "en": "Codex enrichment reads the Airflow or dbt code and extracts meaning from the transformation logic. A runtime query can only see that the value is 4, not what it means, which echoes the lesson that a table's real meaning lives in the code."
-      }
-    },
-    {
       "id": "zero-rows",
       "type": "mc",
       "sectionAnchor": {

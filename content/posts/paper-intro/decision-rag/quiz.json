@@ -9,27 +9,27 @@
         "en": "what-the-retriever-misses-the-llm-can-never-recover"
       },
       "question": {
-        "zh-tw": "「Christopher Nolan 2000 年那部電影的主角是誰？」這題為什麼會難倒 BM25 與向量檢索？",
-        "en": "Why does the question 'Who is the protagonist of Christopher Nolan's 2000 film?' trip up both BM25 and dense retrieval?"
+        "zh-tw": "像「某位導演 2000 年那部電影的主角是誰？」這類要先推出中間實體的問題，為什麼會難倒 BM25 與向量檢索？",
+        "en": "Why do questions like \"Who is the protagonist of a certain director's 2000 film?\", which require first inferring an intermediate entity, trip up both BM25 and dense retrieval?"
       },
       "options": {
         "zh-tw": [
-          "因為 Memento 的頁面不在語料裡",
-          "因為主角名字有特殊字元",
-          "因為必須先推出「那部電影是 Memento」，但 Memento 這個詞不在查詢中，檢索器沒有機會做這步推理",
-          "因為查詢太長超過檢索器的上限"
+          "因為那部電影的頁面通常不在語料裡",
+          "因為主角名字含有特殊字元",
+          "因為必須先推出「是哪一部電影」，但片名不在查詢中，檢索器沒有機會做這一步推理",
+          "因為查詢太長，超過了檢索器的長度上限"
         ],
         "en": [
-          "Because the Memento page isn't in the corpus",
+          "Because the film's page is usually missing from the corpus",
           "Because the protagonist's name has special characters",
-          "Because you first have to infer the film is Memento, a word absent from the query, and the retriever has no chance to do that reasoning",
+          "Because you first have to infer which film it is, a title absent from the query, and the retriever has no chance to do that reasoning",
           "Because the query exceeds the retriever's length limit"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "BM25 只比字面，會把 Gladiator (2000 film) 排在 Memento 前面；向量檢索也把查詢和段落分開編碼。檢索器比生成模型笨，漏掉的證據之後再也救不回來，論文稱為能力不對稱。",
-        "en": "BM25 matches only surface words and ranks Gladiator (2000 film) above Memento, and dense retrieval encodes query and passage separately. The retriever is far weaker than the generator, and whatever it misses is lost for good; the paper calls this capability asymmetry."
+        "zh-tw": "BM25 只比字面，會把同年其他電影排在前面；向量檢索也把查詢和段落分開編碼，無法在檢索時推理。檢索器比生成模型笨，漏掉的證據之後再也救不回來，論文稱為能力不對稱。",
+        "en": "BM25 matches surface words and ranks other films from the same year higher, and dense retrieval encodes query and passage separately, so neither can reason during retrieval. The retriever is far weaker than the generator, and whatever it misses is lost for good; the paper calls this capability asymmetry."
       }
     },
     {
@@ -72,13 +72,13 @@
       },
       "options": {
         "zh-tw": [
-          "因為四個資料集的最佳成績都出自混入向量檢索候選（dense 候選）的混合版，需要事先建好向量索引",
+          "因為最佳成績都出自混入向量檢索候選（dense 候選）的混合版，仍需事先建好向量索引",
           "因為建樹時一定要用 BM25",
           "因為 Jev 內部其實就是一個向量檢索器",
           "因為 notepad 會呼叫外部搜尋引擎"
         ],
         "en": [
-          "Because the best result on all four datasets comes from the hybrid that mixes in dense-retrieval candidates, which needs a prebuilt vector index",
+          "Because the best results come from the hybrid that mixes in dense-retrieval candidates, which still needs a prebuilt vector index",
           "Because building the tree always requires BM25",
           "Because Jev is secretly a vector retriever",
           "Because the notepad calls an external search engine"
@@ -98,58 +98,27 @@
         "en": "is-the-gain-from-walking-the-tree-or-from-jev"
       },
       "question": {
-        "zh-tw": "讓 Jev 直接重排向量檢索前 100 段的實驗，揭露了沿樹導航真正的優勢在哪？",
-        "en": "The experiment where Jev directly reranks the top 100 dense results reveals what about tree navigation's real advantage?"
+        "zh-tw": "把沿樹導航和「讓同一個審查模型直接重排向量檢索的大量候選」相比，導航真正的優勢在哪？",
+        "en": "Comparing tree navigation with having the same judge model directly rerank a large pool of dense-retrieval candidates, where does navigation's real advantage lie?"
       },
       "options": {
         "zh-tw": [
           "導航找回了更多正確段落，召回率更高",
           "導航在四個資料集上都大幅勝出",
           "導航只在 MTRAG 上有效",
-          "導航勝在把正確段落排在第一名，而不是找得更全；向量檢索前 100 名其實更常包含正確段落"
+          "導航勝在把正確段落排在第一名，而不是找得更全；向量檢索的大量候選其實更常包含正確段落"
         ],
         "en": [
           "Navigation recovers more correct passages, so recall is higher",
           "Navigation wins big on all four datasets",
           "Navigation only helps on MTRAG",
-          "Navigation wins by ranking the right passage first, not by finding more; the dense top 100 actually contains the right passage more often"
+          "Navigation wins by ranking the right passage first, not by finding more; the large dense candidate pool actually contains the right passage more often"
         ]
       },
       "answer": 3,
       "explanation": {
         "zh-tw": "NQ 上向量檢索前 100 名包含正確段落的比例是 98.4%，導航是 94.0%；但兩邊都包含時，導航把它排第一的比例較高（70.1% 對 61.9%）。在 MD2D 與 MTRAG 上兩者則持平。",
         "en": "On NQ, the dense top 100 contains a correct passage 98.4% of the time versus 94.0% for navigation, but when both contain it, navigation ranks it first more often (70.1% vs 61.9%). On MD2D and MTRAG the two are even."
-      }
-    },
-    {
-      "id": "fair-speed-comparison",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "同一棵樹上判斷比逐字生成快得多",
-        "en": "on-the-same-tree-judging-beats-writing-by-a-wide-margin"
-      },
-      "question": {
-        "zh-tw": "作者認為全篇最乾淨的延遲比較是哪一組？",
-        "en": "Which latency comparison does the author consider the cleanest in the whole paper?"
-      },
-      "options": {
-        "zh-tw": [
-          "DecisionRAG 對本機單卡的 Qwen3-Reranker-8B",
-          "同一棵樹與預算下，把審查員換成逐字寫出編號的 GPT-5，兩邊都走 API",
-          "DecisionRAG 對 BM25",
-          "DecisionRAG 對 SPLADE++"
-        ],
-        "en": [
-          "DecisionRAG versus a local single-GPU Qwen3-Reranker-8B",
-          "Same tree and budget, but the judge swapped for GPT-5 writing out the IDs, with both via API",
-          "DecisionRAG versus BM25",
-          "DecisionRAG versus SPLADE++"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "和 reranker 比時，硬體、平行度與模型大小都不同，倍數不是公平的加速比。同一棵樹上只換掉判斷方式，準確度互有勝負，延遲卻差 34 到 145 倍，最直接支持「決策模型適合做檢索決策」。",
-        "en": "Against the reranker, hardware, parallelism, and model size all differ, so the multiples aren't a fair speedup. On the same tree with only the judging method changed, accuracy trades blows but latency differs by 34 to 145 times, the most direct evidence that decision models suit retrieval decisions."
       }
     }
   ]

@@ -102,8 +102,8 @@
         "en": "dynamic-decision-making-how-the-system-picks-a-splitting-method-for-each-document"
       },
       "question": {
-        "zh-tw": "在 33 份文件的實驗裡，平均內在分數最高的遞迴切分（s=1100）也是最常被系統選中的切法。",
-        "en": "In the 33-document experiment, recursive splitting (s=1100), which had the highest average intrinsic score, was also the method the system picked most often."
+        "zh-tw": "只要找出平均內在分數最高的切分法，把它套用到所有文件上，就能得到最好的切分結果。",
+        "en": "Once you find the splitter with the best average intrinsic score, applying it to every document gives the best chunking."
       },
       "options": {
         "zh-tw": [
@@ -117,8 +117,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。遞迴切分（s=1100）平均分數最高，但實際挑選時，頁面切分在將近一半的文件上勝出。「平均最好」不等於「對每份文件都最好」，這正是 Adaptive 框架存在的理由。",
-        "en": "False. Recursive splitting (s=1100) had the best average, yet page-based splitting won on nearly half the documents. Best on average is not best for every document, which is exactly why the adaptive framework exists."
+        "zh-tw": "錯誤。「平均最好」不等於「對每份文件都最好」：實驗中平均分數最高的切法，在將近一半的文件上輸給了其他切法（例如依頁面切分）。文件的結構差異很大，這正是 Adaptive Chunking 要針對每份文件動態挑選切法的理由。",
+        "en": "False. Best on average is not best for every document: the splitter with the top average lost to others (such as page-based splitting) on nearly half the documents. Documents differ a lot in structure, which is exactly why Adaptive Chunking picks a method per document."
       }
     },
     {
@@ -129,8 +129,8 @@
         "en": "does-this-scoring-actually-work-let-the-downstream-numbers-speak"
       },
       "question": {
-        "zh-tw": "Adaptive Chunking 的平均內在分數只比 LangChain 預設遞迴切分高約 2.45 個百分點，下游卻差很多。文中怎麼解釋這個落差？",
-        "en": "Adaptive Chunking's average intrinsic score is only about 2.45 points above LangChain's default recursive splitter, yet the downstream gap is much larger. How does the post explain this?"
+        "zh-tw": "Adaptive Chunking 在內在指標上只比預設的遞迴切分小幅領先，下游 RAG 表現的差距卻明顯得多。最合理的解釋是？",
+        "en": "Adaptive Chunking only slightly beats the default recursive splitter on intrinsic metrics, yet the downstream RAG gap is much larger. What best explains this?"
       },
       "options": {
         "zh-tw": [

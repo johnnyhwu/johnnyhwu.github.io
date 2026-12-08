@@ -9,8 +9,8 @@
         "en": "what-model-training-actually-means"
       },
       "question": {
-        "zh-tw": "用一句話描述模型訓練，下列哪一個最貼近文中的定義？",
-        "en": "Which sentence best matches the post's one-line definition of model training?"
+        "zh-tw": "用一句話描述模型訓練，下列哪一個最貼切？",
+        "en": "Which one-sentence description of model training fits best?"
       },
       "options": {
         "zh-tw": [

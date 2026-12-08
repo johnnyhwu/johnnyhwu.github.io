@@ -89,30 +89,32 @@
       }
     },
     {
-      "id": "pretrain-cross-discipline",
-      "type": "tf",
+      "id": "peft-why",
+      "type": "mc",
       "sectionAnchor": {
-        "zh-tw": "4-pre-trained-language-model-具有-cross-discipline-的能力",
-        "en": "4-pre-trained-language-models-have-cross-discipline-transfer-ability"
+        "zh-tw": "9-parameter-efficient-fine-tuning-的概念",
+        "en": "9-the-idea-behind-parameter-efficient-fine-tuning"
       },
       "question": {
-        "zh-tw": "在人類語言上 Pre-train 過的 BERT，拿去 Fine-tune DNA 或蛋白質分類任務時，表現反而輸給隨機初始化的模型。",
-        "en": "A BERT pre-trained on human language, when fine-tuned on DNA or protein classification, does worse than a randomly initialized model."
+        "zh-tw": "PEFT 讓 Pre-trained Model 主體保持凍結、只訓練插入的小模組，為什麼這樣仍能適應下游任務？",
+        "en": "PEFT keeps the pre-trained model frozen and trains only small inserted modules. Why can that still adapt it to a downstream task?"
       },
       "options": {
         "zh-tw": [
-          "正確",
-          "錯誤"
+          "下游任務通常比預訓練簡單，原模型的參數本來就完全不需要改變",
+          "Finetune 的本質是把 Representation 從 \\( h \\) 推到 \\( h' \\)，小模組產生 \\( \\Delta h \\) 就夠了",
+          "小模組會在訓練時把原模型的權重壓縮成更小的版本來取代它"
         ],
         "en": [
-          "True",
-          "False"
+          "Downstream tasks are simpler than pre-training, so the original weights never need to change",
+          "Finetuning is about moving the representation from \\( h \\) to \\( h' \\), and a small module producing \\( \\Delta h \\) is enough",
+          "The small modules compress the original weights into a smaller copy that replaces them"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。結果剛好相反：有 Pre-train 的 BERT 仍然勝過隨機初始化直接 Fine-tune 的模型。合理的推測是它學到了更泛化、跟「怎麼從序列中做分類」有關的能力。",
-        "en": "False. It is the opposite: the pre-trained BERT still beats the randomly initialized model. A reasonable guess is that it learned more general skills about classifying sequences that transfer across domains."
+        "zh-tw": "Finetune 的目的只是改變 Representation，讓 \\( h + \\Delta h = h' \\)；這個 \\( \\Delta h \\) 不必動整個模型才能產生。額外的好處是每個任務只需保存小模組的參數，而不是一整份大模型。原模型並非「完全不用改」，而是改變量由小模組負責；PEFT 也不會取代或壓縮原本的權重。",
+        "en": "Finetuning only needs to shift the representation so that \\( h + \\Delta h = h' \\), and producing that \\( \\Delta h \\) does not require touching the whole model. A bonus: each task stores only the small module, not a full copy of the model. It is not that the model needs no change at all; the change is delegated to the module, and PEFT never replaces or compresses the original weights."
       }
     },
     {

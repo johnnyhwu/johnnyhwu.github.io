@@ -93,33 +93,6 @@
         "zh-tw": "這是單一任務執行過程中由 Coordinator 與 Executor 共享的記憶，不同於 MemGPT、Mem0 這類通用長期記憶。派任務前會取出相似的 Fact 給 Executor，執行後再把有用的 Fact 與 Resource 存回去。",
         "en": "This memory is shared by the coordinator and executors within a single task, unlike general long-term memory systems such as MemGPT or Mem0. Similar facts are fetched for the executor before a subtask, and useful facts and resources are stored afterward."
       }
-    },
-    {
-      "id": "executor-types",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "domain-specialized-executors",
-        "en": "domain-specialized-executors"
-      },
-      "question": {
-        "zh-tw": "HiRA 的 Information Acquisition 能力由兩種 Executor 負責：處理簡單任務的 RAG Executor，以及處理複雜任務的 WebThinker Executor。",
-        "en": "In HiRA, information acquisition is handled by two executors: a RAG executor for simple tasks and a WebThinker executor for complex ones."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。HiRA 依三種能力設計了四種 Executor：資訊取得（RAG 與 WebThinker）、跨模態理解（Cross-Modal Executor）與計算推理（Computational Executor）。Coordinator 會依子任務的需求與複雜度挑選合適的 Executor。",
-        "en": "True. HiRA designs four executors across three abilities: information acquisition (RAG and WebThinker), cross-modal understanding (the cross-modal executor), and computational reasoning (the computational executor). The coordinator picks one based on the subtask's needs and complexity."
-      }
     }
   ]
 }

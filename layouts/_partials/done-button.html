@@ -1,10 +1,31 @@
-{{- /* Mark-as-Done toggle. Several copies on one page stay in sync through assets/js/learning.js (Progress Store). */ -}}
+{{- /*
+  Mark-as-Done toggle. Several copies on one page stay in sync through assets/js/learning.js (Progress Store).
+  variant "side": compact checkpoint row inside the sticky sidebar card.
+  variant "bar":  the end-of-article "reading checkpoint" card: the toggle (two-line label; the sub-line for each
+                  state is rendered here and swapped by CSS .is-done, so the JS only touches [data-done-label]) plus a
+                  sibling "View roadmap" link. The link sits next to the <button>, never inside it, so it does not
+                  toggle Done; its emphasis follows the button state through .done-checkpoint:has(.is-done).
+*/ -}}
 {{- $variant := .variant | default "side" -}}
+{{- if eq $variant "bar" }}
+<div class="done-checkpoint">
+{{- end }}
 <button type="button" class="done-btn done-btn-{{ $variant }}" data-done-btn aria-pressed="false" title="{{ T "doneHint" }}">
-  <svg class="done-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <circle class="done-ring" cx="12" cy="12" r="9.5"/>
-    <path class="done-check" d="m7.5 12.3 3 3 6-6.3"/>
-  </svg>
-  <span class="done-label" data-done-label>{{ T "doneMark" }}</span>
+  <span class="done-mark" aria-hidden="true">
+    <svg class="done-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path class="done-check" d="m7 12.4 3.2 3.2L17 8.8"/>
+    </svg>
+  </span>
+  <span class="done-text">
+    <span class="done-label" data-done-label>{{ T "doneMark" }}</span>
+    {{- if eq $variant "bar" }}
+    <span class="done-sub done-sub-todo">{{ T "doneHint" }}</span>
+    <span class="done-sub done-sub-done">{{ T "doneSubDone" }}</span>
+    {{- end }}
+  </span>
   <span class="done-star" data-done-star hidden>{{ T "doneAced" }}</span>
 </button>
+{{- if eq $variant "bar" }}
+  <a class="done-roadmap-link" href="{{ "roadmap/" | relLangURL }}">{{ T "doneRoadmapLink" }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+</div>
+{{- end }}
