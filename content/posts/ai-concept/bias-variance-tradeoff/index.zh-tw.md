@@ -8,7 +8,7 @@ difficulty: 3
 description: "模型的 Error 由 Bias 與 Variance 組成，而且降低一個往往會推高另一個。本文用身高預測體重的例子，說明 Underfitting、Overfitting 與兩者之間的權衡。"
 featuredImage: "featured-image.png"
 
-tags: []
+tags: ["Machine Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

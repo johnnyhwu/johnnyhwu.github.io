@@ -8,7 +8,7 @@ difficulty: 3
 description: "Is a model's inaccuracy from an architecture that can't reach the answer, or training that fell short? This splits its error into approximation and estimation error."
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Machine Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

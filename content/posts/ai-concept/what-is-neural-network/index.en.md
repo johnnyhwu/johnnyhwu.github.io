@@ -8,7 +8,7 @@ difficulty: 1
 description: "Zooming out from a single sigmoid neuron to a full network: meet the input, hidden, and output layers, and see why feedforward and recurrent networks differ in one thing."
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Deep Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

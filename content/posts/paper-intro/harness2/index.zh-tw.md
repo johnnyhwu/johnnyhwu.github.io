@@ -8,7 +8,7 @@ difficulty: 5
 url: "paper-intro/:contentbasename"
 description: "拆解 Google Cloud AI Research 的 HARNESS²：如何在缺乏標準答案的開放世界任務流中，透過任務層對比探測（Propose-Probe-Compose）與改殼層經驗庫（Harness Improvement Library）同步演化 Agent 外殼，並附互動元件與原論文實驗圖表。"
 categories: ["paper-intro"]
-tags: ["Agent Harness", "Recursive Self-Improvement", "LLM Agent", "Test-Time Scaling", "Open World"]
+tags: ["Agent Harness", "Recursive Self-Improvement", "Single-Agent", "Test-Time Scaling", "Open World"]
 featuredImage: "cover.png"
 featuredImagePreview: "cover.png"
 toc: true

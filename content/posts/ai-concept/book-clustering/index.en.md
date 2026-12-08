@@ -8,7 +8,7 @@ difficulty: 2
 description: "A worked example in the five-step ML series: clustering books by style with no labels, using K-Means and the silhouette coefficient to pick the right number of clusters."
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Machine Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

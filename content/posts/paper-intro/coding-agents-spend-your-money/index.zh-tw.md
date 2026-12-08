@@ -8,7 +8,7 @@ difficulty: 3
 url: "paper-intro/:contentbasename"
 description: "拆解 Stanford、Michigan 與 All Hands AI 的實證研究：8 款前沿模型在 SWE-bench Verified 上跑 16,000 條 OpenHands 軌跡，coding agent 的 token 用量是單輪推理的 3500 倍、同題重跑成本可差 30 倍、cache read 主導帳單，模型自我估價最高相關只有 0.39 且系統性低估。附互動元件與三個成本防禦設計。"
 categories: ["paper-intro"]
-tags: ["Coding Agent", "Token Cost", "SWE-bench", "OpenHands", "LLM Agent", "Prompt Caching"]
+tags: ["Coding Agent", "Token Cost", "SWE-bench", "OpenHands", "Single-Agent", "Prompt Caching"]
 featuredImage: "cover.png"
 featuredImagePreview: "cover.png"
 toc: true

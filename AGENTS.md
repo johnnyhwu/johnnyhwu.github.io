@@ -26,6 +26,7 @@
 | `scripts/validate_roadmaps.py` | `data/roadmaps.yaml` 契約檢查（id 唯一、`group` 為 `frontier`／`fundamentals`、雙語 title／desc 非空、每條 5–10 篇且存在非 draft）＋全站已發布文章雙語 `difficulty` 為 1–5 整數且中英一致；`--public` 驗證 `/roadmap/` 中英版每條路線 `id="<track-id>"` 且依 (difficulty, date) 排序、路線文章頂部有路線膠囊 |
 | `scripts/validate_quiz.py` | 雙語 `quiz.json` 契約檢查（schema、1–5 題、雙語題數對齊、雙語非空、單 `$`／未閉合粗體），`--public` 解析建置後 HTML 驗證每個 `sectionAnchor` 標題 id 真實存在 |
 | `tests/check_learning_e2e.js` | Playwright E2E：Quiz、Mark as Done、`/roadmap/`（zh-TW／en × 1440／390px × Light／Dark，0 pageerror、0 水平溢位）；API 不可達時的本機降級，以及 mock `api.datasciocean.com` 的 SSO 登入 modal → merge → PUT → 登出；AI 助教抽屜開關、FAB 0 重疊、快捷提問、mock SSE 串流、`AUTH_REQUIRED` 登入卡片；4 種慶祝特效逐一觸發＋清理、隨機連續不重複、全對結果卡（下一篇縮圖、所屬路線的下一站；已移除的 eyebrow／徽章／「含測驗」／★ Quiz 全對標籤不得復活，首頁／列表卡片不得出現任何進度徽章）、學習路線（11 條分 2 區、`id` 錨點、desc、Lv 標記、(difficulty, date) 排序、`page.clock` 固定時間驗證 NEW 30 天內顯示／已精讀或過期隱藏、無「其他文章」折疊區、底部雙按鈕導流、文章頂部路線膠囊）、分享按鈕（無 `share`/`social` 命名、Threads／X 為 `<button>` 經 `window.open` 開正確 intent URL、複製狀態回饋）、文末桌機／手機分工與學習地圖連結（語系前綴、不可巢狀於 `<button>`） |
+| `tests/check_tags_graph_e2e.js` | Playwright E2E：`/tags/`、`/en/tags/` 知識圖譜（zh-TW／en × 1440／390px × Light／Dark，0 pageerror、0 水平溢位）：預設只畫 ≥ 2 篇核心節點、每節點 Top-3 關聯（孤點 +1 fallback，78 篇 hub ≤ 3）、核心／全部兩種佈局標籤 0 重疊、點節點 1-hop 高亮＋右側文章清單與資料一致（Lv.N＋日期）、相關標籤跳轉、Escape 清除、色群篩選、顯示全部專有標籤、搜尋 SWE-bench／ONNX 等 1 篇專有詞、縮放／重置、主題即時切換、手機版列表預設＋行內展開＋圖譜分頁；`/categories/` 維持原 pill 列表；`--shots DIR` 可輸出截圖 |
 | `tests/check_worker_v2.js` | Worker 單元測試（`node:sqlite` 載入 `schema.sql` 模擬 D1、stub Google／GitHub）：舊路由不變、CORS 白名單、JWT、OAuth state／returnTo、`/auth/me`、logout、`/api/progress*` 聯集合併 |
 | `tests/check_metrics_unify.js` | 中英共用計數單元測試：`canonicalMetricsSlug()` 剝除 `en/`、`/hit`／`/like`／`/metrics` 中英寫入同一列，以及 `migrations/0004_unify_zh_en_metrics.sql` 三情境（中英皆有／僅 en／僅 zh）加總無遺失、`utm_hits` 合併、重跑 idempotent |
 | `tests/check_worker_v3.js` | AI 助教 Worker 單元測試（mock D1＋mock LLM＋mock Turnstile）：匿名 2 題後 `AUTH_REQUIRED`、Turnstile 失敗攔截、登入後 `DAILY_QUOTA_AUTH`、失敗退還額度、600 字／4 輪上限、openai-compatible 與 gemini SSE 解析、`migrations/0003` 遷移、既有路由不變 |
@@ -35,6 +36,7 @@
 | `scripts/notify_indexnow.py` | GitHub Actions 部署後自動推送更新網址與 `llms.txt` 至 IndexNow API |
 | `layouts/` & `assets/` | 客製化編輯風 Hugo 主題（無外部 theme submodule） |
 | `data/roadmaps.yaml` | 精選學習路線（11 條：`frontier` 8＋`fundamentals` 3，每條 5–10 篇，含雙語 title／desc）：服務 `/roadmap/`、文章頂部路線膠囊與 Quiz 全對後的「下一站」；排序共用 `layouts/_partials/roadmap-nodes.html` |
+| `data/tag_groups.yaml` ＆ `layouts/tags/taxonomy.html` ＆ `assets/js/tag-graph.js` | `/tags/` 互動式標籤知識圖譜：6 個主題色群（未列入的專有詞自動中性色）；模板於建置時內嵌靜態 JSON（posts／nodes／共現 edges＋平滑 Jaccard 權重），前端做 Top-3 剪枝、預先穩定化的決定性力導向佈局；Tag 詞彙表與原則見 `publish-post/references/taxonomy-and-roadmap.md` §2 |
 | `data/clusters.yaml` & `data/gsc_hits.json` | 主題群聚關聯表（SEO 雙向內鏈與 Quiz 下一篇 fallback，每篇都要登記）與 GSC 歷史點擊基準（key 為無 `/en` 前綴的 canonical 路徑，中英點擊已加總；由 `scripts/import_gsc_hits.py` 產生，`--canonicalize-existing` 可就地重整） |
 
 ### 文章分類路由（Section）
@@ -65,6 +67,11 @@
 - 文章頂部路線膠囊：文章屬於至少一條路線時，`layouts/posts/single.html` 在 `.article-hero-inner` 標題上方顯示「學習路線 · 路線名 · 第 X / Y 站 · Lv.N →」（最多 2 條），連到 `/roadmap/#<track-id>`；< 640px 隱藏「學習路線」字樣、站數換到第二行。Quiz 全對的「下一篇」優先推薦所屬路線依同一排序的下一站（未讀優先），無路線時 fallback 至 `data/clusters.yaml`。新增文章時記得登記 cluster，並依決策樹評估是否加入路線。
 - 進度預設只存本機 `localStorage['dso-learning-v1']`；**選用登入（v2）**：`params.toml [auth]` 的 `authEndpoint`／`apiEndpoint`（`https://api.datasciocean.com`）→ header 登入鈕／頭像選單（< 820px 移到行動版抽屜，避免 header 溢位）＋`#dso-auth-modal`（Google／GitHub）。載入時 `GET /auth/me`；登入後每個分頁 session 跑一次 `POST /api/progress/merge`（聯集：completed／quiz_aced 取 OR、quiz_best_score 取 max），之後 Mark as Done／Quiz 以 `PUT /api/progress`（keepalive，只送變更文章）同步。API 失敗一律靜默降級純本機模式，**絕不影響閱讀**；`/roadmap/` 的登入提示開 modal，已登入顯示雲端同步狀態。
 - SSO 安全鐵律：HttpOnly＋HMAC 簽章的 `dso_oauth_state` 防 CSRF、`returnTo` 只允許站內相對路徑、HS256 JWT（30 天）放 `dso_session`（`HttpOnly; Secure; SameSite=Lax; Domain=.datasciocean.com`）；`users` 只存 provider／provider uid／名稱／頭像，**不存 Email、不存 token**。
+
+### 標籤知識圖譜（`/tags/`、`/en/tags/`）
+- **Tag 硬規則**：中英 front matter `tags` 必須完全一致（英文、同大小寫）、每篇至少 1 個；優先沿用核心詞彙，不新增近義詞（如 `LLM Agent`、`Neural Network`），具辨識度的單篇專有詞（`SWE-bench`、`ONNX`、`OpenHands`…）保留不刪。詞彙表見 `publish-post/references/taxonomy-and-roadmap.md` §2。
+- `layouts/tags/taxonomy.html` 只覆蓋 `/tags/`（`/categories/` 仍用 `layouts/taxonomy.html` pill 列表）；頁首文案在 `content/tags/_index.{zh-tw,en}.md`。伺服器端渲染的分群標籤清單同時是無 JS／手機版預設檢視與可爬連結。
+- 防毛線球：預設只顯示 ≥ 2 篇核心節點（工具列「顯示全部專有標籤」切換、搜尋永遠涵蓋全部）、每節點最多 3 條最強關聯、標籤感知碰撞避免重疊、首次繪製前同步算完佈局（不抖動）。桌機 ≥ 900px 左畫布 65%／右探索面板 35%；< 900px 預設「標籤列表」分頁（點標籤行內展開文章），可切「關聯圖譜」。顏色全走 CSS 變數（`--tg-c-<group>`），亮暗主題即時生效。
 
 ### 文章 AI 助教（v3，方案 A）
 - 開關：`params.toml [chat]`（`enable`、公開的 `turnstileSiteKey`），端點沿用 `[auth].apiEndpoint`；只在 `posts` 單篇頁載入 `chat.js`。Worker 未設定 LLM（`enabled: false`）或 API 不可達時，抽屜只顯示柔和提示，**絕不拋 JS error、不影響閱讀**；額度只在第一次打開抽屜時才查詢（不增加一般瀏覽的請求）。
@@ -112,6 +119,6 @@
 ## 5. 驗證、Commit 與 PR 守則
 
 - 開 PR 前務必先 `git fetch origin && git merge origin/main`；`AI-Research` submodule 指標只能指向 `AI-Research` `main` 上已存在的 commit。
-- **發文必跑驗證**（全部 exit 0）：`bash scripts/hugo.sh --gc --minify -d public`、`python3 scripts/validate_roadmaps.py --public public`、`python3 scripts/check_links.py public`、`python3 scripts/check_post_quality.py <section>/<slug> --public public`、`python3 scripts/validate_quiz.py --post <section>/<slug> --public public`、`bash scripts/node.sh scripts/check_layout.js <section>/<slug> --root public`、`bash scripts/node.sh tests/check_learning_e2e.js --root public`。
+- **發文必跑驗證**（全部 exit 0）：`bash scripts/hugo.sh --gc --minify -d public`、`python3 scripts/validate_roadmaps.py --public public`、`python3 scripts/check_links.py public`、`python3 scripts/check_post_quality.py <section>/<slug> --public public`、`python3 scripts/validate_quiz.py --post <section>/<slug> --public public`、`bash scripts/node.sh scripts/check_layout.js <section>/<slug> --root public`、`bash scripts/node.sh tests/check_learning_e2e.js --root public`；動到 tags、`data/tag_groups.yaml` 或圖譜模板／JS／CSS 時加跑 `bash scripts/node.sh tests/check_tags_graph_e2e.js --root public`。
 - **Worker 變更不自動上線**：改了 `cloudflare-worker/` 必跑 `bash scripts/node.sh tests/check_worker_v2.js`、`bash scripts/node.sh tests/check_worker_v3.js` 與 `bash scripts/node.sh tests/check_metrics_unify.js`，只開 PR；`wrangler d1 execute`（套用 `schema.sql`／`migrations/*.sql`）、`wrangler secret put` 與 `wrangler deploy` 需使用者明確同意後另行執行。
 - **文件同步檢查點**：若本 PR 新增／移除 skill、腳本、外部服務或跨 repo 契約，必須在同一 PR 同步更新本檔 `AGENTS.md`（並於根目錄跑 `python3 scripts/audit_workspace.py`）。

@@ -8,7 +8,7 @@ difficulty: 1
 description: "還在使用 NPM 嗎？來試試更高效的 Node.js 套件管理工具 Yarn！本篇新手教學將帶您從安裝開始，一步步了解 Yarn 的基本用法與核心概念，輕鬆提升您的專案管理與開發效率。"
 featuredImage: "featured-image.png"
 
-tags: []
+tags: ["Developer Tools"]
 categories: ["other"]
 # series: ["getting-start"]
 # series_weight: 1

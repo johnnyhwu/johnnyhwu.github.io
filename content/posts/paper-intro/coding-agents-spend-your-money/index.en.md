@@ -8,7 +8,7 @@ difficulty: 3
 url: "paper-intro/:contentbasename"
 description: "A practical breakdown of a Stanford, Michigan and All Hands AI study of 16,000 OpenHands runs by 8 frontier models on SWE-bench Verified: agentic coding uses ~3500× the tokens of single-turn reasoning, reruns of the same task differ up to 30× in cost, cache reads dominate the bill, and self-estimates peak at r = 0.39 while systematically undershooting. Includes interactive widgets and three cost guardrails."
 categories: ["paper-intro"]
-tags: ["Coding Agent", "Token Cost", "SWE-bench", "OpenHands", "LLM Agent", "Prompt Caching"]
+tags: ["Coding Agent", "Token Cost", "SWE-bench", "OpenHands", "Single-Agent", "Prompt Caching"]
 featuredImage: "cover.png"
 featuredImagePreview: "cover.png"
 toc: true

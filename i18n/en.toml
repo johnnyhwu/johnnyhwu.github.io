@@ -473,3 +473,73 @@ other = "Keep reading"
 
 [doneRoadmapLink]
 other = "View roadmap"
+
+# Tag knowledge graph (/tags/)
+[tagGraphStatTags]
+other = "tags"
+[tagGraphStatPosts]
+other = "posts"
+[tagGraphStatCore]
+other = "core topics"
+[tagGraphSearchPlaceholder]
+other = "Search tags, e.g. RAG, SWE-bench…"
+[tagGraphFilterAria]
+other = "Filter by topic group"
+[tagGraphAll]
+other = "All"
+[tagGraphShowAll]
+other = "Show niche tags"
+[tagGraphViewAria]
+other = "Switch view"
+[tagGraphTabList]
+other = "Tag list"
+[tagGraphTabGraph]
+other = "Topic graph"
+[tagGraphAria]
+other = "Tag relationship graph"
+[tagGraphZoomAria]
+other = "Zoom controls"
+[tagGraphZoomIn]
+other = "Zoom in"
+[tagGraphZoomOut]
+other = "Zoom out"
+[tagGraphZoomReset]
+other = "Reset view"
+[tagGraphHint]
+other = "Drag to pan · ⌘/Ctrl + scroll to zoom · Esc to clear"
+[tagGraphGroupOther]
+other = "Other niche tags"
+[tagGraphPostsN]
+other = "{n} posts"
+[tagGraphTagsN]
+other = "{n} tags"
+[tagGraphRelated]
+other = "Related tags"
+[tagGraphPostsHead]
+other = "Posts"
+[tagGraphBack]
+other = "Back to overview"
+[tagGraphTagPage]
+other = "Tag page"
+[tagGraphOverview]
+other = "Explore topics"
+[tagGraphOverviewLead]
+other = "Pick any dot to see its posts and the topics it connects to."
+[tagGraphGroupsHead]
+other = "Topic groups"
+[tagGraphPopularHead]
+other = "Popular tags"
+[tagGraphGroupTagsHead]
+other = "Tags in this group"
+[tagGraphTip]
+other = "Each tag keeps only its 3 strongest links; thicker lines mean the tags appear together more often."
+[tagGraphNiche]
+other = "niche"
+[tagGraphSearchEmpty]
+other = "No matching tags"
+[tagGraphHiddenHint]
+other = "Niche tags are now shown"
+[tagGraphNodeLabel]
+other = "{name}, {n} posts"
+[tagGraphPostsOne]
+other = "1 post"

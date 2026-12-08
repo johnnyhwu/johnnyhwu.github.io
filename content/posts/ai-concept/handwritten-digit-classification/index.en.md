@@ -8,7 +8,7 @@ difficulty: 2
 description: "A digit classifier's output layer uses 10 neurons, not the sufficient 4. Seeing why means stepping into the network's own eyes to watch how it reads an image."
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Deep Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

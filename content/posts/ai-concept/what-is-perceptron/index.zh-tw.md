@@ -8,7 +8,7 @@ difficulty: 2
 description: "感知器是神經網路的始祖。本文說明它如何把輸入加權相加再跟門檻比大小、threshold 為何被改寫成 bias，以及為什麼一個 Perceptron 等價於一個 NAND Gate。"
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Deep Learning"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

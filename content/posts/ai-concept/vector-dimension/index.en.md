@@ -8,7 +8,7 @@ difficulty: 1
 description: "A vector is called 1-dimensional, yet [1, 2, 3, 4, 5] is also a 5-dimensional vector. Dimension has two distinct meanings, and this post untangles both."
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Machine Learning", "Linear Algebra"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

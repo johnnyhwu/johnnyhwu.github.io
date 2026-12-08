@@ -8,7 +8,7 @@ difficulty: 3
 description: "深度學習的 Dropout 是什麼、Dropout Rate 該設多少？本文從 Ensemble 與 Co-Adaptation 解析 Dropout 原理，比較 Dropout vs BatchNorm vs Weight Decay，並說明現代 LLM 與 PyTorch eval() 實戰重點。"
 featuredImage: "featured-image.png"
 
-tags: ["Deep Learning", "Regularization", "Neural Network"]
+tags: ["Deep Learning", "Regularization"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

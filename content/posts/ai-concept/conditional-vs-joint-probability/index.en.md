@@ -8,7 +8,7 @@ difficulty: 1
 description: "Conditional and joint probability confuse most beginners: similar notation, different questions. This guide compares them with a deck of cards, then covers AND and OR."
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Probability"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1

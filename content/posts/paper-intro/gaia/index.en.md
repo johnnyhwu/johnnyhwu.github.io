@@ -8,7 +8,7 @@ difficulty: 2
 description: "Why do powerful AIs like GPT-4 struggle with tasks humans find easy? Dive into GAIA, the game-changing benchmark from Yann LeCun's team, and discover how it redefines the true capabilities of a General AI Assistant beyond standard tests. A must-read for anyone in AI."
 featuredImage: "featured-image.png"
 
-tags: ["Large Language Model", "Vision Language Model", "Fine-Tuning"]
+tags: ["Large Language Model", "Single-Agent", "Multi-Agent", "Benchmark"]
 categories: ["paper-intro"]
 # series: ["getting-start"]
 # series_weight: 1

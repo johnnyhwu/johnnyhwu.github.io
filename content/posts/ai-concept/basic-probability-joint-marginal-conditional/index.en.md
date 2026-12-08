@@ -8,7 +8,7 @@ difficulty: 1
 description: "Most probability tutorials assume prior knowledge and open with symbols. This guide starts from zero, using cards to explain marginal, joint, and conditional probability."
 featuredImage: "featured-image.jpg"
 
-tags: []
+tags: ["Probability"]
 categories: ["ai-concept"]
 # series: ["getting-start"]
 # series_weight: 1
