@@ -9,27 +9,27 @@
         "en": "the-difference-from-opro"
       },
       "question": {
-        "zh-tw": "NPO 和 OPRO 同樣把 LLM 當成迭代式的 Prompt 優化器，兩者最主要的差別是什麼？",
-        "en": "NPO and OPRO both use an LLM as an iterative prompt optimizer. What is the main difference?"
+        "zh-tw": "NPO 和 OPRO 都把 LLM 當成迭代式的 Prompt 優化器，兩者最主要的差別是什麼？",
+        "en": "NPO and OPRO both use an LLM as an iterative prompt optimiser. What is the main difference?"
       },
       "options": {
         "zh-tw": [
-          "NPO 會同時維護一整池候選 Prompt",
-          "NPO 給 Teacher 看完整的執行過程與逐題分數，OPRO 只給 Prompt 加上一個純量分數",
-          "NPO 會直接更新 Student Model 的 LoRA 權重",
-          "NPO 改用貝氏優化挑選下一個 Prompt"
+          "NPO 同時維護一整池候選 Prompt，OPRO 每輪只保留一個",
+          "NPO 讓 Teacher 看到完整執行過程與逐題分數，OPRO 只給 Prompt 和一個純量分數",
+          "NPO 會順便用 LoRA 更新 Student Model 的權重，OPRO 只改 Prompt",
+          "NPO 改用貝氏優化挑下一個 Prompt，OPRO 則讓 LLM 自由提出"
         ],
         "en": [
-          "NPO maintains a whole pool of candidate prompts",
-          "NPO shows the teacher full rollout traces and per-item rewards, while OPRO only shows prompts with a scalar score",
-          "NPO updates the student model's LoRA weights directly",
-          "NPO uses Bayesian optimization to pick the next prompt"
+          "NPO keeps a whole pool of candidate prompts, while OPRO keeps only one per round",
+          "NPO shows the teacher full execution traces and per-item scores; OPRO gives only the prompt and one scalar score",
+          "NPO also updates the student model's weights with LoRA, while OPRO only edits the prompt",
+          "NPO picks the next prompt with Bayesian optimisation, while OPRO lets the LLM propose freely"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "NPO 對 OPRO 的技術跨度不大，主要就是把回饋從「一個數字」升級成「完整的執行紀錄＋逐題分數」。維護候選池是 GEPA 的做法。",
-        "en": "NPO is a small step beyond OPRO: it upgrades the feedback from a single number to full traces plus per-item rewards. Keeping a candidate pool is what GEPA does."
+        "zh-tw": "差別在回饋的資訊量。只看到「這個 Prompt 拿 0.62 分」，Teacher 很難知道該改哪裡；看到每一題的執行過程和成敗，Teacher 才能診斷失敗原因、提出有針對性的修改。兩者都只改 Prompt、不動權重。",
+        "en": "The difference is how much the feedback says. Knowing only that a prompt scored 0.62 gives the teacher little idea what to fix; seeing each item's execution and outcome lets it diagnose failures and propose targeted edits. Both only edit prompts and leave weights alone."
       }
     },
     {
@@ -40,54 +40,58 @@
         "en": "rollout-efficiency-npo-only-has-an-edge-when-the-teacher-is-strong"
       },
       "question": {
-        "zh-tw": "文章認為「NPO 用更少 Rollout 打贏 GEPA」這個結論無法確定歸因，主要原因是？",
-        "en": "Why does the post say the claim that NPO beats GEPA with fewer rollouts can't be cleanly attributed?"
+        "zh-tw": "NPO 和 GEPA 的比較中，方法本身不同，每次反思看的 Minibatch 大小也差很多。這讓「NPO 用更少 Rollout 就贏」的結論有什麼問題？",
+        "en": "In the NPO vs GEPA comparison, the methods differ and so does the minibatch size each reflection sees. What does that do to the conclusion that “NPO wins with fewer rollouts”?"
       },
       "options": {
         "zh-tw": [
-          "兩者的總 Rollout 預算差了十倍",
-          "NPO 用的 Teacher 比 GEPA 弱",
-          "NPO 的 Reflection Minibatch 是 40 到 50，GEPA 只有 3，兩個變因混在一起沒有拆開",
-          "GEPA 沒有使用配對隨機種子"
+          "沒有問題，Minibatch 大小只影響速度，不影響結果品質",
+          "結論反過來才對，因為大 Minibatch 一定會讓優化變差",
+          "兩個變因同時改變，無法分辨優勢來自 NPO 的設計還是單純看了更多樣本",
+          "只要把兩種方法的總 Rollout 數對齊到一樣多，這個比較上的問題就會自動消失"
         ],
         "en": [
-          "Their total rollout budgets differ by a factor of ten",
-          "NPO used a weaker teacher than GEPA",
-          "NPO's reflection minibatch was 40 to 50 while GEPA's was 3, so two factors are tangled together",
-          "GEPA didn't use paired random seeds"
+          "No problem; minibatch size only affects speed, not result quality",
+          "The conclusion should be reversed, since a large minibatch always makes optimisation worse",
+          "Two factors changed at once, so you cannot tell whether the edge comes from NPO's design or simply from seeing more samples",
+          "Matching the two methods' total rollout counts exactly would make the comparison problem disappear by itself"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "總預算其實相近，但 NPO 每次修訂看到的回饋量遠多於 GEPA。論文沒有把 GEPA 的 Minibatch 也調到 50 重跑，所以分不出是「架構簡單」還是「回饋給得多」在起作用。",
-        "en": "Total budgets were similar, but NPO saw far more feedback per revision. Without rerunning GEPA at a minibatch of 50, you can't tell whether the simpler design or the richer feedback made the difference."
+        "zh-tw": "這是實驗設計的經典陷阱：一次改兩個變因，結果就無法歸因。每次反思看更多樣本，本身就可能讓 Teacher 提出更好的修改。要下結論，需要把 Minibatch 對齊或做拆開的消融。只對齊總 Rollout 數並不能分離這兩個因素。",
+        "en": "This is a classic experiment-design trap: change two factors at once and the result can't be attributed. Seeing more samples per reflection could by itself help the teacher propose better edits. To conclude anything you need matched minibatches or a separating ablation. Matching total rollouts alone does not untangle the two."
       }
     },
     {
       "id": "paired-seeds",
-      "type": "tf",
+      "type": "mc",
       "sectionAnchor": {
         "zh-tw": "配對隨機種子shared-pseudorandomness",
         "en": "paired-random-seeds-shared-pseudorandomness"
       },
       "question": {
-        "zh-tw": "論文的配對隨機種子，是讓 NPO、GEPA、GRPO 的第 135 次 Rollout 從完全相同的 Minesweeper 盤面開始。",
-        "en": "The paper's paired seeds mean that NPO, GEPA and GRPO each start their 135th rollout from the exact same Minesweeper board."
+        "zh-tw": "比較 NPO、GEPA、GRPO 時，論文讓三者在同一個 Rollout 序號遇到完全相同的遊戲盤面（配對隨機種子）。目的是什麼？",
+        "en": "When comparing NPO, GEPA and GRPO, the paper gives all three the exact same game board at the same rollout index (paired random seeds). Why?"
       },
       "options": {
         "zh-tw": [
-          "正確",
-          "錯誤"
+          "讓三種方法共用同一份訓練資料，省下重複產生盤面的成本",
+          "確保每種方法都會遇到最簡單的盤面，讓訓練更快收斂",
+          "讓 Teacher 能直接比較三種方法的 Prompt 文字",
+          "消除「誰剛好抽到簡單盤面」的運氣成分，讓分數差異更能歸因於方法本身"
         ],
         "en": [
-          "True",
-          "False"
+          "So all three share one training set and avoid the cost of regenerating boards",
+          "To make sure each method meets the easiest boards so training converges faster",
+          "So the teacher can compare the three methods' prompt texts directly",
+          "To remove the luck of who happened to draw easy boards, so score differences can be attributed to the methods"
         ]
       },
-      "answer": 0,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "正確。三種方法共用同一組種子序列，同一次 Rollout 的地雷位置與已知數字完全一樣，差異只來自各自的 Prompt 或 Policy。這和統計上的配對設計是同一個邏輯。",
-        "en": "True. All three methods share one seed sequence, so the same rollout index sees the same mines and clues; only the prompt or policy differs. It's the same logic as a paired statistical design."
+        "zh-tw": "遊戲盤面的難度隨機性很大，如果每個方法抽到的盤面不同，一點分數差異可能只是運氣。配對種子讓大家面對同一組考題，差異更可能來自方法本身，也能用更少樣本得到更穩的比較。它不是為了省成本或刻意挑簡單題。",
+        "en": "Board difficulty varies a lot, so if each method drew different boards a small score gap could just be luck. Paired seeds give everyone the same exam, so differences more likely come from the methods, and comparisons are steadier with fewer samples. It is not about saving cost or choosing easy boards."
       }
     },
     {
@@ -99,26 +103,26 @@
       },
       "question": {
         "zh-tw": "關於 Constrained Decoding 的 Local 與 Global 兩種機率算法，下列敘述何者正確？",
-        "en": "Which statement about the local and global probability schemes for constrained decoding is correct?"
+        "en": "Which statement about the local and global ways of computing probabilities in constrained decoding is correct?"
       },
       "options": {
         "zh-tw": [
-          "只有 Global 能保證輸出是合法動作",
+          "只有 Global 能保證輸出是合法動作，Local 偶爾會產生非法輸出",
           "Local 在數學上等價於拒絕採樣得到的條件機率",
-          "Global 運算量較低，因為只要一次自迴歸生成",
+          "Global 運算量較低，因為只需要一次自迴歸生成",
           "Local 會把只有唯一選項的節點機率鎖定為 1，讓格式 Token 不影響結果"
         ],
         "en": [
-          "Only the global scheme guarantees a legal action",
-          "The local scheme is mathematically equivalent to the conditional distribution from rejection sampling",
-          "The global scheme is cheaper because it needs only one autoregressive pass",
-          "The local scheme locks single-choice nodes to probability 1, so formatting tokens don't sway the result"
+          "Only global guarantees a legal action; local occasionally produces illegal output",
+          "Local is mathematically equivalent to the conditional probability from rejection sampling",
+          "Global costs less compute because it needs only one autoregressive pass",
+          "Local fixes the probability of nodes with only one valid option at 1, so format tokens don't affect the result"
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "兩者都 100% 保證合法。Local 逐節點遮蔽再正規化，只剩真正的分岔點決定機率，運算便宜；Global 要對每個候選跑 Teacher Forcing，代價高，但等價於拒絕採樣的真實條件分布。",
-        "en": "Both always produce legal actions. Local masks and renormalizes at each node, so only real branch points matter, and it's cheap. Global needs teacher forcing per candidate, which is costly, but it matches the true rejection-sampling distribution."
+        "zh-tw": "Local 在每個節點只在合法選項之間重新正規化，遇到只有一條路的格式 Token（例如固定的括號或欄位名）機率就是 1，不會因為模型對格式的猶豫而扭曲結果。兩種算法都只輸出合法動作；但 Local 與拒絕採樣的條件機率並不等價，Global 也需要對多個候選分別計算，運算量更高。",
+        "en": "Local renormalises over the legal options at each node, so a format token with only one possible path (a fixed bracket or field name) gets probability 1 and the model's hesitation about format cannot distort the result. Both methods output only legal actions; local is not equivalent to the rejection-sampling conditional, and global needs a pass per candidate, so it costs more."
       }
     },
     {
@@ -129,27 +133,27 @@
         "en": "comparison-with-grpo-no-overall-winner"
       },
       "question": {
-        "zh-tw": "在 22 個 TextArena 遊戲中比較 NPO、GEPA、GRPO，結果是？",
-        "en": "Across 22 TextArena games, how did NPO, GEPA and GRPO compare?"
+        "zh-tw": "在多款文字遊戲上比較 Prompt 優化（NPO、GEPA）與權重更新（GRPO），最值得帶走的結論是什麼？",
+        "en": "Comparing prompt optimisation (NPO, GEPA) with weight updates (GRPO) across many text games, what is the main takeaway?"
       },
       "options": {
         "zh-tw": [
-          "沒有全面贏家；以 2048 為例，GRPO 的提升遠大於兩種 Prompt 優化方法",
-          "NPO 在所有遊戲中都系統性勝出",
-          "GEPA 系統性優於 GRPO，與過去文獻一致",
-          "三種方法在所有遊戲上表現都一樣"
+          "Prompt 優化已經系統性取代 RL，不再需要更新權重",
+          "沒有全面贏家；有些任務 Prompt 優化很划算，有些任務只有更新權重才能大幅進步",
+          "GRPO 在所有遊戲上都穩定勝出，Prompt 優化方法只適合拿來當比較的基準線",
+          "三種方法在所有遊戲上的表現幾乎一樣，選哪個都無所謂"
         ],
         "en": [
-          "No overall winner; in 2048, GRPO's gain dwarfed both prompt-optimization methods",
-          "NPO won systematically in every game",
-          "GEPA systematically beat GRPO, matching earlier literature",
-          "All three performed the same in every game"
+          "Prompt optimisation has systematically replaced RL, so weight updates are no longer needed",
+          "There is no overall winner; on some tasks prompt optimisation is cheap and enough, on others only weight updates bring big gains",
+          "GRPO wins steadily on every game; prompt optimisation is only useful as a comparison baseline",
+          "All three perform almost the same on every game, so the choice doesn't matter"
         ]
       },
-      "answer": 0,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "NPO 與 GEPA 大致相當，GRPO 在部分任務明顯更強（2048：GRPO +6.9、GEPA +0.90、NPO +0.22）。這推翻了「GEPA 系統性優於 RL」的印象，文章認為這是本篇較有價值的發現。",
-        "en": "NPO and GEPA were roughly even, while GRPO was clearly stronger on some tasks (2048: GRPO +6.9, GEPA +0.90, NPO +0.22). That contradicts the idea that GEPA systematically beats RL, which the post sees as the paper's more valuable finding."
+        "zh-tw": "結果因任務而異：需要策略知識、能用文字說清楚的任務，改 Prompt 就能大幅進步；需要大量試錯才能內化的技能（例如 2048 這類遊戲），更新權重的提升明顯更大。實務上應依任務性質選擇，而不是把任一路線當萬靈丹。",
+        "en": "Results depend on the task: where the needed strategy can be stated in words, editing the prompt helps a lot; where the skill must be internalised through lots of trial and error (games like 2048), weight updates help far more. In practice, choose by task rather than treating either route as a cure-all."
       }
     }
   ]

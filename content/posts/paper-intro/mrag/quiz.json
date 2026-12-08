@@ -9,27 +9,27 @@
         "en": "why-does-rag-turn-from-smart-to-stupid"
       },
       "question": {
-        "zh-tw": "問「2021 年 5 月的英國首相是誰？」，正確文檔只寫「Boris Johnson (2019–2022)」。現有檢索器為什麼容易找錯？",
-        "en": "Asked 'Who was UK PM in May 2021?', the right document only says 'Boris Johnson (2019–2022)'. Why do current retrievers tend to miss it?"
+        "zh-tw": "問「2021 年 5 月的英國首相是誰？」，正確文檔只寫「Boris Johnson (2019–2022)」。一般語意檢索器為什麼容易找錯？",
+        "en": "For “Who was UK prime minister in May 2021?”, the right document only says “Boris Johnson (2019–2022)”. Why do ordinary semantic retrievers often miss it?"
       },
       "options": {
         "zh-tw": [
-          "因為模型把年份當成普通 Token 做相似度比對，不懂 \\(2019 < 2021 < 2022\\) 這種區間邏輯",
-          "因為文檔太長",
-          "因為缺少英國相關資料",
-          "因為 BM25 不支援數字"
+          "它把年份當普通 Token 比字面，不懂 \\(2019 < 2021 < 2022\\) 的區間包含",
+          "正確文檔篇幅太長，年份資訊在 Embedding 時被大量其他內容稀釋掉了",
+          "檢索資料庫裡缺少英國首相任期相關的文件，只剩下其他年份的政治新聞",
+          "BM25 與向量檢索在建索引時都會把數字當成雜訊整批過濾掉，年份因此消失"
         ],
         "en": [
-          "Because the model treats the year as an ordinary token for similarity and doesn't grasp interval logic like \\(2019 < 2021 < 2022\\)",
-          "Because the document is too long",
-          "Because there's no UK data",
-          "Because BM25 can't handle numbers"
+          "It compares years as plain tokens and misses that \\(2019 < 2021 < 2022\\) contains the date",
+          "The right document is so long that the year gets diluted by lots of other content in its embedding",
+          "The corpus lacks documents about UK prime ministers' terms and holds only political news from other years",
+          "BM25 and vector retrieval both filter numbers out as noise when indexing, so the years vanish"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "神經網路擅長模糊的語意匹配，卻不擅長精確的數值邏輯，反而可能撈到含「May 2021」字串但內容無關的新聞。",
-        "en": "Neural networks are good at fuzzy semantic matching but bad at exact numeric logic, so they may pull in unrelated news that happens to contain 'May 2021'."
+        "zh-tw": "查詢裡的「2021」和文檔裡的「2019–2022」字面上並不相同，語意檢索只會覺得它們有點像，卻無法推理出 2021 落在區間內；反而一篇剛好寫著「2021」但講別的首相的文件可能分數更高。這正是 MRAG 要把時間限制抽出來、用明確邏輯處理的原因。問題不在文檔長度或資料缺漏。",
+        "en": "“2021” in the query and “2019–2022” in the document are not the same string; a semantic retriever sees them as only loosely similar and cannot reason that 2021 lies inside the range. A document that literally says “2021” about something else may even score higher. That is why MRAG pulls the time constraint out and handles it with explicit logic. The issue is not document length or missing data."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "phase-1-question-processing"
       },
       "question": {
-        "zh-tw": "MRAG 在 Phase 1 把問題拆成哪兩個訊號？",
-        "en": "In Phase 1, which two signals does MRAG split a question into?"
+        "zh-tw": "MRAG 先把問題拆成主要內容（MC）與時間限制（TC）。拆開的好處是什麼？",
+        "en": "MRAG first splits a question into its main content (MC) and its time constraint (TC). What does the split buy?"
       },
       "options": {
         "zh-tw": [
-          "問題與答案",
-          "關鍵字與同義詞",
-          "主要內容（MC，去掉時間限制）與時間限制（TC，時間關係加時間點）",
-          "實體與屬性"
+          "拆開後檢索器會自動學會比較年份大小，後續步驟就完全不必再處理時間問題",
+          "檢索只用去掉時間的 MC 免受年份干擾，TC 留給後面用明確規則檢查",
+          "把一個問題分送到文字與時間兩個資料庫，平行檢索讓速度加倍",
+          "TC 直接當成最終答案輸出，MC 只用來為答案產生補充解釋"
         ],
         "en": [
-          "Question and answer",
-          "Keywords and synonyms",
-          "Main content (MC, with the time constraint removed) and the temporal constraint (TC, a relation plus a timestamp)",
-          "Entities and attributes"
+          "After the split the retriever learns to compare years on its own, so later steps can ignore time entirely",
+          "Retrieval uses only the time-free MC, free of year noise; the TC is kept for an explicit check later",
+          "It sends one question to a text database and a time database in parallel, doubling retrieval speed",
+          "The TC is output directly as the final answer, and the MC only adds an explanation"
         ]
       },
-      "answer": 2,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "先用 MC 廣泛撈回所有相關文檔以確保 Recall，時間是否正確則留給後面的符號邏輯判斷。",
-        "en": "MC is used to recall every relevant document broadly, and whether the time fits is left to the symbolic logic later."
+        "zh-tw": "把語意和時間混在一起，兩邊都做不好：年份 Token 干擾語意比對，語意檢索又不會做時間推理。拆開之後，MC 負責「找跟這件事有關的證據」，TC 負責「這條證據的時間對不對」，後面的時間分數才能用明確邏輯計算。拆分本身不會讓檢索器自動學會比年份，時間判斷是在後續步驟完成的。",
+        "en": "Mixing meaning and time makes both worse: year tokens disturb semantic matching, and semantic retrieval cannot reason about time. After the split, the MC finds evidence about the right topic and the TC checks whether that evidence's time fits, so a later time score can use explicit logic. The split itself does not teach the retriever to compare years; that happens in later steps."
       }
     },
     {
@@ -71,27 +71,27 @@
         "en": "phase-2-fine-grained-evidence-processing-retrieval--summarization"
       },
       "question": {
-        "zh-tw": "MRAG 為什麼要用 LLM 把檢索到的段落摘要成「單一事實單位」？",
-        "en": "Why does MRAG have an LLM condense retrieved passages into single-fact units?"
+        "zh-tw": "MRAG 為什麼要先把檢索到的段落摘要成「單一事實單位」，再做時間排序？",
+        "en": "Why does MRAG first summarise retrieved passages into single-fact units before ranking them by time?"
       },
       "options": {
         "zh-tw": [
-          "為了節省儲存空間",
-          "避免時間資訊混合：一個段落可能涵蓋某實體幾十年的歷史，摘要後每句只含一個明確時間點與事實",
-          "為了翻譯成英文",
-          "為了產生最終答案"
+          "把不同語言的段落翻譯成同一種語言，避免多語系文件在排序時互相干擾",
+          "原始段落太長，超過 Reranker 的輸入上限，必須先縮短才能排序",
+          "一段文字常混著不同年份的多件事；拆成一句一事一時間，比對才不會張冠李戴",
+          "摘要後的單句可以直接當成最終答案輸出，省掉後面的生成步驟"
         ],
         "en": [
-          "To save storage",
-          "To avoid temporal mixing: one passage can span decades of an entity's history, so each condensed sentence holds one clear timestamp and fact",
-          "To translate into English",
-          "To produce the final answer"
+          "To translate passages in different languages into one so they don't interfere during ranking",
+          "Raw passages exceed the reranker's input limit and must be shortened before ranking",
+          "A passage often mixes events from different years; one fact and one time per sentence keeps them apart",
+          "The summarised sentences can be output directly as the final answer, skipping generation"
         ]
       },
-      "answer": 1,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "這樣就得到乾淨的（句子、時間）證據對，雜訊大幅降低，後面的時間評分也才有明確的時間點可用。",
-        "en": "This yields clean (sentence, time) evidence pairs with far less noise, giving the temporal scoring a clear timestamp to work with."
+        "zh-tw": "一段維基百科式的文字可能從某人 2010 年寫到 2022 年。若整段只給一個時間分數，就分不清哪個事實屬於哪一年，時間吻合的句子和不吻合的句子被綁在一起。拆成「一個時間點＋一個事實」的單位後，每條證據的時間都明確，排序才有意義。長度與翻譯不是重點。",
+        "en": "A wiki-style passage may cover someone from 2010 to 2022. Scoring the whole passage once cannot tell which fact belongs to which year, so matching and non-matching sentences are tied together. Units of “one time point plus one fact” give every piece of evidence a clear time, which makes ranking meaningful. Length and translation are not the point."
       }
     },
     {
@@ -103,7 +103,7 @@
       },
       "question": {
         "zh-tw": "MRAG 的總分是 \\(S_{sem} \\times S_{tem}\\)，所以時間完全不符的證據，即使語意再相關，總分也會趨近 0。",
-        "en": "MRAG's final score is \\(S_{sem} \\times S_{tem}\\), so evidence with a completely wrong time scores near 0 no matter how semantically relevant it is."
+        "en": "MRAG scores evidence as \\(S_{sem} \\times S_{tem}\\), so evidence whose time does not fit at all scores near 0 however semantically relevant it is."
       },
       "options": {
         "zh-tw": [
@@ -117,39 +117,8 @@
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "正確。相乘帶來一票否決權，直接解決「關鍵字命中但年份錯誤」的問題。時間分數完全不用神經網路，而是依時間意圖選用不同的 Spline 函數。",
-        "en": "True. Multiplying gives the time score a veto, directly fixing the 'keyword hit, wrong year' problem. The temporal score uses no neural network at all, just spline functions chosen by temporal intent."
-      }
-    },
-    {
-      "id": "perturbation-results",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "實驗結果斷崖式的領先",
-        "en": "experimental-results-a-dominant-lead"
-      },
-      "question": {
-        "zh-tw": "在加入時間擾動的 TempRAGEVAL 上，MRAG 與 GEMMA reranker 的 ER@5 分別是多少？",
-        "en": "On TempRAGEVAL with temporal perturbations, what ER@5 did MRAG and the GEMMA reranker reach?"
-      },
-      "options": {
-        "zh-tw": [
-          "兩者都約 45%",
-          "GEMMA 59.2%，MRAG 45.3%",
-          "兩者都超過 90%",
-          "MRAG 59.2%，GEMMA 45.3%"
-        ],
-        "en": [
-          "Both around 45%",
-          "GEMMA 59.2%, MRAG 45.3%",
-          "Both above 90%",
-          "MRAG 59.2%, GEMMA 45.3%"
-        ]
-      },
-      "answer": 3,
-      "explanation": {
-        "zh-tw": "把「2019 年」改成「2020 年之前」這類擾動後，GEMMA 明顯下滑，顯示它主要在做高級的關鍵字匹配。在長尾知識較多的 TimeQA 上，MRAG 的優勢更大。",
-        "en": "After perturbations such as turning 'in 2019' into 'before 2020', GEMMA dropped noticeably, showing it mostly does sophisticated keyword matching. MRAG's lead is even larger on TimeQA, which has more long-tail knowledge."
+        "zh-tw": "正確。相乘讓時間分數像一道閘門：只要 \\(S_{tem}\\) 接近 0，語意分數再高也救不回來。若改成相加，一條語意極相關但年份錯誤的證據仍可能排在前面，這正是時間敏感問題最常見的錯誤來源。",
+        "en": "True. Multiplying makes the time score act like a gate: if \\(S_{tem}\\) is near 0, no semantic score can rescue it. With addition, highly relevant evidence from the wrong year could still rank near the top, which is the most common failure on time-sensitive questions."
       }
     }
   ]

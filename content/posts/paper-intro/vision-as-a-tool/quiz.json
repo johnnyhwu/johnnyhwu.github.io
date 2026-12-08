@@ -9,27 +9,27 @@
         "en": "the-one-uncertain-step-in-a-four-step-loop"
       },
       "question": {
-        "zh-tw": "在「寫程式、渲染、比對、修改」的迴圈中，哪一步被視為最不確定、最容易卡住？",
-        "en": "In the write-render-compare-revise loop, which step is the uncertain one where things get stuck?"
+        "zh-tw": "在「寫程式、渲染、比對、修改」這個生成視覺內容的迴圈中，哪一步最不確定、最容易卡住？",
+        "en": "In the loop of writing code, rendering, comparing and revising to produce visual output, which step is the most uncertain and most likely to stall?"
       },
       "options": {
         "zh-tw": [
-          "寫程式",
-          "渲染",
-          "比對：要真的看出渲染結果和目標哪裡不像",
-          "修改"
+          "寫程式：模型常常寫不出能執行的程式碼",
+          "渲染：渲染引擎經常當機或輸出錯誤",
+          "比對：要真的看出渲染結果和目標哪裡不一樣",
+          "修改：模型不知道該怎麼改程式碼"
         ],
         "en": [
-          "Writing code",
-          "Rendering",
-          "Comparing: actually spotting where the render differs from the target",
-          "Revising"
+          "Writing code: models often can't write runnable code",
+          "Rendering: the renderer often crashes or outputs errors",
+          "Comparing: actually seeing where the render differs from the target",
+          "Revising: the model doesn't know how to change the code"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "寫程式有程式語言、渲染有確定工具，只有比對得靠「眼睛」。比對做不好，迴圈只是在原地打轉，Baseline 還常常提早收工。",
-        "en": "Code has a language and rendering has deterministic tools; only comparison needs eyes. If it fails, the loop spins in place, and the baseline often quits early."
+        "zh-tw": "寫程式與修改是 LLM 的強項，渲染則是確定性的程式執行。真正困難的是比對：要在兩張圖之間找出具體差異（位置偏了、顏色不對、少了元件），才知道下一步該改什麼。比對做不好，整個迴圈就只能盲目亂改。",
+        "en": "Writing and revising code are LLM strengths, and rendering is deterministic execution. The hard part is comparing: spotting concrete differences between two images (shifted position, wrong colour, missing element) to know what to change next. If comparison fails, the loop is reduced to blind edits."
       }
     },
     {
@@ -40,8 +40,8 @@
         "en": "text-only-agents-borrowed-eyes-that-see-one-image"
       },
       "question": {
-        "zh-tw": "既有的看圖答題流程（如 SeeingEye）已能拿目標圖和渲染圖互相比對，因此足以撐起純文字 Agent 的寫程式迴圈。",
-        "en": "Existing visual QA pipelines like SeeingEye can already compare a target with a render, so they're enough to drive a text-only agent's coding loop."
+        "zh-tw": "既有的看圖答題流程（例如 SeeingEye）已經能拿目標圖和渲染圖互相比對，因此足以撐起純文字 Agent 的寫程式迴圈。",
+        "en": "Existing image question-answering pipelines (such as SeeingEye) can already compare a target image with a rendered one, so they are enough to support a text-only agent's coding loop."
       },
       "options": {
         "zh-tw": [
@@ -55,8 +55,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。它們的設計前提是看一張靜態圖、回答問題，沒有比對兩張圖的能力，迴圈的比對步驟依然空著。VHarness 的 diff 補上了這一塊。",
-        "en": "False. They're designed to answer questions about one static image and can't compare two, leaving the comparison step empty. VHarness's diff fills that gap."
+        "zh-tw": "錯誤。這類流程的設計前提是看一張靜態圖、回答問題，沒有比對兩張圖的能力，迴圈中最關鍵的比對步驟依然空著。VHarness 的 diff 工具正是為了補上這一塊。",
+        "en": "False. Such pipelines are built to look at one still image and answer a question; they can't compare two images, so the loop's key comparison step stays empty. VHarness's diff tool exists to fill exactly that gap."
       }
     },
     {
@@ -67,27 +67,27 @@
         "en": "after-rendering-diff-finds-problems-align-locks-answers"
       },
       "question": {
-        "zh-tw": "diff 與 align 的分工比較像下列哪一組工程做法？",
-        "en": "Which engineering pair best matches the split between diff and align?"
+        "zh-tw": "VHarness 的 diff 與 align 兩個工具，分工比較像下列哪一組軟體工程做法？",
+        "en": "VHarness's diff and align tools divide the work most like which pair of software engineering practices?"
       },
       "options": {
         "zh-tw": [
-          "diff 像依嚴重程度排序的 Code Review 找出問題，align 像 Assert 確認某一處真的對了",
-          "diff 負責寫程式，align 負責渲染",
-          "diff 只看文字，align 只看圖形",
-          "兩者功能相同，只是名稱不同"
+          "diff 像按嚴重度排序的 Code Review 找問題；align 像 Assert 確認某處對了",
+          "diff 負責根據目標圖撰寫繪圖程式碼，align 負責把程式渲染成最終的圖片",
+          "diff 只處理圖中的文字與標籤內容，align 只處理圖中的線條與圖形元素",
+          "兩者功能完全相同，只是在迴圈的不同階段被取了不同的名稱"
         ],
         "en": [
-          "diff is like a severity-ranked code review that finds problems; align is like an assert that confirms one spot is right",
-          "diff writes code, align renders",
-          "diff checks text only, align checks graphics only",
-          "They do the same thing under different names"
+          "diff is like a severity-sorted code review that finds problems; align is like an assert that confirms a spot",
+          "diff writes the drawing code from the target image, and align renders that code into the final image",
+          "diff handles only the text and labels in an image, and align only its lines and graphic elements",
+          "They do exactly the same thing and were just given different names at different stages"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "diff 比較目標圖與渲染圖並回傳差異清單；align 只回傳 true 或 false，判斷某區域的文字是否符合預期，忽略字型。",
-        "en": "diff compares target and render and returns a list of differences; align returns only true or false on whether a region's text matches, ignoring font."
+        "zh-tw": "diff 回答「哪裡還不對、哪個最嚴重」，讓寫碼者知道先修什麼；align 回答「這一處確定對了嗎」，讓已經做對的部分被鎖住、不在後續修改中被改壞。一個找問題、一個守成果，兩者互補。",
+        "en": "diff answers “what is still wrong, and what is worst” so the coder knows what to fix first; align answers “is this spot definitely right” so correct parts are locked and not broken by later edits. One finds problems, the other protects progress; they complement each other."
       }
     },
     {
@@ -98,27 +98,27 @@
         "en": "the-tool-is-the-prompt-one-gemini-five-specs"
       },
       "question": {
-        "zh-tw": "五個工具背後都是同一個 Gemini-3.8-Flash，那「工具」和「直接問模型」的差別在哪？",
-        "en": "All five tools run on the same Gemini-3.8-Flash. What separates a tool from just asking the model?"
+        "zh-tw": "VHarness 的五個視覺工具背後都是同一個多模態模型。那「工具」和「直接問模型」的差別在哪？",
+        "en": "All five of VHarness's visual tools run on the same multimodal model. So what separates a “tool” from just asking the model?"
       },
       "options": {
         "zh-tw": [
-          "每個工具背後是不同的專門視覺模型",
-          "工具經過額外的微調訓練",
-          "每個工具有專屬提示詞，限定 JSON 結構、用詞、順序與座標格式，把 LLM 包成有型別的函式",
-          "工具會直接修改寫碼者的程式碼"
+          "每個工具背後其實接的是不同的專門視覺模型，例如偵測、分割與 OCR 各一個",
+          "每個工具都針對自己的任務做過額外的微調訓練",
+          "工具會直接修改寫碼者的程式碼，不需要寫碼者參與",
+          "各有專屬提示詞，限定輸出結構與座標格式，把模型包成有型別的函式"
         ],
         "en": [
-          "Each tool runs a different specialized vision model",
-          "The tools are extra fine-tuned",
-          "Each tool has its own prompt fixing JSON structure, vocabulary, ordering and coordinates, wrapping the LLM as a typed function",
-          "The tools edit the coder's code directly"
+          "Each tool is backed by a different specialised vision model, such as one each for detection, segmentation and OCR",
+          "Each tool has been additionally fine-tuned for its own task",
+          "Tools edit the coder's code directly without the coder taking part",
+          "Each has its own prompt fixing output structure and coordinate format, wrapping the model as a typed function"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "例如所有位置框都縮放到 0 到 1000、transcribe 不准給座標顏色、diff 先列大問題。固定格式讓寫碼者能直接串接輸出。",
-        "en": "For example, every box is scaled to 0–1000, transcribe may not give coordinates or colors, and diff lists big issues first. Fixed formats let the coder chain outputs directly."
+        "zh-tw": "工具的本體就是提示詞。限定輸出的格式、順序與用詞，讓寫碼者每次拿到的回饋都可預期、可直接使用；自由提問則可能每次回答的方式都不同，難以穩定地驅動修改。這說明「介面設計」本身就能帶來很大的效益。",
+        "en": "The tool is the prompt. Fixing output format, order and wording gives the coder predictable feedback it can act on; free-form questions get answers in a different shape each time and can't drive edits reliably. Interface design by itself can bring large gains."
       }
     },
     {
@@ -129,27 +129,27 @@
         "en": "freestyle-ablation-same-eyes-free-form-questions"
       },
       "question": {
-        "zh-tw": "Freestyle 消融實驗（同一個 Gemini，但只給一個自由提問工具）在 3D 任務的 DINOv2 上顯示什麼？",
-        "en": "What did the Freestyle ablation (same Gemini, one free-form question tool) show on 3D DINOv2?"
+        "zh-tw": "Freestyle 消融讓寫碼者用同一個視覺模型，但只給一個「自由提問」工具。結果它只拿到部分提升。這說明了什麼？",
+        "en": "The Freestyle ablation gives the coder the same vision model but only one free-form question tool, and it captures only part of the gain. What does that show?"
       },
       "options": {
         "zh-tw": [
-          "自由提問比五個工具更好",
-          "自由提問完全沒有幫助",
-          "兩者結果完全相同",
-          "自由提問只拿到約四成的提升，剩下約六成來自「包成五個固定工具」"
+          "自由提問其實比固定工具更好，只是需要更多輪的對話才能追上",
+          "視覺模型本身完全沒有幫助，所有提升都來自工具的介面設計",
+          "一部分提升來自有了眼睛，另一大部分來自包裝成固定工具",
+          "兩種做法的結果相同，觀察到的差異只是隨機誤差"
         ],
         "en": [
-          "Free-form beat the five tools",
-          "Free-form didn't help at all",
-          "They tied exactly",
-          "Free-form captured only about 40% of the gain; the remaining ~60% came from packaging vision as five fixed tools"
+          "Free-form questions are actually better; they just need more rounds to catch up",
+          "The vision model itself doesn't help; every bit of the gain comes from interface design",
+          "Part of the gain comes from having eyes, and a large part from packaging them as fixed tools",
+          "Both give the same result, and the observed difference is random noise"
         ]
       },
-      "answer": 3,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "DINOv2 總提升 0.107，Freestyle 拿到 0.043。不過這個結論只在 GPT-5.6-sol、3D 任務一組實驗上驗證過；代價則是寫碼者輸出 Token 變成 2.0 到 6.4 倍。",
-        "en": "Total DINOv2 gain was 0.107, of which Freestyle got 0.043. But this rests on one model (GPT-5.6-sol) and one task (3D), and the coder's output tokens grew 2.0 to 6.4 times."
+        "zh-tw": "同一個視覺模型，自由提問只拿到部分提升，剩下的來自結構化的工具設計：寫碼者不必自己想該問什麼，回饋格式也穩定。不過這個結論只在有限的實驗組合上驗證過，而且自由提問讓寫碼者的輸出 Token 大幅增加，推廣時要謹慎。",
+        "en": "With the same vision model, free-form questions capture only part of the gain; the rest comes from structured tool design: the coder doesn't have to work out what to ask, and the feedback format is stable. The finding was tested on a limited set of experiments, and free-form questioning greatly increased the coder's output tokens, so generalise with care."
       }
     }
   ]

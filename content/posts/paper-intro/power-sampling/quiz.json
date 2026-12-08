@@ -9,27 +9,27 @@
         "en": "the-papers-hypothesis-on-rl"
       },
       "question": {
-        "zh-tw": "這篇論文對 RL 後訓練抱持什麼看法？",
-        "en": "What view does the paper take on RL post-training?"
+        "zh-tw": "這篇論文對 RL 後訓練提升推理能力的看法是什麼？",
+        "en": "What view does the paper take of how RL post-training improves reasoning?"
       },
       "options": {
         "zh-tw": [
-          "RL 教會了模型原本完全不會的新邏輯",
-          "RL 主要是把 Base Model 本來就有的正確推理路徑機率銳化，而不是教新東西",
-          "RL 只影響輸出格式，與推理無關",
-          "RL 會讓模型忘記預訓練知識"
+          "RL 教會了模型原本完全不會的新推理邏輯，讓它能解出以前做不到的題目",
+          "RL 主要是銳化 Base Model 本來就有的正確推理路徑，而非教新東西",
+          "RL 只改變輸出的格式與語氣，對模型的推理能力沒有任何實質影響",
+          "RL 的主要作用是讓模型遺忘預訓練中學到的錯誤知識"
         ],
         "en": [
-          "RL teaches the model entirely new logic it never had",
-          "RL mostly sharpens the probability of correct reasoning paths the base model already has, rather than teaching new things",
-          "RL only affects output format and has nothing to do with reasoning",
-          "RL makes the model forget its pretraining knowledge"
+          "RL teaches entirely new reasoning logic, letting the model solve problems it never could",
+          "RL mainly sharpens correct reasoning paths the base model already had, rather than teaching new ones",
+          "RL only changes output format and tone, with no real effect on reasoning ability",
+          "RL mainly makes the model forget wrong knowledge picked up in pretraining"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "論文支持「觀點 B」：RL 把 Base Model 已存在的正確推理路徑挖出來並提高其機率，所以 RL Model 的行為近似一個 Sharpened Base Model。",
-        "en": "The paper backs view B: RL surfaces correct reasoning paths the base model already contains and boosts their probability, so an RL model behaves roughly like a sharpened base model."
+        "zh-tw": "如果正確的推理路徑早就存在 Base Model 中、只是機率不夠高，那 RL 做的事情其實是「讓好路徑更容易被選中」。這個假設帶出全篇的核心問題：既然如此，能不能不訓練，直接在推論時從銳化後的分佈採樣？",
+        "en": "If correct reasoning paths already exist in the base model but with too little probability, then RL really just makes good paths easier to pick. That hypothesis drives the whole paper: if so, can we skip training and sample from the sharpened distribution at inference time?"
       }
     },
     {
@@ -41,7 +41,7 @@
       },
       "question": {
         "zh-tw": "只要 \\( \\alpha \\) 夠大，Distribution Sharpening 就能讓原本機率比錯誤路徑低的正確推理路徑反超。",
-        "en": "With a large enough \\( \\alpha \\), sharpening can lift a correct reasoning path above a wrong one that the base model rated higher."
+        "en": "With a large enough \\( \\alpha \\), distribution sharpening can make a correct reasoning path overtake a wrong path that had higher probability."
       },
       "options": {
         "zh-tw": [
@@ -55,8 +55,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。Sharpening 是單調的：若 \\( p(x_{wrong}) > p(x_{correct}) \\)，取 \\( \\alpha \\) 次方後順序不變。這也是方法的邊界，它沒辦法無中生有。",
-        "en": "False. Sharpening is monotonic: if \\( p(x_{wrong}) > p(x_{correct}) \\), raising both to the power \\( \\alpha \\) keeps that order. That's the method's limit; it can't create knowledge from nothing."
+        "zh-tw": "錯誤。\\( p(x)^\\alpha \\) 是單調變換，只會拉大既有的機率差距，不會改變路徑之間的排序。如果 Base Model 本來就比較偏好錯誤路徑，銳化只會讓它更偏好。這也是這類方法的能力上限：它只能放大 Base Model 已經做對的部分。",
+        "en": "False. \\( p(x)^\\alpha \\) is monotonic: it widens existing gaps but never reorders paths. If the base model already prefers the wrong path, sharpening makes it prefer it even more. That is the ceiling of such methods: they can only amplify what the base model already gets right."
       }
     },
     {
@@ -67,27 +67,27 @@
         "en": "the-method-proposed-in-this-paper"
       },
       "question": {
-        "zh-tw": "從 \\( p(x)^\\alpha \\) 採樣和一般的 Low-temperature Sampling 有什麼關鍵差別？",
+        "zh-tw": "從 \\( p(x)^\\alpha \\) 採樣，和一般的 Low-temperature Sampling 有什麼關鍵差別？",
         "en": "What is the key difference between sampling from \\( p(x)^\\alpha \\) and ordinary low-temperature sampling?"
       },
       "options": {
         "zh-tw": [
-          "兩者完全等價，只是名字不同",
-          "\\( p(x)^\\alpha \\) 只作用在第一個 Token",
-          "\\( p(x)^\\alpha \\) 銳化的是整條推理路徑的 Joint Probability，可能為了後續的高機率路徑選一個當下機率較低的 Pivot Token",
-          "Low-temperature Sampling 需要 MCMC 才能執行"
+          "兩者完全等價，只是同一件事的不同名稱",
+          "\\( p(x)^\\alpha \\) 只作用在第一個 Token，後面仍照原分佈生成",
+          "Low-temperature Sampling 必須搭配 MCMC 才能執行，\\( p(x)^\\alpha \\) 則不用",
+          "\\( p(x)^\\alpha \\) 銳化整條路徑的聯合機率，可能為了後面的高機率路徑，選擇當下機率較低的關鍵 Token"
         ],
         "en": [
-          "They are equivalent under different names",
-          "\\( p(x)^\\alpha \\) only applies to the first token",
-          "\\( p(x)^\\alpha \\) sharpens the joint probability of the whole trace, so it may pick a low-probability pivot token that opens up a high-probability path later",
-          "Low-temperature sampling requires MCMC"
+          "They are exactly equivalent, two names for the same thing",
+          "\\( p(x)^\\alpha \\) only acts on the first token; the rest follow the original distribution",
+          "Low-temperature sampling needs MCMC, while \\( p(x)^\\alpha \\) does not",
+          "\\( p(x)^\\alpha \\) sharpens the whole path's joint probability, so it may pick a locally less likely pivot token for a more likely path afterwards"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "Low-temperature 是逐 Token 銳化，看的是當下；\\( p(x)^\\alpha \\) 看的是整條序列，所以能為了後面一連串正確推理，先選一個當下不起眼的 Pivot Token。",
-        "en": "Low temperature sharpens token by token and only sees the present step. \\( p(x)^\\alpha \\) scores the whole sequence, so it can accept an unremarkable pivot token now for a strong path later."
+        "zh-tw": "Low-temperature 是每一步各自銳化，只看眼前哪個 Token 機率高，屬於貪心的局部決策。\\( p(x)^\\alpha \\) 看的是整條推理路徑：某個當下不起眼的 Token，若能通往一條整體機率很高的推理，就會被偏好。這種「往後看」的特性，正是它比調低溫度更能提升推理的原因。",
+        "en": "Low temperature sharpens each step on its own, a greedy local choice of whichever token looks best now. \\( p(x)^\\alpha \\) looks at the whole path: a token that looks unremarkable now is favoured if it leads to a highly probable line of reasoning. That look-ahead is why it helps reasoning more than lowering the temperature."
       }
     },
     {
@@ -98,58 +98,27 @@
         "en": "why-use-markov-chain-monte-carlo"
       },
       "question": {
-        "zh-tw": "為什麼要用 MCMC 來從 \\( p(x)^\\alpha \\) 採樣？",
-        "en": "Why use MCMC to sample from \\( p(x)^\\alpha \\)?"
+        "zh-tw": "為什麼要用 MCMC 從 \\( p(x)^\\alpha \\) 採樣，而不是直接計算這個分佈？",
+        "en": "Why use MCMC to sample from \\( p(x)^\\alpha \\) instead of computing the distribution directly?"
       },
       "options": {
         "zh-tw": [
-          "正規化常數 \\( Z \\) 要加總 \\( V^T \\) 條路徑，根本算不出來；MCMC 只需要兩條路徑的機率比值",
-          "MCMC 保證每次都找到全域最佳解",
-          "MCMC 不需要 Base Model 做任何 Forward Pass",
-          "MCMC 可以直接修改模型權重"
+          "正規化常數要加總所有可能的路徑，根本算不出來；MCMC 只需要比較兩條路徑的機率比值",
+          "MCMC 保證每次都能找到全域機率最高的那條推理路徑",
+          "MCMC 完全不需要 Base Model 做 Forward Pass，所以更省運算",
+          "MCMC 會在採樣過程中直接更新模型權重，等於順便做了微調"
         ],
         "en": [
-          "The normalizer \\( Z \\) would sum over \\( V^T \\) traces and can't be computed; MCMC only needs the probability ratio between two traces",
-          "MCMC always finds the global optimum",
-          "MCMC needs no forward pass from the base model",
-          "MCMC edits the model weights directly"
+          "The normalising constant sums over every possible path and cannot be computed; MCMC only needs the probability ratio of two paths",
+          "MCMC always finds the single most probable reasoning path",
+          "MCMC needs no forward pass from the base model, so it saves compute",
+          "MCMC updates the model's weights while sampling, effectively fine-tuning it"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "分子 \\( p(x)^\\alpha \\) 一次 Forward Pass 就算得出來，難的是分母 \\( Z \\)。MCMC 只看 \\( p(x_{new})^\\alpha / p(x_{old})^\\alpha \\)，\\( Z \\) 會被消掉。",
-        "en": "The numerator \\( p(x)^\\alpha \\) takes one forward pass; the hard part is \\( Z \\). MCMC only needs \\( p(x_{new})^\\alpha / p(x_{old})^\\alpha \\), where \\( Z \\) cancels."
-      }
-    },
-    {
-      "id": "proposal-correction",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "metropolis-hastings-中的-proposal-correction-是什麼",
-        "en": "what-is-proposal-correction-in-metropolis-hastings"
-      },
-      "question": {
-        "zh-tw": "因為 Proposal 直接用 Base Model 重新生成後半段，加入 Proposal Correction 後，接受率會化簡成什麼？",
-        "en": "Since proposals come from the base model resampling the suffix, what does the acceptance ratio simplify to after the proposal correction?"
-      },
-      "options": {
-        "zh-tw": [
-          "\\( \\left( p(x_{new}) / p(x_{old}) \\right)^{\\alpha} \\)",
-          "\\( \\left( p(x_{new}) / p(x_{old}) \\right)^{\\alpha + 1} \\)",
-          "永遠等於 1",
-          "\\( \\left( p(x_{new}) / p(x_{old}) \\right)^{\\alpha - 1} \\)"
-        ],
-        "en": [
-          "\\( \\left( p(x_{new}) / p(x_{old}) \\right)^{\\alpha} \\)",
-          "\\( \\left( p(x_{new}) / p(x_{old}) \\right)^{\\alpha + 1} \\)",
-          "Always 1",
-          "\\( \\left( p(x_{new}) / p(x_{old}) \\right)^{\\alpha - 1} \\)"
-        ]
-      },
-      "answer": 3,
-      "explanation": {
-        "zh-tw": "修正項是 \\( p(x_{old}) / p(x_{new}) \\)，乘上目標比值後指數減 1。意思是把 Base Model 這個 Proposal 本身的偏好抵消掉一次，避免一直接受它愛推銷的句子。",
-        "en": "The correction term is \\( p(x_{old}) / p(x_{new}) \\), which knocks one off the exponent. It cancels the base model's own bias as a proposer once, so the chain doesn't just accept whatever it keeps suggesting."
+        "zh-tw": "要把 \\( p(x)^\\alpha \\) 變成真正的機率分佈，得除以所有長度為 \\( T \\) 的序列加總，數量是詞表大小的 \\( T \\) 次方，不可能算。Metropolis-Hastings 只需要比較「新路徑」和「舊路徑」的機率比，正規化常數在比值中被消掉。MCMC 不保證找到最佳解，也仍需要模型做 Forward Pass。",
+        "en": "Turning \\( p(x)^\\alpha \\) into a real distribution means dividing by a sum over every length-\\( T \\) sequence, vocabulary-size to the power \\( T \\) of them: impossible. Metropolis-Hastings only compares the probability of a new path with the old one, and the constant cancels in the ratio. MCMC does not guarantee the best path and still needs forward passes."
       }
     }
   ]

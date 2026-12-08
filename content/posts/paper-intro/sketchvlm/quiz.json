@@ -9,54 +9,27 @@
         "en": "the-coordinate-grid-hand-the-model-a-ruler-first"
       },
       "question": {
-        "zh-tw": "SketchVLM 的座標網格是怎麼加上去的？",
-        "en": "How does SketchVLM add its coordinate grid?"
+        "zh-tw": "SketchVLM 加座標網格時，為什麼選擇在圖片外側拼接帶刻度的白色邊框，而不是直接在原圖上畫格線？",
+        "en": "When SketchVLM adds a coordinate grid, why does it attach white margins with tick marks outside the image instead of drawing grid lines on the image?"
       },
       "options": {
         "zh-tw": [
-          "直接在原圖像素上畫格線",
-          "在圖片左側與下方拼接白色邊框並標上對齊解析度的刻度，原圖像素完全不動",
-          "微調模型讓它學會座標",
-          "在 Prompt 裡用文字描述每個物體的座標"
+          "模型只能辨識白色背景上的數字，所以刻度必須放在白色邊框上",
+          "格線畫在原圖上會遮住內容；刻度放在邊框，不動像素就有量尺",
+          "加上邊框可以讓圖片的解析度提高一倍，模型看得更清楚",
+          "這樣模型就不必輸出精確座標，只要回報落在哪個格子的編號"
         ],
         "en": [
-          "Draw grid lines directly over the image pixels",
-          "Append white margins on the left and bottom with tick marks aligned to the resolution, leaving the original pixels untouched",
-          "Fine-tune the model to learn coordinates",
-          "Describe every object's coordinates in text in the prompt"
+          "The model can only read numbers on white, so the ticks must sit on white margins",
+          "Lines on the image would hide content; ticks in the margins give a ruler without touching pixels",
+          "Adding margins doubles the image resolution so the model sees more clearly",
+          "The model then needn't output precise coordinates, only the number of the cell it lands in"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "畫在原圖上會遮住內容，所以改在邊框上標刻度，例如 1000x1000 的圖就標 0 到 1000。這是只改輸入、不動模型參數的視覺提示。",
-        "en": "Drawing on the image would hide content, so ticks go on added margins (0-1000 for a 1000x1000 image). It's visual prompting: only the input changes, not the model."
-      }
-    },
-    {
-      "id": "grid-model-diff",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "座標網格先幫模型量好尺",
-        "en": "the-coordinate-grid-hand-the-model-a-ruler-first"
-      },
-      "question": {
-        "zh-tw": "消融實驗顯示，加上座標網格對 Gemini-3-Pro 和 GPT-5 都有同樣大幅的幫助。",
-        "en": "The ablation shows the coordinate grid helps Gemini-3-Pro and GPT-5 equally and substantially."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 1,
-      "explanation": {
-        "zh-tw": "錯誤。Gemini-3-Pro 加網格後連連看誤差大幅下降，GPT-5 反應平平甚至略降。推測是 GPT 系列內部已有 0 到 1000 的正規化座標系統，外部網格反而造成干擾。",
-        "en": "False. The grid sharply cut Gemini-3-Pro's connect-the-dots error, but GPT-5 was flat or slightly worse, probably because GPT models already use an internal 0-1000 coordinate system that the grid interferes with."
+        "zh-tw": "要讓模型輸出精確座標，它需要參照物。直接畫格線會干擾圖片內容，影響模型的辨識；把刻度放在邊框上，原圖保持乾淨，模型又能對照刻度讀出位置。這是一種只改輸入、不需訓練的視覺提示技巧。",
+        "en": "To output precise coordinates a model needs a reference. Grid lines on the image interfere with its content and recognition; ticks in the margins keep the image clean while letting the model read positions against them. It is a visual prompting trick that changes only the input and needs no training."
       }
     },
     {
@@ -67,27 +40,27 @@
         "en": "turning-drawing-into-structured-instructions-xml-syntax-and-coordinate-encoding"
       },
       "question": {
-        "zh-tw": "SketchVLM 為什麼選用 XML 風格標籤，並把座標寫成 x500y100 的格式？",
-        "en": "Why does SketchVLM use XML-style tags and write coordinates like x500y100?"
+        "zh-tw": "SketchVLM 為什麼選用 XML 風格標籤，並把座標寫成 x500y100 這種黏在一起的格式？",
+        "en": "Why does SketchVLM use XML-style tags and write coordinates glued together like x500y100?"
       },
       "options": {
         "zh-tw": [
-          "因為 SVG 只接受 XML",
-          "因為 JSON 不支援數字",
-          "成對標籤比巢狀 JSON 生成更穩定、好用正規表達式解析；座標黏在一起能減少 x、y 錯位配對",
-          "為了讓輸出更容易被人閱讀"
+          "因為 SVG 格式只接受 XML，其他結構化格式都無法被渲染",
+          "因為 JSON 不支援數字型別，座標只能寫成字串再轉換",
+          "為了讓輸出更容易被人類閱讀與手動修改，方便除錯",
+          "成對標籤比巢狀 JSON 好生成好解析；x、y 黏在一起不易錯位"
         ],
         "en": [
-          "Because SVG only accepts XML",
-          "Because JSON can't hold numbers",
-          "Paired tags are more stable to generate than nested JSON and easy to regex-parse; fused coordinates reduce x/y mispairing",
-          "To make the output easier for people to read"
+          "Because SVG only accepts XML and no other structured format can render",
+          "Because JSON has no numeric type, so coordinates must be strings converted later",
+          "To make output easier for people to read and edit by hand when debugging",
+          "Paired tags are easier than nested JSON to generate and parse; gluing x and y avoids mismatches"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "語言模型產生成對標籤比產生巢狀 JSON 穩定，後端也不用處理 JSON 格式跑掉；把 x、y 壓成一個單位，可以降低輸出座標時錯位的機率。",
-        "en": "LLMs produce paired tags more reliably than nested JSON, and the backend avoids broken-JSON handling; fusing x and y into one unit lowers the chance of misaligned pairs."
+        "zh-tw": "讓語言模型輸出結構化內容時，格式越簡單越不容易出錯：成對標籤只要開頭結尾對上，解析也能用正規表達式完成；巢狀 JSON 少一個括號就整份壞掉。把 x、y 綁成一個 Token 單位，也避免模型輸出一長串數字時把座標配錯。",
+        "en": "When a language model outputs structure, simpler formats break less: paired tags only need matching ends and can be parsed with regular expressions, while nested JSON breaks with one missing bracket. Binding x and y into one unit also stops the model from mismatching coordinates in a long run of numbers."
       }
     },
     {
@@ -103,22 +76,22 @@
       },
       "options": {
         "zh-tw": [
-          "把模型輸出的抖動路徑點，轉換成最貼合這些點的貝茲曲線控制點 \\( P_1 \\)、\\( P_2 \\)",
-          "計算標註與文字答案的對齊分數",
-          "決定標註的顏色",
-          "把 SVG 轉成點陣圖"
+          "把模型輸出的抖動路徑點，擬合成最貼近這些點的平滑貝茲曲線",
+          "計算標註與文字答案的對齊分數，作為評估模型表現的指標之一",
+          "根據標註的類型自動決定要使用的顏色",
+          "把最終的 SVG 向量圖轉成點陣圖輸出"
         ],
         "en": [
-          "Turn the model's jittery path points into the Bézier control points \\( P_1 \\), \\( P_2 \\) that best fit them",
-          "Compute the annotation-text alignment score",
-          "Choose annotation colors",
-          "Rasterize the SVG"
+          "Fitting the model's jittery path points to the smooth Bézier curve closest to them",
+          "Scoring how well annotations align with the text answer, as one of the evaluation metrics",
+          "Choosing annotation colours automatically by type",
+          "Converting the final SVG into a raster image"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "VLM 給的是路徑上的點，貝茲曲線需要的是控制點。最小平方法找出讓曲線與這些點距離平方和最小的 \\( P_1 \\)、\\( P_2 \\)，搭配每個點的 \\( t \\) 值決定順序與方向。",
-        "en": "The VLM gives points on the path, but a Bézier curve needs control points. Least squares finds the \\( P_1 \\), \\( P_2 \\) that minimize squared distance to those points, using each point's \\( t \\) for order and direction."
+        "zh-tw": "模型輸出的點座標難免有誤差，直接連線會鋸齒狀抖動。用最小平方法求出最貼合這些點的貝茲曲線控制點，就能畫出平滑的線條。這是典型的分工：模型負責大致位置，傳統數學方法負責精修。",
+        "en": "The points a model outputs carry some error, and joining them directly gives a jagged line. Least squares finds the Bézier control points that best fit the points, producing a smooth curve. It is a typical split: the model gives rough positions and classical maths refines them."
       }
     },
     {
@@ -129,27 +102,27 @@
         "en": "experimental-results-seven-tasks-three-metrics"
       },
       "question": {
-        "zh-tw": "作者為什麼特別強調「標註-文本對齊」這個指標？",
-        "en": "Why do the authors stress the annotation-text alignment metric?"
+        "zh-tw": "評估會畫標註的視覺模型時，為什麼除了答案正確率，還要特別衡量「標註和文字答案是否一致」？",
+        "en": "When evaluating a vision model that draws annotations, why measure whether the annotations agree with the text answer, not just answer accuracy?"
       },
       "options": {
         "zh-tw": [
-          "因為它最容易計算",
-          "它驗證標註是否真的反映模型的思考過程，而不是好看的裝飾；微調模型常出現答案對但標註亂的情況",
-          "因為其他兩個指標都不可靠",
-          "因為它衡量的是推論速度"
+          "這個指標最容易自動計算，可以大幅節省人工評估的成本",
+          "答案正確率在視覺任務上本來就不可靠，需要用它來取代",
+          "它可以衡量模型畫標註所花的時間，反映推論速度",
+          "標註應反映真實推理；答案對但標註亂畫，標註就只是裝飾"
         ],
         "en": [
-          "Because it's the easiest to compute",
-          "It checks whether annotations really reflect the model's reasoning rather than decoration; fine-tuned models often get the answer right with messy annotations",
-          "Because the other two metrics are unreliable",
-          "Because it measures inference speed"
+          "It is the easiest metric to compute automatically and saves a lot of human evaluation",
+          "Answer accuracy is unreliable on vision tasks, so this metric should replace it",
+          "It measures how long the model takes to draw annotations, reflecting inference speed",
+          "Annotations should reflect real reasoning; a right answer with random marks makes them decoration"
         ]
       },
-      "answer": 1,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "只看標註就能反推結論，才代表標註可以拿來驗證推理。SketchVLM 平均 95.5%，微調模型只有 28.6% 到 46.8%。",
-        "en": "If you can infer the conclusion from the annotations alone, they can be used to check the reasoning. SketchVLM averages 95.5%, versus 28.6%-46.8% for fine-tuned models."
+        "zh-tw": "畫標註的價值在於讓人看見模型「憑什麼」得出答案。如果答案正確但標註指向錯誤的位置，使用者會被誤導，也無法用標註來除錯。微調過的模型常出現這種情況，所以需要單獨衡量一致性。",
+        "en": "Annotations are valuable because they show why a model reached its answer. If the answer is right but the marks point elsewhere, users are misled and can't debug with them. Fine-tuned models often do this, so consistency needs its own measure."
       }
     }
   ]

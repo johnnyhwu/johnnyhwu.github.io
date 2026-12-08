@@ -9,8 +9,8 @@
         "en": "not-every-document-gets-diagnosed"
       },
       "question": {
-        "zh-tw": "Self-Diagnosis 每一輪都會對語料庫裡的每一篇文件各呼叫一次 LLM 診斷。",
-        "en": "Each round, Self-Diagnosis calls the LLM once for every document in the corpus."
+        "zh-tw": "Self-Diagnosis 每一輪都會對語料庫裡的每一篇文件各呼叫一次 LLM 做診斷。",
+        "en": "Each round, self-diagnosis calls the LLM once for every document in the corpus."
       },
       "options": {
         "zh-tw": [
@@ -24,8 +24,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。只有「這批查詢的 Top-K 結果裡至少出現過其一個 Key」的文件才會被診斷，其他文件連被 LLM 看一眼的機會都沒有。所以累積成本隨迭代輪數增長，而不是隨文件總數線性增長。",
-        "en": "False. Only documents with at least one key in some query's top-K results get diagnosed; the rest are never shown to the LLM. That's why cumulative cost grows with the number of rounds, not linearly with corpus size."
+        "zh-tw": "錯誤。只有在這批模擬查詢的檢索結果中出現過的文件才會被診斷，其他文件不會被 LLM 看到。這讓成本隨迭代輪數增加，而不是隨語料庫大小線性增加，是整套方法能擴展到大語料庫的關鍵。",
+        "en": "False. Only documents that showed up in the retrieval results for this round's simulated queries get diagnosed; the rest are never shown to the LLM. Cost therefore grows with the number of rounds rather than with corpus size, which is what lets the method scale to large corpora."
       }
     },
     {
@@ -37,57 +37,26 @@
       },
       "question": {
         "zh-tw": "Co-retrieval Profile 記錄的是什麼？它暗示了什麼問題？",
-        "en": "What does a co-retrieval profile record, and what problem can it hint at?"
+        "en": "What does a co-retrieval profile record, and what problem does it hint at?"
       },
       "options": {
         "zh-tw": [
-          "一個 Key 被使用者點擊的次數，暗示熱門程度",
-          "一個 Key 與其他文件的 Key 一起被檢索到的次數；常跟很多不同文件一起出現，暗示這個 Key 可能太籠統",
-          "Key 與原文的 Embedding 距離，暗示是否忠實",
-          "Key 的字數，暗示是否太長"
+          "一個 Key 被使用者點擊的次數，次數越多暗示它越熱門、越該保留",
+          "Key 常和很多不同文件一起被撈出，暗示這個 Key 太籠統、缺乏區辨力",
+          "Key 與原文之間的 Embedding 距離，距離越遠暗示 Key 越不忠於原文",
+          "Key 的字數長短，字數越多暗示它寫得太冗長、需要縮短"
         ],
         "en": [
-          "How often users click a key, hinting at popularity",
-          "How often a key is retrieved alongside other documents' keys; frequent co-occurrence with many documents hints the key is too generic",
-          "The embedding distance between key and source, hinting at faithfulness",
-          "The key's length, hinting it's too long"
+          "How often users click a key; more clicks hint it is popular and worth keeping",
+          "Often retrieved alongside many different documents, hinting the key is too generic to distinguish them",
+          "The embedding distance between key and document; a larger distance hints the key is unfaithful",
+          "The key's length; a longer key hints it is too wordy and should be shortened"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "這借用了 Pseudo-relevance Feedback 的精神：用檢索結果的共現模式當代理訊號，跳過人工標註。不過論文也承認多篇文件同時符合一個查詢很正常，所以 Profile 只是交給 LLM 綜合判斷的參考，而非門檻規則。",
-        "en": "It borrows the spirit of pseudo-relevance feedback, using co-occurrence in results as a proxy signal instead of human labels. The paper admits several documents can legitimately match one query, so the profile is input for the LLM's judgment, not a threshold rule."
-      }
-    },
-    {
-      "id": "gate-rule",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "閘門逐一驗證整體生效",
-        "en": "the-gate-validated-one-by-one-effective-as-a-whole"
-      },
-      "question": {
-        "zh-tw": "Self-Validation 的閘門決定一輪修訂是否生效。依照文中的推論，一個驗證失敗的舊 Key 什麼時候才會真的被移出索引？",
-        "en": "Self-Validation's gate decides whether a round's revision takes effect. Following the post's reasoning, when does an old key that fails validation actually leave the index?"
-      },
-      "options": {
-        "zh-tw": [
-          "一旦驗證失敗就立刻移除",
-          "永遠不會被移除",
-          "只有在同一輪至少有一個新 Key 通過驗證、讓這輪修訂生效時",
-          "只要累積失敗三次就移除"
-        ],
-        "en": [
-          "Immediately on failing validation",
-          "Never",
-          "Only when, in the same round, at least one new key passes so the revision takes effect",
-          "After it fails three times"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "閘門看的是 Passing 裡有沒有至少一個來自 Revised 的新 Key。沒有的話整輪不生效、\\( K(d) \\) 回到原樣，連驗證不及格的舊 Key 也一起被保住。",
-        "en": "The gate checks whether any new key from the revised set passed. If none did, the round is void and \\( K(d) \\) stays as it was, so even a failing old key survives."
+        "zh-tw": "如果一個 Key 不管什麼查詢都會和一大堆不同文件一起被撈出來，它很可能缺乏區辨力，無法幫檢索分辨出正確的那篇。這是用檢索結果的共現模式當代理訊號，省去人工標註。不過多篇文件同時符合某查詢也很正常，所以它只是交給 LLM 綜合判斷的參考，不是硬性規則。",
+        "en": "If a key gets pulled out with lots of different documents whatever the query, it probably lacks distinguishing power and can't help retrieval pick the right document. Co-occurrence in retrieval results serves as a proxy signal without human labels. Several documents matching one query is also normal, so the profile is a hint for the LLM's overall judgement, not a hard rule."
       }
     },
     {
@@ -98,27 +67,27 @@
         "en": "two-stage-generation-abstract-first-then-write-the-queries"
       },
       "question": {
-        "zh-tw": "Query Simulator 為什麼要先抽象化成問題描述，再在「看不到原文」的情況下寫查詢？",
-        "en": "Why does the Query Simulator first abstract the document into a problem description and then write queries without seeing the source?"
+        "zh-tw": "Query Simulator 為什麼要先把文件抽象化成問題描述，再在「看不到原文」的情況下寫查詢？",
+        "en": "Why does the query simulator first abstract a document into a problem description and then write queries without seeing the original text?"
       },
       "options": {
         "zh-tw": [
-          "減少直接照抄原文用詞，讓查詢更像不懂術語的真實使用者會怎麼問",
-          "為了節省 Token",
-          "因為原文太長放不進 Context",
-          "為了讓查詢和原文完全無關"
+          "避免直接照抄原文用詞，讓查詢更像不熟悉術語的真實使用者會怎麼問",
+          "為了節省 Token，因為原文比抽象描述長得多",
+          "因為原文太長，放不進 LLM 的 Context Window",
+          "為了讓查詢和原文完全無關，測試檢索系統的極限"
         ],
         "en": [
-          "To avoid copying the source's wording, so queries sound like real users who don't know the jargon",
-          "To save tokens",
-          "Because the source is too long for the context",
-          "So the queries have nothing to do with the source"
+          "To avoid copying the document's wording, so queries resemble how real users unfamiliar with the terms would ask",
+          "To save tokens, since the original is much longer than the description",
+          "Because the original is too long for the LLM's context window",
+          "To make queries unrelated to the document and test the retriever's limits"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "同一次呼叫既看原文又寫查詢，LLM 很容易照抄原文的用詞和句型。中間插一層抽象描述，像資訊瓶頸一樣逼它重新組織語言。之後還有 Answerability 檢查確保文件真的答得出來。",
-        "en": "When one call sees the source and writes queries, the LLM tends to echo its wording. An abstract description in between acts like an information bottleneck that forces rephrasing; an answerability check then confirms the document can actually answer."
+        "zh-tw": "LLM 同時看著原文寫查詢時，很容易照搬原文的術語和句型，這種查詢太容易被檢索命中，無法反映真實使用者的問法。中間插一層抽象描述，像資訊瓶頸一樣逼它重新組織語言，模擬出的查詢更能暴露索引的弱點。查詢仍然要和文件相關，之後還有可回答性檢查。",
+        "en": "Writing queries while looking at the document, an LLM tends to copy its terms and phrasing, producing queries that are too easy to match and unlike real users' questions. An abstract description in between acts as an information bottleneck that forces new wording, so simulated queries expose the index's weaknesses better. The queries must still relate to the document, and an answerability check follows."
       }
     },
     {
@@ -129,27 +98,27 @@
         "en": "component-ablation"
       },
       "question": {
-        "zh-tw": "元件消融中，拿掉整個 Self-Validation 會怎樣？",
-        "en": "In the component ablation, what happens when the whole Self-Validation step is removed?"
+        "zh-tw": "元件消融顯示，拿掉整個 Self-Validation 的傷害遠大於拿掉任何單一診斷準則。這帶來什麼啟示？",
+        "en": "The component ablation shows that removing self-validation hurts far more than removing any single diagnostic criterion. What is the lesson?"
       },
       "options": {
         "zh-tw": [
-          "幾乎沒影響",
-          "效果反而更好",
-          "只有數學語料受影響",
-          "傷害遠大於拿掉任何單一準則，甚至比原始索引還差"
+          "診斷準則才是核心，驗證只是錦上添花，可以視成本決定要不要加",
+          "LLM 生成的 Key 品質本來就很穩定，驗證主要只是為了加快收斂",
+          "沒有把關，生成的 Key 會被無條件接受；驗證是自我改進的前提",
+          "只要診斷準則訂得夠多夠細，就可以完全取代驗證閘門"
         ],
         "en": [
-          "Almost no effect",
-          "Results improve",
-          "Only the math corpus is affected",
-          "The damage far exceeds removing any single criterion, and results fall below the original index"
+          "The diagnostic criteria are the core; validation is a nice extra to add if cost allows",
+          "LLM-generated keys are reliably good, so validation mainly speeds up convergence",
+          "Without a gate every generated key is accepted; validation is what self-improvement rests on",
+          "With enough detailed diagnostic criteria, the validation gate can be dropped entirely"
         ]
       },
-      "answer": 3,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "沒有閘門，LLM 生成的 Key 會被無條件接受，品質失控。這也是文章認為整篇最值得帶走的設計：把關不是加分項，而是整套機制成立的前提。",
-        "en": "Without the gate, every LLM-generated key is accepted and quality collapses. That's why the post calls the validation gate the most valuable takeaway: it's a precondition, not a bonus."
+        "zh-tw": "讓 LLM 自己改索引，最大的風險是改壞了也沒人知道。驗證閘門確保每次修改真的讓檢索變好才生效。沒有它，自我改進可能讓索引比原本更差。這個教訓適用於任何「讓 LLM 自動修改系統」的設計：先設好把關機制。",
+        "en": "The biggest risk in letting an LLM revise its own index is breaking it without anyone noticing. The validation gate makes a change take effect only if it really improves retrieval. Without it, self-improvement can leave the index worse than before. The lesson applies to any design where an LLM edits a system automatically: build the gate first."
       }
     }
   ]

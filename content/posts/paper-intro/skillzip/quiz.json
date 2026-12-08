@@ -9,27 +9,27 @@
         "en": "two-kinds-of-long-are-not-the-same-problem"
       },
       "question": {
-        "zh-tw": "自我演化出來的 Skill 檔案變長，SkillZip 認為該用什麼依據來瘦身？",
-        "en": "When a self-evolved skill file grows long, what criterion does SkillZip say should drive the trimming?"
+        "zh-tw": "自我演化出來的 Skill 檔案變長時，SkillZip 認為應該用什麼依據來瘦身？",
+        "en": "When a self-evolved skill file grows long, what basis does SkillZip use to slim it down?"
       },
       "options": {
         "zh-tw": [
-          "Relevance：刪掉跟執行無關的背景說明",
-          "Redundancy：找出其實在講同一件事的段落並合併",
-          "刪掉最舊的規則",
-          "只保留最近幾輪新增的內容"
+          "相關性：刪掉跟執行無關的背景說明與範例，只保留操作步驟",
+          "冗餘性：找出其實在講同一件事的段落並合併",
+          "時間：刪掉最早加入的規則",
+          "新近性：只保留最近幾輪新增的內容"
         ],
         "en": [
-          "Relevance: delete background unrelated to execution",
+          "Relevance: delete background and examples unrelated to execution, keeping only steps",
           "Redundancy: find passages that say the same thing and merge them",
-          "Delete the oldest rules",
-          "Keep only the most recent rounds' additions"
+          "Age: delete the oldest rules",
+          "Recency: keep only what the last few rounds added"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "自我演化的每條規則都通過 Rollout 驗證、跟執行高度相關，不能用相關性來砍；能做的是合併重複。相關性瘦身是 SkillReducer 針對社群教學型 Skill 的思路。",
-        "en": "Every self-evolved rule passed rollout feedback and matters for execution, so relevance can't decide cuts; merging duplicates can. Relevance-based trimming is SkillReducer's approach for community tutorial skills."
+        "zh-tw": "自我演化的每條規則都是在 Rollout 中驗證過才加入的，和執行高度相關，用相關性砍很容易砍掉有用的內容。它變長的原因是多輪演化不斷用不同措辭重複同樣的經驗，所以該做的是合併重複。相關性瘦身適合社群教學型的 Skill，不適合這裡。",
+        "en": "Every self-evolved rule was added after being validated in rollouts and is highly relevant, so cutting by relevance easily removes useful content. The file grows because many rounds restate the same lessons in different words, so the fix is merging duplicates. Relevance-based slimming suits tutorial-style community skills, not these."
       }
     },
     {
@@ -41,7 +41,7 @@
       },
       "question": {
         "zh-tw": "LLMLingua 這類 Prompt Compression 工具很適合直接用來壓縮 Skill，因為它們會依當下查詢篩選相關內容。",
-        "en": "Prompt compression tools like LLMLingua suit skills well, because they filter content by relevance to the current query."
+        "en": "Prompt compression tools like LLMLingua suit skill compression well because they filter content by the current query."
       },
       "options": {
         "zh-tw": [
@@ -55,8 +55,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。Skill 被載入時還不知道 Agent 等一下會被問什麼，必須對所有未來查詢都有效，沒有「當下查詢」可以拿來當篩選依據。",
-        "en": "False. When a skill loads, nobody knows what the agent will be asked next; it has to work for every future query, so there's no current query to filter against."
+        "zh-tw": "錯誤。Skill 被載入時，還不知道 Agent 接下來會遇到什麼問題，它必須對所有未來的查詢都有效，沒有「當下查詢」可以當篩選依據。依查詢壓縮的工具會把未來可能需要的規則刪掉，不適用於這種可重用的知識。",
+        "en": "False. When a skill loads, the agent doesn't yet know what it will face; the skill must work for every future query, so there is no current query to filter by. Query-based compression would drop rules future tasks may need, which doesn't suit reusable knowledge."
       }
     },
     {
@@ -68,57 +68,26 @@
       },
       "question": {
         "zh-tw": "抽取時型別或範圍判斷不準的原文段落，SkillZip 怎麼處理？",
-        "en": "How does SkillZip handle source passages whose type or scope it can't classify confidently?"
+        "en": "How does SkillZip handle source passages whose type or scope it can't classify confidently during extraction?"
       },
       "options": {
         "zh-tw": [
-          "直接刪除，避免誤判",
-          "交給另一個 LLM 改寫成標準格式",
-          "整段原封不動放進 residual 並標記 locked，不合併、不優化、不刪除",
-          "歸到最接近的型別"
+          "直接刪除這些段落，避免分類錯誤污染整份 Skill",
+          "交給另一個 LLM 改寫成標準格式後再歸類",
+          "整段原封不動放進殘留區並鎖定，不合併、不優化、不刪除",
+          "強制歸到最接近的型別，之後再人工修正"
         ],
         "en": [
-          "Delete them to avoid mistakes",
-          "Have another LLM rewrite them into the standard format",
-          "Keep them verbatim in residual, marked locked: never merged, optimized or deleted",
-          "Assign them to the closest type"
+          "Delete them so misclassification can't pollute the skill",
+          "Have another LLM rewrite them into a standard format and then classify",
+          "Put the whole passage untouched into a locked residual area: no merging, no optimising, no deleting",
+          "Force them into the nearest type and fix them by hand later"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "這是「保守失敗」的設計：寧可保留看不太懂的原文，也不硬塞進某個型別而造成資訊遺失。",
-        "en": "This is conservative failure by design: better to keep text it can't parse than force it into a type and lose information."
-      }
-    },
-    {
-      "id": "refactor-op",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "四種操作absorb--refine--extend--refactor",
-        "en": "four-operations-absorb--refine--extend--refactor"
-      },
-      "question": {
-        "zh-tw": "Zip-on-Write 的四種操作中，哪一種是「新內容讓周邊既有的流程變得值得共用」才觸發的？",
-        "en": "Which Zip-on-Write operation fires because a new patch makes existing content worth sharing?"
-      },
-      "options": {
-        "zh-tw": [
-          "ABSORB",
-          "REFINE",
-          "EXTEND",
-          "REFACTOR"
-        ],
-        "en": [
-          "ABSORB",
-          "REFINE",
-          "EXTEND",
-          "REFACTOR"
-        ]
-      },
-      "answer": 3,
-      "explanation": {
-        "zh-tw": "例如分支 A、B 各寫一次「驗證-修復」流程還不划算共用，新 Patch 讓分支 C 也加上同樣流程，重複次數變 3，重新計算後值得抽成共用流程，就是 REFACTOR。",
-        "en": "For example, branches A and B each carry a validate-and-repair flow, not yet worth sharing; when a patch adds the same flow to branch C, the count reaches 3 and extracting a shared flow now pays off. That's REFACTOR."
+        "zh-tw": "壓縮的最大風險是不小心改掉或刪掉有用的知識。對沒把握的內容，最安全的做法是原樣保留、不動它。這是「寧可少壓一點，也不要失真」的保守設計，在處理任何自動化重寫時都值得借鏡。",
+        "en": "Compression's biggest risk is accidentally altering or deleting useful knowledge. For content it isn't sure about, the safest move is to keep it as is and leave it alone. It is a conservative “compress a bit less rather than distort” design, worth copying in any automated rewriting."
       }
     },
     {
@@ -129,27 +98,27 @@
         "en": "rq2-can-skillzip-preserve-fidelity-the-most-important-results-table"
       },
       "question": {
-        "zh-tw": "文章逐設定檢視 SkillZip 的準確率後，得出什麼較嚴格的結論？",
-        "en": "After checking each setting, what stricter conclusion does the post draw about SkillZip's accuracy?"
+        "zh-tw": "SkillZip 壓縮後的整體宏平均準確率沒有下降，但逐一檢查各組模型與任務的設定，有好幾組其實退步了。比較嚴謹的結論是什麼？",
+        "en": "After SkillZip compression the overall macro-average accuracy did not drop, but checking each model–task setting shows several regressed. What is the more rigorous conclusion?"
       },
       "options": {
         "zh-tw": [
-          "九個設定全部持平或進步",
-          "宏平均沒有下滑，但九個設定裡有四個退步，最差是 Kimi-K2.6 在 BFCL-V4 掉 0.025",
-          "準確率普遍大幅下降",
-          "只有 SpreadsheetBench 退步"
+          "壓縮在所有設定上都持平或進步，可以放心直接用在任何場景",
+          "壓縮讓準確率普遍大幅下降，代價太高，不應該使用",
+          "只要宏平均沒有下降就代表沒有退步，逐格檢查沒有意義",
+          "整體沒有一致下降，但確有退步案例；平均可能掩蓋個別損失"
         ],
         "en": [
-          "All nine settings held steady or improved",
-          "The macro average didn't drop, but four of nine settings regressed, the worst being Kimi-K2.6 on BFCL-V4, down 0.025",
-          "Accuracy dropped sharply across the board",
-          "Only SpreadsheetBench regressed"
+          "Compression holds or improves everywhere, so it can be used safely in any setting",
+          "Compression lowers accuracy sharply across the board; the cost is too high to use it",
+          "If the macro average doesn't drop there is no regression, so per-setting checks are pointless",
+          "No consistent drop, but real regressions exist; an average can hide individual losses"
         ]
       },
-      "answer": 1,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "整體宏平均 0.577 對未壓縮的 0.570，但逐格看並不一致。更精確的說法是「沒有一致地下降，但確實有退步的案例」。",
-        "en": "The macro average is 0.577 vs 0.570 uncompressed, but per-setting results vary. The accurate claim is no consistent drop, yet some real regressions."
+        "zh-tw": "平均值會讓進步和退步互相抵銷。對要部署到特定模型或任務的人來說，整體平均沒下降並不代表「我的場景」沒問題。讀實驗結果時，記得往下看逐項的數字，而不是只看一個總分。",
+        "en": "An average lets gains and losses cancel out. For someone deploying to a particular model or task, a flat overall average doesn't mean their setting is fine. When reading results, look at the per-setting numbers, not just one headline score."
       }
     }
   ]

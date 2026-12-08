@@ -9,27 +9,27 @@
         "en": "step-2-two-stage-extraction-turns-generation-into-multiple-choice"
       },
       "question": {
-        "zh-tw": "RAGU 把抽取拆成兩趟 LLM 呼叫（先抽實體，再抽關係），主要解決什麼問題？",
-        "en": "RAGU splits extraction into two LLM calls (entities first, then relations). What problem does that mainly solve?"
+        "zh-tw": "RAGU 把知識圖譜抽取拆成兩次 LLM 呼叫：先抽實體，再在給定的實體清單內抽關係。這主要解決什麼問題？",
+        "en": "RAGU splits graph extraction into two LLM calls: entities first, then relations among a given entity list. What problem does this mainly solve?"
       },
       "options": {
         "zh-tw": [
-          "抽取速度太慢",
-          "關係裡出現實體清單中不存在的名字，讓邊指向不存在的節點",
-          "實體型別太少",
-          "LLM 不支援 JSON 輸出"
+          "一次呼叫同時抽實體與關係速度太慢，拆成兩次才能平行處理",
+          "關係裡常出現實體清單中不存在的名字，讓邊指向不存在的節點",
+          "實體的型別太少，需要第二次呼叫補充更多型別",
+          "LLM 無法在一次呼叫中輸出合法的 JSON"
         ],
         "en": [
-          "Extraction is too slow",
-          "Relations mention names that aren't in the entity list, so edges point to nodes that don't exist",
-          "There are too few entity types",
-          "The LLM can't output JSON"
+          "Extracting entities and relations in one call is too slow; two calls can run in parallel",
+          "Relations often name entities missing from the entity list, so edges point at nodes that don't exist",
+          "Too few entity types, so a second call adds more",
+          "The LLM cannot output valid JSON in a single call"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "單次抽取時常出現實體叫「Bell Laboratories」、關係卻寫「Bell Labs」的懸空邊。先把節點定死，第二階段就從開放式生成變成封閉集合上的選擇題。",
-        "en": "Single-pass extraction often yields dangling edges, with the entity as \"Bell Laboratories\" and the relation as \"Bell Labs\". Fixing the node set first turns relation extraction into multiple choice over a closed set."
+        "zh-tw": "一次同時生成實體和關係，LLM 很容易在關係裡寫出拼法稍有不同、或根本沒抽出的名字，圖上就出現懸空的邊。先固定實體清單，再讓第二次呼叫只在清單內挑選，等於把開放式生成變成選擇題，圖的一致性自然提高。",
+        "en": "Generating entities and relations in one go, an LLM easily writes relation endpoints with slightly different spellings or names it never extracted, leaving dangling edges. Fixing the entity list first and letting the second call choose only from it turns open generation into multiple choice, so the graph stays consistent."
       }
     },
     {
@@ -40,8 +40,8 @@
         "en": "idea-one-deduplication-is-not-clustering"
       },
       "question": {
-        "zh-tw": "文章認為去重（Entity Resolution）和分群（Clustering）本質相同，都是沒有標準答案的無監督結構發現。",
-        "en": "The post treats deduplication (entity resolution) and clustering as the same thing: unsupervised structure discovery with no right answer."
+        "zh-tw": "去重（Entity Resolution）和分群（Clustering）本質相同，都是沒有標準答案的無監督結構發現。",
+        "en": "Deduplication (entity resolution) and clustering are essentially the same: both are unsupervised structure discovery with no right answer."
       },
       "options": {
         "zh-tw": [
@@ -55,8 +55,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。分群沒有標準答案，分 3 群或 5 群都可能對；去重有標準答案，本質是對每組 Pair 判斷「是不是同一個」，而且誤合併（例如把 Dennis 和父親 Alistair 合在一起）下游救不回來。",
-        "en": "False. Clustering has no single right answer, but entity resolution does: it's a yes/no call on whether two mentions are the same thing, and a wrong merge (like fusing Dennis with his father Alistair) can't be undone downstream."
+        "zh-tw": "錯誤。去重有標準答案：兩個名稱要嘛指同一個實體，要嘛不是，可以被驗證對錯。分群則是在找「哪些東西放在一起比較有用」，沒有唯一正解。把兩者混為一談，容易用分群的寬鬆標準去做去重，把不同實體錯誤合併。",
+        "en": "False. Deduplication has a right answer: two names either refer to the same entity or they don't, and that can be checked. Clustering looks for which things are useful to group, with no single correct answer. Conflating them invites using clustering's loose standards for deduplication and wrongly merging different entities."
       }
     },
     {
@@ -67,27 +67,27 @@
         "en": "idea-two-graph-clustering-and-vector-clustering-are-two-different-kinds-of-similar"
       },
       "question": {
-        "zh-tw": "圖分群（例如 Leiden）和向量分群（例如 k-means、DBSCAN）對「像」的定義有什麼不同？",
-        "en": "How do graph clustering (e.g. Leiden) and vector clustering (e.g. k-means, DBSCAN) define \"similar\" differently?"
+        "zh-tw": "圖分群（例如 Leiden）和向量分群（例如 k-means）對「像」的定義有什麼不同？",
+        "en": "How do graph clustering (e.g. Leiden) and vector clustering (e.g. k-means) define “similar” differently?"
       },
       "options": {
         "zh-tw": [
-          "圖分群看連得多（結構相關），會把有關係的東西分在一起；向量分群看距離近（語意相似），會把同類的東西分在一起",
-          "兩者完全一樣，只是輸入格式不同",
-          "圖分群看語意相似，向量分群看連結數",
-          "圖分群只能用在無向圖"
+          "圖分群看連結多寡，把有關係的放一起；向量分群看距離，把同類的放一起",
+          "兩者本質完全一樣，只是輸入格式不同，一個吃圖結構、一個吃向量",
+          "圖分群看的是語意相似度，向量分群看的則是節點之間的連結數",
+          "圖分群只能用在無向圖上，向量分群只能用在文字 Embedding 上"
         ],
         "en": [
-          "Graph clustering groups things that are densely connected (structurally related); vector clustering groups things that are close (semantically similar)",
-          "They're identical apart from input format",
-          "Graph clustering uses semantic similarity; vector clustering uses link counts",
-          "Graph clustering only works on undirected graphs"
+          "Graph clustering groups what is linked, i.e. related; vector clustering groups what is close, i.e. alike",
+          "They are essentially identical, differing only in input: one takes a graph, the other vectors",
+          "Graph clustering looks at semantic similarity, while vector clustering counts links between nodes",
+          "Graph clustering only works on undirected graphs and vector clustering only on text embeddings"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "向量分群給你「分類」，圖分群給你「主題」。Ritchie 的作品、死亡日期、年齡語意上不相近，卻因為都連到他而落在同一個社群，這正是 GraphRAG 想要的。",
-        "en": "Vector clustering gives you categories; graph clustering gives you topics. Ritchie's work, death date and age aren't semantically close, but they land in one community because they all connect to him, which is exactly what GraphRAG wants."
+        "zh-tw": "例如「藥物」和「它治療的疾病」語意不同，但在圖上連結緊密，圖分群會把它們放在同一社群；向量分群則會把所有藥物放一堆、所有疾病放另一堆。兩種「像」各有用途：要回答跨主題的關聯問題，圖分群更合適。",
+        "en": "For example, a drug and the disease it treats differ in meaning but are tightly linked in the graph, so graph clustering puts them in one community; vector clustering puts all drugs in one pile and all diseases in another. Both notions of similar are useful; for questions about cross-topic relations, graph clustering fits better."
       }
     },
     {
@@ -98,27 +98,27 @@
         "en": "layer-two-naiverag-is-the-real-mirror"
       },
       "question": {
-        "zh-tw": "用同一套程式、同一個 Prompt、只差有沒有用圖的 NaiveRAG 對照，整套 GraphRAG 的淨貢獻大約是多少？",
-        "en": "Against NaiveRAG (same code, same prompt, only difference is whether the graph is used), what is the full GraphRAG pipeline's net contribution?"
+        "zh-tw": "評估一套 GraphRAG 時，為什麼最該看的對照組是「同一套程式、同一個 Prompt、只差沒有用圖」的 NaiveRAG？",
+        "en": "When evaluating a GraphRAG system, why is the most telling baseline a NaiveRAG built from the same code and prompt, differing only in not using the graph?"
       },
       "options": {
         "zh-tw": [
-          "約 +16.9 pp",
-          "約 +22.7 pp",
-          "約 +1.2 到 +4.3 pp",
-          "沒有任何提升，甚至更差"
+          "因為 NaiveRAG 永遠比 GraphRAG 差，可以凸顯圖的優勢",
+          "因為和其他論文的方法比較時，雙方使用的資料集不同，所以完全無法比較",
+          "因為 NaiveRAG 執行最快，可以節省評估成本",
+          "只改一個變因，才能看出「圖」本身的淨貢獻；跟別的系統比的差距，可能大多來自其他工程細節"
         ],
         "en": [
-          "About +16.9 pp",
-          "About +22.7 pp",
-          "About +1.2 to +4.3 pp",
-          "No gain at all, or worse"
+          "Because NaiveRAG is always worse than GraphRAG, which highlights the graph's advantage",
+          "Because other papers' methods were tested on different datasets, so they can't be compared at all",
+          "Because NaiveRAG runs fastest and saves evaluation cost",
+          "Changing one factor reveals the graph's own net contribution; gaps against other systems may mostly come from other engineering details"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "BioASQ +1.2、MuSiQue +3.5、2Wiki +4.3 pp。相比之下，光是換成短答案的 Generation Prompt 就能在 BioASQ 帶來 +16.9 pp，比任何方法貢獻都大。",
-        "en": "BioASQ +1.2, MuSiQue +3.5, 2Wiki +4.3 pp. For comparison, just switching to a terse generation prompt gave +16.9 pp on BioASQ, more than any method contribution."
+        "zh-tw": "和其他系統比，差距裡混著 Prompt、Chunking、模型與實作的差異，看不出圖到底貢獻多少。同程式、同 Prompt 的 NaiveRAG 只差「有沒有圖」，它和完整系統的差距才是圖的淨效益，而這個數字往往比對外宣稱的領先小得多。",
+        "en": "Against other systems, the gap mixes in differences in prompts, chunking, models and code, so you can't see what the graph adds. A NaiveRAG with the same code and prompt differs only in the graph, so its gap to the full system is the graph's net benefit, often much smaller than the advertised lead."
       }
     },
     {
@@ -129,27 +129,27 @@
         "en": "idea-three-good-retrieval-metrics-do-not-mean-good-answers"
       },
       "question": {
-        "zh-tw": "RAGU 的 Evidence Recall 全面領先，Factoid 題的答案正確率卻輸給 HippoRAG 2。文章的解釋是？",
-        "en": "RAGU leads on evidence recall everywhere yet loses on factoid answer correctness to HippoRAG 2. How does the post explain this?"
+        "zh-tw": "一套系統的 Evidence Recall 全面領先，事實題的答案正確率卻輸給對手。最合理的解釋是什麼？",
+        "en": "A system leads on evidence recall everywhere yet loses to a rival on factoid answer accuracy. What is the most reasonable explanation?"
       },
       "options": {
         "zh-tw": [
-          "Judge 模型對 RAGU 有偏見",
-          "RAGU 的生成模型比較弱",
-          "Evidence Recall 的計算方式有 Bug",
-          "Evidence Recall 只測該撈的有沒有撈到，不測撈進多少干擾；RAGU 撈得更完整但濃度更低"
+          "Judge 模型對這套系統有偏見，給分時系統性地壓低它的答案",
+          "Evidence Recall 的計算程式一定有 Bug，才會出現這種矛盾",
+          "Recall 只看該撈的有沒有撈到，不看混進多少干擾；濃度低反而誤導生成",
+          "這套系統的生成模型本來就比較弱，和檢索品質完全無關"
         ],
         "en": [
-          "The judge model is biased against RAGU",
-          "RAGU uses a weaker generator",
-          "Evidence recall is computed incorrectly",
-          "Evidence recall only checks whether relevant material was retrieved, not how much noise came with it; RAGU retrieves more completely but more diluted"
+          "The judge model is biased and systematically marks this system's answers down",
+          "There must be a bug in the evidence-recall code to produce such a contradiction",
+          "Recall checks only whether needed evidence was found, not how much noise came with it; diluted context misleads generation",
+          "This system's generator is simply weaker, which has nothing to do with retrieval"
         ]
       },
-      "answer": 3,
+      "answer": 2,
       "explanation": {
-        "zh-tw": "多撈在 Factoid 題會引入干擾項，也會遇到 Lost in the Middle；在 Creative Generation 這類合成任務才變成優勢。論文宣告了 Context Relevancy 指標，卻一個數字都沒報。",
-        "en": "Over-retrieval adds distractors and lost-in-the-middle effects on factoid questions, and only pays off on synthesis tasks like creative generation. The paper lists Context Relevancy as a metric but never reports a single value."
+        "zh-tw": "Recall 高代表正確證據有在 Context 裡，但若同時塞進大量不相關內容，LLM 在作答時可能抓錯重點。這提醒我們：檢索指標只是中間指標，要同時關注 Precision 或 Context 的「濃度」，最後還是要看答案品質。",
+        "en": "High recall means the right evidence is in the context, but if lots of irrelevant text comes with it, the LLM may focus on the wrong thing. Retrieval metrics are intermediate: watch precision or how concentrated the context is, and judge by answer quality in the end."
       }
     }
   ]

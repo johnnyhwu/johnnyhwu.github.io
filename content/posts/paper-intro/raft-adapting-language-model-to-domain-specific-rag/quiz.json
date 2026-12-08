@@ -9,27 +9,27 @@
         "en": "the-problem-raft-aims-to-solve"
       },
       "question": {
-        "zh-tw": "在作者的考試比喻中，單純的 Supervised Fine-Tuning 像是哪一種情況？",
-        "en": "In the authors' exam analogy, what does plain supervised fine-tuning resemble?"
+        "zh-tw": "RAFT 想同時補上「只用 RAG」與「只做領域微調」各自的哪個缺口？",
+        "en": "Which gap in “RAG only” and in “domain fine-tuning only” does RAFT try to close at the same time?"
       },
       "options": {
         "zh-tw": [
-          "考前沒讀書，考試時帶參考書現場翻",
-          "考前把參考書背下來，但考試時不能帶書",
-          "考前讀過書，考試時也能翻書",
-          "既沒讀書也沒帶書"
+          "RAG 每次查詢都太慢、微調一次又太貴，RAFT 的主要目標是同時降低兩者的成本",
+          "RAG 沒學過領域、不會挑文件；微調學了領域，卻沒練過讀文件作答",
+          "RAG 無法處理很長的文件，微調則無法處理很短的問題",
+          "RAG 只能用在英文資料上，微調則只能用在小型模型上"
         ],
         "en": [
-          "Not studying, but bringing the book into the exam to look things up",
-          "Memorizing the book beforehand but not being allowed to bring it in",
-          "Studying beforehand and bringing the book too",
-          "Neither studying nor bringing the book"
+          "RAG is slow per query and fine-tuning expensive, so RAFT mainly aims to cut both costs",
+          "RAG never learned the domain or how to pick documents; fine-tuning learned it but never practised reading documents",
+          "RAG can't handle very long documents and fine-tuning can't handle very short questions",
+          "RAG only works on English data and fine-tuning only on small models"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "SFT 是考前把內容背起來、考試時沒書可翻；In-Context Learning + RAG 則是帶書但沒讀過。RAFT 想讓模型兩者兼得。",
-        "en": "SFT is memorizing the book but leaving it at home; In-Context Learning + RAG is bringing the book without having read it. RAFT wants both."
+        "zh-tw": "像考試一樣：只帶書不讀書（RAG），翻書時找不到重點；只讀書不帶書（微調），遇到沒背到的就答不出來。RAFT 在微調時就讓模型面對「黃金文件＋干擾文件」，同時學領域知識和讀文件作答的能力，正好對應 Domain-Specific RAG 這種開書考的情境。",
+        "en": "Like an exam: bringing the book without studying (RAG) means you can't find what matters; studying without the book (fine-tuning) means you're stuck on what you didn't memorise. RAFT fine-tunes with golden plus distractor documents, so the model learns the domain and how to answer from documents: exactly the open-book setting of domain-specific RAG."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "the-method-proposed-by-raft"
       },
       "question": {
-        "zh-tw": "RAFT 刻意讓 (1 − P)% 的訓練問題只搭配 Distractor Document、完全沒有 Golden Document，目的是什麼？",
-        "en": "Why does RAFT deliberately pair (1 − P)% of training questions with only distractor documents and no golden document?"
+        "zh-tw": "RAFT 刻意讓一部分訓練問題只搭配干擾文件、完全沒有黃金文件。目的是什麼？",
+        "en": "RAFT deliberately pairs some training questions with distractor documents only and no golden document. Why?"
       },
       "options": {
         "zh-tw": [
-          "讓模型學會「記住」答案，而不是每題都只從文件裡找",
-          "為了減少訓練資料的 Token 數",
-          "因為 Golden Document 太難取得",
-          "讓模型學會拒絕回答"
+          "減少訓練資料的 Token 數，降低微調成本",
+          "黃金文件太難取得，只好用干擾文件代替",
+          "讓模型學會在文件不足以回答時直接拒絕作答，降低幻覺的風險",
+          "讓模型也把領域知識記進參數裡，檢索沒找到對的文件時仍能作答"
         ],
         "en": [
-          "So the model learns to memorize answers instead of always looking them up in the documents",
-          "To cut the number of training tokens",
-          "Because golden documents are too hard to obtain",
-          "So the model learns to refuse to answer"
+          "To cut training tokens and lower fine-tuning cost",
+          "Golden documents are hard to obtain, so distractors stand in",
+          "To teach the model to refuse whenever the documents can't answer, lowering hallucination risk",
+          "So the model also stores domain knowledge in its weights and can still answer when retrieval misses the right document"
         ]
       },
-      "answer": 0,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "作者強調，這部分全是干擾文件的問題，是為了讓模型學會記住答案；同時也讓模型練習不被無關文件影響。Figure 5 顯示最佳表現不在 100% 都給 Golden Document 的設定。",
-        "en": "The authors say these distractor-only questions teach the model to memorize answers, while also training it to ignore irrelevant documents. Figure 5 shows the best results don't come from giving a golden document 100% of the time."
+        "zh-tw": "如果每題都附黃金文件，模型只會學到「答案一定在文件裡」，檢索一失手就完全沒輒。混入一部分只有干擾文件的題目，逼模型把知識內化到參數中，形成「有文件就讀、沒有就靠記憶」的雙重保險。這不是為了教它拒答。",
+        "en": "If every question came with its golden document, the model would learn that the answer is always in the documents and fail whenever retrieval misses. Mixing in distractor-only questions forces it to internalise knowledge, giving a double safety net: read when the document is there, recall when it isn't. It is not about teaching refusal."
       }
     },
     {
@@ -71,8 +71,8 @@
         "en": "raft-experimental-results"
       },
       "question": {
-        "zh-tw": "實驗中，經過 Domain-Specific Fine-tuning 的 Llama 2（DSF）再搭配 RAG，表現一定會比不搭配 RAG 更好。",
-        "en": "In the experiments, adding RAG to the domain-fine-tuned Llama 2 (DSF) always improved its results."
+        "zh-tw": "一個只用領域資料做過微調（訓練時沒看過檢索文件）的模型，再加上 RAG 一定會表現得更好。",
+        "en": "A model fine-tuned on domain data alone (never seeing retrieved documents during training) will always do better once RAG is added."
       },
       "options": {
         "zh-tw": [
@@ -86,8 +86,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。DSF+RAG 反而比 DSF 更差。因為 DSF 只學了 Question → Answer 的映射，從沒學過從 Context 中擷取資訊，所以就算給了文件也用不上。",
-        "en": "False. DSF+RAG actually did worse than DSF, because DSF only learned question-to-answer mappings and never learned to pull information from context, so the retrieved documents went unused."
+        "zh-tw": "錯誤。這樣的模型從沒練習過如何閱讀、篩選檢索到的文件，加上 RAG 後反而可能被干擾文件帶偏，表現下降。這正是 RAFT 要在訓練時就放入檢索文件的原因：「會用文件」也是需要學的能力。",
+        "en": "False. Such a model never practised reading and filtering retrieved documents, so adding RAG can lead it astray with distractors and make it worse. That is why RAFT puts retrieved documents into training: using documents is itself a skill that must be learned."
       }
     },
     {
@@ -98,27 +98,27 @@
         "en": "raft-experimental-results"
       },
       "question": {
-        "zh-tw": "根據 Table 2，訓練資料中的 Answer 怎麼寫能進一步提升表現？",
-        "en": "According to Table 2, how should training answers be written to boost performance?"
+        "zh-tw": "RAFT 的訓練答案應該怎麼寫，才能進一步提升模型表現？",
+        "en": "How should RAFT's training answers be written to improve the model further?"
       },
       "options": {
         "zh-tw": [
-          "越短越好，只寫最終答案",
-          "只寫 Yes 或 No",
-          "用 Chain-of-Thought 風格包含推理過程，並引用文件內容",
-          "全部改寫成程式碼"
+          "越短越好，只寫最終答案，避免模型在訓練中學到多餘的文字與廢話",
+          "只寫 Yes 或 No，讓訓練目標盡量單純，模型比較容易收斂",
+          "用 Chain-of-Thought 寫出推理，並引用文件原文當依據",
+          "全部改寫成可執行的程式碼，讓每個答案都能被自動驗證"
         ],
         "en": [
-          "As short as possible, final answer only",
-          "Just Yes or No",
-          "Chain-of-thought style, with the reasoning and quotes from the documents",
-          "Rewritten entirely as code"
+          "As short as possible, final answer only, so the model learns no extra words or filler",
+          "Only Yes or No, keeping the target simple so the model converges more easily",
+          "Chain-of-thought reasoning that quotes the documents as evidence",
+          "Rewritten as runnable code so every answer can be verified automatically"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "包含 Reasoning Step 並引用 Context 內容的 CoT 風格答案能明顯提升表現，而且用強大的 LLM 就能自動生成這類答案。",
-        "en": "CoT-style answers with reasoning steps and citations from the context clearly help, and a strong LLM can generate them automatically."
+        "zh-tw": "只寫最終答案，模型學到的是「猜答案」，不知道答案從哪來。附上推理過程並引用文件原文，模型學會先找證據、再推出結論，面對干擾文件時也比較不會被帶偏。",
+        "en": "With only the final answer, the model learns to guess without knowing where the answer comes from. Adding reasoning with quotes from the documents teaches it to find evidence first and then conclude, which also makes it less easily misled by distractors."
       }
     }
   ]

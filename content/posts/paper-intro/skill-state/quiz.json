@@ -9,27 +9,27 @@
         "en": "three-inputs-three-outputs-and-a-merge-to-update-state"
       },
       "question": {
-        "zh-tw": "SKILL.state 的 \\( \\oplus \\) 合併運算中，如果 \\( \\Delta\\Sigma_t \\) 把某個 Key 設成 null，代表什麼？",
-        "en": "In SKILL.state's \\( \\oplus \\) merge, what does it mean when \\( \\Delta\\Sigma_t \\) sets a key to null?"
+        "zh-tw": "SKILL.state 用 \\( \\oplus \\) 把狀態更新 \\( \\Delta\\Sigma_t \\) 合併進舊狀態。下列哪一項正確描述了合併規則？",
+        "en": "SKILL.state merges an update \\( \\Delta\\Sigma_t \\) into the old state with \\( \\oplus \\). Which describes the merge rule correctly?"
       },
       "options": {
         "zh-tw": [
-          "保留原值不變",
-          "把該 Key 從狀態裡整個刪除",
-          "把整份狀態清空",
-          "讓模型下一步重新推理這個 Key"
+          "更新中出現的 Key 覆蓋舊值、設為 null 的 Key 被刪除、沒提到的 Key 維持原樣",
+          "更新會整份取代舊狀態，這次沒有提到的 Key 全部會被清空",
+          "設為 null 的 Key 代表保留原值不變，只有這次新出現的 Key 會被加入狀態中",
+          "所有 Key 的新舊值都保留成一個清單，交給模型下一步自行判斷要用哪個"
         ],
         "en": [
-          "Keep the old value",
-          "Delete that key from the state entirely",
-          "Wipe the whole state",
-          "Make the model re-reason about that key next step"
+          "Keys in the update overwrite old values, keys set to null are deleted, and keys not mentioned stay as they are",
+          "The update replaces the old state entirely, and every key it doesn't mention is cleared",
+          "A key set to null means keep its old value; only keys new in this update are added to the state",
+          "Old and new values of every key are kept as a list, and the model picks which to use next step"
         ]
       },
-      "answer": 1,
+      "answer": 0,
       "explanation": {
-        "zh-tw": "有出現的 Key 覆蓋舊值、設成 null 的 Key 刪除、沒提到的 Key 維持原樣。倉儲例子中出貨後把 shelf_42 設成 null，shelf_43 不受影響。",
-        "en": "Keys present overwrite old values, null keys are deleted, and unmentioned keys stay. In the warehouse example, shipping sets shelf_42 to null while shelf_43 is untouched."
+        "zh-tw": "這種 Patch 式的更新讓模型每一步只需要寫「改了什麼」，不必重寫整份狀態，輸出精簡。代價是語意必須清楚：null 代表刪除，漏寫代表不變。後面會看到，小模型最常犯的錯就出在這套規則上。",
+        "en": "This patch-style update means each step only writes what changed instead of rewriting the whole state, keeping outputs short. The price is clear semantics: null means delete, omission means unchanged. As we'll see, small models' most common errors come from exactly these rules."
       }
     },
     {
@@ -41,7 +41,7 @@
       },
       "question": {
         "zh-tw": "在 SKILL.state 中，模型上一步的推理過程 \\( R_t \\) 會被保留下來，放進下一步的 Prompt 作為參考。",
-        "en": "In SKILL.state, the previous step's reasoning \\( R_t \\) is kept and included in the next step's prompt."
+        "en": "In SKILL.state, the model's reasoning \\( R_t \\) from the previous step is kept and put into the next step's prompt for reference."
       },
       "options": {
         "zh-tw": [
@@ -55,8 +55,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。\\( R_t \\) 用完立刻丟棄，下一步的 Prompt 只有任務指令 \\( P \\)、最新狀態 \\( \\Sigma_{t+1} \\) 與最新觀察 \\( O_{t+1} \\)，所以 Prompt 大小與已走幾步無關。",
-        "en": "False. \\( R_t \\) is discarded immediately; the next prompt holds only the instructions \\( P \\), the updated state \\( \\Sigma_{t+1} \\) and the latest observation \\( O_{t+1} \\), so its size doesn't depend on how many steps have passed."
+        "zh-tw": "錯誤。\\( R_t \\) 用完就丟，下一步的 Prompt 只有任務指令、最新狀態與最新觀察。重要的資訊必須被寫進狀態才能留下來，所以 Prompt 大小不會隨步數增長。這正是它省成本的關鍵。",
+        "en": "False. \\( R_t \\) is discarded after use; the next prompt has only the task instruction, the latest state and the latest observation. Anything important must be written into the state to survive, so the prompt doesn't grow with the number of steps. That is the key to its savings."
       }
     },
     {
@@ -67,27 +67,27 @@
         "en": "why-total-cost-drops-from-quadratic-to-linear"
       },
       "question": {
-        "zh-tw": "任務長度從 \\( T=100 \\) 加倍到 \\( T=200 \\)，Stateful 對照組與 SKILL.state 的總 Token 各成長約幾倍？",
-        "en": "When task length doubles from \\( T=100 \\) to \\( T=200 \\), roughly how much do total tokens grow for the Stateful baseline and for SKILL.state?"
+        "zh-tw": "為什麼保留完整歷史的 Agent 總 Token 成本是 \\( O(T^2) \\)，SKILL.state 卻是 \\( O(T) \\)？",
+        "en": "Why is the total token cost \\( O(T^2) \\) for an agent that keeps full history, but \\( O(T) \\) for SKILL.state?"
       },
       "options": {
         "zh-tw": [
-          "兩者都約 2 倍",
-          "兩者都約 4 倍",
-          "Stateful 約 4.7 倍，SKILL.state 約 1.9 倍",
-          "Stateful 約 1.9 倍，SKILL.state 約 4.7 倍"
+          "保留歷史的 Agent 每走一步都要重新訓練一次模型，成本因此暴增",
+          "SKILL.state 每一步只處理一半的任務，所以總步數少了一半",
+          "保留歷史時每步 Prompt 隨步數變長、加總成平方；狀態大小固定則是線性",
+          "SKILL.state 搭配了更小的模型，所以每個 Token 的價格比較便宜"
         ],
         "en": [
-          "About 2x for both",
-          "About 4x for both",
-          "Stateful about 4.7x, SKILL.state about 1.9x",
-          "Stateful about 1.9x, SKILL.state about 4.7x"
+          "The history-keeping agent retrains its model at every step, so cost explodes",
+          "SKILL.state handles only half the task per step, so it takes half as many steps",
+          "With history, each step's prompt grows with the step count and sums to quadratic; a fixed-size state sums to linear",
+          "SKILL.state runs on a smaller model, so each token is cheaper"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "保留歷史的做法每步 Prompt 隨 \\( t \\) 線性變長，總和是 \\( O(T^2) \\)，理論上加倍要 4 倍；SKILL.state 每步大小與 \\( t \\) 無關，總和是 \\( O(T) \\)，理論上 2 倍。實測 4.7 倍與 1.9 倍都接近理論。",
-        "en": "With history, each prompt grows linearly in \\( t \\), so the total is \\( O(T^2) \\) and doubling should cost 4x; SKILL.state's per-step size is independent of \\( t \\), so the total is \\( O(T) \\), about 2x. The measured 4.7x and 1.9x match."
+        "zh-tw": "第 \\( t \\) 步要重讀前面 \\( t \\) 步的歷史，加總 \\( 1 + 2 + \\dots + T \\) 就是平方級。SKILL.state 每步只讀固定大小的狀態，總成本與步數成正比。任務越長差距越大：任務長度加倍時，前者約變 4 倍，後者約變 2 倍。",
+        "en": "Step \\( t \\) rereads \\( t \\) steps of history, and \\( 1 + 2 + \\dots + T \\) is quadratic. SKILL.state reads a fixed-size state each step, so total cost is proportional to steps. The longer the task the bigger the gap: doubling the length roughly quadruples the former and doubles the latter."
       }
     },
     {
@@ -98,27 +98,27 @@
         "en": "matched-budgets-structure-wins-not-just-a-shorter-prompt"
       },
       "question": {
-        "zh-tw": "把所有做法的 Prompt 都壓到約 1,800 Token 的預算對齊實驗，證明了什麼？",
-        "en": "What did the budget-matched experiment, with every method squeezed to about 1,800 tokens, show?"
+        "zh-tw": "把所有做法的 Prompt 都壓到相同的 Token 預算後，SKILL.state 仍然勝出。這個預算對齊實驗證明了什麼？",
+        "en": "After squeezing every method's prompt to the same token budget, SKILL.state still wins. What does this budget-matched experiment show?"
       },
       "options": {
         "zh-tw": [
-          "SKILL.state 贏只是因為 Prompt 比較短",
-          "LLMLingua 壓縮的效果最好",
-          "所有方法表現都差不多",
-          "在相同預算下，截斷與統計式壓縮會把關鍵資訊壓爛，SKILL.state 的結構化狀態仍維持 0.94，贏在結構化而不只是變短"
+          "SKILL.state 會贏，單純只是因為它的 Prompt 比其他方法短",
+          "截斷與統計式壓縮會壓掉關鍵資訊；結構化保留重點才是勝因",
+          "在相同預算下，所有方法的表現其實都差不多，沒有明顯差異",
+          "統計式 Prompt 壓縮是處理長任務最好的方法，應優先採用"
         ],
         "en": [
-          "SKILL.state only wins because its prompt is shorter",
-          "LLMLingua compression works best",
-          "All methods perform about the same",
-          "At the same budget, truncation and statistical compression destroy key information while SKILL.state's structured state holds at 0.94, so structure, not brevity, wins"
+          "SKILL.state wins simply because its prompt is shorter than the others",
+          "Truncation and statistical compression drop key facts; keeping essentials in structure is what wins",
+          "Under the same budget all methods perform about the same, with no clear gap",
+          "Statistical prompt compression is the best approach for long tasks and should come first"
         ]
       },
-      "answer": 3,
+      "answer": 1,
       "explanation": {
-        "zh-tw": "Truncated 只剩 0.18、LLMLingua 0.22、Summary-capped 0.52，SKILL.state 0.94。文章認為這是全篇最紮實的實驗，因為它排除了「只是 Prompt 變短」這個混淆因素。",
-        "en": "Truncated fell to 0.18, LLMLingua 0.22, Summary-capped 0.52, while SKILL.state held 0.94. The post calls this the paper's most solid experiment because it rules out the shorter-prompt confound."
+        "zh-tw": "這是排除替代解釋的對照實驗：如果只是 Prompt 變短就有效，那其他壓縮方法在同樣預算下也該差不多。結果它們明顯變差，說明「保留什麼」比「保留多少」更重要。模型主動決定哪些資訊寫進狀態，比機械式地截斷或刪 Token 聰明得多。",
+        "en": "This control rules out an alternative explanation: if a shorter prompt alone helped, other compression methods should match it at the same budget. They did clearly worse, showing that what you keep matters more than how much. Letting the model decide what goes into the state beats mechanically truncating or dropping tokens."
       }
     },
     {
@@ -129,27 +129,27 @@
         "en": "where-it-fails-small-model-errors-and-three-failure-situations"
       },
       "question": {
-        "zh-tw": "小模型（Gemma-4-31B）使用 SKILL.state 失敗時，最大宗（68%）的錯誤類型是？",
-        "en": "When a small model (Gemma-4-31B) fails with SKILL.state, what is the largest error category (68%)?"
+        "zh-tw": "小模型使用 SKILL.state 失敗時，最大宗的錯誤類型是什麼？為什麼它特別危險？",
+        "en": "When small models fail with SKILL.state, what is the largest error type, and why is it especially dangerous?"
       },
       "options": {
         "zh-tw": [
-          "合併時漏掉既有 Key，造成誤刪，而且格式合法所以驗證擋不住",
-          "JSON 漏逗號或括號沒對齊",
-          "巢狀 List 和 Dict 搞混",
-          "推理能力不足、選錯動作"
+          "JSON 漏了逗號或括號沒有對齊，導致整份狀態都無法被解析",
+          "把巢狀的 List 和 Dict 搞混，產生不符合 Schema 定義的狀態結構，導致解析失敗",
+          "推理能力不足、選錯下一步動作",
+          "合併時過早覆寫或刪除還需要的 Key；格式完全合法，所以驗證擋不住，錯誤被悄悄套用"
         ],
         "en": [
-          "Dropping existing keys during a merge, effectively deleting them; the output is well-formed, so validation can't catch it",
-          "Missing commas or unbalanced brackets in JSON",
-          "Confusing nested lists and dicts",
-          "Weak reasoning leading to wrong actions"
+          "Missing commas or unbalanced brackets in the JSON, so the whole state can't be parsed",
+          "Mixing up nested lists and dicts, producing a state that breaks the schema and fails to parse",
+          "Weak reasoning that picks the wrong next action",
+          "Overwriting or deleting keys still needed during the merge; the format is valid, so validation lets it through silently"
         ]
       },
-      "answer": 0,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "Premature State Overwrite/Deletion 占 68%，Schema 錯誤 20%，JSON 語法錯誤只有 12%。格式驗證只擋得住後兩者，語意錯誤的 Patch 會被無聲套用，而且沒有歷史可以回頭校正。",
-        "en": "Premature state overwrite/deletion is 68%, schema errors 20%, and JSON syntax just 12%. Format checks only catch the latter two; semantically wrong patches apply silently, with no history to recover from."
+        "zh-tw": "格式錯誤會被解析器發現，但語意錯誤的 Patch 長得完全正常，會被無聲套用。又因為歷史已經丟掉，事後無法回頭校正。這提醒我們：只驗證格式不夠，狀態式設計需要額外的語意檢查或更強的模型。",
+        "en": "Format errors are caught by the parser, but a semantically wrong patch looks perfectly normal and is applied silently. And since the history is gone, it can't be corrected later. Validating format is not enough; stateful designs need semantic checks or stronger models."
       }
     }
   ]

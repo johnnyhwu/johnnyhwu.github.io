@@ -10,26 +10,26 @@
       },
       "question": {
         "zh-tw": "REPLUG 和過去多數 RAG 方法最大的不同在於訓練哪個元件？",
-        "en": "What does REPLUG train, unlike most earlier RAG methods?"
+        "en": "What is REPLUG's biggest difference from most earlier RAG methods in terms of what gets trained?"
       },
       "options": {
         "zh-tw": [
-          "凍結 Retriever，只訓練 LLM",
-          "LLM 與 Retriever 都凍結，什麼都不訓練",
-          "把 LLM 當成只能呼叫 API 的黑盒子，改為訓練 Retriever",
-          "只訓練 Sentence Embedding 的 Tokenizer"
+          "凍結 Retriever，只微調 LLM，讓它學會從檢索文件中擷取答案",
+          "LLM 與 Retriever 都凍結，完全不做任何訓練",
+          "把 LLM 當成只能透過 API 呼叫的黑盒子，改為訓練 Retriever",
+          "只訓練 Tokenizer，讓文件的切分方式更適合 LLM"
         ],
         "en": [
-          "It freezes the retriever and trains only the LLM",
-          "It freezes both and trains nothing",
-          "It treats the LLM as an API-only black box and trains the retriever instead",
-          "It trains only the embedding model's tokenizer"
+          "Freeze the retriever and fine-tune only the LLM so it learns to pull answers from documents",
+          "Freeze both the LLM and the retriever and train nothing",
+          "Treat the LLM as an API-only black box and train the retriever instead",
+          "Train only the tokenizer so documents split in a way that suits the LLM"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "過去多是凍結 Retriever、訓練 LLM。但 SOTA LLM 大多只能透過 API 存取，REPLUG 因此反過來，只訓練 Retriever。",
-        "en": "Earlier work usually froze the retriever and trained the LLM. Since most top LLMs are API-only, REPLUG flips it and trains only the retriever."
+        "zh-tw": "很多強大的 LLM 只能透過 API 使用，拿不到權重也無法微調。REPLUG 反過來讓 LLM 保持不動，用 LLM 的輸出當訊號來訓練 Retriever，使它挑出真正能幫助 LLM 的文件。這讓 RAG 能適用於黑盒模型。",
+        "en": "Many strong LLMs are only available through APIs, with no weights to fine-tune. REPLUG flips the setup: it leaves the LLM untouched and uses the LLM's outputs as a signal to train the retriever to pick documents that actually help. That makes RAG work with black-box models."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "the-method-proposed-by-replug-1-inference-time"
       },
       "question": {
-        "zh-tw": "REPLUG 在 Inference Time 怎麼同時利用 K 篇文件？",
-        "en": "At inference time, how does REPLUG use K documents at once?"
+        "zh-tw": "REPLUG 在推論時怎麼同時利用 K 篇檢索到的文件？",
+        "en": "At inference time, how does REPLUG use K retrieved documents together?"
       },
       "options": {
         "zh-tw": [
-          "把 K 篇文件全部串接成一個長 Context",
-          "每篇文件各自和 Query 輸入 LLM，再依文件與 Query 的相似度加權，把 K 個 Next Token 分佈 Ensemble 起來",
-          "只挑相似度最高的一篇",
-          "讓 LLM 先摘要 K 篇文件再回答"
+          "把 K 篇文件全部串接成一個長 Context，一次送進 LLM 讓它自己整合",
+          "每篇文件各自配 Query 送進 LLM，依相似度加權合併 K 個輸出分佈",
+          "只挑相似度最高的一篇文件，其餘全部捨棄以節省運算",
+          "先讓 LLM 把 K 篇文件摘要成一段，再根據摘要回答問題"
         ],
         "en": [
-          "Concatenate all K documents into one long context",
-          "Feed each document with the query separately, then ensemble the K next-token distributions weighted by document-query similarity",
-          "Use only the single most similar document",
-          "Have the LLM summarize the K documents first"
+          "Concatenate all K documents into one long context and let the LLM integrate them in one call",
+          "Send each document with the query separately, then merge the K output distributions weighted by similarity",
+          "Keep only the most similar document and drop the rest to save compute",
+          "Have the LLM summarise the K documents into one passage, then answer from the summary"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "分開輸入可避免 Context 超長，每個輸出分佈的權重來自該文件和 Query 的相似度。作者另外認為 Context Window 越來越大後，這招的效益可能有限。",
-        "en": "Feeding documents separately avoids overlong contexts, with each distribution weighted by its document's similarity to the query. The post adds that growing context windows may shrink this trick's value."
+        "zh-tw": "分開送進 LLM 有兩個好處：不受 Context Window 限制，也避免多篇文件互相干擾。相似度高的文件權重大，對最終預測影響也大。代價是要呼叫 K 次 LLM，這是用運算換取效果的取捨。",
+        "en": "Sending them separately has two benefits: no context-window limit, and documents don't interfere with each other. More similar documents get more weight in the final prediction. The cost is K LLM calls, a trade of compute for quality."
       }
     },
     {
@@ -71,27 +71,27 @@
         "en": "the-method-proposed-by-replug-2-training-time"
       },
       "question": {
-        "zh-tw": "REPLUG LSR 訓練 Retriever 時，Loss 是怎麼定義的？",
-        "en": "How is the loss defined when REPLUG LSR trains the retriever?"
+        "zh-tw": "REPLUG LSR 訓練 Retriever 的核心想法是什麼？",
+        "en": "What is the core idea behind how REPLUG LSR trains the retriever?"
       },
       "options": {
         "zh-tw": [
-          "Retrieval Likelihood 與 LM Likelihood 之間的 KL Divergence",
-          "LLM 生成答案的 Cross-Entropy",
-          "Query 與文件 Embedding 的 Cosine 距離",
-          "人工標註的相關性分數與預測的 MSE"
+          "讓 Retriever 的文件排序分佈去貼近「哪篇文件最能幫 LLM 預測正確答案」的分佈，用 KL Divergence 衡量差距",
+          "直接把 LLM 生成答案的 Cross-Entropy 反向傳播回 LLM 權重，讓 LLM 適應檢索結果",
+          "讓 Query 與相關文件 Embedding 的 Cosine 距離越小越好，訓練過程完全不需要 LLM 參與",
+          "用人工標註的相關性分數當作監督訊號訓練 Retriever，最小化預測分數與標註之間的誤差"
         ],
         "en": [
-          "The KL divergence between the retrieval likelihood and the LM likelihood",
-          "Cross-entropy on the LLM's generated answer",
-          "Cosine distance between query and document embeddings",
-          "MSE against human relevance labels"
+          "Make the retriever's distribution over documents match the distribution of which documents best help the LLM predict the right answer, measured with KL divergence",
+          "Backpropagate the cross-entropy of the LLM's answer into the LLM's weights so it adapts to the retrieved documents",
+          "Minimise the cosine distance between query and relevant-document embeddings, with no LLM involved in training",
+          "Train the retriever on human relevance labels as supervision, minimising the error between predicted scores and labels"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "Retrieval Likelihood 來自相似度的 Softmax；LM Likelihood 來自 LLM 看了各文件後對正確 Token（例如 \"Apple\"）的機率。讓兩者越接近越好，所以用 KL Divergence 當 Loss，也就是 LLM-Supervised。",
-        "en": "Retrieval likelihood is a softmax over similarities; LM likelihood is how likely the LLM finds the correct token (say, \"Apple\") given each document. Minimizing the KL divergence between them is the LLM-supervised signal."
+        "zh-tw": "LSR 的訊號來自 LLM 本身：哪篇文件讓 LLM 對正確答案的機率越高，就代表它越有用。把這個「有用程度」轉成分佈，讓 Retriever 的分佈去貼近它。整個過程不需要人工標註，也不需要 LLM 的梯度，只需要它的輸出機率。",
+        "en": "LSR's signal comes from the LLM itself: the more a document raises the LLM's probability of the right answer, the more useful it is. That usefulness becomes a distribution the retriever learns to match. No human labels and no LLM gradients are needed, only its output probabilities."
       }
     },
     {
@@ -102,8 +102,8 @@
         "en": "the-method-proposed-by-replug-2-training-time"
       },
       "question": {
-        "zh-tw": "Retriever 更新後，資料庫裡預先算好的文件 Embedding 會過期，所以 REPLUG 每更新 Retriever T 次就重新計算所有文件的 Embedding。",
-        "en": "Once the retriever updates, the precomputed document embeddings go stale, so REPLUG re-embeds every document after every T retriever updates."
+        "zh-tw": "Retriever 更新後，資料庫裡預先算好的文件 Embedding 會過期，所以 REPLUG 每更新 Retriever 一段步數就重新計算所有文件的 Embedding。",
+        "en": "After the retriever is updated, the precomputed document embeddings in the database go stale, so REPLUG recomputes all document embeddings every so many retriever updates."
       },
       "options": {
         "zh-tw": [
@@ -117,8 +117,8 @@
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "正確。文件 Embedding 是用舊版 Retriever 算的，作者選擇每 T 次更新後整批重算。",
-        "en": "True. The stored embeddings came from the old retriever, so the authors recompute them all every T updates."
+        "zh-tw": "正確。文件 Embedding 是由 Retriever 算出的，Retriever 改變後，舊向量就和新的 Query 向量不在同一套表示中。每次更新都重算太貴，所以定期重建索引，在新鮮度與成本之間取得平衡。",
+        "en": "True. Document embeddings come from the retriever, so once it changes the old vectors no longer match the new query vectors. Recomputing after every update is too expensive, so the index is rebuilt periodically, balancing freshness against cost."
       }
     }
   ]

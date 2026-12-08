@@ -9,54 +9,27 @@
         "en": "heterogeneous-document-representation"
       },
       "question": {
-        "zh-tw": "MixRAG 的 H-RCL 如何處理一張 \\(M\\) 行 \\(N\\) 列的層級表格？",
-        "en": "How does MixRAG's H-RCL handle a hierarchical table with \\(M\\) rows and \\(N\\) columns?"
+        "zh-tw": "MixRAG 的 H-RCL 為什麼要替層級表格的每一行、每一列各生成一段帶有標題路徑的摘要，而不是把整張表轉成一段 Markdown？",
+        "en": "Why does MixRAG's H-RCL write a summary for every row and every column of a hierarchical table, each carrying its header path, instead of turning the whole table into one Markdown block?"
       },
       "options": {
         "zh-tw": [
-          "結合每個儲存格左側與頂部的標題路徑，讓 LLM 生成 \\(M + N\\) 段行摘要與列摘要",
-          "直接轉成 Markdown 當一塊文本",
-          "只產生一段整表摘要",
-          "把表格轉成圖片"
+          "Markdown 表格無法被 Embedding 模型編碼，必須先改寫成純文字",
+          "儲存格的意義取決於它的行列標題路徑；拆成帶完整路徑的行列摘要，檢索才能精準命中某一行或某一列",
+          "行列摘要的總 Token 數遠少於原表，主要目的是節省向量庫的儲存空間與檢索時間",
+          "這樣可以讓下游直接用 SQL 查詢表格，取代原本的向量檢索"
         ],
         "en": [
-          "Combine each cell's left and top header paths and have an LLM write \\(M + N\\) row and column summaries",
-          "Flatten it into one Markdown text block",
-          "Produce one whole-table summary only",
-          "Convert the table to an image"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "一個「100」如果失去「2023 年 → Q1」「營收 → 產品 X」這些座標路徑，對 Embedding 模型就沒有意義。H-RCL 把座標寫進自然語言，消融中 HiT@1 從整表摘要的 36.27% 升到 54.10%。",
-        "en": "A '100' stripped of its header paths ('2023 → Q1', 'Revenue → Product X') means nothing to an embedding model. H-RCL writes those coordinates into natural language, and in the ablation HiT@1 rose from 36.27% with a whole-table summary to 54.10%."
-      }
-    },
-    {
-      "id": "bm25-table-summary",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "heterogeneous-document-representation",
-        "en": "heterogeneous-document-representation"
-      },
-      "question": {
-        "zh-tw": "MixRAG 完全拋棄了整表摘要，BM25 與 Embedding 都只使用 H-RCL Chunks。",
-        "en": "MixRAG drops whole-table summaries entirely, so both BM25 and embeddings use only H-RCL chunks."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
+          "Embedding models cannot encode Markdown tables, so they must be rewritten as plain text",
+          "A cell's meaning depends on its row and column header path; row and column summaries that carry that path let retrieval hit the exact row or column",
+          "The row and column summaries use far fewer tokens than the table, mainly to save vector store space and retrieval time",
+          "It lets the downstream step query the table with SQL, replacing vector retrieval altogether"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。Embedding 使用 H-RCL Chunks，BM25 則保留一份整表摘要。若把「Revenue」這類詞拆進幾十個 H-RCL 句子，會打亂 BM25 的詞頻，造成關鍵詞過度聚合的偏差。",
-        "en": "False. Embeddings use H-RCL chunks, but BM25 keeps one whole-table summary. Spreading a word like 'Revenue' across dozens of H-RCL sentences would distort BM25 term frequencies."
+        "zh-tw": "層級表格裡一個數字單獨看沒有意義，要搭配「它在哪一行、哪一列、上層標題是什麼」才讀得懂。把整張表壓成一塊 Markdown，Embedding 只會得到一個模糊的整體向量；H-RCL 把標題路徑寫進每段行列摘要，查詢才能對上具體的那一行或那一列。這不是為了省空間（摘要數量其實是 \\(M + N\\) 段），也沒有改用 SQL。",
+        "en": "In a hierarchical table a number alone means nothing; you need its row, its column and the headers above them. Squashing the table into one Markdown block gives the embedding a single blurry vector. H-RCL writes the header path into each row and column summary, so a query can land on that exact row or column. It is not about saving space (there are \\(M + N\\) summaries) and it does not switch to SQL."
       }
     },
     {
@@ -67,27 +40,27 @@
         "en": "cross-modal-retrieval-module"
       },
       "question": {
-        "zh-tw": "MixRAG 第一階段用 BM25 與 Embedding 檢索到 Chunks 之後，回傳給下游的是什麼？",
-        "en": "After MixRAG's first stage retrieves chunks with BM25 and embeddings, what does it pass downstream?"
+        "zh-tw": "MixRAG 用 Chunk 做檢索比對，最後卻把 Chunk 所屬的父文檔交給下游推理。這個設計在兼顧什麼？",
+        "en": "MixRAG matches queries against chunks but hands the chunks' parent documents to the reasoning step. What is this design balancing?"
       },
       "options": {
         "zh-tw": [
-          "檢索到的句子本身",
-          "只有分數最高的單一 Chunk",
-          "所有文檔",
-          "回溯這些 Chunks 所屬的父文檔，取聯集去重後的 Top-K 候選文檔"
+          "小 Chunk 比對精準，但推理需要完整上下文；命中後回溯父文檔並去重，兩者兼得",
+          "父文檔的 Embedding 比 Chunk 更準，所以第二階段要重新計算一次相似度",
+          "Chunk 只用來節省運算，真正的相關性判斷全部交給下游 LLM 從頭做",
+          "回傳父文檔是為了讓 BM25 與 Embedding 的分數可以直接相加"
         ],
         "en": [
-          "The retrieved sentences themselves",
-          "Only the single highest-scoring chunk",
-          "Every document",
-          "The parent documents of those chunks, merged and deduplicated into the top-K candidates"
+          "Small chunks match precisely, but reasoning needs full context; tracing hits back to deduplicated parent documents gets both",
+          "Parent document embeddings are more accurate than chunk embeddings, so the second stage recomputes similarity",
+          "Chunks only save compute; the real relevance judgement is redone from scratch by the downstream LLM",
+          "Returning parent documents lets the BM25 and embedding scores be added together directly"
         ]
       },
-      "answer": 3,
+      "answer": 0,
       "explanation": {
-        "zh-tw": "回傳整篇文檔才能保留上下文。第二階段再在文檔內部做微型向量檢索，過濾低於閾值 \\(\\theta\\) 的雜訊，最後由 LLM 選出最佳文檔 \\(D^*\\)。",
-        "en": "Returning whole documents preserves context. Stage two then runs a small vector search inside each document to drop noise below threshold \\(\\theta\\), and an LLM picks the best document \\(D^*\\)."
+        "zh-tw": "細粒度的 Chunk 讓查詢能對準表格的某一行或文件的某一段，但只把片段交給 LLM，常常缺少回答需要的前後文。所以 MixRAG 用 Chunk 找，用父文檔答：命中的 Chunk 回溯到所屬文檔、取聯集去重成 Top-K 候選。它不會為父文檔重算相似度，相關性也已經在 Chunk 層判斷過了。",
+        "en": "Fine-grained chunks let a query aim at one table row or one passage, but handing only fragments to the LLM often leaves out the context the answer needs. So MixRAG finds with chunks and answers with documents: hit chunks are traced to their parents, merged and deduplicated into the top-K candidates. It does not recompute similarity on documents; relevance was already judged at chunk level."
       }
     },
     {
@@ -98,27 +71,27 @@
         "en": "multi-step-reasoning-module"
       },
       "question": {
-        "zh-tw": "RECAP 策略中，計算結果是怎麼得到的？",
-        "en": "In the RECAP strategy, how is a calculation's result obtained?"
+        "zh-tw": "RECAP 讓 LLM 只把公式寫在 ## 之間，再由外層 Python 擷取並計算。這樣分工的主要理由是什麼？",
+        "en": "RECAP has the LLM only write the formula between ## markers, then outer Python code extracts and evaluates it. What is the main reason for this split?"
       },
       "options": {
         "zh-tw": [
-          "LLM 自己心算",
-          "LLM 只把公式寫在 ## 符號之間，由外層 Python 腳本用 Regex 擷取並 eval() 算出精確值",
-          "LLM 寫出完整的 Python 程式來解題",
-          "多次呼叫 LLM 投票"
+          "LLM 擅長從表格與文字中組出正確的算式，但逐位數的算術容易出錯；交給程式計算才可靠",
+          "Python 的 eval() 會自動檢查公式邏輯是否正確，順便修正 LLM 的推理錯誤",
+          "這樣 LLM 就不需要讀表格，只要根據問題直接猜出公式即可",
+          "讓 LLM 寫完整程式太貴，寫公式可以把整體 Token 成本降到接近零"
         ],
         "en": [
-          "The LLM does the arithmetic itself",
-          "The LLM writes only the formula between ## markers, and an outer Python script captures it with a regex and computes it with eval()",
-          "The LLM writes a full Python program",
-          "Several LLM calls vote"
+          "LLMs are good at assembling the right formula from tables and text but error-prone at digit-by-digit arithmetic; code computes it reliably",
+          "Python's eval() automatically checks whether the formula's logic is right and fixes the LLM's reasoning errors",
+          "The LLM no longer needs to read the table; it can guess the formula from the question alone",
+          "Writing full programs is too expensive; writing formulas cuts total token cost to almost zero"
         ]
       },
-      "answer": 1,
+      "answer": 0,
       "explanation": {
-        "zh-tw": "邏輯與計算解耦，只需一次 API 呼叫。RECAP 的 Exact Match 達 64.66%，勝過 CoT（46.87%）與 PoT（61.90%）；PoT 寫出的程式在雜訊多的文檔中容易因變數命名錯誤而崩潰。",
-        "en": "Separating logic from arithmetic needs just one API call. RECAP's exact match hit 64.66%, beating CoT (46.87%) and PoT (61.90%), whose generated code tends to crash on variable-name errors in noisy documents."
+        "zh-tw": "數值題的難點有兩個：找對數字、組對算式，以及把算式精確算出來。LLM 前者做得不錯，後者卻常在多位數運算上出錯。RECAP 讓 LLM 負責理解與列式，算術交給程式，各做擅長的事。要注意 eval() 只負責計算，不會幫你檢查公式邏輯；公式寫錯，答案一樣錯。",
+        "en": "Numeric questions have two hard parts: picking the right numbers and formula, and computing it exactly. LLMs do the first well but often slip on multi-digit arithmetic. RECAP lets the LLM understand and write the formula while code does the arithmetic. Note that eval() only computes; it does not check the formula's logic, so a wrong formula still gives a wrong answer."
       }
     }
   ]

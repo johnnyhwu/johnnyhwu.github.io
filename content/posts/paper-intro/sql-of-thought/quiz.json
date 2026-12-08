@@ -2,33 +2,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "text-to-python",
-      "type": "tf",
-      "sectionAnchor": {
-        "zh-tw": "sql-of-thought-想解決的問題",
-        "en": "the-problem-sql-of-thought-aims-to-solve"
-      },
-      "question": {
-        "zh-tw": "讓 LLM 操作資料庫，除了 Text-to-SQL，也可以像 EHRAgent 那樣把資料庫操作包成 Python Function，讓 LLM 產生 Python 程式碼來呼叫。",
-        "en": "Besides text-to-SQL, an LLM can work with a database the way EHRAgent does: wrap database operations as Python functions and have the LLM write Python that calls them."
-      },
-      "options": {
-        "zh-tw": [
-          "正確",
-          "錯誤"
-        ],
-        "en": [
-          "True",
-          "False"
-        ]
-      },
-      "answer": 0,
-      "explanation": {
-        "zh-tw": "正確。Text-to-Python 是另一種常見做法；SQL-of-Thought 則專注在設計 Agentic Workflow 來提升 Text-to-SQL 的表現。",
-        "en": "True. Text-to-Python is another common route; SQL-of-Thought focuses on an agentic workflow for better text-to-SQL."
-      }
-    },
-    {
       "id": "subproblem-agent",
       "type": "mc",
       "sectionAnchor": {
@@ -41,22 +14,22 @@
       },
       "options": {
         "zh-tw": [
-          "挑出與問題相關的資料表與欄位",
-          "把問題拆成多個以 SQL Clause（如 WHERE、GROUP BY、JOIN）加對應值表示的子問題",
-          "執行 SQL 並回傳結果",
-          "依錯誤分類產生修正計畫"
+          "從資料庫中挑出與問題相關的資料表與欄位，縮小後續的搜尋範圍",
+          "把問題拆成以 WHERE、GROUP BY、JOIN 等子句為單位的子問題",
+          "把產生的 SQL 交給資料庫執行，並把查詢結果或錯誤訊息回傳給下一步",
+          "依照錯誤分類，針對失敗的 SQL 產生具體的修正計畫"
         ],
         "en": [
-          "Pick the relevant tables and columns",
-          "Break the question into subproblems, each expressed as a SQL clause (WHERE, GROUP BY, JOIN, ...) plus its values",
-          "Run the SQL and return results",
-          "Produce a correction plan from the error taxonomy"
+          "Picks the tables and columns relevant to the question to narrow later steps",
+          "Breaks the question into subproblems by clause, such as WHERE, GROUP BY and JOIN",
+          "Runs the generated SQL on the database and passes the result or error to the next step",
+          "Writes a concrete fix plan for failed SQL based on the error category"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "流程依序是 Schema Linking → Subproblem → Query Plan → SQL，執行出錯時再進入 Correction Plan 與 Correction SQL 的修正迴圈。",
-        "en": "The pipeline runs schema linking, then subproblems, query plan and SQL; on an execution error it enters the correction-plan and correction-SQL loop."
+        "zh-tw": "以 SQL 子句為單位拆解問題，讓模型逐一確認「要過濾什麼、怎麼分組、要接哪些表」，再組合成完整查詢。這比一次寫出整段 SQL 更不容易漏掉條件。挑選資料表是 Schema Linking 的工作，修正計畫則由 Correction Plan Agent 負責。",
+        "en": "Breaking the question down by SQL clause lets the model settle what to filter, how to group and which tables to join one at a time before assembling the full query, so conditions are less likely to be missed than when writing it all at once. Picking tables is schema linking, and fix plans belong to the correction plan agent."
       }
     },
     {
@@ -67,27 +40,27 @@
         "en": "the-sql-of-thought-method"
       },
       "question": {
-        "zh-tw": "論文特別強調 Correction Plan Agent 的 Prompt 裡除了 Chain of Thought，還提供了什麼來提升修正效果？",
-        "en": "Besides chain of thought, what does the paper stress adding to the correction plan agent's prompt?"
+        "zh-tw": "SQL-of-Thought 的 Correction Plan Agent 除了 Chain of Thought，還提供了什麼來提升修正效果？",
+        "en": "Besides chain of thought, what does SQL-of-Thought give its correction plan agent to improve fixes?"
       },
       "options": {
         "zh-tw": [
-          "更多 Few-shot 範例 SQL",
-          "整個資料庫的資料內容",
-          "SQL Error Taxonomy，也就是 SQL 可能出現的錯誤種類分類",
-          "另一個 LLM 的投票結果"
+          "更多 Few-shot 範例 SQL，讓模型模仿正確的寫法來修改",
+          "整個資料庫的實際資料內容，讓模型自己逐筆比對找出錯誤",
+          "另一個 LLM 對修正方向的投票結果，作為擬定計畫時的參考",
+          "SQL 錯誤分類（Error Taxonomy），讓模型先診斷錯誤屬於哪一類"
         ],
         "en": [
-          "More few-shot SQL examples",
-          "The full contents of the database",
-          "A SQL error taxonomy listing the kinds of errors SQL can contain",
-          "Votes from another LLM"
+          "More few-shot example SQL so the model imitates correct patterns when fixing",
+          "The database's actual data, so the model can compare rows itself to find the error",
+          "Another LLM's vote on the fix direction, as a reference when planning",
+          "An SQL error taxonomy, so the model first diagnoses which kind of error it is"
         ]
       },
-      "answer": 2,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "結語也點出這個重點：讓 LLM 依執行回饋修正 SQL 時，提供錯誤分類能進一步提升表現。",
-        "en": "The conclusion highlights it: when an LLM fixes SQL from execution feedback, giving it an error taxonomy improves results further."
+        "zh-tw": "只告訴模型「SQL 錯了，再試一次」，它常常亂改一通。提供錯誤分類，等於給它一份檢查清單：是 JOIN 條件錯、聚合錯，還是欄位選錯？先診斷類型再擬修正計畫，修改就更有方向。這是「結構化除錯」的思路。",
+        "en": "Telling a model only that its SQL is wrong and to try again often leads to random edits. An error taxonomy is a checklist: wrong join condition, wrong aggregation, wrong column? Diagnosing the type first and then planning the fix makes edits purposeful. It is structured debugging."
       }
     },
     {
@@ -99,26 +72,26 @@
       },
       "question": {
         "zh-tw": "Correction SQL Agent 產生的新 SQL 執行後仍有錯誤時，會發生什麼事？",
-        "en": "What happens when the SQL from the correction SQL agent still errors out?"
+        "en": "When the new SQL from the correction SQL agent still fails on execution, what happens?"
       },
       "options": {
         "zh-tw": [
-          "回到 Correction Plan Agent，形成修正迴圈",
-          "直接回傳錯誤給使用者",
-          "重新從 Schema Linking 開始",
-          "改由 Query Plan Agent 重寫計畫"
+          "回到 Correction Plan Agent 重新擬定修正計畫，形成修正迴圈",
+          "直接把資料庫回傳的錯誤訊息交給使用者，並結束整個流程",
+          "整個流程從 Schema Linking 重新開始",
+          "改由 Query Plan Agent 從頭重寫整份查詢計畫，再重新產生 SQL"
         ],
         "en": [
-          "It goes back to the correction plan agent, forming a loop",
-          "The error goes straight to the user",
-          "Everything restarts from schema linking",
-          "The query plan agent rewrites the plan"
+          "It goes back to the correction plan agent for a new fix plan, forming a correction loop",
+          "The database's error message goes straight to the user and the whole process ends",
+          "The whole process restarts from schema linking",
+          "The query plan agent rewrites the whole query plan from scratch and regenerates the SQL"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "Correction SQL Agent 和 SQL Agent 一樣會把 SQL 交給資料庫引擎執行，若有錯誤就回到 Correction Plan Agent 再擬一次修正計畫。",
-        "en": "Like the SQL agent, the correction SQL agent's query is run by the database engine; on error it returns to the correction plan agent for a new plan."
+        "zh-tw": "修正後的 SQL 一樣要交給資料庫執行驗證，若仍出錯，就帶著新的錯誤資訊回到 Correction Plan Agent 再診斷一次。用執行結果作為回饋、反覆修正，是可執行任務特有的優勢，也是 Agent 系統常見的自我修正模式。",
+        "en": "The corrected SQL is executed again, and if it still fails, the new error goes back to the correction plan agent for another diagnosis. Using execution results as feedback for repeated fixes is an advantage of executable tasks and a common self-correction pattern in agent systems."
       }
     }
   ]

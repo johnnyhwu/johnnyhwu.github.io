@@ -10,26 +10,26 @@
       },
       "question": {
         "zh-tw": "VIME 主要想解決哪一種情境？",
-        "en": "What situation is VIME designed for?"
+        "en": "What situation is VIME mainly designed for?"
       },
       "options": {
         "zh-tw": [
-          "影像資料太多、記憶體不足",
-          "表格資料中 Labeled Data 很少、Unlabeled Data 很多，只用標註資料訓練容易 Overfitting",
-          "文字資料的翻譯品質不佳",
-          "表格資料完全沒有缺失值"
+          "影像資料量太大，訓練時 GPU 記憶體不足而無法載入",
+          "表格資料標註少、未標註多，只用標註資料訓練容易過擬合",
+          "多語言文字資料的翻譯品質不一致，影響下游模型表現",
+          "表格資料有大量缺失值，必須先補齊才能開始訓練"
         ],
         "en": [
-          "Too many images for available memory",
-          "Tabular data with few labeled but many unlabeled examples, where training on labels alone overfits",
-          "Poor translation quality on text",
-          "Tabular data with no missing values"
+          "Image datasets too large to load into GPU memory during training",
+          "Tabular data with few labels and many unlabelled rows, where training on labels alone overfits",
+          "Inconsistent translation quality in multilingual text that hurts downstream models",
+          "Tabular data full of missing values that must be filled before training can start"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "VIME 把在 CV、NLP 很成功的 Self-Supervised 與 Semi-Supervised Learning 搬到表格資料，善用大量未標註資料。",
-        "en": "VIME brings self- and semi-supervised learning, already successful in vision and NLP, to tabular data to exploit unlabeled examples."
+        "zh-tw": "自監督與半監督學習在影像和文字上很成功，但表格資料沒有像旋轉、遮字這種天然的資料擴增方式。VIME 為表格資料設計專屬的前置任務，讓大量未標註資料也能貢獻學習訊號，減少只靠少量標註造成的過擬合。",
+        "en": "Self- and semi-supervised learning work well on images and text, but tabular data lacks natural augmentations like rotation or masking words. VIME designs pretext tasks specifically for tables so plentiful unlabelled data adds learning signal, reducing the overfitting that comes from a few labels."
       }
     },
     {
@@ -40,27 +40,27 @@
         "en": "a-deep-dive-into-self-supervised-learning-in-vime"
       },
       "question": {
-        "zh-tw": "VIME 在 Self-Supervised Learning 中設計的兩個 Pretext Task 是什麼？",
-        "en": "What are VIME's two self-supervised pretext tasks?"
+        "zh-tw": "VIME 在自監督學習中設計的兩個前置任務（Pretext Task）是什麼？",
+        "en": "What two pretext tasks does VIME use for self-supervised learning?"
       },
       "options": {
         "zh-tw": [
-          "影像旋轉預測與拼圖",
-          "下一個 Token 預測與句子排序",
-          "Feature Vector Estimation（還原原始樣本）與 Mask Vector Estimation（還原哪些元素被替換）",
-          "分類與回歸"
+          "預測影像旋轉角度，以及把打亂的拼圖排回原位",
+          "預測下一個 Token，以及判斷兩個句子的先後順序",
+          "還原被破壞前的原始特徵，以及預測哪些特徵被替換過",
+          "對樣本做分類，以及預測一個連續的目標值"
         ],
         "en": [
-          "Rotation prediction and jigsaw puzzles",
-          "Next-token prediction and sentence ordering",
-          "Feature vector estimation (recover the original sample) and mask vector estimation (recover which entries were replaced)",
-          "Classification and regression"
+          "Predicting image rotation, and putting shuffled jigsaw pieces back",
+          "Predicting the next token, and judging the order of two sentences",
+          "Reconstructing the original features before corruption, and predicting which features were replaced",
+          "Classifying samples, and predicting a continuous target"
         ]
       },
       "answer": 2,
       "explanation": {
-        "zh-tw": "Corrupted Sample 經過 Encoder 後，由兩個參數不同的 MLP 分別還原原始特徵與 Mask，迫使 Encoder 學到特徵之間的交互關係。",
-        "en": "After the encoder processes the corrupted sample, two separate MLPs recover the original features and the mask, forcing the encoder to learn how features relate."
+        "zh-tw": "VIME 先隨機替換樣本中的部分特徵，再讓模型同時做兩件事：把原本的值還原回來，以及指出哪些位置被換掉。要做到這兩點，模型必須學會特徵之間的關聯，例如「這個值和其他欄位不搭，應該是被換過的」，這正是有用的表格表示。",
+        "en": "VIME randomly replaces some of a sample's features and has the model do two things: restore the original values and point out which positions were replaced. Both require learning how features relate, such as “this value doesn't fit the other columns, so it was probably swapped”, which is exactly a useful tabular representation."
       }
     },
     {
@@ -71,8 +71,8 @@
         "en": "a-deep-dive-into-self-supervised-learning-in-vime"
       },
       "question": {
-        "zh-tw": "在 VIME 中，Mask Generator 決定哪些元素要被替換，Pretext Generator 則決定被替換的元素要換成什麼數值。",
-        "en": "In VIME, the mask generator decides which entries get replaced, and the pretext generator decides what values replace them."
+        "zh-tw": "在 VIME 中，Mask Generator 決定哪些特徵要被替換，Pretext Generator 則決定被替換的特徵要換成什麼數值。",
+        "en": "In VIME, the mask generator decides which features to replace, and the pretext generator decides what values to replace them with."
       },
       "options": {
         "zh-tw": [
@@ -86,8 +86,8 @@
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "正確。兩者加工後的 Raw Sample 就成為 Corrupted Sample，再送進 Encoder 產生 Feature Representation。",
-        "en": "True. Together they turn the raw sample into a corrupted sample, which the encoder then maps to a feature representation."
+        "zh-tw": "正確。替換的值取自同一欄位在其他樣本中的值，所以被換掉的數字看起來仍然「合理」，模型不能只靠找出明顯的異常值來作弊，而必須理解欄位之間的關係。",
+        "en": "True. Replacement values come from the same column in other samples, so a swapped number still looks plausible and the model can't cheat by spotting obvious outliers; it has to understand how columns relate."
       }
     },
     {
@@ -98,27 +98,27 @@
         "en": "a-deep-dive-into-semi-supervised-learning-in-vime"
       },
       "question": {
-        "zh-tw": "VIME 的 Consistency（Unsupervised）Loss 是怎麼計算的？",
-        "en": "How is VIME's consistency (unsupervised) loss computed?"
+        "zh-tw": "VIME 半監督學習中的 Consistency Loss 想讓模型學到什麼性質？",
+        "en": "What property does the consistency loss in VIME's semi-supervised learning try to teach?"
       },
       "options": {
         "zh-tw": [
-          "每個原始樣本搭配 K 種 Mask 得到 K 個 Corrupted Sample，計算這 K 個預測與原始樣本預測的差距",
-          "比較 Encoder 輸出與 Label 的差距",
-          "計算 Mask Vector 的還原錯誤",
-          "只用 Labeled Data 計算交叉熵"
+          "讓 Encoder 的輸出盡量接近標註的 Label",
+          "讓模型把 Mask 還原得越準越好",
+          "只用有標註的資料計算交叉熵，忽略未標註的資料",
+          "同一個樣本被用不同方式輕微破壞後，模型的預測應該保持一致"
         ],
         "en": [
-          "Each raw sample gets K masks for K corrupted samples, and the loss measures how far those K predictions are from the original sample's prediction",
-          "Compare encoder outputs to labels",
-          "Measure mask-reconstruction error",
-          "Compute cross-entropy on labeled data only"
+          "Make the encoder's output as close to the labels as possible",
+          "Make the model restore masks as accurately as possible",
+          "Compute cross-entropy on labelled data only and ignore the rest",
+          "Predictions for one sample should stay the same when it is slightly corrupted in different ways"
         ]
       },
-      "answer": 0,
+      "answer": 3,
       "explanation": {
-        "zh-tw": "Predictor 要學會：即使輸入被破壞，也要做出相似的預測。這讓 Predictor 不會 Overfit 在少量標註資料上。",
-        "en": "The predictor learns to give similar predictions even when inputs are corrupted, which keeps it from overfitting the few labeled examples."
+        "zh-tw": "對每個未標註樣本產生多個不同的破壞版本，要求它們的預測和原始樣本接近。這不需要 Label，卻能讓模型對無關緊要的擾動保持穩定，等於用大量未標註資料替模型做正則化。",
+        "en": "Each unlabelled sample gets several differently corrupted versions whose predictions must stay close to the original's. No labels are needed, yet the model learns to be stable under irrelevant perturbations, so the unlabelled data acts as a regulariser."
       }
     }
   ]

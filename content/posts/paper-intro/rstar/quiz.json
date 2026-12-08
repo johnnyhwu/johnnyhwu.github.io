@@ -9,58 +9,27 @@
         "en": "the-problem-rstar-aims-to-solve"
       },
       "question": {
-        "zh-tw": "rStar 想解決小模型的哪兩個核心痛點？",
-        "en": "Which two core weaknesses of small models does rStar target?"
+        "zh-tw": "rStar 想解決小模型推理的哪兩個核心痛點？",
+        "en": "Which two core pain points in small-model reasoning does rStar address?"
       },
       "options": {
         "zh-tw": [
-          "Context Window 太短、推論速度太慢",
-          "生成時想不到好思路，檢查時又分不清對錯",
-          "不會呼叫工具、不會寫程式",
-          "詞彙量太小、容易重複"
+          "Context Window 太短，以及推論速度太慢",
+          "生成時想不到好的解題思路，檢查時又分不清對錯",
+          "不會呼叫外部工具，也不會寫程式",
+          "詞彙量太小，而且輸出容易重複"
         ],
         "en": [
-          "Short context windows and slow inference",
-          "Generation gets stuck on weak reasoning paths, and verification can't tell right from wrong",
-          "They can't call tools or write code",
-          "Small vocabularies and repetitive output"
+          "Too short a context window and too slow inference",
+          "They can't come up with good solution paths, and can't tell right from wrong when checking",
+          "They can't call external tools or write code",
+          "Too small a vocabulary and repetitive output"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "生成端的問題是動作空間單一、在低品質推理空間打轉；驗證端的問題是自我驗證不準、多數決在難題上會失效。rStar 用多樣化 Action 的 MCTS 與 Mutual Reasoning 分別應對。",
-        "en": "On the generation side, a narrow action space keeps the model circling weak reasoning; on the verification side, self-checking is unreliable and majority voting fails on hard problems. rStar answers with a richer MCTS action space and mutual reasoning."
-      }
-    },
-    {
-      "id": "action-quota",
-      "type": "mc",
-      "sectionAnchor": {
-        "zh-tw": "每次該選擇哪一種-action",
-        "en": "which-action-to-choose-each-time"
-      },
-      "question": {
-        "zh-tw": "依照文中的 Hard Constraints 與 Quota，Root Node 最多會長出幾個 Child Node？",
-        "en": "Under the hard constraints and quotas described, how many child nodes can the root node end up with?"
-      },
-      "options": {
-        "zh-tw": [
-          "5 個",
-          "10 個",
-          "12 個",
-          "25 個"
-        ],
-        "en": [
-          "5",
-          "10",
-          "12",
-          "25"
-        ]
-      },
-      "answer": 2,
-      "explanation": {
-        "zh-tw": "A4 只能接在 A3 之後，所以 Root 不能用。A1 與 A3 各可生成 5 個，A2 與 A5 各 1 個，共 5 + 5 + 1 + 1 = 12。",
-        "en": "A4 must follow A3, so it can't be used at the root. A1 and A3 allow up to 5 children each, A2 and A5 one each: 5 + 5 + 1 + 1 = 12."
+        "zh-tw": "小模型推理弱在兩頭：探索時只會在少數平庸的思路中打轉，驗證時又沒能力判斷哪條推理是對的。rStar 用更豐富的動作空間加上 MCTS 擴大探索，再用另一個同級模型做互相驗證，兩頭一起補。",
+        "en": "Small models are weak at both ends: they circle a few mediocre approaches when exploring and can't tell which reasoning is right when verifying. rStar widens exploration with a richer action space plus MCTS and adds mutual verification by a peer model, fixing both ends."
       }
     },
     {
@@ -71,27 +40,27 @@
         "en": "reward-calculation--the-key-scoring-standard"
       },
       "question": {
-        "zh-tw": "答案池中已有 [\"18\", \"18\", \"18\", \"20\"]，第 5 次 Rollout 得到 \"20\"。依照文中的 Self-Consistency 計分方式，這次的 Reward 是多少？",
-        "en": "The answer pool holds [\"18\", \"18\", \"18\", \"20\"] and the 5th rollout returns \"20\". Using the post's self-consistency scoring, what is this rollout's reward?"
+        "zh-tw": "rStar 沒有外部的標準答案，MCTS 每次 Rollout 的 Reward 是怎麼來的？",
+        "en": "rStar has no external ground truth. Where does the reward for each MCTS rollout come from?"
       },
       "options": {
         "zh-tw": [
-          "0",
-          "1.0",
-          "0.25",
-          "0.4"
+          "由更大的模型（例如 GPT-4）逐一判斷每次 Rollout 的答案是否正確",
+          "由小模型自己替每個中間步驟打分數，再把分數加總成 Reward",
+          "依推理路徑的長度給分，步驟越少、路徑越短，分數就越高",
+          "看這次答案和其他 Rollout 有多一致，越多路徑同答案分越高"
         ],
         "en": [
-          "0",
-          "1.0",
-          "0.25",
-          "0.4"
+          "A larger model such as GPT-4 judges whether each rollout's answer is right",
+          "The small model scores every intermediate step itself and sums them into a reward",
+          "Shorter reasoning paths with fewer steps get higher scores",
+          "How much this answer agrees with other rollouts: more paths agreeing means a higher score"
         ]
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "加入這次結果後，\"20\" 在 5 個答案中出現 2 次，Reward 是 2/5 = 0.4。沒有 Ground Truth 時，rStar 就用答案在答案池中的出現比例當作分數。",
-        "en": "With this result added, \"20\" appears twice among five answers, so the reward is 2/5 = 0.4. Without ground truth, rStar scores an answer by how often it appears in the pool."
+        "zh-tw": "這是 Self-Consistency 的想法：多條獨立推理收斂到同一答案，那個答案比較可能是對的。用答案的一致程度當 Reward，就能在沒有標準答案、也不依賴大模型的情況下引導搜尋。它只看最終答案，不評中間步驟。",
+        "en": "This is self-consistency: when many independent lines of reasoning converge on one answer, that answer is more likely right. Using agreement as the reward guides search without ground truth or a bigger model. It looks only at the final answer, not intermediate steps."
       }
     },
     {
@@ -102,8 +71,8 @@
         "en": "rstars-key-design-outcome-based-reward"
       },
       "question": {
-        "zh-tw": "rStar 會讓小模型為每個中間推理步驟打分數，作為 Backpropagation 的 Intermediate Reward。",
-        "en": "rStar has the small model score each intermediate reasoning step and uses those as intermediate rewards in backpropagation."
+        "zh-tw": "rStar 會讓小模型為每個中間推理步驟打分數，作為 MCTS 回傳的中間 Reward。",
+        "en": "rStar has the small model score each intermediate reasoning step and backpropagates those as intermediate rewards in MCTS."
       },
       "options": {
         "zh-tw": [
@@ -117,8 +86,8 @@
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "錯誤。小模型評估自己中間步驟的品質幾乎跟亂猜差不多，所以 rStar 刻意採用稀疏的 Outcome-based Reward：中間節點價值設為 0，全由最終 Simulation 的結果決定，路徑上每個節點分到同樣的功勞。",
-        "en": "False. Small models judge their own intermediate steps barely better than chance, so rStar deliberately uses a sparse, outcome-based reward: intermediate nodes have no intrinsic value, and every node on the path gets the same credit from the final simulation result."
+        "zh-tw": "錯誤。小模型評估中間步驟的能力本來就不可靠，讓它打分只會引入雜訊。rStar 只看最終結果（Outcome-based Reward），再把結果的好壞回傳給路徑上的每個節點，避開了「小模型不會自評」的弱點。",
+        "en": "False. Small models are unreliable judges of intermediate steps, so having them score steps just adds noise. rStar uses only the final outcome (an outcome-based reward) and propagates it back to every node on the path, sidestepping small models' weak self-assessment."
       }
     },
     {
@@ -129,27 +98,27 @@
         "en": "mask-and-complete"
       },
       "question": {
-        "zh-tw": "Discriminator 是怎麼驗證一條 Trajectory 的？",
-        "en": "How does the discriminator verify a trajectory?"
+        "zh-tw": "rStar 的 Discriminator 怎麼驗證一條推理軌跡？",
+        "en": "How does rStar's discriminator verify a reasoning trajectory?"
       },
       "options": {
         "zh-tw": [
-          "遮住 Trajectory 後半段，請另一個同級模型根據前半段補完，比對答案是否一致",
-          "直接給整條 Trajectory 打 0 到 100 分",
-          "用外部計算機檢查每一步算式",
-          "請 GPT-4 判斷是否正確"
+          "遮住軌跡的後半段，請另一個同級模型根據前半段補完，看答案是否一致",
+          "直接讓另一個同級模型閱讀整條軌跡，再給它打一個 0 到 100 的分數",
+          "用外部計算機逐步檢查每一個算式",
+          "交給 GPT-4 判斷這條軌跡是否正確"
         ],
         "en": [
-          "Mask the back part of the trajectory, have a peer model complete it from the front part, and check whether the answers match",
-          "Score the whole trajectory from 0 to 100",
-          "Check every calculation with an external calculator",
-          "Ask GPT-4 whether it's correct"
+          "Mask the trajectory's second half, have a peer model complete it from the first half, and check whether the answers agree",
+          "Have a peer model read the whole trajectory and give it a score from 0 to 100",
+          "Check every calculation step by step with an external calculator",
+          "Ask GPT-4 whether the trajectory is correct"
         ]
       },
       "answer": 0,
       "explanation": {
-        "zh-tw": "隨機保留前 20% 到 80% 的步驟讓 Discriminator 補完。補出來的答案和原答案一致，才算 Mutually Consistent；不一致代表路徑可能有邏輯跳躍或只是運氣好。",
-        "en": "A random 20%-80% prefix is kept and the discriminator finishes it. Matching answers make the path mutually consistent; a mismatch suggests a logical leap or a lucky guess."
+        "zh-tw": "小模型直接評斷「這條推理對不對」很不可靠，但「根據給定的前半段把題目做完」是它比較擅長的生成任務。如果另一個模型憑同樣的開頭獨立做出相同答案，這條推理就更可信。這是把困難的判斷題轉成較容易的生成題。",
+        "en": "Small models are unreliable at judging whether reasoning is right, but finishing a problem from a given start is a generation task they handle better. If another model independently reaches the same answer from the same opening, the reasoning is more trustworthy. It turns a hard judging task into an easier generation task."
       }
     }
   ]
