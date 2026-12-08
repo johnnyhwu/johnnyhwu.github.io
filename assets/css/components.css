@@ -1510,6 +1510,46 @@
 .auth-modal-foot { margin: 12px 0 0; font-size: 0.78rem; }
 .auth-modal-foot a { color: var(--text-muted); }
 
+/* Newsletter opt-in (unticked by default; ?newsletter=1 only when ticked) */
+.auth-optin {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  text-align: left;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.auth-optin:hover { border-color: var(--border-strong); }
+.auth-optin:has(input:checked) { border-color: var(--accent); background: var(--accent-bg); color: var(--text-primary); }
+.auth-optin-box { flex-shrink: 0; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+
+/* First "done" nudge variant: warmer badge + an explicit "not now" exit */
+.auth-modal[data-variant="first_done"] .auth-modal-icon { background: var(--gold-bg); color: var(--gold); }
+.auth-modal-dismiss {
+  display: block;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.auth-modal-dismiss:hover { background: var(--bg-subtle); color: var(--text-heading); }
+.auth-modal-dismiss[hidden], .auth-modal [data-auth-variant][hidden] { display: none; }
+.auth-modal[data-variant="first_done"] .auth-modal-notes { margin-top: 8px; }
+
 .rm-sync-check { display: none; }
 .rm-sync.is-synced { border-style: solid; border-color: var(--emerald-border); background: var(--emerald-bg); }
 .rm-sync.is-synced .rm-sync-icon { color: var(--emerald); }

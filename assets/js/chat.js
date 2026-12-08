@@ -5,7 +5,8 @@
  *  - Quota from GET {api}/api/chat/quota (fetched lazily on first open, refreshed when the sign-in state
  *    changes): anonymous "free trial X/2", signed in "X/10 left today".
  *  - POST {api}/api/chat streams Server-Sent Events (meta / delta / done / error). 429 AUTH_REQUIRED (or an
- *    anonymous reader at 0) shows the Google / GitHub card, which opens #dso-auth-modal via window.DSOAuth.
+ *    anonymous reader at 0) shows the Google / GitHub card, which opens #dso-auth-modal via
+ *    window.dsoAuth.openLoginModal({ source: 'chat' }) (auth.js); 'dso:auth-change' refreshes the quota.
  *  - Answers are rendered with a small safe Markdown renderer: everything is HTML-escaped first, only
  *    http(s) and site-relative links survive, and \( \) / $$ $$ math goes through KaTeX (lazy-loaded).
  *  - Cloudflare Turnstile is loaded only for anonymous questions when a site key is configured.
@@ -99,7 +100,7 @@
     if (quotaEl) { quotaEl.textContent = label; quotaEl.setAttribute('data-state', state); }
 
     const needLogin = status === 'ready' && quota && !quota.authenticated && quota.remaining <= 0;
-    const authAvailable = !(window.DSOAuth && window.DSOAuth.state() === 'offline');
+    const authAvailable = authStateNow() !== 'offline';
     if (loginCard) loginCard.hidden = !(needLogin && authAvailable);
     if (status === 'offline') showNotice(t('offline'));
     else if (status === 'disabled') showNotice(t('disabled'));
@@ -169,6 +170,11 @@
     if (backdrop) backdrop.hidden = true;
     if (lastFocus && typeof lastFocus.focus === 'function' && drawer.contains(lastFocus) === false) lastFocus.focus({ preventScroll: true });
     else fab.focus({ preventScroll: true });
+  }
+
+  function authStateNow() {
+    const a = window.dsoAuth;
+    try { return a && typeof a.getState === 'function' ? a.getState().state : 'offline'; } catch (e) { return 'offline'; }
   }
 
   fab.addEventListener('click', open);
@@ -540,21 +546,19 @@
   }
   drawer.querySelectorAll('[data-chat-login-open]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (window.DSOAuth && typeof window.DSOAuth.open === 'function') window.DSOAuth.open('chat');
+      if (window.dsoAuth && typeof window.dsoAuth.openLoginModal === 'function') window.dsoAuth.openLoginModal({ source: 'chat' });
     });
   });
 
-  // Sign-in state changes (learning.js sets <html data-dso-auth>): refresh the quota if the drawer was used.
-  if (typeof MutationObserver === 'function') {
-    let lastAuth = root.getAttribute('data-dso-auth');
-    new MutationObserver(() => {
-      const now = root.getAttribute('data-dso-auth');
-      if (now === lastAuth) return;
-      lastAuth = now;
-      if (loadedOnce && (now === 'signed-in' || now === 'anonymous')) loadQuota();
-      else render();
-    }).observe(root, { attributes: true, attributeFilter: ['data-dso-auth'] });
-  }
+  // Sign-in state changes (auth.js 'dso:auth-change'): refresh the quota if the drawer was used.
+  let lastAuth = authStateNow();
+  window.addEventListener('dso:auth-change', (e) => {
+    const now = (e.detail && e.detail.state) || authStateNow();
+    if (now === lastAuth) return; // sync-status-only change
+    lastAuth = now;
+    if (loadedOnce && (now === 'signed-in' || now === 'anonymous')) loadQuota();
+    else render();
+  });
 
   render();
   window.DSOChat = { open, close, ask, state: () => ({ status, quota: quota ? { ...quota } : null, busy }), renderMarkdown };

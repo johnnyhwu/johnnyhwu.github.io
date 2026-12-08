@@ -39,7 +39,10 @@ CREATE INDEX IF NOT EXISTS idx_events_event ON events(event, day);
 
 -- ---------------------------------------------------------------------------
 -- v2: optional Google / GitHub sign-in + cross-device learning progress sync.
--- Minimal fields only: no email address, no OAuth access token, no IP / User-Agent.
+-- Minimal fields only: no OAuth access token, no IP / User-Agent.
+-- v2.1 (migrations/0005): verified email + newsletter opt-in flag. The email is never returned by /auth/me and
+-- is only sent to Kit when newsletter_opt_in was explicitly ticked. A DB that already ran the v2 schema needs
+-- migrations/0005_user_email_newsletter.sql once (CREATE TABLE IF NOT EXISTS does not add columns).
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,                       -- random UUID, used as the JWT `sub`
@@ -47,6 +50,8 @@ CREATE TABLE IF NOT EXISTS users (
   provider_uid TEXT NOT NULL,                -- Google `sub` / GitHub numeric user id
   display_name TEXT NOT NULL DEFAULT '',
   avatar_url TEXT NOT NULL DEFAULT '',
+  email TEXT NOT NULL DEFAULT '',            -- provider-verified email ('' if none was returned)
+  newsletter_opt_in INTEGER NOT NULL DEFAULT 0, -- 1 once the reader ticked the opt-in box (never auto-reset)
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   last_login_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (provider, provider_uid)

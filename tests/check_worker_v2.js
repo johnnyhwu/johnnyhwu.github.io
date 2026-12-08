@@ -9,6 +9,9 @@
  * Covers: legacy routes unchanged (/metrics /hit /like /event /event-summary /utm-summary + CORS), credentialed
  * CORS whitelist, HS256 JWT sign/verify, OAuth state cookie (CSRF), returnTo open-redirect guard, session
  * cookie attributes, /auth/me, /auth/logout, and GET / PUT /api/progress + POST /api/progress/merge union merge.
+ * v2.1: Google / GitHub verified email stored (GitHub falls back to /user/emails primary + verified), the
+ * newsletter opt-in flag carried through the signed state cookie, Kit API v4 called (ctx.waitUntil) only when
+ * opted in, a Kit failure never blocks sign-in, /auth/me never exposes the email, and migrations/0005.
  *
  * Usage: scripts/node.sh tests/check_worker_v2.js      Exit 0 = pass, 1 = fail.
  */
@@ -25,12 +28,13 @@ const { DatabaseSync } = require('node:sqlite');
 
 const ROOT = path.resolve(__dirname, '..');
 const SCHEMA = fs.readFileSync(path.join(ROOT, 'cloudflare-worker', 'schema.sql'), 'utf8');
+const MIGRATION_0005 = fs.readFileSync(path.join(ROOT, 'cloudflare-worker', 'migrations', '0005_user_email_newsletter.sql'), 'utf8');
 
 /* ------------------------------------------------------------------ D1 mock */
-function createD1() {
+function createD1(schema = SCHEMA) {
   const db = new DatabaseSync(':memory:');
   db.exec('PRAGMA foreign_keys = ON;');
-  db.exec(SCHEMA);
+  db.exec(schema);
   class Stmt {
     constructor(sql, params = []) { this.sql = sql; this.params = params; }
     bind(...params) { return new Stmt(this.sql, params); }
@@ -99,9 +103,11 @@ function cookieValue(setCookie) {
   return setCookie ? setCookie.split(';')[0].split('=').slice(1).join('=') : '';
 }
 
-/* Provider stubs: record every outbound call, answer like Google / GitHub would. */
+/* Provider + Kit stubs: record every outbound call, answer like Google / GitHub / Kit would. */
 const outbound = [];
 let providerMode = 'ok';
+let githubPublicEmail = null; // GitHub /user hides the email unless the reader made it public
+let kitMode = 'ok';           // 'ok' | 'fail' (HTTP 500) | 'throw' (network error)
 globalThis.fetch = async (input, init = {}) => {
   const url = String(input);
   outbound.push({ url, init });
@@ -109,19 +115,37 @@ globalThis.fetch = async (input, init = {}) => {
   if (providerMode === 'token-fail' && /token/.test(url)) return jsonRes({ error: 'bad_verification_code' }, 400);
   if (url === 'https://oauth2.googleapis.com/token') return jsonRes({ access_token: 'g-access', id_token: 'x', token_type: 'Bearer' });
   if (url === 'https://openidconnect.googleapis.com/v1/userinfo') {
-    return jsonRes({ sub: '1098765', name: 'Ada <Lovelace>', picture: 'https://lh3.googleusercontent.com/a/ada', email: 'ada@example.com' });
+    return jsonRes({ sub: '1098765', name: 'Ada <Lovelace>', picture: 'https://lh3.googleusercontent.com/a/ada', email: 'Ada@Example.com', email_verified: true });
   }
   if (url === 'https://github.com/login/oauth/access_token') return jsonRes({ access_token: 'gh-access', token_type: 'bearer' });
-  if (url === 'https://api.github.com/user') return jsonRes({ id: 4242, login: 'octo', name: null, avatar_url: 'https://avatars.githubusercontent.com/u/4242', email: 'octo@example.com' });
+  if (url === 'https://api.github.com/user') return jsonRes({ id: 4242, login: 'octo', name: null, avatar_url: 'https://avatars.githubusercontent.com/u/4242', email: githubPublicEmail });
+  if (url === 'https://api.github.com/user/emails') {
+    return jsonRes([
+      { email: 'old@example.com', primary: false, verified: true },
+      { email: 'unverified-primary@example.com', primary: true, verified: false },
+      { email: 'octo@users.noreply.github.com', primary: false, verified: true },
+    ].map((e) => (e.email === 'unverified-primary@example.com' && providerMode === 'gh-verified' ? { ...e, email: 'octo@example.com', verified: true } : e)));
+  }
+  if (url.startsWith('https://api.kit.com/v4/')) {
+    if (kitMode === 'throw') throw new Error('kit network down');
+    if (kitMode === 'fail') return jsonRes({ errors: ['boom'] }, 500);
+    return jsonRes({ subscriber: { id: 1, email_address: JSON.parse(init.body).email_address } }, 201);
+  }
   throw new Error(`unexpected outbound fetch ${url}`);
 };
+
+/* ExecutionContext stub: collects ctx.waitUntil() promises so the test can await the background Kit job. */
+function makeCtx() {
+  const pending = [];
+  return { pending, waitUntil: (p) => pending.push(p), passThroughOnException() {}, settle: () => Promise.all(pending) };
+}
 
 (async () => {
   const worker = (await import(path.join(ROOT, 'cloudflare-worker', 'metrics-worker.js'))).default;
   const auth = await import(path.join(ROOT, 'cloudflare-worker', 'src', 'auth.js'));
   const progress = await import(path.join(ROOT, 'cloudflare-worker', 'src', 'progress.js'));
 
-  async function call(env, method, pathAndQuery, { origin = SITE, cookie, body, base = API, contentType } = {}) {
+  async function call(env, method, pathAndQuery, { origin = SITE, cookie, body, base = API, contentType, ctx } = {}) {
     const headers = {};
     if (origin) headers.Origin = origin;
     if (cookie) headers.Cookie = cookie;
@@ -132,7 +156,7 @@ globalThis.fetch = async (input, init = {}) => {
       body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
       redirect: 'manual',
     });
-    const res = await worker.fetch(req, env);
+    const res = await worker.fetch(req, env, ctx || makeCtx());
     let data = null;
     const text = res.status === 204 || res.status === 302 ? '' : await res.text();
     try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
@@ -148,13 +172,53 @@ globalThis.fetch = async (input, init = {}) => {
       expect(tables.includes(t), tag, `table ${t} missing`);
     }
     const userCols = env.DB.raw.prepare('PRAGMA table_info(users)').all().map((r) => r.name);
-    expect(!userCols.some((c) => /mail|token|ip|agent/i.test(c)), tag, `users must not store email / token / ip (${userCols.join(',')})`);
+    expect(userCols.includes('email') && userCols.includes('newsletter_opt_in'), tag, `users has email + newsletter_opt_in (${userCols.join(',')})`);
+    expect(!userCols.some((c) => /token|^ip|_ip|agent|password/i.test(c)), tag, `users must not store token / ip / user agent (${userCols.join(',')})`);
     const chatCols = env.DB.raw.prepare('PRAGMA table_info(chat_usage)').all().map((r) => r.name);
     expect(!chatCols.some((c) => /content|message|prompt|text/i.test(c)), tag, `chat_usage must not store chat content (${chatCols.join(',')})`);
     // Re-running the schema on a live DB (wrangler d1 execute) must be a no-op.
     let rerunOk = true;
     try { env.DB.raw.exec(SCHEMA); } catch (e) { rerunOk = false; }
     expect(rerunOk, tag, 'schema.sql is not idempotent');
+  }
+
+  /* 1b. migrations/0005 on a v2-era database ---------------------------- */
+  {
+    const tag = 'migration-0005';
+    // The v2 users table exactly as production created it (before this change).
+    const v2Schema = SCHEMA
+      .replace(/\n\s*email TEXT NOT NULL DEFAULT '',[^\n]*/, '')
+      .replace(/\n\s*newsletter_opt_in INTEGER NOT NULL DEFAULT 0,[^\n]*/, '');
+    const db = createD1(v2Schema);
+    let cols = db.raw.prepare('PRAGMA table_info(users)').all().map((r) => r.name);
+    expect(!cols.includes('email') && !cols.includes('newsletter_opt_in'), tag, `v2 fixture has no email columns (${cols.join(',')})`);
+    db.raw.prepare("INSERT INTO users (id, provider, provider_uid, display_name) VALUES ('u-old', 'google', '1', 'Old Reader')").run();
+    db.raw.prepare("INSERT INTO user_progress (user_id, post_key, completed) VALUES ('u-old', 'paper-intro/mem0', 1)").run();
+
+    // The Worker deployed before the migration still signs readers in (v2 columns only).
+    const legacyEnv = makeEnv({ DB: db, KIT_API_KEY: 'kit-key', KIT_FORM_ID: '777' });
+    let r = await call(legacyEnv, 'GET', '/auth/google?returnTo=%2F&newsletter=1', { origin: null });
+    const st = new URL(r.res.headers.get('Location')).searchParams.get('state');
+    const ck = `${auth.STATE_COOKIE}=${cookieValue(cookieNamed(r.res, auth.STATE_COOKIE))}`;
+    const ctx = makeCtx();
+    r = await call(legacyEnv, 'GET', `/auth/google/callback?code=pre-migration&state=${st}`, { origin: null, cookie: ck, ctx });
+    await ctx.settle();
+    expect(r.status === 302 && cookieNamed(r.res, auth.SESSION_COOKIE), tag, 'sign-in keeps working before 0005 is applied');
+
+    db.raw.exec(MIGRATION_0005);
+    cols = db.raw.prepare('PRAGMA table_info(users)').all().map((r) => r.name);
+    expect(cols.includes('email') && cols.includes('newsletter_opt_in'), tag, `0005 adds email + newsletter_opt_in (${cols.join(',')})`);
+    const old = db.raw.prepare("SELECT * FROM users WHERE id = 'u-old'").get();
+    expect(old && old.display_name === 'Old Reader' && old.email === '' && old.newsletter_opt_in === 0, tag, `existing user keeps its id / name with defaults (${JSON.stringify(old)})`);
+    expect(db.raw.prepare("SELECT COUNT(*) AS n FROM user_progress WHERE user_id = 'u-old'").get().n === 1, tag, 'progress rows survive the migration');
+    const before = JSON.stringify(db.raw.prepare('SELECT * FROM users ORDER BY id').all());
+    let rerunErr = '';
+    try { db.raw.exec(MIGRATION_0005); } catch (e) { rerunErr = e.message; }
+    expect(/duplicate column/i.test(rerunErr), tag, `re-running 0005 stops at the first ALTER (${rerunErr})`);
+    expect(JSON.stringify(db.raw.prepare('SELECT * FROM users ORDER BY id').all()) === before, tag, 're-running 0005 changes nothing');
+    let schemaRerun = true;
+    try { db.raw.exec(SCHEMA); } catch (e) { schemaRerun = false; }
+    expect(schemaRerun, tag, 'schema.sql still re-runs cleanly on a migrated DB');
   }
 
   /* 2. Legacy routes are unchanged ---------------------------------------- */
@@ -253,13 +317,14 @@ globalThis.fetch = async (input, init = {}) => {
   let googleUserId = '';
   {
     const tag = 'oauth-google';
+    outbound.length = 0;
     let r = await call(env, 'GET', '/auth/google?returnTo=' + encodeURIComponent('/en/roadmap/?from=header#top'), { origin: null });
     expect(r.status === 302, tag, `start should 302 (${r.status})`);
     const loc = new URL(r.res.headers.get('Location'));
     expect(loc.origin + loc.pathname === 'https://accounts.google.com/o/oauth2/v2/auth', tag, `redirects to Google (${loc})`);
     expect(loc.searchParams.get('client_id') === 'g-client' && loc.searchParams.get('response_type') === 'code', tag, 'client_id + response_type');
     expect(loc.searchParams.get('redirect_uri') === `${API}/auth/google/callback`, tag, `redirect_uri (${loc.searchParams.get('redirect_uri')})`);
-    expect(loc.searchParams.get('scope') === 'openid profile', tag, 'minimal Google scope (no email)');
+    expect(loc.searchParams.get('scope') === 'openid profile email', tag, `Google scope adds email (${loc.searchParams.get('scope')})`);
     const state = loc.searchParams.get('state');
     expect(state && state.length >= 32, tag, 'random state');
     const stateSet = cookieNamed(r.res, auth.STATE_COOKIE);
@@ -276,10 +341,17 @@ globalThis.fetch = async (input, init = {}) => {
     expect(r.status === 400 && !cookieNamed(r.res, auth.SESSION_COOKIE), tag, `callback without state cookie -> 400 (${r.status})`);
     r = await call(env, 'GET', `/auth/google/callback?code=c1&state=${state}x`, { origin: null, cookie: stateCookie });
     expect(r.status === 400 && !cookieNamed(r.res, auth.SESSION_COOKIE), tag, 'mismatched state -> 400');
-    const [s0, p0, , sig0] = cookieValue(stateSet).split('.');
-    const tampered = `${auth.STATE_COOKIE}=${s0}.${p0}.${Buffer.from('//evil.com').toString('base64url')}.${sig0}`;
+    const [s0, p0, rt0, nl0, sig0] = cookieValue(stateSet).split('.');
+    expect(nl0 === '0', tag, `newsletter defaults to false in the signed state (${nl0})`);
+    const tampered = `${auth.STATE_COOKIE}=${s0}.${p0}.${Buffer.from('//evil.com').toString('base64url')}.${nl0}.${sig0}`;
     r = await call(env, 'GET', `/auth/google/callback?code=c1&state=${state}`, { origin: null, cookie: tampered });
     expect(r.status === 400, tag, 'state cookie with a swapped returnTo -> 400 (HMAC)');
+    const flipped = `${auth.STATE_COOKIE}=${s0}.${p0}.${rt0}.1.${sig0}`;
+    r = await call(env, 'GET', `/auth/google/callback?code=c1&state=${state}`, { origin: null, cookie: flipped });
+    expect(r.status === 400, tag, 'state cookie with a flipped newsletter flag -> 400 (HMAC)');
+    const legacy4 = `${auth.STATE_COOKIE}=${s0}.${p0}.${rt0}.${sig0}`;
+    r = await call(env, 'GET', `/auth/google/callback?code=c1&state=${state}`, { origin: null, cookie: legacy4 });
+    expect(r.status === 400, tag, 'state cookie without the newsletter segment -> 400');
     r = await call(env, 'GET', `/auth/github/callback?code=c1&state=${state}`, { origin: null, cookie: stateCookie });
     expect(r.status === 400, tag, 'Google state replayed on the GitHub callback -> 400');
     expect(outbound.length === 0, tag, 'no provider call before the state check passes');
@@ -312,7 +384,10 @@ globalThis.fetch = async (input, init = {}) => {
     googleUserId = payload && payload.sub;
 
     const row = env.DB.raw.prepare('SELECT * FROM users WHERE id = ?').get(googleUserId);
-    expect(row && row.provider === 'google' && row.provider_uid === '1098765' && row.display_name === 'Ada Lovelace' && !JSON.stringify(row).includes('example.com'), tag, `stored user row is minimal and sanitised (${JSON.stringify(row)})`);
+    expect(row && row.provider === 'google' && row.provider_uid === '1098765' && row.display_name === 'Ada Lovelace', tag, `stored user row is sanitised (${JSON.stringify(row)})`);
+    expect(row && row.email === 'ada@example.com' && row.newsletter_opt_in === 0, tag, `Google verified email stored (lower-cased), no opt-in (${JSON.stringify(row)})`);
+    expect(!outbound.some((c) => c.url.startsWith('https://api.kit.com/')), tag, 'no newsletter=1 -> Kit API is never called');
+    expect(!JSON.stringify(row).includes('g-access'), tag, 'provider access token is not stored');
 
     // Unsafe returnTo collapses to "/".
     r = await call(env, 'GET', '/auth/google?returnTo=' + encodeURIComponent('//evil.com/x'), { origin: null });
@@ -328,7 +403,7 @@ globalThis.fetch = async (input, init = {}) => {
     const tag = 'oauth-github';
     let r = await call(env, 'GET', '/auth/github?returnTo=%2Fpaper-intro%2Fmem0%2F', { origin: null });
     const loc = new URL(r.res.headers.get('Location'));
-    expect(loc.origin + loc.pathname === 'https://github.com/login/oauth/authorize' && !loc.searchParams.has('scope'), tag, `GitHub consent URL without scopes (${loc})`);
+    expect(loc.origin + loc.pathname === 'https://github.com/login/oauth/authorize' && loc.searchParams.get('scope') === 'user:email', tag, `GitHub consent URL asks for user:email (${loc})`);
     const ck = `${auth.STATE_COOKIE}=${cookieValue(cookieNamed(r.res, auth.STATE_COOKIE))}`;
     r = await call(env, 'GET', `/auth/github/callback?code=gh&state=${loc.searchParams.get('state')}`, { origin: null, cookie: ck });
     expect(r.status === 302 && r.res.headers.get('Location') === `${SITE}/paper-intro/mem0/`, tag, 'GitHub callback redirect');
@@ -337,6 +412,114 @@ globalThis.fetch = async (input, init = {}) => {
     const p = await auth.verifyJwt(cookieValue(cookieNamed(r.res, auth.SESSION_COOKIE)), SECRET);
     const row = p && env.DB.raw.prepare('SELECT * FROM users WHERE id = ?').get(p.sub);
     expect(row && row.provider === 'github' && row.provider_uid === '4242' && row.display_name === 'octo' && p.sub !== googleUserId, tag, `GitHub user row (${JSON.stringify(row)})`);
+    // /user hid the email and /user/emails has no primary + verified address: sign in without an email.
+    expect(outbound.some((c) => c.url === 'https://api.github.com/user/emails'), tag, 'private email -> asks /user/emails');
+    expect(row && row.email === '', tag, `no primary + verified email -> stored as '' (${row && row.email})`);
+
+    // Second sign-in, the primary address is now verified: picked from /user/emails.
+    providerMode = 'gh-verified';
+    r = await call(env, 'GET', '/auth/github?returnTo=%2F', { origin: null });
+    let l2 = new URL(r.res.headers.get('Location'));
+    r = await call(env, 'GET', `/auth/github/callback?code=gh2&state=${l2.searchParams.get('state')}`, { origin: null, cookie: `${auth.STATE_COOKIE}=${cookieValue(cookieNamed(r.res, auth.STATE_COOKIE))}` });
+    let row2 = env.DB.raw.prepare("SELECT * FROM users WHERE provider = 'github'").get();
+    expect(row2 && row2.email === 'octo@example.com' && row2.id === row.id, tag, `GitHub primary + verified email from /user/emails (${row2 && row2.email})`);
+    providerMode = 'ok';
+
+    // A public email on /user is used directly (no /user/emails call).
+    githubPublicEmail = 'Octo.Public@Example.com';
+    outbound.length = 0;
+    r = await call(env, 'GET', '/auth/github?returnTo=%2F', { origin: null });
+    l2 = new URL(r.res.headers.get('Location'));
+    r = await call(env, 'GET', `/auth/github/callback?code=gh3&state=${l2.searchParams.get('state')}`, { origin: null, cookie: `${auth.STATE_COOKIE}=${cookieValue(cookieNamed(r.res, auth.STATE_COOKIE))}` });
+    row2 = env.DB.raw.prepare("SELECT * FROM users WHERE provider = 'github'").get();
+    expect(row2.email === 'octo.public@example.com' && !outbound.some((c) => c.url === 'https://api.github.com/user/emails'), tag, `public /user email used as-is (${row2.email})`);
+    githubPublicEmail = null;
+    expect(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM users WHERE provider = 'github'").get().n === 1, tag, 'repeat GitHub sign-ins reuse one row');
+  }
+  {
+    const tag = 'newsletter';
+    const kitEnv = makeEnv({ KIT_API_KEY: 'kit-v4-key', KIT_FORM_ID: '8123456' });
+    const signIn = async (e, provider, query, code) => {
+      let r = await call(e, 'GET', `/auth/${provider}?returnTo=%2Fen%2Froadmap%2F${query}`, { origin: null });
+      const st = new URL(r.res.headers.get('Location')).searchParams.get('state');
+      const ck = `${auth.STATE_COOKIE}=${cookieValue(cookieNamed(r.res, auth.STATE_COOKIE))}`;
+      const ctx = makeCtx();
+      outbound.length = 0;
+      r = await call(e, 'GET', `/auth/${provider}/callback?code=${code}&state=${st}`, { origin: null, cookie: ck, ctx });
+      const settled = await ctx.settle();
+      return { r, ctx, settled, kit: outbound.filter((c) => c.url.startsWith('https://api.kit.com/')) };
+    };
+
+    // Not ticked: no Kit call, flag stays 0.
+    let s1 = await signIn(kitEnv, 'google', '', 'n0');
+    expect(s1.r.status === 302 && cookieNamed(s1.r.res, auth.SESSION_COOKIE) && s1.kit.length === 0, tag, `no opt-in -> signed in, Kit not called (${s1.kit.length})`);
+    expect(s1.ctx.pending.length === 0, tag, 'no background job without opt-in');
+    s1 = await signIn(kitEnv, 'google', '&newsletter=0', 'n0b');
+    expect(s1.kit.length === 0, tag, 'newsletter=0 -> Kit not called');
+    s1 = await signIn(kitEnv, 'google', '&newsletter=yes', 'n0c');
+    expect(s1.kit.length === 0, tag, 'newsletter=<garbage> -> Kit not called');
+    let row = kitEnv.DB.raw.prepare("SELECT * FROM users WHERE provider = 'google'").get();
+    expect(row.newsletter_opt_in === 0, tag, 'opt-in flag stays 0 without an explicit tick');
+
+    // Ticked: state cookie carries newsletter=1, Kit v4 subscribe + add-to-form via ctx.waitUntil.
+    let r = await call(kitEnv, 'GET', '/auth/google?returnTo=%2F&newsletter=1', { origin: null });
+    expect(cookieValue(cookieNamed(r.res, auth.STATE_COOKIE)).split('.')[3] === '1', tag, 'newsletter=1 is signed into the state cookie');
+    const s2 = await signIn(kitEnv, 'google', '&newsletter=1', 'n1');
+    expect(s2.r.status === 302 && s2.r.res.headers.get('Location') === `${SITE}/en/roadmap/` && cookieNamed(s2.r.res, auth.SESSION_COOKIE), tag, 'opt-in sign-in redirects back with a session');
+    expect(s2.ctx.pending.length === 1 && s2.settled[0] === true, tag, `Kit job ran through ctx.waitUntil and succeeded (${JSON.stringify(s2.settled)})`);
+    const sub = s2.kit.find((c) => c.url === 'https://api.kit.com/v4/subscribers');
+    const form = s2.kit.find((c) => c.url === 'https://api.kit.com/v4/forms/8123456/subscribers');
+    expect(sub && sub.init.method === 'POST' && sub.init.headers['X-Kit-Api-Key'] === 'kit-v4-key', tag, 'POST /v4/subscribers with X-Kit-Api-Key');
+    const subBody = sub ? JSON.parse(sub.init.body) : {};
+    expect(subBody.email_address === 'ada@example.com' && subBody.first_name === 'Ada', tag, `subscriber body (${sub && sub.init.body})`);
+    expect(form && JSON.parse(form.init.body).email_address === 'ada@example.com', tag, 'POST /v4/forms/<KIT_FORM_ID>/subscribers adds the reader to the form');
+    row = kitEnv.DB.raw.prepare("SELECT * FROM users WHERE provider = 'google'").get();
+    expect(row.newsletter_opt_in === 1 && row.email === 'ada@example.com', tag, `opt-in stored (${JSON.stringify(row)})`);
+
+    // Opt-in only goes up: a later sign-in without the tick keeps the flag (and does not call Kit).
+    const s3 = await signIn(kitEnv, 'google', '', 'n2');
+    row = kitEnv.DB.raw.prepare("SELECT * FROM users WHERE provider = 'google'").get();
+    expect(row.newsletter_opt_in === 1 && s3.kit.length === 0, tag, 'opt-in never drops back to 0 on a later sign-in');
+
+    // Kit down (HTTP 500 / network error): sign-in still succeeds.
+    for (const mode of ['fail', 'throw']) {
+      kitMode = mode;
+      const s4 = await signIn(kitEnv, 'google', '&newsletter=1', `kit-${mode}`);
+      expect(s4.r.status === 302 && cookieNamed(s4.r.res, auth.SESSION_COOKIE) && s4.r.res.headers.get('Location') === `${SITE}/en/roadmap/`, tag, `Kit ${mode} -> sign-in unaffected`);
+      expect(s4.settled[0] === false, tag, `Kit ${mode} -> background job resolves false, never rejects`);
+    }
+    kitMode = 'ok';
+
+    // Opted in but no verified email (GitHub private + no primary verified): no Kit call.
+    const s5 = await signIn(kitEnv, 'github', '&newsletter=1', 'gh-noemail');
+    expect(s5.r.status === 302 && cookieNamed(s5.r.res, auth.SESSION_COOKIE) && s5.kit.length === 0, tag, 'opt-in without an email -> signed in, Kit not called');
+    row = kitEnv.DB.raw.prepare("SELECT * FROM users WHERE provider = 'github'").get();
+    expect(row.newsletter_opt_in === 1 && row.email === '', tag, 'flag kept so a later verified email could be subscribed by hand');
+
+    // Opted in but Kit not configured: no Kit call, sign-in fine.
+    const noKit = makeEnv();
+    const s6 = await signIn(noKit, 'google', '&newsletter=1', 'no-kit');
+    expect(s6.r.status === 302 && cookieNamed(s6.r.res, auth.SESSION_COOKIE) && s6.kit.length === 0, tag, 'KIT_API_KEY / KIT_FORM_ID unset -> Kit not called');
+    const halfKit = makeEnv({ KIT_API_KEY: 'k' });
+    const s7 = await signIn(halfKit, 'google', '&newsletter=1', 'half-kit');
+    expect(s7.kit.length === 0, tag, 'KIT_FORM_ID missing -> Kit not called');
+
+    // Worker invoked without an ExecutionContext (tests / older runtimes): still no crash.
+    r = await call(kitEnv, 'GET', '/auth/google?returnTo=%2F&newsletter=1', { origin: null });
+    const st = new URL(r.res.headers.get('Location')).searchParams.get('state');
+    const ck = `${auth.STATE_COOKIE}=${cookieValue(cookieNamed(r.res, auth.STATE_COOKIE))}`;
+    const res = await worker.fetch(new Request(`${API}/auth/google/callback?code=noctx&state=${st}`, { headers: { Cookie: ck }, redirect: 'manual' }), kitEnv);
+    expect(res.status === 302 && cookieNamed(res, auth.SESSION_COOKIE), tag, 'no ctx -> sign-in still succeeds');
+
+    // /auth/me never exposes the email or the opt-in flag.
+    const sess = cookieNamed(s2.r.res, auth.SESSION_COOKIE);
+    const me = await call(kitEnv, 'GET', '/auth/me', { cookie: `${auth.SESSION_COOKIE}=${cookieValue(sess)}` });
+    expect(me.data.authenticated && Object.keys(me.data.user).sort().join() === 'avatar,id,name,provider', tag, `/auth/me returns only id/provider/name/avatar (${JSON.stringify(me.data.user)})`);
+    expect(!JSON.stringify(me.data).includes('example.com') && !/newsletter/.test(JSON.stringify(me.data)), tag, '/auth/me leaks no email / newsletter flag');
+
+    // Helpers.
+    expect(auth.cleanEmail(' A@B.co ') === 'a@b.co' && auth.cleanEmail('nope') === '' && auth.cleanEmail('a@b') === '' && auth.cleanEmail('<x>@y.com') === '' && auth.cleanEmail(null) === '', tag, 'cleanEmail validation');
+    expect(auth.parseNewsletterFlag('1') && auth.parseNewsletterFlag('true') && !auth.parseNewsletterFlag('0') && !auth.parseNewsletterFlag(null) && !auth.parseNewsletterFlag('yes'), tag, 'parseNewsletterFlag');
   }
   {
     const tag = 'oauth-env';
@@ -365,7 +548,7 @@ globalThis.fetch = async (input, init = {}) => {
     expect(r.status === 200 && r.data.authenticated === false && r.data.user === null, tag, 'anonymous /auth/me');
     r = await call(env, 'GET', '/auth/me', { cookie: sessionCookie });
     expect(r.status === 200 && r.data.authenticated && r.data.user.id === googleUserId && r.data.user.provider === 'google' && r.data.user.name === 'Ada Lovelace' && /^https:/.test(r.data.user.avatar), tag, `signed-in /auth/me (${JSON.stringify(r.data)})`);
-    expect(!('email' in (r.data.user || {})), tag, '/auth/me exposes no email');
+    expect(!('email' in (r.data.user || {})) && !JSON.stringify(r.data).includes('example.com'), tag, '/auth/me exposes no email');
     r = await call(env, 'GET', '/auth/me', { cookie: sessionCookie.slice(0, -3) + 'AAA' });
     expect(r.data.authenticated === false, tag, 'tampered session cookie is anonymous');
     const ghost = await auth.signJwt({ sub: 'deleted-user', iat: 1, exp: Math.floor(Date.now() / 1000) + 60 }, SECRET);
@@ -477,7 +660,7 @@ globalThis.fetch = async (input, init = {}) => {
     console.log(`\nFAILED (${failures.length} of ${checks} checks):\n` + failures.map((f) => '  - ' + f).join('\n'));
     process.exit(1);
   }
-  console.log(`OK: ${checks} Worker v2 checks passed (legacy routes, CORS, JWT, OAuth state + returnTo, /auth/me, logout, progress merge)`);
+  console.log(`OK: ${checks} Worker v2 checks passed (legacy routes, CORS, JWT, OAuth state + returnTo + newsletter, email + Kit opt-in, migration 0005, /auth/me, logout, progress merge)`);
 })().catch((e) => {
   console.error('unexpected error:', e && e.stack ? e.stack : e);
   process.exit(1);

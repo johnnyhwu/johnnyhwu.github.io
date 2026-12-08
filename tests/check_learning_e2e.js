@@ -33,6 +33,12 @@
  *     returnTo, the round-trip signs in, POST /api/progress/merge unions local + cloud progress into
  *     localStorage, Mark as Done / quiz results PUT /api/progress, the roadmap shows the synced state,
  *     and sign-out returns to anonymous
+ *   - auth.js split (Phase 1): auth.js loads before learning.js and exposes window.dsoAuth (getState /
+ *     openLoginModal / startOAuth / logout / setSyncStatus) + the 'dso:auth-change' event; an anonymous
+ *     reader's first Mark as Done (site-wide 0 -> 1) opens the "first_done" congratulation variant of
+ *     #dso-auth-modal once (localStorage['dso_login_nudge_seen']), with an unticked newsletter opt-in box and
+ *     a "not now" button; ticking the box adds &newsletter=1 to the provider links; a second done post, a
+ *     re-mark, or a signed-in reader never sees it again. --shots DIR saves the nudge screenshots.
  *   - v3 AI assistant: the "Ask AI" button never overlaps back-to-top / the TOC button; with the API down the
  *     drawer opens with a soft offline notice; with a mocked api.datasciocean.com (quota + SSE) the drawer
  *     (400px side panel on desktop, full-width bottom sheet on mobile) shows the free-trial quota, a quick
@@ -41,7 +47,7 @@
  *     used-up quota shows the card straight away
  *   - 0 pageerror and 0 horizontal overflow everywhere
  *
- * Usage (after a build):  scripts/node.sh tests/check_learning_e2e.js --root public
+ * Usage (after a build):  scripts/node.sh tests/check_learning_e2e.js --root public [--shots DIR]
  * Exit 0 = pass, 1 = fail, 2 = Playwright missing (NOT checked).
  */
 const http = require('http');
@@ -60,6 +66,8 @@ function loadPlaywright() {
 const args = process.argv.slice(2);
 const rootIdx = args.indexOf('--root');
 const root = path.resolve(rootIdx >= 0 ? args[rootIdx + 1] : '.tools/public');
+const shotsIdx = args.indexOf('--shots');
+const SHOTS_DIR = shotsIdx >= 0 ? path.resolve(args[shotsIdx + 1]) : '';
 const pw = loadPlaywright();
 if (!pw) { console.error('SKIPPED: playwright is not installed; learning features NOT checked.'); process.exit(2); }
 if (!fs.existsSync(path.join(root, 'roadmap', 'index.html'))) { console.error(`FAIL: ${root}/roadmap/index.html not found; build first.`); process.exit(1); }
@@ -100,9 +108,9 @@ function expect(cond, tag, msg) {
    and the metrics Worker stubbed so /event beacons are recorded instead of hitting production. */
 const API_ORIGIN = 'https://api.datasciocean.com';
 
-async function newScenario(browser, base, { width, theme, reducedMotion, sso }) {
+async function newScenario(browser, base, { width, height, theme, reducedMotion, sso }) {
   const context = await browser.newContext({
-    viewport: { width, height: 900 },
+    viewport: { width, height: height || 900 },
     colorScheme: theme,
     reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
   });
@@ -523,6 +531,7 @@ function createSsoMock(progressLib, remotePosts) {
         mock.authed = true;
         mock.user.provider = sso[1];
         mock.lastReturnTo = u.searchParams.get('returnTo');
+        mock.lastNewsletter = u.searchParams.get('newsletter');
         return route.fulfill({ status: 302, headers: { Location: base + mock.lastReturnTo } });
       }
       if (u.pathname === '/auth/me') return json({ authenticated: mock.authed, user: mock.authed ? mock.user : null });
@@ -589,12 +598,16 @@ async function ssoScenario(browser, base, progressLib, lang, width, theme) {
   expect(await page.locator(`${slotSel} [data-auth-user]`).isHidden(), tag, 'account box hidden while anonymous');
   expect(await overflow(page) <= 1, tag, 'horizontal overflow with the sign-in button in the header');
 
-  // Anonymous Mark as Done stays local: no PUT.
+  // Anonymous Mark as Done stays local: no PUT. It is this reader's first done post -> the one-time nudge.
   await page.locator('.done-btn-bar').scrollIntoViewIfNeeded();
   await page.locator('.done-btn-bar').click();
   await page.waitForTimeout(900);
   expect(((await store(page, MAIN_POST)) || {}).done, tag, 'anonymous Mark as Done saved locally');
   expect(!sso.calls.some((c) => c.path.startsWith('/api/')), tag, 'anonymous readers must not call /api/progress');
+  expect(await page.evaluate(() => document.getElementById('dso-auth-modal').open && document.getElementById('dso-auth-modal').getAttribute('data-source') === 'first_done'), tag, 'first anonymous done opens the first_done nudge');
+  await page.locator('#dso-auth-modal [data-auth-dismiss]').click();
+  await page.waitForTimeout(150);
+  expect(!(await page.evaluate(() => document.getElementById('dso-auth-modal').open)), tag, '"not now" closes the nudge');
 
   // Header button opens the modal with Google / GitHub links carrying a site-relative returnTo.
   await openDrawer();
@@ -604,6 +617,9 @@ async function ssoScenario(browser, base, progressLib, lang, width, theme) {
   const rt = encodeURIComponent(`${prefix}/${MAIN_POST}/`);
   const hrefs = await page.locator('#dso-auth-modal [data-auth-provider]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs.length === 2 && hrefs[0] === `${API_ORIGIN}/auth/google?returnTo=${rt}` && hrefs[1] === `${API_ORIGIN}/auth/github?returnTo=${rt}`, tag, `provider links (${hrefs.join(' , ')})`);
+  expect(await page.evaluate(() => document.getElementById('dso-auth-modal').getAttribute('data-variant')) === 'default', tag, 'header login uses the default copy');
+  expect(await page.locator('#dso-auth-modal [data-auth-dismiss]').isHidden() && await page.locator('#dso-auth-modal .auth-modal-title [data-auth-variant="first_done"]').isHidden(), tag, 'default copy hides the nudge title / "not now" button');
+  expect(!(await page.locator('#dso-auth-modal [data-auth-newsletter]').isChecked()), tag, 'newsletter box unticked by default');
   const box = await page.locator('#dso-auth-modal').boundingBox();
   expect(box && box.x >= 0 && box.x + box.width <= width + 1, tag, `modal fits the viewport (${JSON.stringify(box)})`);
   expect(await overflow(page) <= 1, tag, 'horizontal overflow with the modal open');
@@ -620,6 +636,7 @@ async function ssoScenario(browser, base, progressLib, lang, width, theme) {
     page.locator('#dso-auth-modal [data-auth-provider="google"]').click(),
   ]);
   expect(sso.lastReturnTo === `${prefix}/${MAIN_POST}/`, tag, `returnTo sent to the Worker (${sso.lastReturnTo})`);
+  expect(sso.lastNewsletter === null, tag, `unticked box sends no newsletter param (${sso.lastNewsletter})`);
   await page.waitForFunction(() => document.documentElement.getAttribute('data-dso-sync') === 'synced', null, { timeout: 8000 }).catch(() => {});
   expect(await page.evaluate(() => document.documentElement.getAttribute('data-dso-auth')) === 'signed-in', tag, 'should be signed in after the round-trip');
   const merges = sso.calls.filter((c) => c.path === '/api/progress/merge');
@@ -704,10 +721,173 @@ async function ssoScenario(browser, base, progressLib, lang, width, theme) {
   await page.locator('.done-btn-bar').click();
   await page.waitForTimeout(900);
   expect(sso.calls.filter((c) => c.method === 'PUT').length === putsBefore, tag, 'no PUT after sign-out');
+  await page.locator('.done-btn-bar').click();
+  await page.waitForTimeout(700);
+  expect(!(await page.evaluate(() => document.getElementById('dso-auth-modal').open)), tag, 'the nudge never comes back after it was shown once');
 
   expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
   await context.close();
   console.log(`ok   ${tag}`);
+}
+
+/* ------------------------------------------------------------------ Phase 1: auth.js + first-done nudge */
+const NUDGE_KEY = 'dso_login_nudge_seen';
+const SECOND_POST = TRACK_NEXT;
+
+async function modalState(page) {
+  return page.evaluate(() => {
+    const m = document.getElementById('dso-auth-modal');
+    const vis = (sel) => { const el = m.querySelector(sel); return !!el && !el.hidden && el.getClientRects().length > 0; };
+    const box = m.querySelector('[data-auth-newsletter]');
+    return {
+      open: m.open,
+      source: m.getAttribute('data-source'),
+      variant: m.getAttribute('data-variant'),
+      nudgeTitle: vis('.auth-modal-title [data-auth-variant="first_done"]'),
+      nudgeIcon: vis('.auth-modal-icon [data-auth-variant="first_done"]'),
+      defaultIcon: vis('.auth-modal-icon [data-auth-variant="default"]'),
+      defaultTitle: vis('.auth-modal-title [data-auth-variant="default"]'),
+      dismiss: vis('[data-auth-dismiss]'),
+      optInVisible: !!box && box.getClientRects().length > 0,
+      optInChecked: !!box && box.checked,
+      hrefs: Array.from(m.querySelectorAll('[data-auth-provider]')).map((a) => a.getAttribute('href')),
+      title: m.querySelector('.auth-modal-title').innerText.trim(),
+    };
+  });
+}
+
+async function nudgeScenario(browser, base, progressLib, lang, width, theme, shot) {
+  const prefix = lang === 'en' ? '/en' : '';
+  const tag = `${lang} ${width}px ${theme} first-done nudge`;
+  const sso = createSsoMock(progressLib, {});
+  const { context, page, errors, events } = await newScenario(browser, base, { width, height: width < 820 ? 844 : 900, theme, sso });
+  await page.addInitScript(() => {
+    window.__authEvents = [];
+    window.addEventListener('dso:auth-change', (e) => window.__authEvents.push(e.detail));
+  });
+  const postUrl = `${base}${prefix}/${MAIN_POST}/`;
+  await page.goto(postUrl, { waitUntil: 'load' });
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-dso-auth') === 'anonymous', null, { timeout: 5000 }).catch(() => {});
+
+  // auth.js is its own file, loaded before learning.js, with the documented API.
+  const scripts = await page.evaluate(() => Array.from(document.querySelectorAll('script[src]')).map((s) => s.getAttribute('src')));
+  const iAuth = scripts.findIndex((s) => /\/js\/auth(\.min)?\.[0-9a-f]+\.js$/.test(s));
+  const iLearn = scripts.findIndex((s) => /\/js\/learning(\.min)?\.[0-9a-f]+\.js$/.test(s));
+  expect(iAuth >= 0 && iLearn > iAuth, tag, `auth.js loads before learning.js (${scripts.join(' , ')})`);
+  const api = await page.evaluate(() => ['getState', 'openLoginModal', 'startOAuth', 'logout', 'setSyncStatus'].filter((k) => typeof (window.dsoAuth || {})[k] !== 'function'));
+  expect(api.length === 0, tag, `window.dsoAuth API complete (missing: ${api.join(',')})`);
+  const st = await page.evaluate(() => window.dsoAuth.getState());
+  expect(st.state === 'anonymous' && st.user === null, tag, `getState() anonymous (${JSON.stringify(st)})`);
+  const evs = await page.evaluate(() => window.__authEvents.map((d) => `${d.previousState}->${d.state}`));
+  expect(evs.includes('unknown->anonymous'), tag, `dso:auth-change fired after /auth/me (${evs.join(',')})`);
+  expect(await page.evaluate((k) => localStorage.getItem(k), NUDGE_KEY) === null, tag, 'nudge flag absent on a fresh browser');
+
+  // First done (0 -> 1): the congratulation variant opens ~350ms later, once.
+  const bar = page.locator('.done-btn-bar');
+  await bar.scrollIntoViewIfNeeded();
+  await bar.click();
+  expect(await page.evaluate((k) => localStorage.getItem(k), NUDGE_KEY) === '1', tag, 'nudge flag written right away');
+  await page.waitForTimeout(120);
+  expect(!(await page.evaluate(() => document.getElementById('dso-auth-modal').open)), tag, 'nudge waits ~350ms before opening');
+  await page.waitForTimeout(600);
+  let m = await modalState(page);
+  expect(m.open && m.source === 'first_done' && m.variant === 'first_done', tag, `first_done nudge opened (${JSON.stringify({ open: m.open, source: m.source })})`);
+  expect(m.nudgeTitle && !m.defaultTitle && m.dismiss && m.nudgeIcon && !m.defaultIcon, tag, `nudge shows the congratulation copy, badge and a "not now" button (${JSON.stringify({ icon: m.nudgeIcon, defIcon: m.defaultIcon })})`);
+  expect(m.title.includes(lang === 'en' ? 'first deep read' : '第一篇精讀'), tag, `nudge title (${m.title})`);
+  expect(m.optInVisible && !m.optInChecked, tag, 'newsletter opt-in shown and unticked by default');
+  const rt = encodeURIComponent(`${prefix}/${MAIN_POST}/`);
+  expect(m.hrefs[0] === `${API_ORIGIN}/auth/google?returnTo=${rt}` && m.hrefs[1] === `${API_ORIGIN}/auth/github?returnTo=${rt}`, tag, `unticked links carry no newsletter param (${m.hrefs.join(' , ')})`);
+  const box = await page.locator('#dso-auth-modal').boundingBox();
+  expect(box && box.x >= 0 && box.x + box.width <= width + 1 && box.y >= 0 && box.y + box.height <= (width < 820 ? 844 : 900) + 1, tag, `nudge fits the viewport (${JSON.stringify(box)})`);
+  expect(await overflow(page) <= 1, tag, 'horizontal overflow with the nudge open');
+  expect(events.includes('login_cta_click'), tag, 'nudge open is counted as login_cta_click');
+  if (shot) {
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: shot });
+  }
+
+  // Ticking the box adds &newsletter=1; unticking removes it.
+  await page.locator('#dso-auth-modal [data-auth-newsletter]').check();
+  m = await modalState(page);
+  expect(m.hrefs.every((h) => h.endsWith('&newsletter=1')), tag, `ticked links carry &newsletter=1 (${m.hrefs.join(' , ')})`);
+  await page.locator('#dso-auth-modal [data-auth-newsletter]').uncheck();
+  m = await modalState(page);
+  expect(m.hrefs.every((h) => !/newsletter/.test(h)), tag, 'unticking removes the newsletter param');
+
+  // "Not now" closes it; un-mark + re-mark (0 -> 1 again) never re-opens it.
+  await page.locator('#dso-auth-modal [data-auth-dismiss]').click();
+  await page.waitForTimeout(150);
+  expect(!(await page.evaluate(() => document.getElementById('dso-auth-modal').open)), tag, '"not now" closes the nudge');
+  await bar.click();
+  await page.waitForTimeout(150);
+  await bar.click();
+  await page.waitForTimeout(700);
+  expect(!(await page.evaluate(() => document.getElementById('dso-auth-modal').open)), tag, 're-marking the same post does not nudge again');
+
+  // Second post: no nudge.
+  await page.goto(`${base}${prefix}/${SECOND_POST}/`, { waitUntil: 'load' });
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-dso-auth') === 'anonymous', null, { timeout: 5000 }).catch(() => {});
+  await page.locator('.done-btn-bar').scrollIntoViewIfNeeded();
+  await page.locator('.done-btn-bar').click();
+  await page.waitForTimeout(800);
+  expect(((await store(page, SECOND_POST)) || {}).done, tag, 'second post marked done');
+  expect(!(await page.evaluate(() => document.getElementById('dso-auth-modal').open)), tag, 'second done post: no nudge');
+
+  // Header / drawer login: default copy, box unticked again; ticking it sends newsletter=1 through the round-trip.
+  await page.evaluate(() => window.dsoAuth.openLoginModal({ source: 'header' }));
+  await page.waitForTimeout(150);
+  m = await modalState(page);
+  expect(m.open && m.variant === 'default' && m.defaultTitle && !m.nudgeTitle && !m.dismiss && m.defaultIcon && !m.nudgeIcon && !m.optInChecked, tag, 'openLoginModal({ source: "header" }) shows the default copy, unticked');
+  await page.locator('#dso-auth-modal [data-auth-newsletter]').check();
+  const secondUrl = `${base}${prefix}/${SECOND_POST}/`;
+  await Promise.all([
+    page.waitForURL(secondUrl, { timeout: 8000 }),
+    page.locator('#dso-auth-modal [data-auth-provider="github"]').click(),
+  ]);
+  expect(sso.lastNewsletter === '1' && sso.lastReturnTo === `${prefix}/${SECOND_POST}/`, tag, `ticked box sends newsletter=1 (${sso.lastNewsletter}, ${sso.lastReturnTo})`);
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-dso-sync') === 'synced', null, { timeout: 8000 }).catch(() => {});
+  const signed = await page.evaluate(() => window.dsoAuth.getState());
+  expect(signed.state === 'signed-in' && signed.user && signed.user.name === 'Ada Lovelace' && !('email' in signed.user), tag, `signed in via dsoAuth.getState() (${JSON.stringify(signed)})`);
+  expect(sso.calls.filter((c) => c.path === '/api/progress/merge').length === 1 && sso.remote.has(MAIN_POST) && sso.remote.has(SECOND_POST), tag, 'merge still uploads the local progress after the split');
+  // setSyncStatus drives the account UI.
+  await page.evaluate(() => window.dsoAuth.setSyncStatus('error'));
+  expect(await page.evaluate(() => document.documentElement.getAttribute('data-dso-sync')) === 'error', tag, 'setSyncStatus("error") is reflected on <html data-dso-sync>');
+  await page.evaluate(() => window.dsoAuth.setSyncStatus('synced', '2026-12-08T10:00:00Z'));
+  expect(await page.evaluate(() => window.dsoAuth.getState().lastSyncedAt) === '2026-12-08T10:00:00.000Z', tag, 'setSyncStatus("synced", time) stores the time');
+  // dsoAuth.logout() returns to anonymous.
+  await page.evaluate(() => window.dsoAuth.logout());
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-dso-auth') === 'anonymous', null, { timeout: 5000 }).catch(() => {});
+  expect(sso.calls.some((c) => c.method === 'POST' && c.path === '/auth/logout') && (await page.evaluate(() => window.dsoAuth.getState().state)) === 'anonymous', tag, 'dsoAuth.logout() signs out');
+
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+
+  // A reader who is already signed in (fresh browser, no nudge flag) never sees the nudge.
+  const sso2 = createSsoMock(progressLib, {});
+  sso2.authed = true;
+  const s2 = await newScenario(browser, base, { width, theme, sso: sso2 });
+  await s2.page.goto(postUrl, { waitUntil: 'load' });
+  await s2.page.waitForFunction(() => document.documentElement.getAttribute('data-dso-auth') === 'signed-in', null, { timeout: 5000 }).catch(() => {});
+  await s2.page.locator('.done-btn-bar').scrollIntoViewIfNeeded();
+  await s2.page.locator('.done-btn-bar').click();
+  await s2.page.waitForTimeout(900);
+  expect(!(await s2.page.evaluate(() => document.getElementById('dso-auth-modal').open)), tag, 'signed-in reader: no nudge');
+  expect(await s2.page.evaluate((k) => localStorage.getItem(k), NUDGE_KEY) === null, tag, 'signed-in reader: nudge flag untouched');
+  expect(sso2.calls.some((c) => c.method === 'PUT' && c.path === '/api/progress'), tag, 'signed-in done still PUTs /api/progress');
+  expect(s2.errors.length === 0, tag, `pageerror: ${s2.errors.join(' | ')}`);
+  await s2.context.close();
+
+  // API unreachable (offline): no nudge either, and the flag is not burnt.
+  const s3 = await newScenario(browser, base, { width, theme });
+  await s3.page.goto(postUrl, { waitUntil: 'load' });
+  await s3.page.waitForFunction(() => document.documentElement.getAttribute('data-dso-auth') === 'offline', null, { timeout: 8000 }).catch(() => {});
+  await s3.page.locator('.done-btn-bar').scrollIntoViewIfNeeded();
+  await s3.page.locator('.done-btn-bar').click();
+  await s3.page.waitForTimeout(800);
+  expect(!(await s3.page.evaluate(() => document.getElementById('dso-auth-modal').open)) && (await s3.page.evaluate((k) => localStorage.getItem(k), NUDGE_KEY)) === null, tag, 'offline: no nudge, flag kept for later');
+  expect(s3.errors.length === 0, tag, `pageerror: ${s3.errors.join(' | ')}`);
+  await s3.context.close();
+  console.log(`ok   ${tag}${shot ? ` (screenshot ${shot})` : ''}`);
 }
 
 /* ------------------------------------------------------------------ v3 AI assistant */
@@ -1034,6 +1214,15 @@ async function runPool(tasks, size) {
     const progressLib = await import(path.join(__dirname, '..', 'cloudflare-worker', 'src', 'progress.js'));
     await runPool([['zh-tw', 1440, 'light'], ['en', 390, 'dark'], ['zh-tw', 390, 'light'], ['en', 1440, 'dark']]
       .map(([lang, width, theme]) => () => ssoScenario(browser, base, progressLib, lang, width, theme)), 4);
+    if (SHOTS_DIR) fs.mkdirSync(SHOTS_DIR, { recursive: true });
+    const shotPath = (name) => (SHOTS_DIR ? path.join(SHOTS_DIR, name) : '');
+    await runPool([
+      ['zh-tw', 1440, 'light', 'desktop-zh-first-done-light.png'],
+      ['zh-tw', 1440, 'dark', 'desktop-zh-first-done-dark.png'],
+      ['en', 1440, 'light', 'desktop-en-first-done-light.png'],
+      ['zh-tw', 390, 'light', 'mobile-zh-first-done-light.png'],
+      ['en', 390, 'dark', 'mobile-en-first-done-dark.png'],
+    ].map(([lang, width, theme, shot]) => () => nudgeScenario(browser, base, progressLib, lang, width, theme, shotPath(shot))), 4);
     await runPool([['zh-tw', 1440, 'light'], ['en', 1440, 'dark'], ['zh-tw', 390, 'dark'], ['en', 390, 'light']]
       .map(([lang, width, theme]) => () => chatScenario(browser, base, lang, width, theme)), 4);
     await celebrationScenario(browser, base);
@@ -1048,5 +1237,5 @@ async function runPool(tasks, size) {
     console.log(`\nFAILED (${failures.length} of ${checks} checks):\n` + failures.map((f) => '  - ' + f).join('\n'));
     process.exit(1);
   }
-  console.log(`\nOK: ${checks} learning checks passed (${QUIZ_POSTS.length} quiz posts; zh-TW + en, 1440px + 390px, light + dark, reduced motion, /roadmap/, SSO sync, AI assistant)`);
+  console.log(`\nOK: ${checks} learning checks passed (${QUIZ_POSTS.length} quiz posts; zh-TW + en, 1440px + 390px, light + dark, reduced motion, /roadmap/, SSO sync, first-done nudge, AI assistant)`);
 })();

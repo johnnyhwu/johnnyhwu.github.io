@@ -380,13 +380,25 @@ other = "Continue with GitHub"
 other = "Completely optional. Sign out any time."
 
 [authNoteMinimal]
-other = "We keep only your name and avatar. No email address, and we never email you."
+other = "We keep only your name, avatar and email. No newsletter unless you tick the box."
 
 [authNoteMerge]
 other = "Progress already on this device is merged in automatically, nothing is lost."
 
 [authPrivacyLink]
 other = "Privacy policy"
+
+[authNudgeTitle]
+other = "You finished your first deep read!"
+
+[authNudgeLead]
+other = "Sign in to keep your progress for good and sync it across your phone and computer, so every read and quiz score stays with you."
+
+[authNudgeDismiss]
+other = "Not now, keep reading"
+
+[authNewsletterOptIn]
+other = "Also subscribe to the DataSci Ocean newsletter (weekly AI paper notes, unsubscribe anytime)"
 
 # v3 article AI assistant (layouts/_partials/article-chat.html, assets/js/chat.js)
 [chatFab]

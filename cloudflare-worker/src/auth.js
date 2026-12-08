@@ -2,24 +2,30 @@
  * DataSci Ocean — optional Google / GitHub sign-in (v2)
  *
  * Routes (all handled by handleAuth):
- *   GET  /auth/google            -> 302 to Google consent screen   (?returnTo=/site/relative/path)
+ *   GET  /auth/google            -> 302 to Google consent screen   (?returnTo=/site/relative/path[&newsletter=1])
  *   GET  /auth/google/callback   -> exchange code, upsert user, set session cookie, 302 back to the site
- *   GET  /auth/github            -> 302 to GitHub consent screen   (?returnTo=/site/relative/path)
+ *   GET  /auth/github            -> 302 to GitHub consent screen   (?returnTo=/site/relative/path[&newsletter=1])
  *   GET  /auth/github/callback   -> same as Google
  *   GET  /auth/me                -> { authenticated, user: { id, provider, name, avatar } | null }
  *   POST /auth/logout            -> clear the session cookie
  *
  * Security model
  *   - CSRF on the OAuth round-trip: a random `state` is kept in a short-lived HttpOnly cookie that is
- *     HMAC-signed together with the provider and returnTo; the callback must present the same state.
+ *     HMAC-signed together with the provider, returnTo and the newsletter opt-in flag; the callback must
+ *     present the same state.
  *   - Open redirect: returnTo must be a site-relative path ("/..." but never "//" or "/\"), else "/".
  *   - Session: HS256 JWT (30 days) in an HttpOnly; Secure; SameSite=Lax cookie, Domain=COOKIE_DOMAIN in
  *     production (shared by datasciocean.com and api.datasciocean.com), host-only on localhost.
- *   - Minimal data: only provider, provider user id, display name and avatar URL are stored.
- *     No email address, no provider access token.
+ *   - Minimal data: provider, provider user id, display name, avatar URL, the verified email address and the
+ *     newsletter opt-in flag. No provider access token. /auth/me never returns the email.
+ *   - Newsletter: only when the reader ticked the (unticked by default) opt-in box in the sign-in modal
+ *     (?newsletter=1, carried through the signed state cookie) AND a verified email came back AND KIT_API_KEY +
+ *     KIT_FORM_ID are set, the callback subscribes the email to the Kit (ConvertKit) form in the background
+ *     (ctx.waitUntil). A Kit failure is swallowed: it never blocks or delays the sign-in.
  *
  * Secrets / vars: JWT_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_ID,
- *   GITHUB_CLIENT_SECRET (wrangler secret put) and COOKIE_DOMAIN, SITE_ORIGIN, AUTH_ORIGIN ([vars]).
+ *   GITHUB_CLIENT_SECRET, KIT_API_KEY (wrangler secret put) and COOKIE_DOMAIN, SITE_ORIGIN, AUTH_ORIGIN,
+ *   KIT_FORM_ID ([vars]).
  */
 
 export const SESSION_COOKIE = 'dso_session';
@@ -32,21 +38,28 @@ const PROVIDERS = {
     authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
     tokenUrl: 'https://oauth2.googleapis.com/token',
     profileUrl: 'https://openidconnect.googleapis.com/v1/userinfo',
-    scope: 'openid profile',
+    scope: 'openid profile email',
     clientId: (env) => env.GOOGLE_CLIENT_ID,
     clientSecret: (env) => env.GOOGLE_CLIENT_SECRET,
     extraParams: { prompt: 'select_account', access_type: 'online' },
-    toProfile: (p) => ({ uid: p && p.sub, name: p && (p.name || p.given_name), avatar: p && p.picture }),
+    // Google only returns email_verified: true for addresses it has verified; anything else is dropped.
+    toProfile: (p) => ({
+      uid: p && p.sub,
+      name: p && (p.name || p.given_name),
+      avatar: p && p.picture,
+      email: p && p.email && (p.email_verified === true || p.email_verified === 'true') ? p.email : '',
+    }),
   },
   github: {
     authorizeUrl: 'https://github.com/login/oauth/authorize',
     tokenUrl: 'https://github.com/login/oauth/access_token',
     profileUrl: 'https://api.github.com/user',
-    scope: '', // no scope = read-only public profile
+    scope: 'user:email', // public profile + read-only email addresses (to find the primary verified one)
+    emailsUrl: 'https://api.github.com/user/emails',
     clientId: (env) => env.GITHUB_CLIENT_ID,
     clientSecret: (env) => env.GITHUB_CLIENT_SECRET,
     extraParams: { allow_signup: 'true' },
-    toProfile: (p) => ({ uid: p && p.id, name: p && (p.name || p.login), avatar: p && p.avatar_url }),
+    toProfile: (p) => ({ uid: p && p.id, name: p && (p.name || p.login), avatar: p && p.avatar_url, email: p && p.email }),
   },
 };
 
@@ -213,27 +226,41 @@ function callbackUrl(env, url, provider) {
   return `${base}/auth/${provider}/callback`;
 }
 
-async function stateCookieValue(secret, state, provider, returnTo) {
-  const payload = `${state}.${provider}.${b64urlEncode(returnTo)}`;
+/* Signed payload: state.provider.base64url(returnTo).newsletter ('1' | '0'). */
+async function stateCookieValue(secret, state, provider, returnTo, newsletter = false) {
+  const payload = `${state}.${provider}.${b64urlEncode(returnTo)}.${newsletter ? '1' : '0'}`;
   return `${payload}.${await hmac(secret, payload)}`;
 }
 
-/** Returns { state, provider, returnTo } when the cookie is intact and signed by us, else null. */
+/** Returns { state, provider, returnTo, newsletter } when the cookie is intact and signed by us, else null. */
 async function readStateCookie(secret, value) {
   if (!value) return null;
   const parts = value.split('.');
-  if (parts.length !== 4) return null;
-  const [state, provider, rt, sig] = parts;
-  if (!timingSafeEqual(await hmac(secret, `${state}.${provider}.${rt}`), sig)) return null;
+  if (parts.length !== 5) return null;
+  const [state, provider, rt, nl, sig] = parts;
+  if (nl !== '0' && nl !== '1') return null;
+  if (!timingSafeEqual(await hmac(secret, `${state}.${provider}.${rt}.${nl}`), sig)) return null;
   try {
-    return { state, provider, returnTo: safeReturnTo(b64urlDecode(rt)) };
+    return { state, provider, returnTo: safeReturnTo(b64urlDecode(rt)), newsletter: nl === '1' };
   } catch (_) {
     return null;
   }
 }
 
+/** Only an explicit "1" / "true" opts in; anything else (missing, "0", garbage) is false. */
+export function parseNewsletterFlag(raw) {
+  return raw === '1' || raw === 'true';
+}
+
 function cleanText(value, max) {
   return String(value == null ? '' : value).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, max);
+}
+
+/** Lower-cased, trimmed address when it looks like a deliverable email, else ''. */
+export function cleanEmail(value) {
+  const s = String(value == null ? '' : value).trim().toLowerCase();
+  if (s.length > 254 || !/^[^\s@<>"',;:()\[\]\\]+@[^\s@<>"',;:()\[\]\\]+\.[a-z]{2,}$/.test(s)) return '';
+  return s;
 }
 
 function cleanAvatar(value) {
@@ -267,33 +294,116 @@ async function exchangeCode(cfg, env, provider, code, redirectUri) {
   if (!profileRes.ok) return null;
   const profile = cfg.toProfile(await profileRes.json().catch(() => null));
   if (!profile || profile.uid === undefined || profile.uid === null || String(profile.uid) === '') return null;
+  let email = cleanEmail(profile.email);
+  // GitHub's /user only shows a *public* email; otherwise ask /user/emails for the primary, verified one.
+  if (!email && cfg.emailsUrl) email = await fetchGithubPrimaryEmail(cfg.emailsUrl, token.access_token);
   return {
     uid: cleanText(profile.uid, 128),
     name: cleanText(profile.name, 80),
     avatar: cleanAvatar(profile.avatar),
+    email,
   };
 }
 
-async function upsertUser(env, provider, profile) {
-  const row = await env.DB.prepare(
-    `INSERT INTO users (id, provider, provider_uid, display_name, avatar_url, created_at, last_login_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'), datetime('now'))
-     ON CONFLICT(provider, provider_uid) DO UPDATE SET
-       display_name = excluded.display_name,
-       avatar_url = excluded.avatar_url,
-       last_login_at = datetime('now')
-     RETURNING id`
-  )
-    .bind(crypto.randomUUID(), provider, profile.uid, profile.name, profile.avatar)
-    .first();
-  return row && row.id;
+async function fetchGithubPrimaryEmail(emailsUrl, accessToken) {
+  try {
+    const res = await fetch(emailsUrl, {
+      headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/vnd.github+json', 'User-Agent': 'datasciocean-sso' },
+    });
+    if (!res.ok) return '';
+    const list = await res.json().catch(() => null);
+    if (!Array.isArray(list)) return '';
+    const hit = list.find((e) => e && e.primary === true && e.verified === true);
+    return hit ? cleanEmail(hit.email) : '';
+  } catch (_) {
+    return ''; // the email is optional: sign-in still succeeds without it
+  }
+}
+
+/*
+ * email: refreshed on every sign-in when the provider returned one (an empty answer keeps the stored address).
+ * newsletter_opt_in: only ever goes up (0 -> 1). Unticking the box on a later sign-in does not unsubscribe;
+ * readers unsubscribe through the link in every Kit email.
+ */
+async function upsertUser(env, provider, profile, newsletter) {
+  const bind = [crypto.randomUUID(), provider, profile.uid, profile.name, profile.avatar];
+  try {
+    const row = await env.DB.prepare(
+      `INSERT INTO users (id, provider, provider_uid, display_name, avatar_url, email, newsletter_opt_in, created_at, last_login_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, datetime('now'), datetime('now'))
+       ON CONFLICT(provider, provider_uid) DO UPDATE SET
+         display_name = excluded.display_name,
+         avatar_url = excluded.avatar_url,
+         email = CASE WHEN excluded.email <> '' THEN excluded.email ELSE users.email END,
+         newsletter_opt_in = MAX(users.newsletter_opt_in, excluded.newsletter_opt_in),
+         last_login_at = datetime('now')
+       RETURNING id`
+    )
+      .bind(...bind, profile.email || '', newsletter ? 1 : 0)
+      .first();
+    return row && row.id;
+  } catch (err) {
+    // Worker deployed before migrations/0005 ran: keep signing readers in with the v2 columns only.
+    if (!/no such column|has no column named/i.test(String(err && err.message))) throw err;
+    const row = await env.DB.prepare(
+      `INSERT INTO users (id, provider, provider_uid, display_name, avatar_url, created_at, last_login_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'), datetime('now'))
+       ON CONFLICT(provider, provider_uid) DO UPDATE SET
+         display_name = excluded.display_name,
+         avatar_url = excluded.avatar_url,
+         last_login_at = datetime('now')
+       RETURNING id`
+    )
+      .bind(...bind)
+      .first();
+    return row && row.id;
+  }
+}
+
+/* ------------------------------------------------------- Kit (ConvertKit) */
+export const KIT_API_BASE = 'https://api.kit.com/v4';
+
+/**
+ * Kit API v4: (1) POST /v4/subscribers upserts the subscriber, (2) POST /v4/forms/{form_id}/subscribers adds
+ * them to the opt-in form (the form's automations / tags apply). Auth header: X-Kit-Api-Key (a v4 API key,
+ * not a v3 api_key / api_secret). Resolves true on success; never throws.
+ */
+export async function subscribeToKit(env, { email, name }) {
+  const apiKey = (env.KIT_API_KEY || '').trim();
+  const formId = String(env.KIT_FORM_ID || '').trim();
+  if (!apiKey || !/^\d+$/.test(formId) || !email) return false;
+  const headers = { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Kit-Api-Key': apiKey };
+  try {
+    const first = cleanText(name, 80).split(/\s+/)[0] || undefined;
+    const sub = await fetch(`${KIT_API_BASE}/subscribers`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ email_address: email, first_name: first, state: 'active' }),
+    });
+    if (!sub.ok) return false;
+    const form = await fetch(`${KIT_API_BASE}/forms/${formId}/subscribers`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ email_address: email, referrer: siteOrigin(env) }),
+    });
+    return form.ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+/** Run a background job without holding the response; failures are swallowed. */
+function runInBackground(ctx, promise) {
+  const safe = Promise.resolve(promise).catch(() => false);
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(safe);
+  return safe;
 }
 
 /**
  * Handles every /auth/* route. `cors` = { headers, originAllowed } from the main Worker.
  * Returns null for paths it does not own.
  */
-export async function handleAuth(request, env, cors) {
+export async function handleAuth(request, env, cors, ctx) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '');
   const { headers, originAllowed } = cors;
@@ -338,7 +448,7 @@ export async function handleAuth(request, env, cors) {
     Object.entries(cfg.extraParams).forEach(([k, v]) => auth.searchParams.set(k, v));
     const cookie = serializeCookie(
       STATE_COOKIE,
-      await stateCookieValue(env.JWT_SECRET, state, provider, returnTo),
+      await stateCookieValue(env.JWT_SECRET, state, provider, returnTo, parseNewsletterFlag(url.searchParams.get('newsletter'))),
       cookieOpts(env, url, { maxAge: STATE_TTL_SECONDS, path: '/auth/', domain: '' })
     );
     return redirect(auth.toString(), [cookie]);
@@ -359,13 +469,19 @@ export async function handleAuth(request, env, cors) {
   if (url.searchParams.get('error') || !code) return redirect(back, [clearState]); // reader cancelled
 
   let userId = null;
+  let profile = null;
   try {
-    const profile = await exchangeCode(cfg, env, provider, code, callbackUrl(env, url, provider));
-    if (profile) userId = await upsertUser(env, provider, profile);
+    profile = await exchangeCode(cfg, env, provider, code, callbackUrl(env, url, provider));
+    if (profile) userId = await upsertUser(env, provider, profile, saved.newsletter);
   } catch (_) {
     userId = null;
   }
   if (!userId) return redirect(back, [clearState]); // fail soft: the site keeps working in local-only mode
+
+  // Explicit opt-in only, and only with a verified email: subscribe in the background, never block sign-in.
+  if (saved.newsletter && profile.email && env.KIT_API_KEY && env.KIT_FORM_ID) {
+    runInBackground(ctx, subscribeToKit(env, { email: profile.email, name: profile.name }));
+  }
 
   const now = Math.floor(Date.now() / 1000);
   const jwt = await signJwt({ sub: userId, prv: provider, iat: now, exp: now + SESSION_TTL_SECONDS }, env.JWT_SECRET);
