@@ -10,13 +10,14 @@ One Worker, three jobs:
 ```
 cloudflare-worker/
 ├── metrics-worker.js   # entry: CORS + v1 routes, dispatches /auth/* and /api/*
-├── src/auth.js         # OAuth (state cookie, returnTo guard), HS256 JWT session cookie, /auth/me, /auth/logout
+├── src/auth.js         # OAuth (state cookie, returnTo guard, newsletter flag), verified email, Kit opt-in, JWT session, /auth/me, /auth/logout
 ├── src/progress.js     # GET / PUT /api/progress, POST /api/progress/merge (union merge)
 ├── src/chat.js         # GET /api/chat/quota, POST /api/chat (quota, Turnstile, article context, SSE)
 ├── src/llm-provider.js # streamCompletion(): openai-compatible + gemini SSE adapters
 ├── schema.sql          # idempotent (CREATE ... IF NOT EXISTS), safe to re-run
 ├── migrations/0003_chat_usage_v3.sql  # one-off: re-key the v2 placeholder chat_usage table
 ├── migrations/0004_unify_zh_en_metrics.sql  # one-off: fold legacy "en/..." metrics / utm_hits rows into the shared key
+├── migrations/0005_user_email_newsletter.sql  # one-off: users.email + users.newsletter_opt_in
 ├── wrangler.toml
 └── package.json        # only marks the folder as ES modules (no dependencies)
 ```
@@ -42,8 +43,8 @@ Unit tests (D1 mocked with an in-memory `node:sqlite` that loads `schema.sql`; O
 
 | Route | Notes |
 |---|---|
-| `GET /auth/google`, `GET /auth/github` `?returnTo=/path` | 302 to the consent screen. Sets `dso_oauth_state` (HttpOnly, `Path=/auth/`, 10 min), an HMAC-signed `state.provider.returnTo`. `returnTo` must be a site-relative path; anything else (`//evil.com`, `https://…`, `/\…`) becomes `/`. |
-| `GET /auth/google/callback`, `GET /auth/github/callback` | Rejects with `400` unless the `state` query matches the signed cookie for the same provider. Exchanges the code, upserts `users`, sets `dso_session` and 302s to `SITE_ORIGIN + returnTo`. Cancel / provider error: 302 back without a session. |
+| `GET /auth/google`, `GET /auth/github` `?returnTo=/path[&newsletter=1]` | 302 to the consent screen. Sets `dso_oauth_state` (HttpOnly, `Path=/auth/`, 10 min), an HMAC-signed `state.provider.returnTo.newsletter` (`newsletter` is `1` only for an explicit `newsletter=1` / `true`, else `0`). `returnTo` must be a site-relative path; anything else (`//evil.com`, `https://…`, `/\…`) becomes `/`. |
+| `GET /auth/google/callback`, `GET /auth/github/callback` | Rejects with `400` unless the `state` query matches the signed cookie for the same provider. Exchanges the code, reads the verified email, upserts `users`, sets `dso_session` and 302s to `SITE_ORIGIN + returnTo`. If the signed state says `newsletter=1`, an email was found and `KIT_API_KEY` + `KIT_FORM_ID` are set, subscribes the email to Kit in the background (`ctx.waitUntil`; see below). Cancel / provider error: 302 back without a session. |
 | `GET /auth/me` | `{ authenticated, user: { id, provider, name, avatar } \| null }`, always `200`. |
 | `POST /auth/logout` | Clears `dso_session`. Requires an allowed `Origin`. |
 | `GET /api/progress` | Full progress table of the signed-in reader, in the `localStorage['dso-learning-v1'].posts` shape. |
@@ -53,7 +54,33 @@ Unit tests (D1 mocked with an in-memory `node:sqlite` that loads `schema.sql`; O
 - Session: HS256 JWT (`sub` = random user id, 30 days) in `dso_session`: `HttpOnly; Secure; SameSite=Lax; Path=/; Domain=.datasciocean.com` (`COOKIE_DOMAIN`), host-only on `localhost`.
 - `/api/*` and `/auth/logout` need an allowed `Origin` and the session cookie; bodies must be `application/json` (forces a CORS preflight), max 500 posts / 256 KB.
 - CORS: `ALLOWED_ORIGIN` (comma-separated; the `www.` variant of an apex origin is implied) plus `http://localhost:<port>` / `http://127.0.0.1:<port>`. Allowed origins are echoed with `Access-Control-Allow-Credentials: true`; any other origin gets the site origin without credentials, and its `POST` / `PUT` get `403`.
-- Data minimisation: `users` keeps provider, provider user id, display name, avatar URL and timestamps. No email, no provider token.
+- Data minimisation: `users` keeps provider, provider user id, display name, avatar URL, the provider-verified `email` (`''` when none) and `newsletter_opt_in`, plus timestamps. No provider token. `/auth/me` never returns the email or the opt-in flag.
+
+### Email + newsletter opt-in (v2.1)
+
+- **Scopes**: Google `openid profile email` (the email is kept only when `email_verified` is true); GitHub `user:email`.
+  GitHub's `/user` returns the email only when the reader made it public; otherwise the Worker calls
+  `GET https://api.github.com/user/emails` and keeps the entry with `primary && verified`. No such entry: `email = ''`,
+  sign-in still succeeds.
+- **Upsert**: `email` is refreshed on every sign-in that returns one (an empty answer keeps the stored address);
+  `newsletter_opt_in = MAX(old, new)`: it only goes up. Unticking the box later never unsubscribes anyone; readers
+  unsubscribe through Kit's link in every email.
+- **Opt-in UI**: the sign-in modal's newsletter checkbox is unticked every time it opens; only a ticked box adds
+  `&newsletter=1` to `/auth/<provider>?returnTo=…`. The flag travels inside the HMAC-signed `dso_oauth_state`
+  cookie, so it cannot be flipped between the consent screen and the callback.
+- **Kit API v4** (used here; key from Kit → Settings → Developer → API keys **v4**, header `X-Kit-Api-Key`):
+  1. `POST https://api.kit.com/v4/subscribers` `{ email_address, first_name, state: "active" }`: creates or updates the subscriber.
+  2. `POST https://api.kit.com/v4/forms/{KIT_FORM_ID}/subscribers` `{ email_address, referrer }`: adds them to the form
+     (the form's tags / sequences / automations apply).
+  Both run inside `ctx.waitUntil()` after the redirect response is built. Any non-2xx answer or network error is
+  swallowed (the job resolves `false`): Kit can never block or slow down a sign-in. The address is already verified
+  by Google / GitHub, so the subscriber is created `active` and no double opt-in email is intended; check once with a
+  test account on the live form before launch (form-level incentive emails depend on the Kit form settings).
+- **Kit API v3** (legacy, not implemented): `POST https://api.convertkit.com/v3/forms/{form_id}/subscribe` with
+  `{ api_key, email, first_name }` would subscribe in one call and send the form's double opt-in email. Only switch to
+  it if a v4 key is unavailable; v3 keys are not accepted by the v4 endpoints and vice versa.
+- **Config**: `KIT_API_KEY` is a secret (`wrangler secret put KIT_API_KEY`), `KIT_FORM_ID` a numeric `[vars]`
+  entry (the id in the form's URL, e.g. `https://app.kit.com/forms/designers/8123456/edit`). Either missing: no Kit call.
 
 ## v3 endpoints (article AI assistant)
 
@@ -91,7 +118,8 @@ export PATH="$PWD/.tools/node/node-v22.23.5-darwin-arm64/bin:$PATH"
 W="npx --cache .tools/npm-cache wrangler"
 ```
 
-1. **Apply the schema** (adds `users`, `user_progress`, `chat_usage`; existing tables untouched):
+1. **Apply the schema** (adds `users`, `user_progress`, `chat_usage`; existing tables untouched). A fresh database
+   gets the `users.email` / `newsletter_opt_in` columns straight from `schema.sql`:
    ```bash
    $W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/schema.sql --config cloudflare-worker/wrangler.toml
    ```
@@ -114,16 +142,28 @@ W="npx --cache .tools/npm-cache wrangler"
    $W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/migrations/0004_unify_zh_en_metrics.sql --config cloudflare-worker/wrangler.toml
    # after: en_rows must be 0 and SUM(hits) / SUM(likes) must equal the "before" totals
    ```
+   **Email + newsletter columns (migration 0005)**: a database whose `users` table came from the earlier v2 schema
+   needs the two new columns once. Check first (0 rows = run it, 2 rows = already done):
+   ```bash
+   $W d1 execute datasciocean-metrics-db --remote --config cloudflare-worker/wrangler.toml \
+     --command "SELECT name FROM pragma_table_info('users') WHERE name IN ('email','newsletter_opt_in')"
+   $W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/migrations/0005_user_email_newsletter.sql --config cloudflare-worker/wrangler.toml
+   ```
+   SQLite has no `ADD COLUMN IF NOT EXISTS`: a second run stops at `duplicate column name: email` and changes nothing.
+   No table rebuild, so `user_progress` (ON DELETE CASCADE) is never touched. Until 0005 runs, a Worker that already
+   has this code keeps signing readers in with the old columns (no email stored, no Kit call).
+
    Optionally take a backup first: `$W d1 export datasciocean-metrics-db --remote --table metrics --output metrics-backup.sql --config cloudflare-worker/wrangler.toml` (keep the file out of the repo).
 2. **Custom domain `api.datasciocean.com`**: `wrangler.toml` declares `routes = [{ pattern = "api.datasciocean.com", custom_domain = true }]`. The first deploy creates the DNS record and certificate (the `datasciocean.com` zone must be on the same Cloudflare account). `workers_dev = true` keeps `https://datasciocean-metrics.datasciocean.workers.dev` alive for the v1 metrics calls.
 3. **OAuth apps**
    - Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web application)
      - Authorized JavaScript origin: `https://api.datasciocean.com`
      - Authorized redirect URI: `https://api.datasciocean.com/auth/google/callback`
-     - Consent screen scopes: `openid`, `profile` only (no email).
+     - Consent screen scopes: `openid`, `profile`, `email` (non-sensitive scopes, no verification review needed).
    - GitHub → Settings → Developer settings → OAuth Apps → New
      - Homepage URL: `https://datasciocean.com`
      - Authorization callback URL: `https://api.datasciocean.com/auth/github/callback`
+     - The Worker requests the `user:email` scope at sign-in time (OAuth Apps need no extra setting).
    - For local testing (`wrangler dev` on `http://localhost:8787`), register `http://localhost:8787/auth/<provider>/callback` as an extra redirect URI and set `AUTH_ORIGIN` / `SITE_ORIGIN` in `.dev.vars`.
 4. **Secrets** (prompted interactively, never written to a file in this repo):
    ```bash
@@ -134,6 +174,12 @@ W="npx --cache .tools/npm-cache wrangler"
    $W secret put GITHUB_CLIENT_SECRET --config cloudflare-worker/wrangler.toml
    ```
    Rotating `JWT_SECRET` signs everyone out (their local progress stays).
+
+   Newsletter opt-in (Kit API v4; optional, without it the opt-in is only recorded in `users.newsletter_opt_in`):
+   ```bash
+   $W secret put KIT_API_KEY          --config cloudflare-worker/wrangler.toml   # Kit -> Settings -> Developer -> v4 API key
+   ```
+   and set `KIT_FORM_ID = "<numeric form id>"` under `[vars]`.
 
    v3 AI assistant:
    ```bash
@@ -149,9 +195,9 @@ W="npx --cache .tools/npm-cache wrangler"
    $W deploy --config cloudflare-worker/wrangler.toml
    ```
 
-`[vars]` in `wrangler.toml`: `ALLOWED_ORIGIN`, `SITE_ORIGIN` (where callbacks redirect back to and where `index.md` is read from), `AUTH_ORIGIN` (base of the OAuth `redirect_uri`), `COOKIE_DOMAIN`, `DAILY_QUOTA_ANON`, `DAILY_QUOTA_AUTH`, `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL` (optional `CHAT_ENABLED`, `LLM_MAX_TOKENS`, `LLM_TEMPERATURE`).
+`[vars]` in `wrangler.toml`: `ALLOWED_ORIGIN`, `SITE_ORIGIN` (where callbacks redirect back to and where `index.md` is read from), `AUTH_ORIGIN` (base of the OAuth `redirect_uri`), `COOKIE_DOMAIN`, `KIT_FORM_ID`, `DAILY_QUOTA_ANON`, `DAILY_QUOTA_AUTH`, `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL` (optional `CHAT_ENABLED`, `LLM_MAX_TOKENS`, `LLM_TEMPERATURE`).
 
-Until the schema, secrets and deploy are in place the site degrades gracefully: `/auth/*` answers `503` or is unreachable, `learning.js` hides the sign-in UI and keeps progress in localStorage only, `chat.js` shows a soft "assistant unavailable / coming soon" notice in the drawer, and every v1 route keeps working.
+Until the schema, secrets and deploy are in place the site degrades gracefully: `/auth/*` answers `503` or is unreachable, `auth.js` hides the sign-in UI, `learning.js` keeps progress in localStorage only, `chat.js` shows a soft "assistant unavailable / coming soon" notice in the drawer, and every v1 route keeps working.
 
 ## Deleting a reader's data
 
@@ -160,5 +206,6 @@ $W d1 execute datasciocean-metrics-db --remote --config cloudflare-worker/wrangl
   --command "DELETE FROM users WHERE provider = '<google|github>' AND provider_uid = '<id>'"
 ```
 
-`user_progress` rows are removed by `ON DELETE CASCADE` (D1 enforces foreign keys). `chat_usage` only holds daily counters (`u:<id>` / hashed IP) and purges itself after 7 days; to drop a reader's counters right away:
+`user_progress` rows are removed by `ON DELETE CASCADE` (D1 enforces foreign keys); the row's `email` goes with it. If the
+reader had opted in, also delete the subscriber in Kit (Subscribers → search the email → Delete / Unsubscribe). `chat_usage` only holds daily counters (`u:<id>` / hashed IP) and purges itself after 7 days; to drop a reader's counters right away:
 `--command "DELETE FROM chat_usage WHERE subject_key = 'u:<users.id>'"`.

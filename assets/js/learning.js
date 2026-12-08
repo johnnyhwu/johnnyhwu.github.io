@@ -2,9 +2,9 @@
    DataSci Ocean — Interactive Learning (v1 + v2 sign-in sync)
    Progress Store (localStorage 'dso-learning-v1' + sync adapters), Mark as Done,
    end-of-article Quiz, perfect-score celebrations (4 canvas effects), quiz sharing, next-post pick, /roadmap/ page,
-   anonymous event beacons (POST /event on the metrics Worker), and the optional
-   Google / GitHub sign-in that merges local progress with Cloudflare D1
-   (GET /auth/me, POST /api/progress/merge, PUT /api/progress). If the API is
+   anonymous event beacons (POST /event on the metrics Worker), the first-done sign-in nudge, and the
+   cloud progress sync for signed-in readers (POST /api/progress/merge, PUT /api/progress). Sign-in state
+   itself comes from auth.js (window.dsoAuth + the 'dso:auth-change' event). If the API is
    unreachable everything silently stays in local-only mode.
    Nothing here ever marks a post done because the reader scrolled: only an
    explicit click on a Mark-as-Done button or a perfect quiz does.
@@ -425,11 +425,41 @@
     });
   }
 
+  /* First-done sign-in nudge ("aha moment"): an anonymous reader whose click takes the site-wide done count
+     from 0 to 1 sees the sign-in modal once, in its congratulation variant. The flag is written before the
+     modal opens, so it never shows again on this browser (whatever the reader picks). No flag storage, no nudge. */
+  const NUDGE_KEY = 'dso_login_nudge_seen';
+  const NUDGE_DELAY_MS = 350;
+
+  function doneCount() {
+    const posts = Store.all().posts || {};
+    return Object.keys(posts).filter((k) => posts[k] && posts[k].done).length;
+  }
+
+  function maybeNudgeFirstDone(before) {
+    const a = window.dsoAuth;
+    if (!a || typeof a.openLoginModal !== 'function' || typeof a.getState !== 'function') return;
+    if (a.getState().state !== 'anonymous') return;
+    if (before !== 0 || doneCount() !== 1) return;
+    try {
+      if (localStorage.getItem(NUDGE_KEY)) return;
+      localStorage.setItem(NUDGE_KEY, '1');
+      if (localStorage.getItem(NUDGE_KEY) !== '1') return;
+    } catch (e) {
+      return;
+    }
+    setTimeout(() => {
+      if (a.getState().state === 'anonymous') a.openLoginModal({ source: 'first_done', context: { postKey: pageKey } });
+    }, NUDGE_DELAY_MS);
+  }
+
   if (pageKey && doneBtns.length > 0) {
     doneBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const next = !Store.isDone(pageKey);
+        const before = next ? doneCount() : -1;
         Store.setDone(pageKey, next);
+        if (next) maybeNudgeFirstDone(before);
         track('done_toggle', { value: next ? 1 : 0, label: btn.classList.contains('done-btn-bar') ? 'bar' : 'side' });
         if (next) {
           softTone(783.99);
@@ -802,121 +832,46 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. Optional sign-in (Google / GitHub SSO) + cross-device progress sync
-        States on [data-auth-slot] / <html data-dso-auth>:
-          unknown   -> /auth/me in flight (login button shown)
-          anonymous -> login button; [data-auth-open] opens #dso-auth-modal
-          signed-in -> avatar menu; merge once per tab session, then PUT on every change
-          offline   -> API unreachable / not configured: sign-in UI hidden, local-only mode
+     9. Cloud progress sync for signed-in readers (sign-in itself lives in auth.js)
+        Subscribes to window.dsoAuth / 'dso:auth-change':
+          signed-in -> register the PUT adapter; POST /api/progress/merge once per tab session
+          anonymous / offline -> unregister, local-only
+        Sync status is reported back with dsoAuth.setSyncStatus(); a 401 calls dsoAuth.markAnonymous().
+        Any API failure silently keeps progress in localStorage.
      ------------------------------------------------------------------------ */
-  const AUTH_API = (CONFIG.authEndpoint || '').replace(/\/$/, '');
   const DATA_API = (CONFIG.apiEndpoint || CONFIG.authEndpoint || '').replace(/\/$/, '');
   const MERGED_KEY = 'dso-sync-merged'; // sessionStorage: user id already merged in this tab session
-  // Header slot (avatar + dropdown, >= 820px) and the mobile-drawer slot (< 820px) render the same state.
-  const authSlots = Array.from(document.querySelectorAll('[data-auth-slot]'));
-  const authSlot = authSlots.find((el) => el.querySelector('[data-auth-avatar]')) || null;
-  const authModal = document.getElementById('dso-auth-modal');
-  const rmSync = roadmap ? roadmap.querySelector('[data-rm-sync]') : null;
-  const rmToast = roadmap ? roadmap.querySelector('[data-rm-sync-toast]') : null;
-  let authState = AUTH_API ? 'unknown' : 'offline';
-  let currentUser = null;
-  let syncStatus = 'idle';
-  let lastSyncedAt = null;
-  let toastTimer = null;
-
-  function apiFetch(url, opts) {
-    const o = opts || {};
-    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), o.timeout || 8000) : null;
-    const init = {
-      method: o.method || 'GET',
-      credentials: 'include',
-      headers: o.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
-      body: o.body !== undefined ? JSON.stringify(o.body) : undefined,
-      keepalive: !!o.keepalive,
-      signal: ctrl ? ctrl.signal : undefined,
-    };
-    return fetch(url, init)
-      .then((res) => res.json().catch(() => null).then((data) => ({ ok: res.ok, status: res.status, data })))
-      .finally(() => { if (timer) clearTimeout(timer); });
-  }
+  const auth = () => window.dsoAuth || null;
+  let syncedUserId = null;
 
   function sessionGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function sessionSet(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
 
-  function showRoadmapToast(msg) {
-    if (!rmToast) return;
-    rmToast.textContent = msg;
-    rmToast.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { rmToast.hidden = true; }, 6000);
-  }
-
-  function syncLabel() {
-    if (syncStatus === 'syncing') return t('authSyncing');
-    if (syncStatus === 'error') return t('authSyncError');
-    if (syncStatus === 'synced' && lastSyncedAt) {
-      let time = '';
-      try { time = lastSyncedAt.toLocaleTimeString(LANG === 'en' ? 'en-US' : 'zh-TW', { hour: '2-digit', minute: '2-digit' }); } catch (e) {}
-      return t('authSynced', { time });
-    }
-    return t('authSyncIdle');
-  }
-
-  function renderSlot(slot) {
-    slot.setAttribute('data-auth-state', authState);
-    slot.hidden = authState === 'offline';
-    const loginBtn = slot.querySelector('[data-auth-open]');
-    const userBox = slot.querySelector('[data-auth-user]');
-    const signedIn = authState === 'signed-in' && !!currentUser;
-    if (loginBtn) loginBtn.hidden = signedIn;
-    if (userBox) userBox.hidden = !signedIn;
-    if (!signedIn) return;
-    const name = currentUser.name || '';
-    const img = slot.querySelector('[data-auth-avatar-img]');
-    const initial = slot.querySelector('[data-auth-avatar-initial]');
-    const hasAvatar = /^https:\/\//.test(currentUser.avatar || '');
-    if (img) {
-      if (hasAvatar && img.getAttribute('src') !== currentUser.avatar) img.setAttribute('src', currentUser.avatar);
-      img.hidden = !hasAvatar;
-    }
-    if (initial) { initial.textContent = (name.trim()[0] || '·').toUpperCase(); initial.hidden = hasAvatar; }
-    const nameEl = slot.querySelector('[data-auth-name]');
-    if (nameEl) nameEl.textContent = t('authSignedInAs', { name }) || name;
-    const prov = slot.querySelector('[data-auth-provider-label]');
-    if (prov) prov.textContent = currentUser.provider === 'github' ? t('authProviderGithub') : t('authProviderGoogle');
-    const status = slot.querySelector('[data-auth-sync-status]');
-    if (status) { status.textContent = syncLabel(); status.setAttribute('data-state', syncStatus); }
-    const dot = slot.querySelector('[data-auth-sync-dot]');
-    if (dot) dot.setAttribute('data-state', syncStatus);
-  }
-
-  function renderAuth() {
-    root.setAttribute('data-dso-auth', authState);
-    root.setAttribute('data-dso-sync', syncStatus);
-    authSlots.forEach(renderSlot);
-    if (!(authState === 'signed-in' && currentUser)) closeAuthMenu();
-    if (rmSync) {
-      const signedIn = authState === 'signed-in' && !!currentUser;
-      rmSync.classList.toggle('is-synced', signedIn);
-      const text = rmSync.querySelector('[data-rm-sync-text]');
-      if (text) text.textContent = signedIn ? t('roadmapSyncedText', { name: currentUser.name || '' }) : text.getAttribute('data-default') || text.textContent;
-      rmSync.querySelectorAll('[data-auth-open]').forEach((b) => { b.hidden = signedIn; });
-      const st = rmSync.querySelector('[data-rm-sync-status]');
-      if (st) { st.hidden = !signedIn; st.textContent = signedIn ? syncLabel() : ''; }
-    }
+  function authInfo() {
+    const a = auth();
+    try { return a && typeof a.getState === 'function' ? a.getState() : { state: 'offline', user: null }; } catch (e) { return { state: 'offline', user: null }; }
   }
 
   function setSync(status) {
-    syncStatus = status;
-    if (status === 'synced') lastSyncedAt = new Date();
-    renderAuth();
+    const a = auth();
+    if (a && typeof a.setSyncStatus === 'function') a.setSyncStatus(status);
+  }
+
+  function unauthorized() {
+    const a = auth();
+    if (a && typeof a.markAnonymous === 'function') a.markAnonymous();
+  }
+
+  function apiFetch(url, opts) {
+    const a = auth();
+    if (a && typeof a.apiFetch === 'function') return a.apiFetch(url, opts);
+    return Promise.reject(new Error('auth.js not loaded'));
   }
 
   /* Push adapter: PUT only the posts that changed (keepalive so it survives navigation). */
   const pushAdapter = {
     push(state, keys) {
-      if (authState !== 'signed-in' || !DATA_API) return Promise.resolve();
+      if (authInfo().state !== 'signed-in' || !DATA_API) return Promise.resolve();
       const posts = {};
       (keys && keys.length ? keys : Object.keys(state.posts || {})).forEach((k) => {
         if (state.posts && state.posts[k]) posts[k] = state.posts[k];
@@ -925,7 +880,7 @@
       setSync('syncing');
       return apiFetch(`${DATA_API}/api/progress`, { method: 'PUT', body: { posts }, keepalive: true })
         .then((r) => {
-          if (r.status === 401) { setAnonymous(); return; }
+          if (r.status === 401) { unauthorized(); return; }
           setSync(r.ok ? 'synced' : 'error');
         })
         .catch(() => setSync('error'));
@@ -933,12 +888,13 @@
   };
 
   function mergeNow() {
-    if (!DATA_API || !currentUser) return Promise.resolve();
-    const userId = currentUser.id;
+    const info = authInfo();
+    if (!DATA_API || info.state !== 'signed-in' || !info.user) return Promise.resolve();
+    const userId = info.user.id;
     setSync('syncing');
     return apiFetch(`${DATA_API}/api/progress/merge`, { method: 'POST', body: { posts: Store.all().posts || {} }, timeout: 12000 })
       .then((r) => {
-        if (r.status === 401) { setAnonymous(); return; }
+        if (r.status === 401) { unauthorized(); return; }
         if (!r.ok || !r.data || typeof r.data.posts !== 'object') { setSync('error'); return; }
         Store.applyRemote(r.data.posts);
         sessionSet(MERGED_KEY, userId);
@@ -947,125 +903,23 @@
       })
       .catch(() => setSync('error'));
   }
+  Store.syncNow = mergeNow;
 
-  function setSignedIn(user) {
-    currentUser = { id: String(user.id || ''), name: String(user.name || ''), avatar: String(user.avatar || ''), provider: String(user.provider || '') };
-    authState = 'signed-in';
-    Store.registerSyncAdapter(pushAdapter);
-    renderAuth();
-    if (sessionGet(MERGED_KEY) !== currentUser.id) mergeNow();
-    else setSync('synced');
-  }
-
-  function setAnonymous() {
-    currentUser = null;
-    authState = 'anonymous';
-    syncStatus = 'idle';
-    Store.unregisterSyncAdapter(pushAdapter);
-    sessionSet(MERGED_KEY, null);
-    renderAuth();
-  }
-
-  function setOffline() {
-    currentUser = null;
-    authState = 'offline';
-    Store.unregisterSyncAdapter(pushAdapter);
-    renderAuth();
-  }
-
-  /* Modal + header menu */
-  function returnToHere() {
-    return window.location.pathname + window.location.search + window.location.hash;
-  }
-
-  function openAuthModal(source) {
-    track('login_cta_click', { slug: source === 'roadmap' ? 'roadmap' : pageKey, label: source || 'header' });
-    if (authState === 'offline' || !authModal || typeof authModal.showModal !== 'function') {
-      showRoadmapToast(t('authUnavailable'));
+  function onAuthState(info) {
+    const signedIn = info && info.state === 'signed-in' && info.user;
+    const userId = signedIn ? String(info.user.id || '') : null;
+    if (userId === syncedUserId) return; // a sync-status-only change, or nothing new
+    syncedUserId = userId;
+    if (signedIn) {
+      Store.registerSyncAdapter(pushAdapter);
+      if (sessionGet(MERGED_KEY) !== userId) mergeNow();
+      else setSync('synced');
       return;
     }
-    const rt = encodeURIComponent(returnToHere());
-    authModal.querySelectorAll('[data-auth-provider]').forEach((a) => {
-      a.setAttribute('href', `${AUTH_API}/auth/${a.getAttribute('data-auth-provider')}?returnTo=${rt}`);
-    });
-    if (!authModal.open) authModal.showModal();
+    Store.unregisterSyncAdapter(pushAdapter);
+    if (info && info.state === 'anonymous') sessionSet(MERGED_KEY, null);
   }
 
-  function closeAuthMenu() {
-    if (!authSlot) return;
-    const menu = authSlot.querySelector('[data-auth-menu]');
-    const btn = authSlot.querySelector('[data-auth-avatar]');
-    if (menu) menu.hidden = true;
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-  }
-
-  document.querySelectorAll('[data-auth-open]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      openAuthModal(btn.getAttribute('data-auth-open'));
-    });
-  });
-
-  if (authModal) {
-    const close = authModal.querySelector('[data-auth-close]');
-    if (close) close.addEventListener('click', () => authModal.close());
-    authModal.addEventListener('click', (e) => { if (e.target === authModal) authModal.close(); });
-    authModal.querySelectorAll('[data-auth-provider]').forEach((a) => {
-      a.addEventListener('click', () => {
-        // Refresh returnTo at click time (the hash may have changed since the modal opened).
-        a.setAttribute('href', `${AUTH_API}/auth/${a.getAttribute('data-auth-provider')}?returnTo=${encodeURIComponent(returnToHere())}`);
-        track('login_cta_click', { label: `go-${a.getAttribute('data-auth-provider')}` });
-      });
-    });
-  }
-
-  if (authSlot) {
-    const avatarBtn = authSlot.querySelector('[data-auth-avatar]');
-    const menu = authSlot.querySelector('[data-auth-menu]');
-    if (avatarBtn && menu) {
-      avatarBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const open = menu.hidden;
-        menu.hidden = !open;
-        avatarBtn.setAttribute('aria-expanded', String(open));
-        if (open) renderAuth();
-      });
-      document.addEventListener('click', (e) => { if (!menu.hidden && !authSlot.contains(e.target)) closeAuthMenu(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { closeAuthMenu(); avatarBtn.focus(); } });
-    }
-  }
-
-  authSlots.forEach((slot) => {
-    slot.querySelectorAll('[data-auth-logout]').forEach((logout) => {
-      logout.addEventListener('click', () => {
-        closeAuthMenu();
-        const done = () => setAnonymous();
-        apiFetch(`${AUTH_API}/auth/logout`, { method: 'POST', body: {} }).then(done, done);
-      });
-    });
-  });
-
-  if (rmSync) {
-    const text = rmSync.querySelector('[data-rm-sync-text]');
-    if (text) text.setAttribute('data-default', text.textContent);
-  }
-
-  renderAuth();
-  if (AUTH_API) {
-    apiFetch(`${AUTH_API}/auth/me`, { timeout: 6000 })
-      .then((r) => {
-        if (r.ok && r.data && r.data.authenticated && r.data.user) setSignedIn(r.data.user);
-        else if (r.ok) setAnonymous();
-        else setOffline();
-      })
-      .catch(() => setOffline());
-  }
-
-  window.DSOAuth = {
-    state: () => authState,
-    user: () => (currentUser ? { ...currentUser } : null),
-    syncStatus: () => syncStatus,
-    open: openAuthModal,
-    sync: mergeNow
-  };
+  window.addEventListener('dso:auth-change', (e) => onAuthState(e.detail || authInfo()));
+  onAuthState(authInfo());
 })();

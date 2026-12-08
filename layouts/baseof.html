@@ -3,6 +3,7 @@
 {{- $comps := resources.Get "css/components.css" -}}
 {{- $bundleCSS := slice $tokens $main $comps | resources.Concat "css/dso.css" | minify | fingerprint -}}
 {{- $siteJS := resources.Get "js/site.js" | minify | fingerprint -}}
+{{- $authJS := resources.Get "js/auth.js" | minify | fingerprint -}}
 {{- $learningJS := resources.Get "js/learning.js" | minify | fingerprint -}}
 {{- $hasChat := and .IsPage (eq .Section "posts") .Site.Params.chat.enable (ne (.Site.Params.auth.apiEndpoint | default "") "") -}}
 {{- $hasMath := and .IsPage (or (findRE `\$\$|\\\[|\\\(` .RawContent) (.Params.math)) -}}
@@ -141,14 +142,16 @@
   </dialog>
 
   {{- if .Site.Params.auth.authEndpoint }}
-  <!-- Optional sign-in (v2): Google / GitHub SSO for cross-device progress sync -->
-  <dialog id="dso-auth-modal" class="auth-modal" aria-labelledby="dso-auth-title">
+  <!-- Optional sign-in: Google / GitHub SSO for cross-device progress sync (assets/js/auth.js).
+       data-auth-variant swaps the copy: "default" (header / roadmap / chat) or "first_done" (first Mark as Done nudge). -->
+  <dialog id="dso-auth-modal" class="auth-modal" aria-labelledby="dso-auth-title" aria-describedby="dso-auth-lead" data-variant="default">
     <button type="button" class="auth-modal-close" data-auth-close aria-label="{{ T "authClose" }}">✕</button>
     <div class="auth-modal-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9.5 14 2 2 3.5-4"/></svg>
+      <svg data-auth-variant="default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9.5 14 2 2 3.5-4"/></svg>
+      <svg data-auth-variant="first_done" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.25 4.1 1 5.85L12 16.4l-5.25 2.75 1-5.85L3.5 9.2l5.9-.9Z"/></svg>
     </div>
-    <h2 id="dso-auth-title" class="auth-modal-title">{{ T "authModalTitle" }}</h2>
-    <p class="auth-modal-lead">{{ T "authModalLead" }}</p>
+    <h2 id="dso-auth-title" class="auth-modal-title"><span data-auth-variant="default">{{ T "authModalTitle" }}</span><span data-auth-variant="first_done" hidden>{{ T "authNudgeTitle" }}</span></h2>
+    <p id="dso-auth-lead" class="auth-modal-lead"><span data-auth-variant="default">{{ T "authModalLead" }}</span><span data-auth-variant="first_done" hidden>{{ T "authNudgeLead" }}</span></p>
     <div class="auth-providers">
       <a class="auth-provider-btn" data-auth-provider="google" href="{{ .Site.Params.auth.authEndpoint }}/auth/google?returnTo=%2F" rel="nofollow">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.77.43 3.45 1.18 4.94l3.66-2.84Z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.6 10.6 0 0 0 12 1 11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z"/></svg>
@@ -159,6 +162,11 @@
         <span>{{ T "authContinueGithub" }}</span>
       </a>
     </div>
+    <label class="auth-optin">
+      <input type="checkbox" class="auth-optin-box" data-auth-newsletter name="newsletter" value="1">
+      <span class="auth-optin-text">{{ T "authNewsletterOptIn" }}</span>
+    </label>
+    <button type="button" class="auth-modal-dismiss" data-auth-dismiss data-auth-variant="first_done" hidden>{{ T "authNudgeDismiss" }}</button>
     <ul class="auth-modal-notes">
       <li>{{ T "authNoteOptional" }}</li>
       <li>{{ T "authNoteMinimal" }}</li>
@@ -184,6 +192,7 @@
   </dialog>
 
   <script defer src="{{ $siteJS.RelPermalink }}"></script>
+  <script defer src="{{ $authJS.RelPermalink }}"></script>
   <script defer src="{{ $learningJS.RelPermalink }}"></script>
   {{- if $hasChat }}
   {{- $chatJS := resources.Get "js/chat.js" | minify | fingerprint }}

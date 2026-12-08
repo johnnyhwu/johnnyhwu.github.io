@@ -107,7 +107,7 @@ export default {
 
     const cors = { headers, originAllowed };
     if (url.pathname.startsWith('/auth/')) {
-      return handleAuth(request, env, cors);
+      return handleAuth(request, env, cors, ctx);
     }
     if (url.pathname.startsWith('/api/')) {
       let user = null;

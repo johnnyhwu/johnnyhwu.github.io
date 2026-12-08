@@ -380,13 +380,25 @@ other = "使用 GitHub 繼續"
 other = "完全選用，隨時可以登出。"
 
 [authNoteMinimal]
-other = "只保存名稱與頭像，不保存 Email，也不會寄信給你。"
+other = "只保存名稱、頭像與 Email；沒勾選訂閱就不會寄電子報給你。"
 
 [authNoteMerge]
 other = "這台裝置上已有的進度會自動合併，不會遺失。"
 
 [authPrivacyLink]
 other = "隱私權政策"
+
+[authNudgeTitle]
+other = "完成第一篇精讀！"
+
+[authNudgeLead]
+other = "登入即可把學習進度永久保存，跨手機與電腦同步，之後每一篇精讀與測驗成績都不會遺失。"
+
+[authNudgeDismiss]
+other = "先不用，繼續閱讀"
+
+[authNewsletterOptIn]
+other = "同時訂閱 DataSci Ocean 電子報（每週精選 AI 論文筆記，隨時可退訂）"
 
 # v3 article AI assistant (layouts/_partials/article-chat.html, assets/js/chat.js)
 [chatFab]

@@ -15,7 +15,10 @@ SITE_ORIGIN = "https://datasciocean.com"
 AUTH_ORIGIN = "https://api.datasciocean.com"
 COOKIE_DOMAIN = ".datasciocean.com"
 # Secrets (never in this file): wrangler secret put JWT_SECRET | GOOGLE_CLIENT_ID | GOOGLE_CLIENT_SECRET
-#                                                  | GITHUB_CLIENT_ID | GITHUB_CLIENT_SECRET
+#                                                  | GITHUB_CLIENT_ID | GITHUB_CLIENT_SECRET | KIT_API_KEY
+# Newsletter opt-in at sign-in (Kit API v4, see README "Email + newsletter opt-in"). No Kit call until both
+# the KIT_API_KEY secret and this numeric form id are set.
+# KIT_FORM_ID = 
 # v3 article AI assistant (see README "v3"). The assistant stays off (quota answers enabled: false) until
 # LLM_MODEL and the LLM_API_KEY secret are set. Secrets: LLM_API_KEY | TURNSTILE_SECRET_KEY | CHAT_IP_SALT
 DAILY_QUOTA_ANON = "2"
