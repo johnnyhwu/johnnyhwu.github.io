@@ -4,6 +4,7 @@ title: "AI Agent 搜文件庫，需要先畫好地圖嗎？拆解 CorpusMap"
 date: 2026-10-17
 lastmod: 2026-10-17
 draft: false
+difficulty: 3
 description: "CorpusMap 離線把反覆出現的實體解析成 Entity Page 並連到文件，讓 agent 沿連結搜尋：整體品質比直接搜原始文件高 6.4 到 11.7 分，輸入 token 少 34% 到 57%。"
 featuredImage: "featured-image.png"
 

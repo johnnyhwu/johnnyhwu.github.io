@@ -4,6 +4,7 @@ title: "一篇搞懂 Python 的 if __name__ == \"__main__\"：模組化與執行
 date: 2022-06-17
 lastmod: 2025-11-01
 draft: false
+difficulty: 2
 description: "一篇搞懂 Python 中的 if __name__ == \"__main__\"！本篇教學將深入解析 __name__ 變數的意義，讓你了解為何它是編寫可重用模組與可執行腳本的關鍵，並學會如何避免程式碼在被引入 (import) 時意外執行。"
 featuredImage: "featured-image.png"
 

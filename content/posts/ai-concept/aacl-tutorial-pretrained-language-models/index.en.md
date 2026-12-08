@@ -4,6 +4,7 @@ title: "From BERTology to PEFT: Notes on an AACL 2022 Tutorial"
 date: 2023-09-01
 lastmod: 2023-09-01
 draft: false
+difficulty: 3
 description: "Notes from an AACL 2022 tutorial: what BERT's layers learn, why sentence embeddings need contrastive learning, and how PEFT like LoRA fine-tunes huge models cheaply."
 featuredImage: "featured-image.png"
 

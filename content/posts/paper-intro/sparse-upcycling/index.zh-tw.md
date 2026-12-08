@@ -4,6 +4,7 @@ title: "[論文介紹] Sparse Upcycling: Training Mixture-of-Experts from Dense 
 date: 2024-04-10
 lastmod: 2025-09-15
 draft: false
+difficulty: 4
 description: "探索 Google 發表的 Sparse Upcycling 技術，了解如何將已訓練好的 Dense AI 模型升級為高效的 Mixture-of-Experts (MoE) 模型。本文教你如何用更低的訓練成本，進一步提升模型表現，並避免從零開始訓練的耗時過程。"
 featuredImage: "featured-image.png"
 

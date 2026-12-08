@@ -4,6 +4,7 @@ title: "[論文介紹] AutoMind: Adaptive Knowledgeable Agent for Automated Data
 date: 2025-06-28
 lastmod: 2025-06-28
 draft: false
+difficulty: 4
 description: "在本篇文章中，我們介紹了 AutoMind 論文，理解如何透過 Large Reasoning Model (e.g. o3-mini, deepseek-v3) 結合 (1) Expert Knowledge Base (2) Agentic Knowledgeable Tree Search 以及 (3) Self-Adpative Coding Strategy 建立一個 Agentic Framework 來處理 Data Science Task。"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "Shared Memory Model, Multi-Threading, and the Race Condition Trap"
 date: 2023-02-20
 lastmod: 2023-02-20
 draft: false
+difficulty: 2
 description: "The first parallel programming model: threads share memory implicitly, which leads straight into Race Conditions -- and how Lock-based Critical Sections fix it."
 featuredImage: "featured-image.jpg"
 

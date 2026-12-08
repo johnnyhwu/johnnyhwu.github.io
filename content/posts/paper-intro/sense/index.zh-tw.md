@@ -4,6 +4,7 @@ title: "不只學「對」的，更要學「錯」的？深入解析 SENSE 如�
 date: 2025-09-15
 lastmod: 2025-09-17
 draft: false
+difficulty: 4
 description: "想了解如何提升 Text-to-SQL 模型表現嗎？本文深入解析 ACL 2024 的 SENSE 論文，看它如何巧妙利用強、弱大型語言模型 (LLM) 生成合成資料，並結合 SFT 與 DPO 兩階段訓練，讓開源模型的 SQL 生成能力達到頂尖水準。"
 
 featuredImage: "featured-image.jpg"

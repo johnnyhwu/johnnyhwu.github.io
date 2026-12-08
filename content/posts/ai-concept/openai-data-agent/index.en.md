@@ -4,6 +4,7 @@ title: "Beyond Text-to-SQL: Implementing OpenAI’s 6-Layer Context Data Agent a
 date: 2026-04-25
 lastmod: 2026-04-25
 draft: false
+difficulty: 3
 description: "Explore the architecture of OpenAI’s in-house Data Agent. Learn how they leverage six layers of context, self-correction, and Evals to analyze 600 PB of data."
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "把流程畫成圖，AI Agent 就不會迷路？Procedural Graphs 解析
 date: 2026-10-26
 lastmod: 2026-10-26
 draft: false
+difficulty: 3
 description: "AI Agent 做長任務常重複無效動作。Procedural Graphs 把做事流程存成可編輯的圖，24 格中 23 格勝過無記憶 ReAct，但 HotpotQA 幾乎沒進步，手寫專家圖在 MultiChallenge 上還可能讓成績崩盤。"
 featuredImage: "featured-image.png"
 

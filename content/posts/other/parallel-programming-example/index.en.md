@@ -4,6 +4,7 @@ title: "Parallel Programming by Example: Split, Compute, Reduce"
 date: 2023-02-15
 lastmod: 2023-02-15
 draft: false
+difficulty: 2
 description: "Parallelizing an array-sum program step by step: why stalled clock speeds make it unavoidable, how to split work across cores, and how reduction merges results back."
 featuredImage: "featured-image.jpg"
 

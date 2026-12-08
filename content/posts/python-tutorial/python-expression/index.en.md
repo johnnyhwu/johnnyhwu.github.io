@@ -4,6 +4,7 @@ title: "Arithmetic in Python: Understanding Expressions"
 date: 2022-01-25T21:21:45
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "Your first hands-on Python code: arithmetic, how an expression is built from values and operators, the **, % and // operators, and what a SyntaxError really means."
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "LangMem 基本概念介紹"
 date: 2025-05-06
 lastmod: 2025-05-06
 draft: false
+difficulty: 2
 description: "本篇文章介紹了 Agent Memory 的基本概念，並透過 Email Agent 的範例，詳細說明如何使用 LangMem 實現 Semantic Memory, Episodic Memory 和 Procedural Memory，幫助 Agent 優化任務處理能力。"
 featuredImage: "featured-image.png"
 

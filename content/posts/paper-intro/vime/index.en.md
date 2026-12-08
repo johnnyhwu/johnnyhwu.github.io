@@ -4,6 +4,7 @@ title: "VIME Explained: Supercharge Your Tabular Models with Self-Supervised Lea
 date: 2023-04-15
 lastmod: 2025-10-30
 draft: false
+difficulty: 4
 description: "Unlock the potential of unlabeled tabular data with VIME. This deep dive explains how VIME's self-supervised and semi-supervised learning framework boosts model accuracy and prevents overfitting when labeled data is scarce."
 featuredImage: "featured-image.jpg"
 

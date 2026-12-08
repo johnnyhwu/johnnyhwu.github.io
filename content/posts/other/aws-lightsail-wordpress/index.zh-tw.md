@@ -4,6 +4,7 @@ title: "告別制式主機！AWS Lightsail WordPress 架站教學：從零開始
 date: 2023-08-01
 lastmod: 2025-09-20
 draft: false
+difficulty: 2
 description: "想擺脫套裝服務的限制，完全掌控自己的網站嗎？本篇 AWS Lightsail 教學將帶您一步步建立專屬伺服器，從零開始安裝 Nginx、MySQL 並架設 WordPress，打造一個高彈性、高自由度的網站。"
 featuredImage: "featured-image.png"
 

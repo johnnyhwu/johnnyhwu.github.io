@@ -4,6 +4,7 @@ title: "Can an LLM Write Its Own Playbook From a Manual? Ctx2Skill"
 date: 2026-10-07
 lastmod: 2026-10-07
 draft: false
+difficulty: 4
 description: "Ctx2Skill pits a Challenger against a Reasoner to distill a long text's hidden rules into a reusable skill file, no labels needed: GPT-4.1 rises from 11.1% to 16.5%."
 featuredImage: "featured-image.png"
 

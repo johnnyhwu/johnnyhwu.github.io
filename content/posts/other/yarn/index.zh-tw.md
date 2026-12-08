@@ -4,6 +4,7 @@ title: "比 NPM 更好用？新一代 Node.js 套件管理工具 Yarn 入門教�
 date: 2023-06-07
 lastmod: 2025-10-30
 draft: false
+difficulty: 1
 description: "還在使用 NPM 嗎？來試試更高效的 Node.js 套件管理工具 Yarn！本篇新手教學將帶您從安裝開始，一步步了解 Yarn 的基本用法與核心概念，輕鬆提升您的專案管理與開發效率。"
 featuredImage: "featured-image.png"
 

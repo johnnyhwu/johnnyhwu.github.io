@@ -4,6 +4,7 @@ title: "拆解 Persona-Aware-D2S：同一份文件，怎麼依受眾和長度長
 date: 2026-07-29
 lastmod: 2026-09-21
 draft: false
+difficulty: 3
 description: "同一份文件換個受眾、換個長度，投影片內容就該完全不同。拆解 EACL 2024 論文 Persona-Aware-D2S 的三階段 pipeline 與 RLHF-lite 訓練法，並老實檢視它在資料規模與架構設計上站不住腳的地方。"
 featuredImage: "featured-image.png"
 

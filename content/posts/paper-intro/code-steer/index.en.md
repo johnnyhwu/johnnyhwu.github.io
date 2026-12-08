@@ -4,6 +4,7 @@ title: "Steering Large Language Models Between Code Execution and Textual Reason
 date: 2025-05-25
 lastmod: 2025-05-25
 draft: false
+difficulty: 3
 description: "Explore an ICLR 2025 paper on guiding Large Language Models (LLMs) between code execution and textual reasoning. Learn why models like GPT-4o may prefer text-based approaches, sometimes leading to errors, and how combining both reasoning methods yields the best performance."
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "Cerebras's Enterprise RAG: Narrow-Waist Design, Decoupled Retrieval"
 date: 2026-07-23
 lastmod: 2026-07-23
 draft: false
+difficulty: 3
 description: "How Cerebras's enterprise RAG uses narrow-waist design to decouple ingestion from retrieval, fuses rankings with RRF, and why it's a pipeline, not an agentic loop."
 featuredImage: "featured-image.png"
 

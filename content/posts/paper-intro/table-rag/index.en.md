@@ -4,6 +4,7 @@ title: "[EMNLP 2025] TableRAG Deep Dive: Text is for Reading, Tables are for Que
 date: 2026-02-13
 lastmod: 2026-02-13
 draft: false
+difficulty: 3
 description: "Unlock the power of TableRAG (EMNLP 2025). Learn how this hybrid RAG framework combines SQL execution with vector search to master complex reasoning in text-table heterogeneous documents."
 featuredImage: "featured-image.jpg"
 

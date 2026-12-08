@@ -4,6 +4,7 @@ title: "RAG 架構大翻轉！MIT 新論文 ReDE-RF：不讓 LLM 寫作改當「
 date: 2026-02-03
 lastmod: 2026-02-03
 draft: false
+difficulty: 3
 description: "深度解析 MIT 最新論文 ReDE-RF：這項 RAG 新技術如何透過 Output Logits 機率取代文字生成，解決 HyDE 的幻覺與延遲問題？了解如何將 LLM 從「寫手」轉為「裁判」，在 Zero-Shot 領域實現快 10 倍且更精準的語意搜尋。"
 featuredImage: "featured-image.jpg"
 

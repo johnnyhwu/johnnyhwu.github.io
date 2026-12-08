@@ -4,6 +4,7 @@ title: "SkillOpt：把 AI Agent 的技能文件當成可訓練的權重來優化
 date: 2026-07-22
 lastmod: 2026-07-23
 draft: false
+difficulty: 4
 description: "SkillOpt 把 AI Agent 的技能文件當成可訓練的權重：用批次 Rollout、餘弦衰減的編輯預算，以及嚴格的保留驗證集守門機制，取代隨性、容易過度擬合的提示詞修補。"
 featuredImage: "featured-image.png"
 

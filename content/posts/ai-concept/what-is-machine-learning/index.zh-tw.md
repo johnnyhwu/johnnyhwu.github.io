@@ -4,6 +4,7 @@ title: "什麼是機器學習？三大類演算法與傳統程式設計的差別
 date: 2022-01-17
 lastmod: 2026-08-31
 draft: false
+difficulty: 1
 description: "機器學習是實現 AI 的方法之一：不寫死規則，而是讓電腦從資料中找出規律。本文介紹監督式、非監督式與強化學習三大類別，以及它和傳統程式設計的根本差異。"
 featuredImage: "featured-image.jpg"
 

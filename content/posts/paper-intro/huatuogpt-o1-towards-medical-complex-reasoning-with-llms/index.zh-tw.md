@@ -4,6 +4,7 @@ title: "[論文介紹] HuatuoGPT-o1, Towards Medical Complex Reasoning with LLMs
 date: 2025-01-31
 lastmod: 2025-01-31
 draft: false
+difficulty: 3
 description: "理解如何針對 Specific Domain 訓練 o1 模型"
 featuredImage: "featured-image.jpg"
 

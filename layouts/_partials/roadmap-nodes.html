@@ -1,0 +1,19 @@
+{{- /*
+  Returns one roadmap's posts from data/roadmaps.yaml, resolved in the current language and sorted by
+  front matter difficulty (1-5, ascending), then publish date (oldest first). Missing / draft posts are skipped.
+  Call: partialCached "roadmap-nodes.html" (dict "rm" $roadmap "site" .Site) $roadmap.id .Site.Language.Lang
+  Each item: dict "key" "page" "difficulty" "date" (YYYY-MM-DD)
+*/ -}}
+{{- $items := slice -}}
+{{- range .rm.posts -}}
+  {{- $k := . -}}
+  {{- with $.site.GetPage (printf "posts/%s" $k) -}}
+    {{- if not .Draft -}}
+      {{- $d := int (.Params.difficulty | default 3) -}}
+      {{- /* difficulty * 1e10 + unix seconds keeps the two-key order in one integer */ -}}
+      {{- $rank := add (mul $d 10000000000) .Date.Unix -}}
+      {{- $items = $items | append (dict "key" $k "page" . "difficulty" $d "date" (.Date.Format "2006-01-02") "rank" $rank) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (sort $items "rank" "asc") -}}

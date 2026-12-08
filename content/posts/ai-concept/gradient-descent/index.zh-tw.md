@@ -4,6 +4,7 @@ title: "Deep Learning 基本功：Gradient Descent 介紹"
 date: 2026-06-28
 lastmod: 2026-06-28
 draft: false
+difficulty: 2
 description: "用「山谷與球」的比喻看懂 Gradient Descent：從 Cost Function 出發，一步步推導 Gradient Vector 與參數更新規則，並說明 Learning Rate 扮演的角色。"
 featuredImage: "featured-image.jpg"
 

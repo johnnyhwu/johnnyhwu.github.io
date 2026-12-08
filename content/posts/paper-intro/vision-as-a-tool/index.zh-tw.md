@@ -4,6 +4,7 @@ title: "Vision-as-a-Tool 論文：agent 看圖寫程式卡在比對，VHarness �
 date: 2026-12-01
 lastmod: 2026-12-01
 draft: false
+difficulty: 3
 description: "讓 agent 把截圖還原成網頁、SVG 或 3D，最難的是看出哪裡畫錯。VHarness 不訓練任何模型，只用同一個 Gemini 加五份提示詞做成 grep、diff 這類視覺工具：四個模型全面進步，純文字模型也能上場，但輸出 token 變成 2.0 到 6.4 倍。"
 featuredImage: "featured-image.png"
 

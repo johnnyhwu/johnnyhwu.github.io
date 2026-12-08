@@ -4,6 +4,7 @@ title: "一篇文搞懂 Dropout：為何它能有效解決神經網路的 Overfi
 date: 2026-07-20
 lastmod: 2026-12-06
 draft: false
+difficulty: 3
 description: "深度學習的 Dropout 是什麼、Dropout Rate 該設多少？本文從 Ensemble 與 Co-Adaptation 解析 Dropout 原理，比較 Dropout vs BatchNorm vs Weight Decay，並說明現代 LLM 與 PyTorch eval() 實戰重點。"
 featuredImage: "featured-image.png"
 

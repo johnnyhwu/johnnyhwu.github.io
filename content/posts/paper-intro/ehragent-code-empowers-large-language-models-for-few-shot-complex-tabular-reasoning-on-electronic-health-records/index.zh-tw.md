@@ -4,6 +4,7 @@ title: "[論文介紹] EHRAgent: Code Empowers Large Language Models for Few-sho
 date: 2025-01-26
 lastmod: 2025-01-26
 draft: false
+difficulty: 3
 description: "LLM Agent for Multi-Table QA Task"
 featuredImage: "featured-image.jpg"
 

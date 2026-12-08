@@ -4,6 +4,7 @@ title: "告別「不安全」警告：為 AWS Lightsail 上的 WordPress 網站�
 date: 2023-08-04
 lastmod: 2025-09-20
 draft: false
+difficulty: 2
 description: "您的 WordPress 網站還在顯示「不安全連線」嗎？本篇教學將引導您如何在 AWS Lightsail 上，透過 Nginx 與 Certbot 為您的網站安裝免費的 Let's Encrypt SSL 憑證，輕鬆升級至 HTTPS，提升網站安全性與使用者信任。"
 featuredImage: "featured-image.png"
 

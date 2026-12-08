@@ -4,6 +4,7 @@ title: "SketchVLM：讓 VLM 直接在圖上畫出推理過程"
 date: 2026-08-08
 lastmod: 2026-09-24
 draft: false
+difficulty: 3
 description: "SketchVLM 論文導讀：不用重新訓練模型，只靠座標網格、XML 指令與貝茲曲線平滑化，就能讓 VLM 在原圖上疊加向量標註，把推理過程畫出來給你驗證。"
 featuredImage: "featured-image.png"
 

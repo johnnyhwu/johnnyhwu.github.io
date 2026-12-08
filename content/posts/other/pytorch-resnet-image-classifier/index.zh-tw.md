@@ -4,6 +4,7 @@ title: "利用 PyTorch 的 ResNet 快速建立一個圖像分類器"
 date: 2023-06-12
 lastmod: 2023-06-12
 draft: false
+difficulty: 2
 description: "手把手示範如何用 PyTorch 的 TorchVision 載入已訓練好的 ResNet 模型，不需自己訓練，直接對狗、貓、飛機三張圖片做圖像分類推論，並附完整 Colab／GitHub 程式碼。"
 featuredImage: "featured-image.jpg"
 

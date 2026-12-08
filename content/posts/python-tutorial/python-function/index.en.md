@@ -4,6 +4,7 @@ title: "Understanding Functions in Python (Part 1)"
 date: 2022-02-24T07:05:44
 lastmod: 2026-08-06
 draft: false
+difficulty: 2
 description: "Understand Python functions from scratch: defining them with def, parameters vs arguments, returning values, and the NoneType and None gotcha."
 featuredImage: "featured-image.jpg"
 

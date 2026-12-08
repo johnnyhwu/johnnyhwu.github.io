@@ -16,15 +16,16 @@
 
 | 路徑 | 職責 |
 |---|---|
-| `.agents/skills/publish-post/` | **唯一官方發文 Skill**：統一處理論文互動文、AI 觀念文、跨論文綜述文（`synthesis: true`）、Python 教學與時事文 |
+| `.agents/skills/publish-post/` | **唯一官方發文 Skill**：統一處理論文互動文、AI 觀念文、跨論文綜述文（`synthesis: true`）、Python 教學與時事文。`SKILL.md` 只放主控步驟清單，細則拆到 `references/quiz-guidelines.md`（Quiz 契約與反 Overfit 出題）與 `references/taxonomy-and-roadmap.md`（`difficulty` 1–5 評分尺、Tag 原則、`roadmaps.yaml` 加入／新建／不納入決策） |
 | `.agents/skills/seo/` | 發文前關鍵字／slug 檢查、發文後 `seo/followups.md` 追蹤、潛力舊文翻新（Blog Refresher）流程、`scripts/suggest.py` 與 `scripts/link_graph.py` |
 | `.agents/plugins/gsc/` | Google Search Console MCP（Service Account 或 OAuth） |
 | `.agents/hooks.json` | `SessionStart` 執行 `due.py` 提示到期 SEO 追蹤項目 |
 | `scripts/hugo.sh` & `scripts/node.sh` | 專案本地 Hugo (`0.164.0`) 與 Node 22 + Playwright/Chromium 啟動器（全安裝於 `.tools/`） |
 | `scripts/generate_og_images.js` | Playwright 產生雙語 `1200×630` 動態 OG 分享圖（`og-zh-tw.png` / `og-en.png`） |
 | `scripts/check_post_quality.py` / `check_links.py` / `check_layout.js` | 上線前自動化品質、連結、版面檢查 |
+| `scripts/validate_roadmaps.py` | `data/roadmaps.yaml` 契約檢查（id 唯一、`group` 為 `frontier`／`fundamentals`、雙語 title／desc 非空、每條 5–10 篇且存在非 draft）＋全站已發布文章雙語 `difficulty` 為 1–5 整數且中英一致；`--public` 驗證 `/roadmap/` 中英版每條路線 `id="<track-id>"` 且依 (difficulty, date) 排序、路線文章頂部有路線膠囊 |
 | `scripts/validate_quiz.py` | 雙語 `quiz.json` 契約檢查（schema、1–5 題、雙語題數對齊、雙語非空、單 `$`／未閉合粗體），`--public` 解析建置後 HTML 驗證每個 `sectionAnchor` 標題 id 真實存在 |
-| `tests/check_learning_e2e.js` | Playwright E2E：Quiz、Mark as Done、`/roadmap/`（zh-TW／en × 1440／390px × Light／Dark，0 pageerror、0 水平溢位）；API 不可達時的本機降級，以及 mock `api.datasciocean.com` 的 SSO 登入 modal → merge → PUT → 登出；AI 助教抽屜開關、FAB 0 重疊、快捷提問、mock SSE 串流、`AUTH_REQUIRED` 登入卡片；4 種慶祝特效逐一觸發＋清理、隨機連續不重複、全對結果卡（下一篇縮圖；已移除的 eyebrow／徽章／「含測驗」／★ Quiz 全對標籤不得復活，卡片「✓ 已精讀」仍顯示）、分享按鈕（無 `share`/`social` 命名、Threads／X 為 `<button>` 經 `window.open` 開正確 intent URL、複製狀態回饋）、文末桌機／手機分工與學習地圖連結（語系前綴、不可巢狀於 `<button>`） |
+| `tests/check_learning_e2e.js` | Playwright E2E：Quiz、Mark as Done、`/roadmap/`（zh-TW／en × 1440／390px × Light／Dark，0 pageerror、0 水平溢位）；API 不可達時的本機降級，以及 mock `api.datasciocean.com` 的 SSO 登入 modal → merge → PUT → 登出；AI 助教抽屜開關、FAB 0 重疊、快捷提問、mock SSE 串流、`AUTH_REQUIRED` 登入卡片；4 種慶祝特效逐一觸發＋清理、隨機連續不重複、全對結果卡（下一篇縮圖、所屬路線的下一站；已移除的 eyebrow／徽章／「含測驗」／★ Quiz 全對標籤不得復活，首頁／列表卡片不得出現任何進度徽章）、學習路線（11 條分 2 區、`id` 錨點、desc、Lv 標記、(difficulty, date) 排序、`page.clock` 固定時間驗證 NEW 30 天內顯示／已精讀或過期隱藏、無「其他文章」折疊區、底部雙按鈕導流、文章頂部路線膠囊）、分享按鈕（無 `share`/`social` 命名、Threads／X 為 `<button>` 經 `window.open` 開正確 intent URL、複製狀態回饋）、文末桌機／手機分工與學習地圖連結（語系前綴、不可巢狀於 `<button>`） |
 | `tests/check_worker_v2.js` | Worker 單元測試（`node:sqlite` 載入 `schema.sql` 模擬 D1、stub Google／GitHub）：舊路由不變、CORS 白名單、JWT、OAuth state／returnTo、`/auth/me`、logout、`/api/progress*` 聯集合併 |
 | `tests/check_metrics_unify.js` | 中英共用計數單元測試：`canonicalMetricsSlug()` 剝除 `en/`、`/hit`／`/like`／`/metrics` 中英寫入同一列，以及 `migrations/0004_unify_zh_en_metrics.sql` 三情境（中英皆有／僅 en／僅 zh）加總無遺失、`utm_hits` 合併、重跑 idempotent |
 | `tests/check_worker_v3.js` | AI 助教 Worker 單元測試（mock D1＋mock LLM＋mock Turnstile）：匿名 2 題後 `AUTH_REQUIRED`、Turnstile 失敗攔截、登入後 `DAILY_QUOTA_AUTH`、失敗退還額度、600 字／4 輪上限、openai-compatible 與 gemini SSE 解析、`migrations/0003` 遷移、既有路由不變 |
@@ -33,7 +34,8 @@
 | `cloudflare-worker/` | `metrics-worker.js`（CORS＋v1 計數路由）＋`src/auth.js`（OAuth／JWT／Cookie）＋`src/progress.js`（進度 API）＋`src/chat.js`（AI 助教額度／Turnstile／SSE）＋`src/llm-provider.js`（openai-compatible／gemini adapter）＋`schema.sql`＋`migrations/`；部署步驟見 `cloudflare-worker/README.md` |
 | `scripts/notify_indexnow.py` | GitHub Actions 部署後自動推送更新網址與 `llms.txt` 至 IndexNow API |
 | `layouts/` & `assets/` | 客製化編輯風 Hugo 主題（無外部 theme submodule） |
-| `data/clusters.yaml` & `data/gsc_hits.json` | 主題群聚關聯表與 GSC 歷史點擊基準（key 為無 `/en` 前綴的 canonical 路徑，中英點擊已加總；由 `scripts/import_gsc_hits.py` 產生，`--canonicalize-existing` 可就地重整） |
+| `data/roadmaps.yaml` | 精選學習路線（11 條：`frontier` 8＋`fundamentals` 3，每條 5–10 篇，含雙語 title／desc）：服務 `/roadmap/`、文章頂部路線膠囊與 Quiz 全對後的「下一站」；排序共用 `layouts/_partials/roadmap-nodes.html` |
+| `data/clusters.yaml` & `data/gsc_hits.json` | 主題群聚關聯表（SEO 雙向內鏈與 Quiz 下一篇 fallback，每篇都要登記）與 GSC 歷史點擊基準（key 為無 `/en` 前綴的 canonical 路徑，中英點擊已加總；由 `scripts/import_gsc_hits.py` 產生，`--canonicalize-existing` 可就地重整） |
 
 ### 文章分類路由（Section）
 - `paper-intro`：單篇論文深度解讀（有作者、arXiv 與實驗圖表）
@@ -52,13 +54,15 @@
 - **Companion Media Front Matter**：由根目錄 `distribute` 回補 `youtubeVideos`（`[{ title, url, duration }]`）與 `podcastUrl`/`podcastEpisodes`，`layouts/posts/single.html` 自動渲染導覽條。
 
 ### 互動學習層（Quiz／Mark as Done／Learning Roadmap）
-- **每篇新文章必附雙語 `quiz.json`**（bundle 根目錄，單一檔案涵蓋 `zh-tw` 與 `en`，1–5 題 `mc`／`tf`）：契約與出題規範見 `.agents/skills/publish-post/SKILL.md` 步驟 5b，`scripts/validate_quiz.py` 為唯一驗證器。`sectionAnchor` 必須是建置後該語系頁面的真實標題 id。
+- **每篇新文章必附雙語 `quiz.json`**（bundle 根目錄，單一檔案涵蓋 `zh-tw` 與 `en`，1–5 題 `mc`／`tf`）：契約與出題規範見 `.agents/skills/publish-post/references/quiz-guidelines.md`（`SKILL.md` 步驟 5b），`scripts/validate_quiz.py` 為唯一驗證器。`sectionAnchor` 必須是建置後該語系頁面的真實標題 id。
 - **Quiz 品質原則（寧缺勿濫、反 Overfit）**：題數依文章核心觀念密度決定（短文／單一技巧 1–3 題、深度文 3–5 題），不為湊滿 5 題硬出瑣碎題。好題目考讀者真正該帶走的核心觀念、原理直覺、Why／Trade-off、常見實務誤區與可遷移的工程判斷力（過一個月再看仍有價值）；**禁止**考特定實驗數字／分數、作者局部冷門舉例或段落編號（「本文第三節…」）、逐字挖空或無關緊要的小參數（預設值、版本號、錯誤碼、快捷鍵），也不重複考同一觀念。
-- 渲染：`layouts/_partials/article-quiz.html`（文末）＋`layouts/_partials/done-button.html`（左側 `.reaction-card` 與文末 `.reaction-bar` 雙處同步）；文章卡片 `post-card.html` 只顯示「✓ 已精讀」（全對加 ★）；卡片、學習地圖節點、結果卡與已精讀按鈕都不再顯示「含測驗」或「★ Quiz 全對」等冗餘標籤。
+- 渲染：`layouts/_partials/article-quiz.html`（文末）＋`layouts/_partials/done-button.html`（左側 `.reaction-card` 與文末 `.reaction-bar` 雙處同步）；首頁與列表文章卡片 `post-card.html` **不顯示任何進度徽章**（個人進度只收斂在文章內頁按鈕與 `/roadmap/`）；學習地圖節點、結果卡與已精讀按鈕都不再顯示「含測驗」或「★ Quiz 全對」等冗餘標籤。
 - 文末分工：桌機（≥ 1080px）`.reaction-bar` 只放已精讀 checkpoint 卡（含「前往學習地圖」連結，`<a>` 與 `<button>` 並排）＋分享列，愛心與瀏覽數交給左側 `.reaction-card`（閱讀工具卡：愛心列與已精讀列同寬同高同圓角，瀏覽人次以細分隔線收在底部作靜態資訊列）；< 1080px 另顯示精簡愛心列（`.reaction-mobile-only`）。全對結果卡三層：慶祝標頭（獎牌＋標題垂直置中）→ 分享 CTA → 同 cluster 下一篇預覽卡（縮圖取自該篇 `featuredImagePreview`／`featuredImage`）。
 - **分享按鈕防 AdBlock 鐵律**：文末分享列與結果卡分享區的 class／`data-*` 一律不含 `share`／`social` 字樣（`.dso-spread-row`、`.dso-spread-actions`、`.dso-pill-btn`、`.quiz-celebrate-spread`、`data-quiz-action`、`data-end-action`），Threads／X 用 `<button>` 於點擊時組 intent URL 並 `window.open(url, '_blank', 'noopener,noreferrer')`，不可寫成 intent `<a href>`（uBlock／Brave／AdGuard 的 Social Filter 會隱藏）。
 - UX 鐵律：答錯只用柔和 amber 提示＋解析＋「回到原文段落」（2 秒柔光），**不可出現紅色叉叉**；全對才自動 Mark as Done（隨機播放 confetti／sparkle／bubbles／shimmer 4 種特效之一、不連續重複〔`localStorage['dso-celebrate-last']`〕，尊重 `prefers-reduced-motion` 與 `dso-sound-toggle`）；**滑到文末絕不自動標記**。
-- 公開學習地圖 `/roadmap/`、`/en/roadmap/`（`content/roadmap/`＋`layouts/roadmap/single.html`）：8 條路線直接讀 `data/clusters.yaml`，未入 cluster 的文章自動收進折疊區，因此新增文章時記得登記 cluster。
+- **難度 `difficulty`（必填）**：每篇已發布文章雙語 front matter 都有相同的整數 `difficulty: 1`–`5`（評分尺見 `publish-post/references/taxonomy-and-roadmap.md`），`scripts/validate_roadmaps.py` 把關。
+- 公開學習地圖 `/roadmap/`、`/en/roadmap/`（`content/roadmap/`＋`layouts/roadmap/single.html`）：讀 `data/roadmaps.yaml`，分「AI Agent 與 LLM 前沿」與「AI 與程式基礎功」兩區；每張路線卡 `id="<track-id>"`（含 `scroll-margin-top`）、顯示 desc 學習目標與進度條，節點依 (`difficulty` ASC, 發布日期 ASC) 自動排序並顯示低調 `Lv.N`；節點帶 `data-published`，`learning.js` 在發布 ≤ 30 天且讀者未標記已精讀時才顯示 `NEW`。總覽「已精讀文章 x / 全站篇數」以頁面內嵌的全站文章 key 計算。不在路線上的文章不再列出，底部導流區塊連到所有文章（`/posts/`）與知識圖譜（`/tags/`）。
+- 文章頂部路線膠囊：文章屬於至少一條路線時，`layouts/posts/single.html` 在 `.article-hero-inner` 標題上方顯示「學習路線 · 路線名 · 第 X / Y 站 · Lv.N →」（最多 2 條），連到 `/roadmap/#<track-id>`；< 640px 隱藏「學習路線」字樣、站數換到第二行。Quiz 全對的「下一篇」優先推薦所屬路線依同一排序的下一站（未讀優先），無路線時 fallback 至 `data/clusters.yaml`。新增文章時記得登記 cluster，並依決策樹評估是否加入路線。
 - 進度預設只存本機 `localStorage['dso-learning-v1']`；**選用登入（v2）**：`params.toml [auth]` 的 `authEndpoint`／`apiEndpoint`（`https://api.datasciocean.com`）→ header 登入鈕／頭像選單（< 820px 移到行動版抽屜，避免 header 溢位）＋`#dso-auth-modal`（Google／GitHub）。載入時 `GET /auth/me`；登入後每個分頁 session 跑一次 `POST /api/progress/merge`（聯集：completed／quiz_aced 取 OR、quiz_best_score 取 max），之後 Mark as Done／Quiz 以 `PUT /api/progress`（keepalive，只送變更文章）同步。API 失敗一律靜默降級純本機模式，**絕不影響閱讀**；`/roadmap/` 的登入提示開 modal，已登入顯示雲端同步狀態。
 - SSO 安全鐵律：HttpOnly＋HMAC 簽章的 `dso_oauth_state` 防 CSRF、`returnTo` 只允許站內相對路徑、HS256 JWT（30 天）放 `dso_session`（`HttpOnly; Secure; SameSite=Lax; Domain=.datasciocean.com`）；`users` 只存 provider／provider uid／名稱／頭像，**不存 Email、不存 token**。
 
@@ -108,6 +112,6 @@
 ## 5. 驗證、Commit 與 PR 守則
 
 - 開 PR 前務必先 `git fetch origin && git merge origin/main`；`AI-Research` submodule 指標只能指向 `AI-Research` `main` 上已存在的 commit。
-- **發文必跑驗證**（全部 exit 0）：`bash scripts/hugo.sh --gc --minify -d public`、`python3 scripts/check_links.py public`、`python3 scripts/check_post_quality.py <section>/<slug> --public public`、`python3 scripts/validate_quiz.py --post <section>/<slug> --public public`、`bash scripts/node.sh scripts/check_layout.js <section>/<slug> --root public`、`bash scripts/node.sh tests/check_learning_e2e.js --root public`。
+- **發文必跑驗證**（全部 exit 0）：`bash scripts/hugo.sh --gc --minify -d public`、`python3 scripts/validate_roadmaps.py --public public`、`python3 scripts/check_links.py public`、`python3 scripts/check_post_quality.py <section>/<slug> --public public`、`python3 scripts/validate_quiz.py --post <section>/<slug> --public public`、`bash scripts/node.sh scripts/check_layout.js <section>/<slug> --root public`、`bash scripts/node.sh tests/check_learning_e2e.js --root public`。
 - **Worker 變更不自動上線**：改了 `cloudflare-worker/` 必跑 `bash scripts/node.sh tests/check_worker_v2.js`、`bash scripts/node.sh tests/check_worker_v3.js` 與 `bash scripts/node.sh tests/check_metrics_unify.js`，只開 PR；`wrangler d1 execute`（套用 `schema.sql`／`migrations/*.sql`）、`wrangler secret put` 與 `wrangler deploy` 需使用者明確同意後另行執行。
 - **文件同步檢查點**：若本 PR 新增／移除 skill、腳本、外部服務或跨 repo 契約，必須在同一 PR 同步更新本檔 `AGENTS.md`（並於根目錄跑 `python3 scripts/audit_workspace.py`）。

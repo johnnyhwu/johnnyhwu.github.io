@@ -4,6 +4,7 @@ title: "ACL 2025 | 超越 Self-Consistency！CER 論文解析：無需訓練，�
 date: 2026-01-03
 lastmod: 2026-01-04
 draft: false
+difficulty: 4
 description: "深入解析 ACL 2025 重磅論文 CER (Confidence Enhanced Reasoning)，這項無需訓練 (Training-free) 的技術透過分析「推理過程自信度」並過濾 Logits 雜訊，顯著提升 Llama 3 與 DeepSeek-R1 的數學及問答準確率。了解 CER 如何克服 Self-Consistency 的缺陷，成為優化 LLM 推理能力的最佳輕量化方案。"
 featuredImage: "featured-image.jpg"
 

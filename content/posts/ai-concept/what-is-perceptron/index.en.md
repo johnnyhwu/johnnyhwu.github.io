@@ -4,6 +4,7 @@ title: "Before Deep Learning, Understand the Perceptron"
 date: 2022-02-03
 lastmod: 2026-08-31
 draft: false
+difficulty: 2
 description: "The perceptron is the ancestor of the neural network. How it weighs inputs against a threshold, why that threshold became the bias, and why one perceptron is a NAND gate."
 featuredImage: "featured-image.jpg"
 

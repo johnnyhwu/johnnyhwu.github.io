@@ -4,6 +4,7 @@ title: "Python 中的 Integer Cache 介紹"
 date: 2024-10-03
 lastmod: 2024-10-03
 draft: false
+difficulty: 3
 description: "深入探索 Python 的 Small Integer Cache 機制！了解 Python 如何透過預先配置 [-5, 256] 範圍內的整數物件以優化記憶體、提升執行效率。本文將搭配 id()、Reference Count 及 REPL 與檔案執行的差異進行說明"
 featuredImage: "featured-image.png"
 

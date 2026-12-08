@@ -4,6 +4,7 @@ title: "Loops in Python: while, for, and range()"
 date: 2022-01-27T06:18:52
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "Understand Python loops in one article: the difference between while and for loops, how break and continue redirect the flow, and how range()'s start, stop and step work."
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "UniversalRAG 深度解析：破解多模態 RAG 偏見，提升異質數
 date: 2026-03-25
 lastmod: 2026-03-25
 draft: false
+difficulty: 3
 description: "深入解析 UniversalRAG：KAIST 提出的多模態 RAG 框架。透過智慧 Router 機制解決模態偏見與檢索粒度問題，大幅提升企業級大規模異質數據（文字、圖片、影片）的檢索精度與效率。"
 featuredImage: "featured-image.jpg"
 

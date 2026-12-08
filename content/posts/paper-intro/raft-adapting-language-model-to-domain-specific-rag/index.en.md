@@ -4,6 +4,7 @@ title: "RAFT: Adapting Language Model to Domain Specific RAG"
 date: 2024-10-31
 lastmod: 2024-10-31
 draft: false
+difficulty: 3
 description: "RAFT paper analysis: Learn how to train LLMs for Domain-Specific RAG, combining external documents with internal knowledge to boost specialized domain QA performance."
 featuredImage: "featured-image.png"
 

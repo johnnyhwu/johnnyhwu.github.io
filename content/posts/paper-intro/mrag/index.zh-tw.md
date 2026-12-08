@@ -4,6 +4,7 @@ title: "RAG 懂語義卻不懂時間？深入剖析 EMNLP 2025 的 MRAG 模組�
 date: 2026-03-10
 lastmod: 2026-03-10
 draft: false
+difficulty: 4
 description: "為什麼 RAG 總是搞錯時間？深入拆解 EMNLP 2025 論文 MRAG，學習如何結合「神經網絡」與「符號邏輯」打造高精度的時間敏感型檢索系統，有效解決 AI 在處理歷史與年份時的邏輯幻覺。"
 featuredImage: "featured-image.jpg"
 

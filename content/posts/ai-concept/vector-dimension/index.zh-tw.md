@@ -4,6 +4,7 @@ title: "向量到底是 1 維還是 5 維？搞懂 Dimension 的兩種意義"
 date: 2026-06-23
 lastmod: 2026-06-23
 draft: false
+difficulty: 1
 description: "純量是 0 維、向量是 1 維，但同一本書卻又說 [1, 2, 3, 4, 5] 是「5 維向量」。其實 Dimension 有兩種意義：Tensor 的軸數，以及向量所處空間的維度。本文從 Scalar、Vector、Matrix、Tensor 的關係出發，把這兩種說法一次講清楚，並說明如何依上下文判斷。"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "Running PyTorch on Apple Silicon: Enabling M1 GPU Training"
 date: 2023-05-18
 lastmod: 2023-05-18
 draft: false
+difficulty: 2
 description: "A hands-on guide to enabling GPU-accelerated PyTorch training on Apple Silicon Macs, from installing Miniconda to benchmarking M1 CPU vs. GPU speed."
 featuredImage: "featured-image.jpeg"
 

@@ -4,6 +4,7 @@ title: "Persona-Aware D2S: One Paper, Four Audience-Tailored Slide Decks"
 date: 2026-07-29
 lastmod: 2026-09-21
 draft: false
+difficulty: 3
 description: "Persona-Aware D2S (EACL 2024) generates four slide-deck versions of one paper by audience and length, via an RLHF-lite pipeline we unpack and critique."
 featuredImage: "featured-image.png"
 

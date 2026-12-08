@@ -4,6 +4,7 @@ title: "RecursiveMAS: Multi-Agent Systems That Think in Vectors"
 date: 2026-09-10
 lastmod: 2026-09-10
 draft: false
+difficulty: 5
 description: "How RecursiveMAS swaps text between AI agents for continuous vectors, making multi-agent systems differentiable end-to-end with just 0.31% trainable parameters."
 featuredImage: "featured-image.png"
 

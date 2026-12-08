@@ -4,6 +4,7 @@ title: "Is RLHF Killing Creativity? How Verbalized Sampling Mitigates Mode Colla
 date: 2026-01-03
 lastmod: 2026-01-04
 draft: false
+difficulty: 3
 description: "Unlock LLM creativity with Verbalized Sampling (VS). This article explains how Typicality Bias causes Mode Collapse in RLHF models and provides a training-free prompting strategy to restore diversity and improve synthetic data generation."
 featuredImage: "featured-image.jpg"
 

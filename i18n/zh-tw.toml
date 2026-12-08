@@ -239,9 +239,6 @@ other = "已精讀"
 [doneHint]
 other = "讀完了就點一下，進度會記在學習地圖"
 
-[cardDone]
-other = "已精讀"
-
 [roadmapOverviewDone]
 other = "已精讀文章"
 
@@ -273,9 +270,6 @@ other = "這條路線已全部完成"
 [roadmapPostsCount]
 other = "{{ . }} 篇"
 
-[roadmapOthers]
-other = "其他文章（{{ . }} 篇，尚未歸入主題路線）"
-
 [roadmapLegendTodo]
 other = "未讀"
 
@@ -287,6 +281,45 @@ other = "已精讀"
 
 [roadmapLegendAced]
 other = "Quiz 全對"
+
+[roadmapGroupFrontier]
+other = "AI Agent 與 LLM 前沿"
+
+[roadmapGroupFrontierDesc]
+other = "跟著近期論文，拆解 Agent 的記憶、工具、評估、檢索與推論架構。"
+
+[roadmapGroupFundamentals]
+other = "AI 與程式基礎功"
+
+[roadmapGroupFundamentalsDesc]
+other = "從 Python、機器學習到深度學習的核心直覺，打好讀懂論文的底子。"
+
+[roadmapSortNote]
+other = "每條路線依難度 Lv.1 → Lv.5 由淺入深排列，同難度再依發布時間由舊到新。"
+
+[roadmapNew]
+other = "NEW"
+
+[roadmapLevelTitle]
+other = "難度 {{ . }} / 5"
+
+[roadmapExploreText]
+other = "這份地圖精選了能串成系統的學習路線；想看全站其他單篇筆記與實戰拆解？"
+
+[roadmapExploreAll]
+other = "瀏覽所有文章"
+
+[roadmapExploreGraph]
+other = "探索知識圖譜"
+
+[articleTrackLabel]
+other = "學習路線"
+
+[articleTrackStop]
+other = "第 {{ .X }} / {{ .Y }} 站"
+
+[quizNextTrack]
+other = "這條學習路線的下一站"
 
 [roadmapSyncedText]
 other = "已登入 {name}，學習進度已雲端同步，換台裝置登入也能接著讀。"

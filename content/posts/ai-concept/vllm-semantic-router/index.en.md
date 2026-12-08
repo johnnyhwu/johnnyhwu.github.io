@@ -4,6 +4,7 @@ title: "Takeaways of vLLM Semantic Router"
 date: 2026-03-29
 lastmod: 2026-03-29
 draft: false
+difficulty: 2
 description: "Explore how vLLM Semantic Router Athena revolutionizes LLM infrastructure. Achieve 5x cost savings through automatic routing, parameter injection, and real-time hallucination detection in this technical deep dive."
 featuredImage: "featured-image.jpg"
 

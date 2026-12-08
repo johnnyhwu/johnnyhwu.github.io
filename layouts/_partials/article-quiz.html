@@ -13,35 +13,51 @@
   {{- $postKey = strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace .Dir "\\" "/")) -}}
 {{- end -}}
 
-{{- /* Same-topic siblings from data/clusters.yaml, starting right after this post and wrapping around */ -}}
-{{- $next := slice -}}
-{{- $seen := dict -}}
+{{- /* Next-post candidates, in priority order:
+       1. the learning track(s) this post sits on (data/roadmaps.yaml), in track order (difficulty ASC, date ASC),
+          starting right after this post and wrapping around; marked "rm" so learning.js picks the next unread stop;
+       2. same-topic siblings from data/clusters.yaml, starting right after this post and wrapping around. */ -}}
+{{- $cands := slice -}}
+{{- range hugo.Data.roadmaps -}}
+  {{- if in .posts $postKey -}}
+    {{- $nodes := partialCached "roadmap-nodes.html" (dict "rm" . "site" $page.Site) .id $page.Site.Language.Lang -}}
+    {{- $keys := slice -}}
+    {{- range $nodes -}}{{- $keys = $keys | append .key -}}{{- end -}}
+    {{- $idx := 0 -}}
+    {{- range $i, $k := $keys -}}{{- if eq $k $postKey -}}{{- $idx = $i -}}{{- end -}}{{- end -}}
+    {{- range (after (add $idx 1) $keys) | append (first $idx $keys) -}}{{- $cands = $cands | append (dict "key" . "rm" true) -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- range hugo.Data.clusters -}}
   {{- if in .posts $postKey -}}
     {{- $posts := .posts -}}
     {{- $idx := 0 -}}
     {{- range $i, $k := $posts -}}{{- if eq $k $postKey -}}{{- $idx = $i -}}{{- end -}}{{- end -}}
-    {{- $ordered := union (after (add $idx 1) $posts) (first $idx $posts) -}}
-    {{- range $ordered -}}
-      {{- $k := . -}}
-      {{- if and (ne $k $postKey) (not (isset $seen $k)) -}}
-        {{- with $page.Site.GetPage (printf "posts/%s" $k) -}}
-          {{- $sib := . -}}
-          {{- $seen = merge $seen (dict $k true) -}}
-          {{- $thumb := "" -}}
-          {{- $ratio := 0 -}}
-          {{- with .Params.featuredImagePreview | default .Params.featuredImage -}}
-            {{- with $sib.Resources.GetMatch . -}}
-              {{- if in (slice "png" "jpeg" "jpg" "webp") .MediaType.SubType -}}
-                {{- $t := .Resize "480x webp q80" -}}
-                {{- $thumb = $t.RelPermalink -}}
-                {{- $ratio = div (float $t.Width) $t.Height -}}
-              {{- end -}}
-            {{- end -}}
+    {{- range (after (add $idx 1) $posts) | append (first $idx $posts) -}}{{- $cands = $cands | append (dict "key" . "rm" false) -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $next := slice -}}
+{{- $seen := dict -}}
+{{- range $cands -}}
+  {{- $k := .key -}}
+  {{- $rm := .rm -}}
+  {{- if and (ne $k $postKey) (not (isset $seen $k)) -}}
+    {{- with $page.Site.GetPage (printf "posts/%s" $k) -}}
+      {{- $sib := . -}}
+      {{- $seen = merge $seen (dict $k true) -}}
+      {{- $thumb := "" -}}
+      {{- $ratio := 0 -}}
+      {{- with .Params.featuredImagePreview | default .Params.featuredImage -}}
+        {{- with $sib.Resources.GetMatch . -}}
+          {{- if in (slice "png" "jpeg" "jpg" "webp") .MediaType.SubType -}}
+            {{- $t := .Resize "480x webp q80" -}}
+            {{- $thumb = $t.RelPermalink -}}
+            {{- $ratio = div (float $t.Width) $t.Height -}}
           {{- end -}}
-          {{- $next = $next | append (dict "key" $k "title" .Title "url" .RelPermalink "quiz" (cond (gt (len (.Resources.Match "quiz.json")) 0) true false) "img" $thumb "ratio" (math.Round (mul $ratio 100)) "min" .ReadingTime) -}}
         {{- end -}}
       {{- end -}}
+      {{- $next = $next | append (dict "key" $k "title" .Title "url" .RelPermalink "quiz" (cond (gt (len (.Resources.Match "quiz.json")) 0) true false) "img" $thumb "ratio" (math.Round (mul $ratio 100)) "min" .ReadingTime "rm" $rm) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -119,7 +135,7 @@
         <a class="quiz-next-card" data-quiz-next-link href="#">
           <span class="quiz-next-thumb" data-quiz-next-thumb aria-hidden="true"></span>
           <span class="quiz-next-body">
-            <span class="quiz-next-label">{{ T "quizNextTitle" }}</span>
+            <span class="quiz-next-label" data-quiz-next-label>{{ T "quizNextTitle" }}</span>
             <span class="quiz-next-title" data-quiz-next-title></span>
             <span class="quiz-next-meta">
               <span class="quiz-next-min" data-quiz-next-min data-tpl="{{ T "readingTime" 0 }}"></span>

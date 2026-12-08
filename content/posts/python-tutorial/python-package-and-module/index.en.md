@@ -4,6 +4,7 @@ title: "Organize Your Python Code: An Introduction to Packages"
 date: 2022-06-19
 lastmod: 2025-11-01
 draft: false
+difficulty: 2
 description: "Learn the key difference between a Python Module and a Package. This beginner-friendly guide explains how to use packages and the __init__.py file to organize your code effectively, with a simple, step-by-step example."
 featuredImage: "featured-image.png"
 

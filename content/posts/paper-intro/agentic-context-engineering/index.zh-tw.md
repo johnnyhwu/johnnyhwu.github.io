@@ -4,6 +4,7 @@ title: "AI 的下一步：Agentic Context Engineering，讓你的模型學會思
 date: 2025-10-27
 lastmod: 2025-10-28
 draft: false
+difficulty: 3
 description: "想知道如何讓大型語言模型 (LLM) 自我進化嗎？本文深入解析最新研究 Agentic Context Engineering (ACE)，看它如何透過創新的脈絡工程，解決 Context Collapse 與 Brevity Bias 兩大難題，打造更聰明、持續進步的 AI 系統。"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "The Tasteful Agent 解析：用 agent 跑過的軌跡，量測並訓練 
 date: 2026-11-01
 lastmod: 2026-11-01
 draft: false
+difficulty: 4
 description: "LLM agent 做長任務時，成敗常取決於中途的決策，評測卻只看最後有沒有做完。The Tasteful Agent 把同一任務分歧的嘗試變成二選一考題，造出 502 題 Taste-Bench：14 個前沿模型最高只有 59.7%，隨機猜是 25%；把偷看答案的老師蒸餾給學生，準確率從 30.0% 升到 47.9%。"
 featuredImage: "featured-image.png"
 

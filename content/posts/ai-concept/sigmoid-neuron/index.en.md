@@ -4,6 +4,7 @@ title: "An Improved Perceptron: Understanding the Sigmoid Neuron"
 date: 2026-06-09
 lastmod: 2026-06-09
 draft: false
+difficulty: 2
 description: "A perceptron's output flips between 0 and 1, so learning never accumulates. See how the sigmoid neuron's smooth activation turns that cliff into a gentle slope."
 featuredImage: "featured-image.jpg"
 

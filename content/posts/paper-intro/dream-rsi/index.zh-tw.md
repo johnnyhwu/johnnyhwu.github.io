@@ -4,6 +4,7 @@ title: "Dream-RSI 解析：把探索歷史當免費模擬器，而不是真正�
 date: 2026-09-21
 lastmod: 2026-09-21
 draft: false
+difficulty: 4
 description: "Dream-RSI 把探索歷史當成可重播的免費模擬器，低成本篩選新的探索策略，但論文自稱的「World Model」其實只是精緻的重播評估機制；後半也整理了辨識假 World Model、Planning 與 Policy Learning 取捨、失敗分類框架的可遷移心法。"
 featuredImage: "featured-image.png"
 

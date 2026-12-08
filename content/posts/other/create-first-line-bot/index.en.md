@@ -4,6 +4,7 @@ title: "LINE Bot Tutorial: Build Your First Echo Bot"
 date: 2023-02-09
 lastmod: 2023-02-09
 draft: false
+difficulty: 2
 description: "Learn to build your first LINE chatbot with Python and Django: install the SDK, configure Channel credentials and a Webhook, then deploy the Echo Bot to Heroku."
 featuredImage: "featured-image.jpg"
 

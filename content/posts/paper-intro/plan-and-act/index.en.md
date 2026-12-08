@@ -4,6 +4,7 @@ title: "PLAN-AND-ACT: Improving Planning of Agents for Long-Horizon Tasks"
 date: 2025-05-11
 lastmod: 2025-05-11
 draft: false
+difficulty: 3
 description: "Explore the PLAN-AND-ACT paper: Learn how its innovative Planner-Executor framework and data synthesis methods enhance Large Language Model (LLM) capabilities in long-horizon task planning and execution, and overcome related challenges."
 featuredImage: "featured-image.png"
 

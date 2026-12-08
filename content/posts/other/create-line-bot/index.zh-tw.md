@@ -4,6 +4,7 @@ title: "從零建立 LINE Bot：申請帳號、Provider 與 Channel 設定教學
 date: 2023-02-07
 lastmod: 2023-02-07
 draft: false
+difficulty: 1
 description: "手把手教學：如何在 LINE Developers 上申請帳號、建立 Provider 與 Messaging API Channel，並正確關閉自動回應訊息、開啟 Webhook，讓自己的程式接手回覆使用者訊息。"
 featuredImage: "featured-image.jpg"
 

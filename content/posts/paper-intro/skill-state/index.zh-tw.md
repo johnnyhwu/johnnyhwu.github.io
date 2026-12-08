@@ -4,6 +4,7 @@ title: "SKILL.state 論文：Agent 不留對話歷史只留狀態，200 步任�
 date: 2026-11-23
 lastmod: 2026-11-23
 draft: false
+difficulty: 4
 description: "長任務 agent 每一步都把整段歷史塞回 prompt，成本隨步數平方成長。SKILL.state 只留一份結構化狀態，200 步任務的 token 少了 41 倍；但準確率的提升沒那麼穩，換到關聯密集的環境還出現反例。"
 featuredImage: "featured-image.png"
 

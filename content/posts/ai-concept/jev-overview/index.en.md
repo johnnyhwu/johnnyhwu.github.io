@@ -4,6 +4,7 @@ title: "TypeSafe AI's Jev: 193.6x Claim vs. the ~25x Reality"
 date: 2026-09-22
 lastmod: 2026-09-22
 draft: false
+difficulty: 3
 description: "TypeSafe AI's Jev claims 193.6x faster and 444.6x cheaper LLM classification with no hallucinations, but independent tests found only about 5x-25x."
 featuredImage: "featured-image.png"
 

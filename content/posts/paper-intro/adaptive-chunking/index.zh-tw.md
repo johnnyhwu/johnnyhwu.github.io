@@ -4,6 +4,7 @@ title: "Adaptive Chunking：讓 RAG 系統學會「因材施教」的切分策�
 date: 2026-07-22
 lastmod: 2026-07-23
 draft: false
+difficulty: 3
 description: "花大錢換 Embedding 模型、調 Prompt 卻還是答非所問？問題可能出在最前面的文本切分。看 Adaptive Chunking 如何用五個指標為每份文件自動評分、挑出最佳切法。"
 featuredImage: "featured-image.png"
 

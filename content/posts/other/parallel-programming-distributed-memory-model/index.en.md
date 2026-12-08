@@ -4,6 +4,7 @@ title: "Distributed Memory Model, MPI, and the Deadlock Trap"
 date: 2023-02-24
 lastmod: 2023-02-24
 draft: false
+difficulty: 2
 description: "How the Distributed Memory Model splits a program into independent processes, how MPI handles message passing, and how a naive send/receive order causes deadlock."
 featuredImage: "featured-image.jpg"
 

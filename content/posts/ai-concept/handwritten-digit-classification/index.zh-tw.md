@@ -4,6 +4,7 @@ title: "Deep Learning 原理：Neural Network 如何分類圖像"
 date: 2026-06-14
 lastmod: 2026-06-14
 draft: false
+difficulty: 2
 description: "為什麼手寫數字辨識的 Neural Network，Output Layer 要用 10 個 Neuron，而不是理論上就夠用的 4 個？從 Hidden Layer 如何抓出圖像局部特徵談起，實際感受 Neural Network 是怎麼「看懂」一張手寫數字圖像的。"
 featuredImage: "featured-image.jpg"
 

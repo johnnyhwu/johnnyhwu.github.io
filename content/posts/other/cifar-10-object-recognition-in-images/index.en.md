@@ -4,6 +4,7 @@ title: "CIFAR-10 in PyTorch: Why Transfer Learning Wins in Just 5 Epochs"
 date: 2022-07-05
 lastmod: 2022-07-05
 draft: false
+difficulty: 3
 description: "A beginner-friendly walkthrough of Kaggle's CIFAR-10 competition in PyTorch, comparing a plain CNN, Dropout, BatchNorm, and a transfer-learned DenseNet."
 featuredImage: "featured-image.jpg"
 

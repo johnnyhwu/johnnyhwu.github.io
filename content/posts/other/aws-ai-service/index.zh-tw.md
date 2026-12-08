@@ -4,6 +4,7 @@ title: "AWS AI Services 完整介紹：13 大應用領域與代表服務一次�
 date: 2023-02-10
 lastmod: 2023-02-10
 draft: false
+difficulty: 1
 description: "AWS 在機器學習領域的產品線相當龐雜，本文聚焦最上層的 AI Services，介紹健康照護、工業、異常偵測等 13 個應用領域的代表性服務，讓開發者不需自己訓練模型，也能把 AI 能力直接接進應用程式。"
 featuredImage: "featured-image.jpeg"
 

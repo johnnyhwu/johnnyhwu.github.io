@@ -4,6 +4,7 @@ title: "Solving a Problem with Machine Learning: Exploring Book Styles"
 date: 2022-02-05
 lastmod: 2022-02-05
 draft: false
+difficulty: 2
 description: "A worked example in the five-step ML series: clustering books by style with no labels, using K-Means and the silhouette coefficient to pick the right number of clusters."
 featuredImage: "featured-image.jpg"
 

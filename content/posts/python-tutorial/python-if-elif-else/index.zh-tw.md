@@ -4,6 +4,7 @@ title: "Python 中的 if、elif 與 else：流程控制語法入門"
 date: 2022-01-26T04:22:13
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "把流程控制的觀念落到實際語法上。本文說明 if、elif、else 三個關鍵字各自負責什麼、冒號與縮排這兩個初學者最常噴錯的細節，以及連續 if 與連續 elif 為什麼結果完全不同。"
 featuredImage: "featured-image.jpg"
 

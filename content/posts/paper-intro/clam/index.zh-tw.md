@@ -4,6 +4,7 @@ title: "面對模稜兩可的問題，AI 該學會反問：詳解 CLAM 論文與
 date: 2026-02-25
 lastmod: 2026-02-25
 draft: false
+difficulty: 3
 description: "深入了解 CLAM 框架如何解決 LLM 的「盲目猜測」與幻覺問題。透過三階段漏斗設計與 Log Probability 技術，讓 AI 學會偵測歧義並主動提問，顯著提升大型語言模型的回答準確度與後設認知能力。"
 featuredImage: "featured-image.jpg"
 

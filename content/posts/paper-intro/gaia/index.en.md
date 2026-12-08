@@ -4,6 +4,7 @@ title: "GAIA: A Benchmark for General AI Assistants"
 date: 2024-06-27
 lastmod: 2025-07-27
 draft: false
+difficulty: 2
 description: "Why do powerful AIs like GPT-4 struggle with tasks humans find easy? Dive into GAIA, the game-changing benchmark from Yann LeCun's team, and discover how it redefines the true capabilities of a General AI Assistant beyond standard tests. A must-read for anyone in AI."
 featuredImage: "featured-image.png"
 

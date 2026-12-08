@@ -4,6 +4,7 @@ title: "Google Colaboratory 介紹：免安裝就能寫 Python 的雲端環境"
 date: 2022-01-25T21:02:11
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "學 Python 第一關往往不是語法，而是環境。本文用 6 個問題帶你認識 Google Colab：它是什麼、免費資源的限制、如何從 Google Drive 開啟、如何執行程式碼，以及介面與常用快捷鍵。"
 featuredImage: "featured-image.jpg"
 

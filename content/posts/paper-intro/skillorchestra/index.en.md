@@ -4,6 +4,7 @@ subtitle: "Separate “what this step needs” from “who does it well and chea
 date: 2026-12-03
 lastmod: 2026-12-03
 draft: false
+difficulty: 4
 url: "paper-intro/:contentbasename"
 description: "A deep dive into SkillOrchestra (UW-Madison & Salesforce): learning a skill handbook from fewer than 50 success/failure traces, matching its granularity to the orchestrator via Pareto selection, and beating RL orchestrators plus GPT-5, Claude Opus 4.5 and Gemini 3 Pro on FRAMES at 84.3% for $72.7. Includes interactive widgets."
 categories: ["paper-intro"]

@@ -4,6 +4,7 @@ title: "Secure Your Lightsail WordPress Site: A Step-by-Step Guide to Free SSL w
 date: 2023-08-04
 lastmod: 2025-09-20
 draft: false
+difficulty: 2
 description: "Secure your AWS Lightsail WordPress site with HTTPS. This easy 5-step guide shows you how to install a free Let's Encrypt SSL certificate using Nginx and Certbot to build user trust and remove 'Not Secure' warnings."
 featuredImage: "featured-image.png"
 

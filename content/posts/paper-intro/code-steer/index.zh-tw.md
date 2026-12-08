@@ -4,6 +4,7 @@ title: "[論文介紹] Steering Large Language Models Between Code Execution and
 date: 2025-05-25
 lastmod: 2025-05-25
 draft: false
+difficulty: 3
 description: "本篇文章介紹 Steering Large Language Models Between Code Execution and Textual Reasoning 論文，該論文由 MIT, Harvard, Microsoft, Google DeepMind 發表於 ICLR 2025。在本篇文章中，我們將會理解 LLM 在 Textual Output 以及 Code Execution 兩種 Reasoning 方式間的選擇以及表現。"
 featuredImage: "featured-image.jpg"
 

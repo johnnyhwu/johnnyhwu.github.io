@@ -4,6 +4,7 @@ title: "VideoDR: Bridging the Gap Between Video Understanding and Agentic Search
 date: 2026-01-25
 lastmod: 2026-01-25
 draft: false
+difficulty: 3
 description: "Discover VideoDR, a new benchmark for AI Video Deep Research that bridges the gap between Video Understanding and Agentic Search. Learn how this paper reveals the \"Goal Drift\" challenge in multimodal agents, compares Workflow vs. Agentic paradigms, and introduces the concept of Visual Anchors for open-web reasoning. Essential reading for AI researchers interested in Video QA and RAG."
 featuredImage: "featured-image.jpg"
 

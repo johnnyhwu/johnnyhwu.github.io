@@ -4,6 +4,7 @@ title: "EvoOntology: Self-Evolving Ontology for Data Agents"
 date: 2026-10-28
 lastmod: 2026-10-28
 draft: false
+difficulty: 4
 description: "Data agents relearn their data each task. EvoOntology adds a self-patching, queryable ontology: +17.8 points on DDR-Bench, while pasting it all into the prompt backfires."
 featuredImage: "featured-image.png"
 

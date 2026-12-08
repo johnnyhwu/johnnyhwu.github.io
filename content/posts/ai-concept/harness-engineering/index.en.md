@@ -4,6 +4,7 @@ title: "Harness Engineering: Building Self-Evolving AI Agents with Ralph Loop an
 date: 2026-04-05
 lastmod: 2026-04-05
 draft: false
+difficulty: 3
 description: "Master AI Agent system engineering with the Model + Harness + Context framework. Explore the Ralph Loop and MemRL algorithm for continual learning, memory optimization, and stable industrial-grade Agent deployment."
 featuredImage: "featured-image.jpg"
 

@@ -239,9 +239,6 @@ other = "Completed"
 [doneHint]
 other = "Tap when you've finished; progress shows up on the roadmap"
 
-[cardDone]
-other = "Done"
-
 [roadmapOverviewDone]
 other = "Posts completed"
 
@@ -273,9 +270,6 @@ other = "Track complete"
 [roadmapPostsCount]
 other = "{{ . }} posts"
 
-[roadmapOthers]
-other = "Other posts ({{ . }}, not yet in a topic track)"
-
 [roadmapLegendTodo]
 other = "Not read"
 
@@ -287,6 +281,45 @@ other = "Done"
 
 [roadmapLegendAced]
 other = "Quiz aced"
+
+[roadmapGroupFrontier]
+other = "AI Agents & LLM Frontier"
+
+[roadmapGroupFrontierDesc]
+other = "Work through recent papers on agent memory, tools, evaluation, retrieval and inference."
+
+[roadmapGroupFundamentals]
+other = "AI & Programming Fundamentals"
+
+[roadmapGroupFundamentalsDesc]
+other = "Python, machine learning and deep learning intuition: the groundwork for reading papers."
+
+[roadmapSortNote]
+other = "Each track runs from Lv.1 to Lv.5, easiest first; posts at the same level are ordered oldest first."
+
+[roadmapNew]
+other = "NEW"
+
+[roadmapLevelTitle]
+other = "Difficulty {{ . }} of 5"
+
+[roadmapExploreText]
+other = "This roadmap curates structured learning tracks. Looking for standalone notes and deep dives across the archive?"
+
+[roadmapExploreAll]
+other = "Browse all posts"
+
+[roadmapExploreGraph]
+other = "Explore topic graph"
+
+[articleTrackLabel]
+other = "Learning track"
+
+[articleTrackStop]
+other = "Stop {{ .X }} of {{ .Y }}"
+
+[quizNextTrack]
+other = "Next stop on this track"
 
 [roadmapSyncedText]
 other = "Signed in as {name}. Your progress is synced to the cloud, so you can pick up on any device."

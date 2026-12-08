@@ -4,6 +4,7 @@ title: "Procedural Graphs: Can a Flowchart Guide AI Agents?"
 date: 2026-10-26
 lastmod: 2026-10-26
 draft: false
+difficulty: 3
 description: "Agents repeat steps on long tasks. Procedural Graphs store the workflow as an editable graph, beat plain ReAct in 23 of 24 tests, but hand-written graphs can hurt."
 featuredImage: "featured-image.png"
 

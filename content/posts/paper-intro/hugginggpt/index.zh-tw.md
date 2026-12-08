@@ -4,6 +4,7 @@ title: "[論文介紹] HuggingGPT: Solving AI Tasks with ChatGPT and its Friends
 date: 2025-01-27
 lastmod: 2025-01-27
 draft: false
+difficulty: 2
 description: "深入探討 HuggingGPT 這篇論文，這是一篇關於 LLM Agent 的關鍵研究。了解 LLM 如何作為控制器，用於任務規劃並協調工具的使用，來解決多模態和複雜的 AI 挑戰"
 featuredImage: "featured-image.png"
 

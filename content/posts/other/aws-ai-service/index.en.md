@@ -4,6 +4,7 @@ title: "AWS AI Services Explained: 13 Ready-to-Use ML Capabilities"
 date: 2023-02-10
 lastmod: 2023-02-10
 draft: false
+difficulty: 1
 description: "AWS's machine learning lineup can be overwhelming. This guide covers the AI Services layer: 13 ready-made use cases you can call via API, no model training needed."
 featuredImage: "featured-image.jpeg"
 

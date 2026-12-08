@@ -4,6 +4,7 @@ title: "House Price Prediction: The Five ML Steps as One Complete Example"
 date: 2022-02-03
 lastmod: 2022-02-03
 draft: false
+difficulty: 2
 description: "Having covered the five ML steps one at a time, this post runs house price prediction through all five end to end, from problem definition to training and inference."
 featuredImage: "featured-image.jpg"
 

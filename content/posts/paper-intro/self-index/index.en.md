@@ -4,6 +4,7 @@ title: "Can a Search Index Repair Itself? A Skeptical Look at SELF-INDEX"
 date: 2026-10-10
 lastmod: 2026-10-10
 draft: false
+difficulty: 4
 description: "SELF-INDEX lets an LLM find weak search-index keys, revise only those, and apply a change only after validation. Strong engineering, but the judge is also the generator."
 featuredImage: "featured-image.png"
 

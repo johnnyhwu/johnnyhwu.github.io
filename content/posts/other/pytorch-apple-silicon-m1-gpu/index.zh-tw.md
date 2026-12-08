@@ -4,6 +4,7 @@ title: "PyTorch 支援 Apple Silicon GPU (Mac M1)"
 date: 2023-05-18
 lastmod: 2023-05-18
 draft: false
+difficulty: 2
 description: "手把手教學：如何在 Apple Silicon Mac 上啟用 PyTorch 的 GPU 加速訓練，從安裝 Miniconda 到實測 M1 CPU 與 M1 GPU 的訓練速度差異。"
 featuredImage: "featured-image.jpeg"
 

@@ -4,6 +4,7 @@ title: "Heroku 是什麼？與 AWS 的差異在哪？"
 date: 2023-02-08
 lastmod: 2023-02-08
 draft: false
+difficulty: 1
 description: "Heroku 看起來能讓你快速把應用程式部署上線，但它其實跑在 AWS 之上。這篇文章用白話解釋 Heroku、Dyno，以及為什麼多數團隊選擇 PaaS 而不是直接使用 AWS 這類 IaaS。"
 featuredImage: "featured-image.jpg"
 

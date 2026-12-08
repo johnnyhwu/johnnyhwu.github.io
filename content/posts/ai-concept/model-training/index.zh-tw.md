@@ -4,6 +4,7 @@ title: "使用機器學習解決問題的五步驟：模型訓練"
 date: 2023-01-29
 lastmod: 2023-01-29
 draft: false
+difficulty: 2
 description: "機器學習入門系列第三篇：帶你搞懂「模型訓練」到底在訓練什麼，拆解參數與損失函數的關係，並介紹超參數、常用函式庫與常見模型種類。"
 featuredImage: "featured-image.jpg"
 

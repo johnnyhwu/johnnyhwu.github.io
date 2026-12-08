@@ -4,6 +4,7 @@ title: "Build a WordPress Site on AWS Lightsail: The Complete Guide From Scratch
 date: 2023-08-01
 lastmod: 2025-09-20
 draft: false
+difficulty: 2
 description: "Learn how to build a flexible, self-hosted WordPress website on AWS Lightsail. This step-by-step guide walks you through installing Nginx, MySQL, and PHP on Ubuntu for complete control over your blog or business site."
 featuredImage: "featured-image.png"
 

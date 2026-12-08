@@ -4,6 +4,7 @@ title: "機器學習解決問題五步驟之二：建立資料集為何最花時
 date: 2023-01-28
 lastmod: 2023-01-28
 draft: false
+difficulty: 2
 description: "「建立資料集」是機器學習五步驟中最重要也最花時間的一步，統計上佔了近 80% 的專案時間。本文帶你認識資料收集、資料檢查、統計摘要與資料視覺化四個階段。"
 featuredImage: "featured-image.jpg"
 

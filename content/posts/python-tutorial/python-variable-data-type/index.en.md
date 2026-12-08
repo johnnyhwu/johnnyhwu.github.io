@@ -4,6 +4,7 @@ title: "Variables and Data Types in Python"
 date: 2022-01-25T21:45:21
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "Python's three basic data types, string concatenation and replication, the difference between a SyntaxError and a TypeError, and how assignment and naming rules work."
 featuredImage: "featured-image.jpg"
 

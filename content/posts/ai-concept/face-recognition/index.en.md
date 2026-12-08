@@ -4,6 +4,7 @@ title: "Why Face Recognition Breaks the Old Machine Learning Playbook"
 date: 2022-02-05
 lastmod: 2022-02-05
 draft: false
+difficulty: 2
 description: "Face recognition breaks the classic models behind house price prediction and book clustering. Same five steps, but only a neural network gets this one working."
 featuredImage: "featured-image.jpg"
 

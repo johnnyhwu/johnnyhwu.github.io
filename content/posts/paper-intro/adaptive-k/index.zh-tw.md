@@ -4,6 +4,7 @@ title: "告別固定的 Top-k！Adaptive-k 如何在不增加延遲下，為 RAG
 date: 2025-09-22
 lastmod: 2025-09-22
 draft: false
+difficulty: 3
 description: "還在煩惱 RAG 的 k 值該設多少嗎？本文介紹最新的 Adaptive-k 方法，能為每次檢索動態決定最佳 k 值，有效提升 LLM 回答品質，同時不增加推理延遲。"
 featuredImage: "featured-image.jpg"
 

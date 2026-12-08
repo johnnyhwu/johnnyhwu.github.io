@@ -4,6 +4,7 @@ title: "[論文介紹] REPLUG: Retrieval-Augmented Black-Box Language Models"
 date: 2024-10-31
 lastmod: 2024-10-31
 draft: false
+difficulty: 3
 description: "深入了解 Retrieval-Augmented Generation (RAG) 技術如何增強黑箱 LLM 的能力。本文詳解 NAACL 2024 論文 REPLUG，探索其在 Inference 和 Training 階段提升 LLM 回答品質的創新方法，有效減少幻覺現象。"
 featuredImage: "featured-image.png"
 

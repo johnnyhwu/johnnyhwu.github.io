@@ -4,6 +4,7 @@ title: "使用機器學習解決問題的五步驟：定義問題"
 date: 2023-01-27
 lastmod: 2023-01-27
 draft: false
+difficulty: 2
 description: "機器學習解決問題五步驟系列的第一篇：說明「定義問題」這一步到底在做什麼，並區分監督式學習（回歸、分類）與非監督式學習（分群）各自適合的任務類型。"
 featuredImage: "featured-image.jpg"
 

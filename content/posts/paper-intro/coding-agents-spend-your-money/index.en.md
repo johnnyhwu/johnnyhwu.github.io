@@ -4,6 +4,7 @@ subtitle: "Cache reads, not output, run the bill; spending more does not buy bet
 date: 2026-12-06
 lastmod: 2026-12-06
 draft: false
+difficulty: 3
 url: "paper-intro/:contentbasename"
 description: "A practical breakdown of a Stanford, Michigan and All Hands AI study of 16,000 OpenHands runs by 8 frontier models on SWE-bench Verified: agentic coding uses ~3500× the tokens of single-turn reasoning, reruns of the same task differ up to 30× in cost, cache reads dominate the bill, and self-estimates peak at r = 0.39 while systematically undershooting. Includes interactive widgets and three cost guardrails."
 categories: ["paper-intro"]

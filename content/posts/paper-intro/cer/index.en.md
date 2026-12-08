@@ -4,6 +4,7 @@ title: "Beyond Self-Consistency: How CER Boosts LLM Reasoning by Leveraging \"Pr
 date: 2026-01-03
 lastmod: 2026-01-04
 draft: false
+difficulty: 4
 description: "Discover CER (Confidence Enhanced Reasoning), a training-free method from the ACL 2025 conference that significantly improves LLM reasoning accuracy. Learn how this innovative approach outperforms Self-Consistency by analyzing \"Process Confidence\" and filtering noise in model logits for Math and QA tasks."
 featuredImage: "featured-image.jpg"
 

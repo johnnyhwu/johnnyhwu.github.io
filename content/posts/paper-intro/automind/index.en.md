@@ -4,6 +4,7 @@ title: "AutoMind: Adaptive Knowledgeable Agent for Automated Data Science"
 date: 2025-06-28
 lastmod: 2025-06-28
 draft: false
+difficulty: 4
 description: "Explore AutoMind, a state-of-the-art AI agent designed to master complex data science challenges. This deep dive breaks down its powerful LLM-based framework, which uses an expert knowledge base, agentic tree search, and adaptive coding to achieve top results in Kaggle competitions with remarkable efficiency. Learn how the future of automated data science is being shaped."
 featuredImage: "featured-image.jpg"
 

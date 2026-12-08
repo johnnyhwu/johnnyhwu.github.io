@@ -4,6 +4,7 @@ title: "Intorduction to LangMem"
 date: 2025-05-06
 lastmod: 2025-05-06
 draft: false
+difficulty: 2
 description: "Explore the core concepts of Agent Memory (Semantic, Episodic, Procedural) for LLMs. Learn practical implementation of long-term agent memory using LangGraph & LangMem, based on DeepLearning.AI course notes, with a detailed Email Agent example."
 featuredImage: "featured-image.png"
 

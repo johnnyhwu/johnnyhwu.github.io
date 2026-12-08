@@ -4,6 +4,7 @@ title: "Your First Python Program: input( ) and print( )"
 date: 2022-01-26T03:39:20
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "Assemble variables and data types into your first interactive Python program: a line-by-line walkthrough of print( ), input( ), len( ) and type conversion."
 featuredImage: "featured-image.jpg"
 

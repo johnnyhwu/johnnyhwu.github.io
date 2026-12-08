@@ -4,6 +4,7 @@ title: "[論文介紹] GAIA: A Benchmark for General AI Assistants"
 date: 2024-06-27
 lastmod: 2025-07-27
 draft: false
+difficulty: 2
 description: "為何連 GPT-4 這種頂尖 AI，都難以處理人類眼中的簡單任務？快來一探究竟由 AI 巨頭 Yann LeCun 團隊提出的 GAIA 評測，了解它如何跳脫傳統框架，定義一個真正「通用 AI 助理」所需具備的能力！"
 featuredImage: "featured-image.png"
 

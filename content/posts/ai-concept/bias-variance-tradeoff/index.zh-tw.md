@@ -4,6 +4,7 @@ title: "機器學習基本觀念：Bias-Variance Tradeoff"
 date: 2026-06-16
 lastmod: 2026-06-16
 draft: false
+difficulty: 3
 description: "模型的 Error 由 Bias 與 Variance 組成，而且降低一個往往會推高另一個。本文用身高預測體重的例子，說明 Underfitting、Overfitting 與兩者之間的權衡。"
 featuredImage: "featured-image.png"
 

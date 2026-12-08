@@ -4,6 +4,7 @@ title: "Can You Trust a PDF Parsing Leaderboard? Inside ParseBench"
 date: 2026-10-15
 lastmod: 2026-10-15
 draft: false
+difficulty: 3
 description: "ParseBench scores PDF parsing by whether an AI agent can act on the output, not by text similarity. Its table metric is worth borrowing; the leaderboard needs a discount."
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "平行程式設計實例：資料怎麼拆、結果怎麼收斂"
 date: 2023-02-15
 lastmod: 2023-02-15
 draft: false
+difficulty: 2
 description: "以一段陣列加總程式為例，實際走一遍平行化的完整流程：為什麼 Clock Speed 停滯讓平行化變成必要、如何把工作拆給多個 Core，以及最後如何用 Reduction 收斂結果。"
 featuredImage: "featured-image.jpg"
 

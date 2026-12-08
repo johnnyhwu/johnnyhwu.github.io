@@ -4,6 +4,7 @@ title: "檢索索引能自己診斷、自己修嗎？拆解 SELF-INDEX 的亮點
 date: 2026-10-10
 lastmod: 2026-10-10
 draft: false
+difficulty: 4
 description: "SELF-INDEX 讓 LLM 自己找出索引哪裡寫不好、只修有問題的文件，並驗證通過才寫入。工程價值高，但裁判與生成者是同一顆模型，可信度仍有缺口。"
 featuredImage: "featured-image.png"
 

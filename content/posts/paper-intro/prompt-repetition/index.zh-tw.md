@@ -4,6 +4,7 @@ title: "Google 2025 論文解讀：只要「複製貼上」就能變強？Prompt
 date: 2026-01-19
 lastmod: 2026-01-19
 draft: false
+difficulty: 2
 description: "揭秘 Google Research 2025 最新論文：Prompt Repetition (提示重複)。只需將 Prompt 複製貼上一次，即可修復 Transformer 的因果注意力瓶頸，模擬雙向理解能力。這是一份 AI 效能優化的「免費午餐」，能在不增加推論延遲 (Zero Latency) 的前提下顯著提升模型準確率！立即閱讀這篇深度筆記，掌握無需更動架構即可優化 LLM 的關鍵技巧。"
 featuredImage: "featured-image.jpg"
 

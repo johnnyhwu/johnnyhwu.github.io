@@ -4,6 +4,7 @@ title: "Context Language Models 解析：讓 agent 用 Bash 改自己的 context
 date: 2026-11-10
 lastmod: 2026-11-10
 draft: false
+difficulty: 4
 description: "LLM agent 跑久了 context 一定會爆，多半由 harness 用固定規則摘要。Context Language Models（CLM）把模型的 context 鏡像成一個檔案，讓模型用 Bash 想改哪裡就改哪裡。32K 的緊預算下，27B 現成模型零樣本就以較低成本達到相當或稍好的準確率；但論文摘要的大數字多是相對值，本文逐項換回絕對值。"
 featuredImage: "featured-image.png"
 

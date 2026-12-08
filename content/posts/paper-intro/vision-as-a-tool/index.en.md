@@ -4,6 +4,7 @@ title: "Vision-as-a-Tool: Giving Coding Agents a Visual Diff"
 date: 2026-12-01
 lastmod: 2026-12-01
 draft: false
+difficulty: 3
 description: "Screenshot-to-code agents miss what they drew wrong. VHarness wraps one Gemini in five fixed-format visual tools: every model improves, at 2-6.4x the output tokens."
 featuredImage: "featured-image.png"
 

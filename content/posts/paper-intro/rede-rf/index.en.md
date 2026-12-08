@@ -4,6 +4,7 @@ title: "Beyond HyDE: How ReDE-RF Makes RAG 10x Faster by \"Judging\" Instead of 
 date: 2026-02-03
 lastmod: 2026-02-03
 draft: false
+difficulty: 3
 description: "Discover ReDE-RF, a breakthrough RAG approach from MIT that outperforms HyDE by shifting LLMs from \"writers\" to \"judges\". Learn how using Output Logits and real document feedback can eliminate hallucinations and boost retrieval speed by up to 10x in zero-shot domains. Perfect for engineers looking to optimize Semantic Search."
 featuredImage: "featured-image.jpg"
 

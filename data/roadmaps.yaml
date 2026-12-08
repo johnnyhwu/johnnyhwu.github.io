@@ -1,0 +1,191 @@
+# Curated learning roadmaps for /roadmap/ (and /en/roadmap/), the "learning track" pill at the top of each
+# post, and the "next stop" pick after a perfect quiz. Validated by scripts/validate_roadmaps.py.
+#
+# - SEO internal links still come from data/clusters.yaml; this file only curates learning tracks.
+# - group: frontier (AI Agent & LLM frontier) | fundamentals (AI & programming fundamentals)
+# - Each track lists 5-10 posts as `<section>/<slug>` (matching content/posts/<section>/<slug>/).
+#   List order does not matter: the site sorts every track by front matter `difficulty` (1-5, ascending),
+#   then by publish date (oldest first). A post may sit in more than one track, but keep that rare.
+# - Standalone notes and one-off tool posts do not need a track; see
+#   .agents/skills/publish-post/references/taxonomy-and-roadmap.md for when to add or open one.
+
+# --- AI Agent & LLM frontier ------------------------------------------------------------------------
+- id: agent-context-memory
+  group: frontier
+  title_zh: "AI Agent 記憶與 Context 工程"
+  title_en: "AI Agent Memory & Context Engineering"
+  desc_zh: "搞懂 Agent 為什麼會失憶、為什麼 context 會爆，掌握長短期記憶、壓縮與狀態管理的核心取捨。"
+  desc_en: "Learn why agents forget and why context windows overflow, and weigh the trade-offs between long- and short-term memory, compaction and state management."
+  posts:
+    - ai-concept/context-engineering
+    - other/langmem-intro
+    - ai-concept/context-management
+    - paper-intro/mem0
+    - paper-intro/memgpt
+    - paper-intro/mirix
+    - paper-intro/mem-rl
+    - paper-intro/jev-mem
+    - paper-intro/skill-state
+    - paper-intro/context-language-models
+
+- id: agent-harness-tools
+  group: frontier
+  title_zh: "Agent 執行架構、工具與外殼工程"
+  title_en: "Agent Execution, Tools & Harness Engineering"
+  desc_zh: "從 Claude Code、Harness Engineering 到 Plan-and-Act 與 Bash 工具設計，建立可落地的 Agent 執行迴圈與編排直覺。"
+  desc_en: "From Claude Code and harness engineering to Plan-and-Act and bash-only tooling, build a practical feel for agent loops and orchestration."
+  posts:
+    - ai-concept/claude-code
+    - ai-concept/openclaw-intro
+    - ai-concept/harness-engineering
+    - ai-concept/subagent-fold
+    - paper-intro/hugginggpt
+    - paper-intro/plan-and-act
+    - paper-intro/pre-act
+    - paper-intro/octo-tools
+    - paper-intro/is-bash-all-you-need
+
+- id: agent-self-evolving
+  group: frontier
+  title_zh: "自演化 Agent：技能檔與經驗累積"
+  title_en: "Self-Evolving Agents: Skills & Experience"
+  desc_zh: "拆解 Agent 如何不微調模型，只靠技能檔、筆記與自我反思持續進步，以及怎麼防止它只是在背考題。"
+  desc_en: "See how agents keep improving without fine-tuning, through skill files, notes and self-reflection, and how to stop them from just memorising the test."
+  posts:
+    - paper-intro/agentic-context-engineering
+    - paper-intro/dynamic-cheatsheet
+    - paper-intro/erl
+    - paper-intro/skillopt
+    - paper-intro/wikiskill
+    - paper-intro/skillzip
+    - paper-intro/ctx2skill
+    - paper-intro/rrsi
+    - paper-intro/harness2
+
+- id: agent-eval-reliability
+  group: frontier
+  title_zh: "Agent 評估、裁判模型與不確定性"
+  title_en: "Agent Evaluation, Judges & Uncertainty"
+  desc_zh: "學會設計可靠的評估與安全閘門：LLM-as-a-Judge、讀機率分佈打分、信心分數，以及「不懂就問」的反問策略。"
+  desc_en: "Design evaluations and safety gates you can trust: LLM-as-a-Judge, probability-based scoring, confidence signals and asking clarifying questions."
+  posts:
+    - paper-intro/chateval
+    - paper-intro/llm-as-a-verifier
+    - paper-intro/jev-as-a-judge
+    - paper-intro/jevact
+    - paper-intro/cer
+    - paper-intro/clam
+    - paper-intro/intent-sim
+
+- id: rag-architecture
+  group: frontier
+  title_zh: "檢索增強生成（RAG）與長文件搜尋"
+  title_en: "Retrieval-Augmented Generation & Document Search"
+  desc_zh: "從切分策略、動態 Top-k、企業知識庫窄腰設計到樹狀檢索與索引自我診斷，打通生產級 RAG 的關鍵瓶頸。"
+  desc_en: "From chunking and adaptive top-k to enterprise RAG design, tree-guided retrieval and self-diagnosing indexes, work through the bottlenecks of production RAG."
+  posts:
+    - paper-intro/replug-retrieval-augmented-black-box-language-models
+    - paper-intro/raft-adapting-language-model-to-domain-specific-rag
+    - paper-intro/adaptive-k
+    - paper-intro/rede-rf
+    - paper-intro/adaptive-chunking
+    - paper-intro/cerebras-rag
+    - paper-intro/corpusmap
+    - paper-intro/self-index
+    - paper-intro/decision-rag
+
+- id: rag-structured-data
+  group: frontier
+  title_zh: "表格、SQL 與多模態檢索實戰"
+  title_en: "Tables, SQL & Multimodal Retrieval"
+  desc_zh: "解決傳統 RAG 一遇到表格與異質資料就失靈的痛點：TableRAG、MixRAG、Text-to-SQL 與企業級 Data Agent。"
+  desc_en: "Fix the places where plain RAG breaks on tables and mixed data: TableRAG, MixRAG, Text-to-SQL and enterprise data agents."
+  posts:
+    - paper-intro/sql-of-thought
+    - paper-intro/table-rag
+    - paper-intro/universal-rag
+    - ai-concept/openai-data-agent
+    - paper-intro/sense
+    - paper-intro/mixture-of-rag
+
+- id: llm-inference-scaling
+  group: frontier
+  title_zh: "LLM 推論加速、MoE 與 Test-Time Scaling"
+  title_en: "LLM Inference, MoE & Test-Time Scaling"
+  desc_zh: "理解延遲與成本之間的取捨：Agentic Serving、MoE 擴展、MCTS 與採樣推理，以及 Coding Agent 的 token 成本結構。"
+  desc_en: "Understand the latency and cost trade-offs: agentic serving, MoE scaling, MCTS and sampling-based reasoning, and where coding agents spend their tokens."
+  posts:
+    - paper-intro/coding-agents-spend-your-money
+    - paper-intro/sparse-upcycling
+    - paper-intro/branch-train-mix
+    - paper-intro/multi-token
+    - paper-intro/rstar
+    - paper-intro/deepconf
+    - ai-concept/vllm-agentic-serving
+    - paper-intro/power-sampling
+
+- id: multimodal-vlm
+  group: frontier
+  title_zh: "多模態與影片理解模型（VLM）"
+  title_en: "Multimodal & Video Understanding (VLMs)"
+  desc_zh: "理解視覺語言模型如何看圖推理、操作視覺工具，以及如何處理長影片理解與開放網路搜尋。"
+  desc_en: "See how vision-language models reason over images, call visual tools, and handle long videos and open-web search."
+  posts:
+    - paper-intro/video-deep-research
+    - paper-intro/sketchvlm
+    - paper-intro/vision-as-a-tool
+    - paper-intro/layernorm-tuning-multi-modal
+    - paper-intro/cambrian-1-a-fully-open-vision-centric-exploration-of-multimodal-llms
+    - paper-intro/videojev
+
+# --- AI & programming fundamentals ------------------------------------------------------------------
+- id: ml-fundamentals
+  group: fundamentals
+  title_zh: "機器學習入門五步驟"
+  title_en: "Machine Learning in Five Steps"
+  desc_zh: "零基礎建立機器學習全局觀：從定義問題、建立資料集、訓練與評估，一路到 Bias-Variance Tradeoff。"
+  desc_en: "Build the big picture of machine learning from zero: defining the problem, building a dataset, training and evaluating, through to the bias-variance trade-off."
+  posts:
+    - ai-concept/what-is-machine-learning
+    - ai-concept/model-training-and-inference
+    - ai-concept/define-problem
+    - ai-concept/prepare-dataset
+    - ai-concept/model-training
+    - ai-concept/model-evaluate
+    - ai-concept/model-inference
+    - ai-concept/bias-variance-tradeoff
+
+- id: dl-fundamentals
+  group: fundamentals
+  title_zh: "深度學習核心直覺：從感知器到反向傳播"
+  title_en: "Deep Learning Intuition: Perceptrons to Backprop"
+  desc_zh: "不靠死背公式，從 Perceptron、Sigmoid、損失函數與梯度下降，一路推導到 Backpropagation 與 Dropout。"
+  desc_en: "Skip the rote formulas: go from perceptrons, sigmoid neurons, loss functions and gradient descent all the way to backpropagation and dropout."
+  posts:
+    - ai-concept/what-is-neural-network
+    - ai-concept/what-is-perceptron
+    - ai-concept/sigmoid-neuron
+    - ai-concept/handwritten-digit-classification
+    - ai-concept/mnist-and-cost-function
+    - ai-concept/gradient-descent
+    - ai-concept/stochastic-gradient-descent
+    - ai-concept/backpropagation
+    - ai-concept/dropout
+
+- id: python-basics
+  group: fundamentals
+  title_zh: "Python 零基礎實戰入門"
+  title_en: "Python from Zero"
+  desc_zh: "循序漸進掌握變數、流程控制、迴圈、函式、例外處理，到模組與套件管理。"
+  desc_en: "Step through variables, control flow, loops, functions and error handling, up to modules and packages."
+  posts:
+    - python-tutorial/first-python-program
+    - python-tutorial/python-variable-data-type
+    - python-tutorial/python-expression
+    - python-tutorial/python-if-elif-else
+    - python-tutorial/python-loop
+    - python-tutorial/python-function
+    - python-tutorial/python-function-2
+    - python-tutorial/python-exception
+    - python-tutorial/python-module
+    - python-tutorial/python-package-and-module

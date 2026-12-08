@@ -4,6 +4,7 @@ title: "WikiSkill 解析：把執行紀錄編譯成 wiki，skill 才越改越準
 date: 2026-09-02
 lastmod: 2026-10-27
 draft: false
+difficulty: 4
 description: "agent skill 自動演化每輪都要從原始執行紀錄重新分析。WikiSkill 在紀錄與 skill 之間加一層不會被回滾的 wiki：五個模型全面領先，消融實驗多出 15.0 分，但最想證明的「結構化勝過扁平清單」其實沒被直接驗證。"
 featuredImage: "featured-image.png"
 

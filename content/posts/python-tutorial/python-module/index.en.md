@@ -4,6 +4,7 @@ title: "Python Modules 101: A Beginner's Guide to Creating and Importing Reusabl
 date: 2022-06-17
 lastmod: 2025-12-01
 draft: false
+difficulty: 2
 description: "Learn all about Python modules in this beginner's guide. Discover how to create your own modules for reusable code and master the 4 different ways to \"import\" them into your projects for cleaner, more efficient programming."
 featuredImage: "featured-image.jpg"
 

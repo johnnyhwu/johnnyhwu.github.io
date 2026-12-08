@@ -4,6 +4,7 @@ title: "Branch-Train-MiX: Mixing Expert LLMs into a Mixture-of-Experts LLM"
 date: 2024-04-24
 lastmod: 2025-09-15
 draft: false
+difficulty: 4
 description: "Discover Meta's Branch-Train-MiX (BTX), a powerful Mixture-of-Experts (MoE) technique. Learn how it merges multiple expert LLMs into one model, solving distributed training bottlenecks and preventing catastrophic forgetting."
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "Deep Dive into MRAG: Solving Temporal Reasoning in RAG with Symbolic Log
 date: 2026-03-10
 lastmod: 2026-03-10
 draft: false
+difficulty: 4
 description: "Discover how the MRAG framework (EMNLP 2025) solves temporal reasoning issues in RAG systems. Learn to combine neural networks with symbolic logic to eliminate time-sensitive AI hallucinations and improve retrieval accuracy."
 featuredImage: "featured-image.jpg"
 

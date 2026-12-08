@@ -4,6 +4,7 @@ title: "5 步驟美化你的 macOS Terminal，卡關幾乎都在字型"
 date: 2022-04-02
 lastmod: 2022-07-12
 draft: false
+difficulty: 1
 description: "從安裝 Zsh、Oh My Zsh 到套用 Powerlevel10k 主題，用 5 個步驟美化 macOS 內建 Terminal，並特別說明最容易卡關的 Nerd Fonts 字型設定，順便補上 VS Code 內建 Terminal 的對應設定。"
 featuredImage: "featured-image.jpg"
 

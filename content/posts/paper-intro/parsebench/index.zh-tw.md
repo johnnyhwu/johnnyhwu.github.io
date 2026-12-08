@@ -4,6 +4,7 @@ title: "PDF 解析排行榜能信嗎？拆解 ParseBench 的評分設計"
 date: 2026-10-15
 lastmod: 2026-10-15
 draft: false
+difficulty: 3
 description: "ParseBench 把 PDF 解析的評分從「文字像不像」改成「agent 能不能直接拿去用」，表格評分的點子值得借鏡，但廠商自家出題的排行榜數字要打折來看。"
 featuredImage: "featured-image.png"
 

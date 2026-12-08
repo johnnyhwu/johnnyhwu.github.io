@@ -4,6 +4,7 @@ title: "不再需要微調！MemRL 如何讓 AI Agent 透過強化學習實現�
 date: 2026-03-29
 lastmod: 2026-03-29
 draft: false
+difficulty: 4
 description: "深入解析 MemRL 論文，透過強化學習與記憶機制（M-MDP），讓 Agent 在不微調模型權重的情況下實現自我進化。"
 featuredImage: "featured-image.jpg"
 

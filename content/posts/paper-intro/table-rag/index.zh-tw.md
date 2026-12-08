@@ -4,6 +4,7 @@ title: "[EMNLP 2025] TableRAG 深度解析：表格不是拿來「讀」的，�
 date: 2026-02-13
 lastmod: 2026-02-13
 draft: false
+difficulty: 3
 description: "深入解析 EMNLP 2025 論文 TableRAG。這款針對「異質文檔」設計的 RAG 架構，透過結合 SQL 運算與向量檢索，完美解決 LLM 讀不懂表格與無法精確計算的痛點。"
 featuredImage: "featured-image.jpg"
 

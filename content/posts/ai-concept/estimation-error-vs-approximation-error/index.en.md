@@ -4,6 +4,7 @@ title: "Estimation Error vs. Approximation Error: Architecture or Training?"
 date: 2022-05-29
 lastmod: 2022-05-29
 draft: false
+difficulty: 3
 description: "Is a model's inaccuracy from an architecture that can't reach the answer, or training that fell short? This splits its error into approximation and estimation error."
 featuredImage: "featured-image.jpg"
 

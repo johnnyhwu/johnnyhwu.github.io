@@ -4,6 +4,7 @@ title: "ChatEval: Towards Better LLM-Based Evaluators Through Multi-Agent Debate
 date: 2024-06-23
 lastmod: 2025-07-27
 draft: false
+difficulty: 3
 description: "Dive into ChatEval, an easy-to-understand multi-agent LLM framework from ICLR 2024. Learn how multiple LLM agents with unique personas debate to evaluate model outputs. An ideal starting point for understanding multi-agent systems."
 featuredImage: "featured-image.jpg"
 

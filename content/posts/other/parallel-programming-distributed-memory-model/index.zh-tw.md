@@ -4,6 +4,7 @@ title: "平行程式設計模型：Distributed Memory Model 與 Deadlock 陷阱"
 date: 2023-02-24
 lastmod: 2023-02-24
 draft: false
+difficulty: 2
 description: "介紹平行程式設計的第二種模型 Distributed Memory Model：Process 如何靠 Message Passing 與 MPI 溝通，並透過一個加總範例說明 send/receive 順序不對時如何踩進 Deadlock。"
 featuredImage: "featured-image.jpg"
 

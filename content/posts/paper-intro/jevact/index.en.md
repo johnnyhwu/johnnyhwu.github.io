@@ -4,6 +4,7 @@ title: "JevAct: Gating LLM Agent Actions Before They Run"
 date: 2026-11-11
 lastmod: 2026-11-11
 draft: false
+difficulty: 3
 description: "JevAct checks an LLM agent's risky actions (database writes, giving up on the user) with a cheap decision model before they run. Most of the gain came from plain code."
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "HuggingGPT: Solving AI Tasks with ChatGPT and its Friends in Hugging Fac
 date: 2025-01-27
 lastmod: 2025-01-27
 draft: false
+difficulty: 2
 description: "Dive into the HuggingGPT paper, a key work on LLM Agents. Discover how an LLM acts as a controller for task planning and tool usage to solve multi-modal and complex AI challenges."
 featuredImage: "featured-image.png"
 

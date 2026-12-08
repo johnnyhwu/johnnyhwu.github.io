@@ -4,6 +4,7 @@ title: "AWS ML Service 介紹：用 Amazon SageMaker 打造機器學習開發流
 date: 2023-02-11
 lastmod: 2023-02-11
 draft: false
+difficulty: 2
 description: "AWS 機器學習相關服務可分為兩層：直接呼叫 API 的 AI Services，以及讓開發者自建模型的 ML Services。本文以 Amazon SageMaker Studio、Distributed Training 與 Clarify 三項工具，介紹如何簡化機器學習的開發、訓練與偏誤分析流程。"
 featuredImage: "featured-image.jpeg"
 

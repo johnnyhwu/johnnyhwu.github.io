@@ -4,6 +4,7 @@ title: "告別 ONNX 模型黑盒子：使用 onnx-tool 實現完美 Shape Infere
 date: 2023-06-11
 lastmod: 2025-10-16
 draft: false
+difficulty: 3
 description: "探索 'onnx-tool'：一款強大的 ONNX 分析工具，能輕鬆完成 Shape Inference 與模型 Profile。解決 Netron 無法顯示的動態 Shape 問題，深入分析參數量、運算量，讓你全面掌握你的 AI 模型。"
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "Python 錯誤處理入門：學會用 try 和 except 讓程式不再閃�
 date: 2022-05-22
 lastmod: 2025-11-27
 draft: false
+difficulty: 2
 description: "還在為 Python 程式遇到 Error 就崩潰而煩惱嗎？本篇初學者教學將帶你入門 Python 的錯誤處理，學習如何使用 try、except 與 pass 來捕捉並處理錯誤，讓你的程式碼更穩定，不再輕易停止執行。"
 featuredImage: "featured-image.png"
 

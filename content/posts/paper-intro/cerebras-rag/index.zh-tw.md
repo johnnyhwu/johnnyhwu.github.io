@@ -4,6 +4,7 @@ title: "拆解 Cerebras 企業知識庫 RAG：窄腰設計、檢索推理解耦�
 date: 2026-07-23
 lastmod: 2026-07-23
 draft: false
+difficulty: 3
 description: "深入拆解 Cerebras 內部知識庫的 RAG 架構：窄腰設計如何讓寫入端與讀取端獨立演化、RRF 如何融合多路檢索排序，以及為什麼這套系統本質上是單輪 pipeline 而非 agentic loop。"
 featuredImage: "featured-image.png"
 

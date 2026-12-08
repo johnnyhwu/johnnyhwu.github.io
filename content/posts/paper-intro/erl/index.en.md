@@ -4,6 +4,7 @@ title: "ERL: Teaching LLM Agents to Learn from a Single Attempt Without Fine-Tun
 date: 2026-04-10
 lastmod: 2026-04-10
 draft: false
+difficulty: 3
 description: "Boost LLM Agent performance with ERL (Experiential Reflective Learning). This framework extracts \"Trigger-Action\" heuristics from single attempts to solve Agent amnesia, increasing Gaia2 success by 7.8% without fine-tuning."
 featuredImage: "featured-image.jpg"
 

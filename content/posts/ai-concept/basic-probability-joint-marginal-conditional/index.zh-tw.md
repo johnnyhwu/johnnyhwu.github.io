@@ -4,6 +4,7 @@ title: "零基礎機率入門：搞懂 Marginal、Joint 與 Conditional Probabil
 date: 2022-03-27
 lastmod: 2022-03-27
 draft: false
+difficulty: 1
 description: "網路上多數機率教學預設你已有先備知識，開頭就丟出一串符號，讓初學者第一段就卡關。這篇文章從零開始，用一副撲克牌帶你搞懂 Marginal、Joint 與 Conditional 三種機率的差異，再用乘法法則把它們串起來。"
 featuredImage: "featured-image.jpg"
 

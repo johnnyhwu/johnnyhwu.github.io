@@ -4,6 +4,7 @@ title: "Stochastic Gradient Descent 介紹：Mini-Batch 與 Epoch"
 date: 2026-07-09
 lastmod: 2026-07-09
 draft: false
+difficulty: 3
 description: "為什麼 Gradient Descent 訓練 Neural Network 太慢？本文介紹 Stochastic Gradient Descent 如何用 Mini-Batch 加快參數更新，並釐清 Batch Size 與 Epoch 的意義。"
 featuredImage: "featured-image.jpg"
 

@@ -4,6 +4,7 @@ title: "Naive Prompt Optimization：拿掉搜索之後還剩下什麼"
 date: 2026-09-27
 lastmod: 2026-09-27
 draft: false
+difficulty: 3
 description: "Purdue 大學論文《Naive Prompt Optimization》問了一個直白的問題：給夠豐富的執行回饋、配一個夠強的 teacher，還需要 GEPA 那套搜索機制嗎？本文檢視 NPO 的方法，以及它「用更少執行次數打贏 GEPA」這個賣點裡沒拆開驗證的混淆變因。"
 featuredImage: "featured-image.png"
 

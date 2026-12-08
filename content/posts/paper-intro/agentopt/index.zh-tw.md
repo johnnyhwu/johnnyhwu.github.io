@@ -4,6 +4,7 @@ title: "突破大模型排行榜迷思：用 AgentOpt 自動尋找性價比最�
 date: 2026-04-17
 lastmod: 2026-04-17
 draft: false
+difficulty: 3
 description: "探索 AgentOpt 客戶端優化框架！透過 MAB 演算法與 HTTP 攔截技術，在不改動既有程式碼的情況下，自動找出高性價比的 LLM 模型組合，最高可節省 67% 的 API 測試成本。"
 featuredImage: "featured-image.jpg"
 

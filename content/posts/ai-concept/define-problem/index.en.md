@@ -4,6 +4,7 @@ title: "Machine Learning in 5 Steps: How to Define the Problem"
 date: 2023-01-27
 lastmod: 2023-01-27
 draft: false
+difficulty: 2
 description: "Part 1 of a 5-step ML workflow: how to define a problem clearly, and tell supervised learning (regression, classification) apart from unsupervised clustering."
 featuredImage: "featured-image.jpg"
 

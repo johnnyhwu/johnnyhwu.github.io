@@ -4,6 +4,7 @@ title: "別再搞混！一篇文搞懂「計算機結構」與「計算機組織
 date: 2023-06-22
 lastmod: 2025-10-16
 draft: false
+difficulty: 1
 description: "搞不懂計算機結構 (Computer Architecture) 與計算機組織 (Computer Organization) 的差別？本篇文章將用淺顯易懂的方式，帶你了解計算機結構如何扮演軟體與硬體的關鍵橋樑，並解析指令集架構 (ISA) 的核心概念。"
 featuredImage: "featured-image.png"
 

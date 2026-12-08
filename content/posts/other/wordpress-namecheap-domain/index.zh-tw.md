@@ -4,6 +4,7 @@ title: "AWS Lightsail WordPress 教學：如何綁定你的專屬網域 (以 Nam
 date: 2023-08-03
 lastmod: 2025-09-20
 draft: false
+difficulty: 2
 description: "想為您架設在 AWS Lightsail 上的 WordPress 網站綁定自訂網域嗎？本篇完整教學將帶您一步步完成 Namecheap 設定、Lightsail DNS 配置與 WordPress 更新，讓您的網站告別 IP 位址，立即提升專業形象。"
 featuredImage: "featured-image.png"
 

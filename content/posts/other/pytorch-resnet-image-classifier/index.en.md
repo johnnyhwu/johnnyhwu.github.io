@@ -4,6 +4,7 @@ title: "Building an Image Classifier with PyTorch's ResNet"
 date: 2023-06-12
 lastmod: 2023-06-12
 draft: false
+difficulty: 2
 description: "Load a pretrained ResNet from PyTorch's TorchVision and classify dog, cat, and airplane photos, no training required, with runnable Colab and GitHub code."
 featuredImage: "featured-image.jpg"
 

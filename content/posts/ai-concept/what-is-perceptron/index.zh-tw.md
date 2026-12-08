@@ -4,6 +4,7 @@ title: "開始深度學習之前，先了解什麼是感知器 (Perceptron)"
 date: 2022-02-03
 lastmod: 2026-08-31
 draft: false
+difficulty: 2
 description: "感知器是神經網路的始祖。本文說明它如何把輸入加權相加再跟門檻比大小、threshold 為何被改寫成 bias，以及為什麼一個 Perceptron 等價於一個 NAND Gate。"
 featuredImage: "featured-image.jpg"
 

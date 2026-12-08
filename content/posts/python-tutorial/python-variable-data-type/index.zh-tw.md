@@ -4,6 +4,7 @@ title: "Python 中的變數與資料類型：Variable 與 Data Type 入門"
 date: 2022-01-25T21:45:21
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "一次搞懂 Python 的 Integer、Floating-Point 與 String 三種基本資料類型、字串的加法與乘法、Syntax Error 與 Type Error 的差別，以及把變數想成「箱子」的 Assignment 觀念與命名規則。"
 featuredImage: "featured-image.jpg"
 

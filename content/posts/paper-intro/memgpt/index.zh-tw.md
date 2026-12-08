@@ -4,6 +4,7 @@ title: "[論文介紹] MemGPT: Towards LLMs as Operating Systems"
 date: 2025-05-18
 lastmod: 2025-05-18
 draft: false
+difficulty: 3
 description: "本篇文章介紹 MemGPT 如何管理 LLM 的 Short-Term 與 Long-Term Memory。說明 MemGPT 如何基於 ReAct-Based Agent，透過連續的 Thinking 以及 Tool Calling 來操作 Core Memory, Chat History, Archival Memory 以及 Recall Memory 等多種不同 Memory 類型，達到 Persistent Conversation 的目的。"
 featuredImage: "featured-image.png"
 

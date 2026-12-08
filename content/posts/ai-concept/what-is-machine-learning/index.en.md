@@ -4,6 +4,7 @@ title: "What Is Machine Learning? The Three Families of Algorithms"
 date: 2022-01-17
 lastmod: 2026-08-31
 draft: false
+difficulty: 1
 description: "Machine learning builds AI without hard-coding rules: the computer finds patterns in data. A tour of supervised, unsupervised and reinforcement learning."
 featuredImage: "featured-image.jpg"
 

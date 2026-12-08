@@ -4,6 +4,7 @@ title: "AI Agent 的技能檔案越演化越肥？拆解 SkillZip 不跑任務�
 date: 2026-10-21
 lastmod: 2026-10-21
 draft: false
+difficulty: 4
 description: "自我演化的 agent 只會往 skill 檔案裡加內容。SkillZip 把重複的規則收斂掉，不用任何任務驗證，平均壓縮 31.2%，但準確率與比較對象有幾個要打折的地方。"
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "DecisionRAG: RAG Without a Retriever, Almost"
 date: 2026-11-15
 lastmod: 2026-11-15
 draft: false
+difficulty: 4
 description: "RAG still picks what an LLM reads with old keyword or vector search. DecisionRAG lets a model browse the documents like a library: GPT-5-rerank accuracy, far faster."
 featuredImage: "featured-image.png"
 

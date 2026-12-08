@@ -4,6 +4,7 @@ title: "Tuning LayerNorm in Attention: Towards Efficient Multi-Modal LLM Finetun
 date: 2024-07-08
 lastmod: 2025-07-26
 draft: false
+difficulty: 4
 description: "Discover how to efficiently train powerful Multimodal LLMs (MLLMs). This post explores a new ICLR 2024 technique that achieves top performance, rivaling full fine-tuning, by simply adjusting the LayerNorm in attention blocks—all while saving significant GPU memory."
 featuredImage: "featured-image.png"
 

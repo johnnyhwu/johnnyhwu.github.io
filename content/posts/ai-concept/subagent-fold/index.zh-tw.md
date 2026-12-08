@@ -4,6 +4,7 @@ title: "該不該拆 Subagent？Anthropic 談把多 Agent 折回單一 Agent Loo
 date: 2026-11-03
 lastmod: 2026-11-03
 draft: false
+difficulty: 3
 description: "企業 agent 常是每個團隊一個 subagent，再疊一個 orchestrator，但每次交接都是一次有損摘要。整理 Anthropic 的做法：單一 agent loop 搭配按需載入的 skills 與 tools、用 eval 分階段折疊，以及 Conway's law 為什麼讓 agent 長成組織圖。"
 featuredImage: "featured-image.png"
 

@@ -4,6 +4,7 @@ title: "Dream-RSI: Replay History as a Free Simulator, Not a World Model"
 date: 2026-09-21
 lastmod: 2026-09-21
 draft: false
+difficulty: 4
 description: "Dream-RSI replays discovery history to cheaply test exploration policies, but its 'World Model' framing overstates what a pure replay mechanism can actually do."
 featuredImage: "featured-image.png"
 

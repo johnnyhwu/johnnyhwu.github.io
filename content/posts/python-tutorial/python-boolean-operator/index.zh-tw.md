@@ -4,6 +4,7 @@ title: "Python 中的 Boolean Operator：and、or、not 與真值表"
 date: 2022-01-26T03:55:50
 lastmod: 2026-08-06
 draft: false
+difficulty: 1
 description: "要讓程式看狀況辦事，得先搞懂布林。本文從流程控制的概念出發，介紹 Boolean 資料類型、比較運算子、== 與 = 的差別，以及 and、or、not 三個布林運算子與它們的真值表。"
 featuredImage: "featured-image.jpg"
 

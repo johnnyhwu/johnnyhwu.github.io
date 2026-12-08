@@ -4,6 +4,7 @@ title: "Deep Learning Fundamentals: The MNIST Dataset and the Cost Function"
 date: 2026-06-20
 lastmod: 2026-06-20
 draft: false
+difficulty: 2
 description: "A neural network needs data to learn from and a way to score itself: the MNIST dataset, one-hot encoded labels, and the cost function that scores its weights and biases."
 featuredImage: "featured-image.jpg"
 
