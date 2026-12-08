@@ -10,7 +10,10 @@
  *     with label-aware rectangle collision, so nothing jitters and no label overlaps another;
  *   - core nodes (>= 2 posts) by default; "Show niche tags" warm-starts a second layout from the
  *     first one and animates the move; search always covers every tag.
- * Desktop (>= 900px): canvas + explorer panel. Mobile: grouped tag list by default, graph on a tab.
+ * Desktop (>= 900px): a full-bleed canvas; the explorer is a floating glass drawer that slides in from
+ *   the right only while a tag is selected (x / Esc / a click on empty canvas closes it). The zoom
+ *   controls shift left with the drawer and a selected node is panned out from under it.
+ * Mobile: grouped tag list by default, graph on a tab with a compact post card under the canvas.
  * Colours come from CSS variables, so the light / dark theme switch needs no repaint.
  */
 (function () {
@@ -164,13 +167,16 @@
     foundations: [-40, 270],
     other: [-440, 200],
   };
-  function anchor(n) { return ANCHORS[n.g] || ANCHORS.other; }
+  /* Horizontal stretch for wide canvases: the full-bleed desktop stage is much wider than tall, so the
+     group anchors spread out and the x-centring pull relaxes (1 = the compact phone layout). */
+  var stretch = 1;
+  function anchor(n) { var a = ANCHORS[n.g] || ANCHORS.other; return [a[0] * stretch, a[1]]; }
 
   function layout(vis, edges, init, startAlpha) {
     var rnd = seeded(20251208);
     var P = vis.map(function (n) {
       var a = anchor(n), g = geo[n.id], p = init && init[n.id];
-      return { id: n.id, n: n, g: g, x: p ? p.x : a[0] + (rnd() - 0.5) * 160, y: p ? p.y : a[1] + (rnd() - 0.5) * 120, a: a, fixedInit: !!p };
+      return { id: n.id, n: n, g: g, x: p ? p.x : a[0] + (rnd() - 0.5) * 160 * stretch, y: p ? p.y : a[1] + (rnd() - 0.5) * 120, a: a, fixedInit: !!p };
     });
     var idx = {};
     P.forEach(function (p, i) { idx[p.id] = i; });
@@ -238,7 +244,7 @@
         p = P[i];
         var gk = p.n.g === 'other' ? 0.02 : 0.035;
         p.fx += (p.a[0] - p.x) * gk; p.fy += (p.a[1] - p.y) * gk;
-        p.fx += -p.x * 0.0025; p.fy += -p.y * 0.008;
+        p.fx += -p.x * 0.0025 / (stretch * stretch); p.fy += -p.y * 0.008;
         var step = Math.sqrt(p.fx * p.fx + p.fy * p.fy);
         var cap = 26 * alpha + 1;
         var s = step > cap ? cap / step : 1;
@@ -406,12 +412,20 @@
     });
     return b;
   }
-  function fit() {
-    var W = stage.clientWidth, H = stage.clientHeight;
-    if (!W || !H) return;
-    var b = bounds(), pad = W < 600 ? 14 : 28;
-    var k = Math.min((W - pad * 2) / (b.x1 - b.x0), (H - pad * 2 - 26) / (b.y1 - b.y0));
-    k = Math.max(0.3, Math.min(1.4, k));
+  /* Width of the canvas not covered by the open drawer (desktop only). */
+  function drawerOpen() { return !mq.matches && panel.classList.contains('is-open'); }
+  function freeWidth() {
+    var W = stage.clientWidth;
+    if (!drawerOpen()) return W;
+    // offsetLeft ignores the slide-in transform, so this is right even mid-animation.
+    return Math.max(W * 0.4, Math.min(W, panel.offsetLeft - stage.offsetLeft - 12));
+  }
+  function computeFit() {
+    var W = freeWidth(), H = stage.clientHeight;
+    if (!W || !H) return null;
+    var b = bounds(), padX = W < 600 ? 14 : 56, padY = W < 600 ? 14 : 30;
+    var k = Math.min((W - padX * 2) / (b.x1 - b.x0), (H - padY * 2 - 26) / (b.y1 - b.y0));
+    k = Math.max(0.3, Math.min(1.5, k));
     var cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
     if (W < 600 && k < 0.62) {
       // Phones: a fully fitted graph is unreadably small; keep labels legible around the hub and let the reader pan.
@@ -419,25 +433,49 @@
       var hub = currentLayout().pos[D.nodes[0].id];
       if (hub) cx = hub.x;
     }
-    state.t = { k: k, x: W / 2 - cx * k, y: (H - 26) / 2 - cy * k };
+    return { k: k, x: W / 2 - cx * k, y: (H - 26) / 2 - cy * k };
+  }
+  function fit() {
+    var t = computeFit();
+    if (!t) return;
+    state.t = t;
     state.userMoved = false;
     applyTransform();
   }
+  var tweenRaf = null;
+  function tweenTo(to, dur) {
+    if (tweenRaf) cancelAnimationFrame(tweenRaf);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { state.t = to; applyTransform(); return; }
+    var from = { k: state.t.k, x: state.t.x, y: state.t.y }, t0 = performance.now();
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / (dur || 520)), e = 1 - Math.pow(1 - k, 3);
+      state.t = { k: from.k + (to.k - from.k) * e, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
+      applyTransform();
+      tweenRaf = k < 1 ? requestAnimationFrame(step) : null;
+    })(t0);
+  }
   function zoomAt(f, cx, cy) {
+    if (tweenRaf) { cancelAnimationFrame(tweenRaf); tweenRaf = null; }
     var k = Math.max(0.3, Math.min(3.2, state.t.k * f));
     f = k / state.t.k;
     state.t = { k: k, x: cx - (cx - state.t.x) * f, y: cy - (cy - state.t.y) * f };
     state.userMoved = true;
     applyTransform();
   }
+  /* Keep a node (and its label) inside the visible part of the canvas: on desktop that is the area
+     left of the open drawer, so a node clicked near the right edge glides out from under it. */
   function ensureInView(id) {
-    var p = currentLayout().pos[id];
-    if (!p) return;
-    var W = stage.clientWidth, H = stage.clientHeight;
-    var sx = p.x * state.t.k + state.t.x, sy = p.y * state.t.k + state.t.y;
-    if (sx > 60 && sx < W - 60 && sy > 60 && sy < H - 80) return;
-    state.t.x += W / 2 - sx; state.t.y += H / 2 - sy;
-    applyTransform();
+    var p = currentLayout().pos[id], g = geo[id];
+    if (!p || !g) return;
+    var W = freeWidth(), H = stage.clientHeight, k = state.t.k;
+    var mx = Math.max(56, g.w / 2 * k + 24), top = 48, bottom = Math.max(72, g.bottom * k + 40);
+    var sx = p.x * k + state.t.x, sy = p.y * k + state.t.y;
+    var dx = 0, dy = 0;
+    if (sx < mx) dx = mx - sx; else if (sx > W - mx) dx = W - mx - sx;
+    if (sy < top) dy = top - sy; else if (sy > H - bottom) dy = H - bottom - sy;
+    if (mx * 2 > W) dx = W / 2 - sx;
+    if (!dx && !dy) return;
+    tweenTo({ k: k, x: state.t.x + dx, y: state.t.y + dy }, 420);
   }
 
   svg.addEventListener('wheel', function (e) {
@@ -450,8 +488,8 @@
   root.querySelectorAll('[data-tg-zoom]').forEach(function (b) {
     b.addEventListener('click', function () {
       var m = b.getAttribute('data-tg-zoom');
-      if (m === 'reset') { fit(); return; }
-      zoomAt(m === 'in' ? 1.25 : 0.8, stage.clientWidth / 2, stage.clientHeight / 2);
+      if (m === 'reset') { fitAnimated(); return; }
+      zoomAt(m === 'in' ? 1.25 : 0.8, freeWidth() / 2, stage.clientHeight / 2);
     });
   });
 
@@ -463,6 +501,7 @@
   }
   svg.addEventListener('pointerdown', function (e) {
     if (e.button && e.button !== 0) return;
+    if (tweenRaf) { cancelAnimationFrame(tweenRaf); tweenRaf = null; }
     pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
     try { svg.setPointerCapture(e.pointerId); } catch (err) {}
     var ids = Object.keys(pointers);
@@ -531,38 +570,12 @@
       '<span>' + esc(n.name) + '</span><span class="tg-rel-n">' + n.n + '</span>' + (extra || '') + '</button>';
   }
 
-  function renderOverview() {
-    var html = '';
-    if (state.group !== 'all') {
-      var gn = D.nodes.filter(function (n) { return n.g === state.group; });
-      var posts = {};
-      gn.forEach(function (n) { n.p.forEach(function (i) { posts[i] = true; }); });
-      html += '<div class="tg-panel-head">' + dot(state.group) + '<h2 class="tg-panel-title">' + esc(groupTitle[state.group]) + '</h2></div>' +
-        '<p class="tg-panel-meta">' + esc(fmt(I.tags, { n: gn.length })) + ' · ' + esc(postsN(Object.keys(posts).length)) + '</p>' +
-        '<h3 class="tg-sub">' + esc(I.groupTagsHead) + '</h3><div class="tg-rels">' +
-        gn.map(function (n) { return tagChip(n, n.n < CORE_MIN ? '<span class="tg-niche">' + esc(I.niche) + '</span>' : ''); }).join('') + '</div>';
-    } else {
-      var counts = {};
-      D.nodes.forEach(function (n) { counts[n.g] = (counts[n.g] || 0) + 1; });
-      html += '<h2 class="tg-panel-title">' + esc(I.overview) + '</h2>' +
-        '<p class="tg-panel-lead">' + esc(I.overviewLead) + '</p>' +
-        '<h3 class="tg-sub">' + esc(I.groupsHead) + '</h3><ul class="tg-groups">' +
-        D.groups.filter(function (g) { return g.id !== 'other' && counts[g.id]; }).map(function (g) {
-          return '<li><button type="button" class="tg-group-row" data-tg-group-row="' + esc(g.id) + '">' + dot(g.id) +
-            '<span class="tg-group-name">' + esc(g.title) + '</span><span class="tg-group-n">' + esc(fmt(I.tags, { n: counts[g.id] })) + '</span></button></li>';
-        }).join('') + '</ul>' +
-        '<h3 class="tg-sub">' + esc(I.popularHead) + '</h3><div class="tg-rels">' +
-        D.nodes.slice(0, 10).map(function (n) { return tagChip(n); }).join('') + '</div>';
-    }
-    html += '<p class="tg-panel-tip">' + esc(I.tip) + '</p>';
-    return html;
-  }
-
   function renderDetail(n) {
     var rel = (adj[n.id] || []).slice(0, 8).map(function (x) { return byId[x.id]; });
     var posts = n.p.map(function (i) { return D.posts[i]; });
-    return '<button type="button" class="tg-back" data-tg-clear><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>' + esc(I.back) + '</button>' +
-      '<div class="tg-panel-head">' + dot(n.g) + '<h2 class="tg-panel-title" data-tg-detail-title>' + esc(n.name) + '</h2></div>' +
+    return '<div class="tg-panel-head">' + dot(n.g) + '<h2 class="tg-panel-title" data-tg-detail-title>' + esc(n.name) + '</h2>' +
+      '<button type="button" class="tg-close" data-tg-clear aria-label="' + esc(I.close) + '" title="' + esc(I.close) + '">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<p class="tg-panel-meta"><span>' + esc(postsN(n.n)) + '</span><span aria-hidden="true">·</span><span>' + esc(groupTitle[n.g] || '') + '</span>' +
       '<span aria-hidden="true">·</span><a href="' + esc(n.url) + '">' + esc(I.tagPage) + ' →</a></p>' +
       (rel.length ? '<h3 class="tg-sub">' + esc(I.related) + '</h3><div class="tg-rels">' + rel.map(function (r) { return tagChip(r); }).join('') + '</div>' : '') +
@@ -571,14 +584,19 @@
         return '<li><a class="tg-post" href="' + esc(p.u) + '"><span class="tg-post-title">' + esc(p.t) + '</span>' +
           '<span class="tg-post-meta"><span class="tg-lv">Lv.' + esc(p.lv) + '</span><time datetime="' + esc(p.d) + '">' + esc(fmtDate(p.d)) + '</time></span>' +
           (p.s ? '<span class="tg-post-desc">' + esc(p.s) + '</span>' : '') + '</a></li>';
-      }).join('') + '</ol>';
+      }).join('') + '</ol>' +
+      '<p class="tg-panel-tip">' + esc(I.tip) + '</p>';
   }
 
+  /* The drawer only exists while a tag is selected. On close its last content stays in place so it
+     can slide out; it is inert and aria-hidden meanwhile. */
   function renderPanel() {
     var n = state.selected && byId[state.selected];
-    panel.innerHTML = n ? renderDetail(n) : renderOverview();
-    panel.classList.toggle('has-detail', !!n);
-    panel.scrollTop = 0;
+    if (n) { panel.innerHTML = renderDetail(n); panel.scrollTop = 0; }
+    panel.classList.toggle('is-open', !!n);
+    panel.setAttribute('aria-hidden', n ? 'false' : 'true');
+    if ('inert' in panel) panel.inert = !n;
+    root.classList.toggle('tg-drawer-open', !!n);
     placePanel();
   }
 
@@ -591,7 +609,7 @@
     } else if (panel.parentNode !== panelHome) {
       panelHome.appendChild(panel);
     }
-    panel.hidden = mobileList && !state.selected;
+    panel.hidden = mq.matches && !state.selected;
     listEl.querySelectorAll('[data-tg-chip]').forEach(function (c) {
       var on = c.getAttribute('data-tg-chip') === state.selected;
       c.classList.toggle('is-active', on);
@@ -614,11 +632,22 @@
     if (id && !byId[id]) id = null;
     if (id && !isVisible(byId[id])) { setShowAll(true); toast(I.hiddenHint); }
     if (id && state.group !== 'all' && byId[id].g !== state.group) setGroup('all', true);
+    var wasOpen = !!state.selected;
     state.selected = id;
     state.hover = null;
     applyClasses();
     renderPanel();
-    if (id && opts.from !== 'graph' && !(mq.matches && state.view === 'list')) ensureInView(id);
+    if (!id && wasOpen && document.activeElement && panel.contains(document.activeElement)) {
+      var ne = opts.focusBack && nodeEls[opts.focusBack];
+      if (ne) ne.focus({ preventScroll: true }); else document.activeElement.blur();
+    }
+    if (id && !(mq.matches && state.view === 'list')) ensureInView(id);
+    if (id && mq.matches && state.view === 'graph' && opts.from === 'graph') {
+      requestAnimationFrame(function () {
+        var r = panel.getBoundingClientRect();
+        if (r.bottom > window.innerHeight) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
+    }
     if (id && mq.matches && state.view === 'list' && opts.from !== 'chip-same') {
       var chip = listEl.querySelector('[data-tg-chip="' + id + '"]');
       if (chip && opts.scroll !== false) chip.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -628,9 +657,8 @@
   panel.addEventListener('click', function (e) {
     var go = e.target.closest('[data-tg-goto]');
     if (go) { select(go.getAttribute('data-tg-goto')); return; }
-    if (e.target.closest('[data-tg-clear]')) { select(null); return; }
-    var gr = e.target.closest('[data-tg-group-row]');
-    if (gr) setGroup(gr.getAttribute('data-tg-group-row'));
+    // Keyboard activation (detail 0) returns focus to the node; a mouse click just closes.
+    if (e.target.closest('[data-tg-clear]')) select(null, { focusBack: e.detail === 0 ? state.selected : null });
   });
 
   /* ---------- toolbar: groups, niche toggle, search ---------- */
@@ -643,9 +671,8 @@
     });
     filterList();
     if (silent) return;
-    if (state.selected && g !== 'all' && byId[state.selected].g !== g) state.selected = null;
+    if (state.selected && g !== 'all' && byId[state.selected].g !== g) { select(null); return; }
     applyClasses();
-    renderPanel();
   }
   root.querySelectorAll('[data-tg-group]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -663,17 +690,10 @@
     if (!state.userMoved) fitAnimated();
   }
   function fitAnimated() {
-    var from = { k: state.t.k, x: state.t.x, y: state.t.y };
-    fit();
-    var to = state.t;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var t0 = performance.now();
-    (function step(now) {
-      var k = Math.min(1, (now - t0) / 520), e = 1 - Math.pow(1 - k, 3);
-      state.t = { k: from.k + (to.k - from.k) * e, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
-      applyTransform();
-      if (k < 1) requestAnimationFrame(step); else state.t = to;
-    })(t0);
+    var to = computeFit();
+    if (!to) return;
+    state.userMoved = false;
+    tweenTo(to, 520);
   }
   showAllBox.addEventListener('change', function () {
     setShowAll(showAllBox.checked);
@@ -772,7 +792,7 @@
     if (document.querySelector('dialog[open]')) return;
     if (!suggest.hidden) { closeSuggest(); return; }
     if (state.query) { state.query = ''; searchInput.value = ''; filterList(); applyClasses(); return; }
-    if (state.selected) select(null);
+    if (state.selected) select(null, { focusBack: state.selected });
   });
 
   /* ---------- view switching (mobile tabs) & responsiveness ---------- */
@@ -811,6 +831,10 @@
     syncTheme();
     buildGeo();
     root.classList.add('tg-ready');
+    if (!mq.matches) {
+      var W = stage.clientWidth, H = stage.clientHeight;
+      if (W && H) stretch = Math.max(1, Math.min(1.7, ((W - 112) / (H - 86)) / 1.5));
+    }
     setView('list');
     render(false);
     fit();

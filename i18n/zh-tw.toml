@@ -506,31 +506,19 @@ other = "縮小"
 [tagGraphZoomReset]
 other = "重置視角"
 [tagGraphHint]
-other = "拖曳平移 · ⌘／Ctrl＋滾輪縮放 · Esc 取消選取"
+other = "拖曳平移 · ⌘／Ctrl＋滾輪縮放 · 點選圓點查看文章"
 [tagGraphGroupOther]
 other = "其他專有詞"
 [tagGraphPostsN]
 other = "{n} 篇文章"
-[tagGraphTagsN]
-other = "{n} 個標籤"
 [tagGraphRelated]
 other = "相關標籤"
 [tagGraphPostsHead]
 other = "相關文章"
-[tagGraphBack]
-other = "返回總覽"
+[tagGraphClose]
+other = "關閉"
 [tagGraphTagPage]
 other = "標籤頁"
-[tagGraphOverview]
-other = "探索主題"
-[tagGraphOverviewLead]
-other = "點選任一圓點，看看這個主題有哪些文章、又和哪些主題相連。"
-[tagGraphGroupsHead]
-other = "主題色群"
-[tagGraphPopularHead]
-other = "熱門標籤"
-[tagGraphGroupTagsHead]
-other = "群組內標籤"
 [tagGraphTip]
 other = "連線只保留每個標籤最強的 3 條關聯，越粗代表越常一起出現。"
 [tagGraphNiche]
