@@ -77,7 +77,6 @@
           <li class="rm-node" data-post-key="{{ .key }}" data-state="todo">
             <span class="rm-node-dot" aria-hidden="true"></span>
             <a class="rm-node-link" href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>
-            {{- if gt (len ($p.Resources.Match "quiz.json")) 0 }}<span class="rm-node-quiz">{{ T "cardHasQuiz" }}</span>{{ end }}
           </li>
           {{- end }}
         </ol>

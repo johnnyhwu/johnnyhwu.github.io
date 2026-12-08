@@ -760,7 +760,20 @@
     });
   });
 
-  // 13. Article Copy-Link Share Button
+  // 13. End-of-article spread row: copy link + Threads / X. Threads / X are <button>s that build the intent URL on
+  // click (no "share" class names, no intent <a href>s), so ad-block social filters do not hide the row.
+  document.querySelectorAll('[data-end-spread]').forEach((row) => {
+    const title = row.getAttribute('data-end-title') || document.title;
+    const url = row.getAttribute('data-end-url') || (window.location.origin + window.location.pathname);
+    row.querySelectorAll('[data-end-action="threads"], [data-end-action="x"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const u = btn.getAttribute('data-end-action') === 'threads'
+          ? 'https://www.threads.net/intent/post?text=' + encodeURIComponent(`${title} ${url}`)
+          : 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(title) + '&url=' + encodeURIComponent(url);
+        window.open(u, '_blank', 'noopener,noreferrer');
+      });
+    });
+  });
   document.querySelectorAll('[data-copy-link]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const url = window.location.origin + window.location.pathname;

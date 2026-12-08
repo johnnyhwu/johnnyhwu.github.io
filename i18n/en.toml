@@ -31,6 +31,12 @@ other = "No matching articles found"
 [likePrompt]
 other = "Enjoyed this article? Tap the heart to show some love!"
 
+[likeShort]
+other = "Like"
+
+[viewsLabel]
+other = "Views"
+
 [hitsLabel]
 other = "views"
 
@@ -230,17 +236,11 @@ other = "Mark as done"
 [doneDone]
 other = "Completed"
 
-[doneAced]
-other = "★ Quiz Aced"
-
 [doneHint]
 other = "Tap when you've finished; progress shows up on the roadmap"
 
 [cardDone]
 other = "Done"
-
-[cardHasQuiz]
-other = "Quiz"
 
 [roadmapOverviewDone]
 other = "Posts completed"
@@ -432,17 +432,11 @@ other = "Saved to your learning roadmap. Tap again to undo"
 [endShareTitle]
 other = "Found it useful? Share it with a friend learning AI"
 
-[quizAcedEyebrow]
-other = "Quiz aced"
-
 [quizShareSub]
 other = "Share your score and challenge a friend"
 
 [quizNextCta]
 other = "Keep reading"
-
-[quizNextHasQuiz]
-other = "Has quiz"
 
 [doneRoadmapLink]
 other = "View roadmap"
