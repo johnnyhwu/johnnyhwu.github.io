@@ -1,0 +1,73 @@
+{{- /*
+  Tag knowledge-graph data shared by /tags/ (layouts/tags/taxonomy.html) and the AI assistant's read-only
+  /api-data/graph.json (layouts/home.agentgraph.json). Call: partialCached "tag-graph-data.html" . site.Language.Lang
+  Returns dict:
+    posts  : [{t,u,d,lv,s,k}]               newest first (k = "<section>/<slug>" post key), indexed by the nodes
+    nodes  : [{id,name,n,g,url,p:[post idx]}] one per tag (id = urlized tag), most posts first
+    edges  : [{s,t,c,w}]                    co-occurrence count c, smoothed Jaccard w = c / (na + nb - c + 1)
+    groups : [{id,title}]                   data/tag_groups.yaml + "other"
+    groupDefs, coreCount, nicheCount, postCount
+*/ -}}
+{{- $isEn := eq site.Language.Lang "en" -}}
+{{- $posts := (where (where site.RegularPages "Section" "posts") "Draft" false).ByDate.Reverse -}}
+{{- $grpOf := dict -}}
+{{- $groupDefs := hugo.Data.tag_groups.groups -}}
+{{- range $groupDefs }}{{ $gid := .id }}{{ range .tags }}{{ $grpOf = merge $grpOf (dict (urlize .) $gid) }}{{ end }}{{ end -}}
+
+{{- $s := newScratch -}}
+{{- $postList := slice -}}
+{{- range $i, $p := $posts -}}
+  {{- $postList = $postList | append (dict
+      "t" $p.Title
+      "u" $p.RelPermalink
+      "d" ($p.Date.Format "2006-01-02")
+      "lv" (int ($p.Params.difficulty | default 3))
+      "s" ($p.Description | plainify | truncate 150)
+      "k" (strings.TrimPrefix "posts/" (strings.TrimSuffix "/" (replace $p.File.Dir "\\" "/")))) -}}
+  {{- $keys := slice -}}
+  {{- range ($p.Params.tags | default slice) -}}
+    {{- $k := urlize . -}}
+    {{- if not (in $keys $k) -}}
+      {{- $keys = $keys | append $k -}}
+      {{- if not (index ($s.Get "names" | default dict) $k) }}{{ $s.SetInMap "names" $k . }}{{ end -}}
+      {{- $s.Add (printf "p|%s" $k) (slice $i) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $a := $keys -}}
+    {{- range $b := $keys -}}
+      {{- if lt $a $b -}}
+        {{- $pk := printf "%s|%s" $a $b -}}
+        {{- $s.SetInMap "pairs" $pk (slice $a $b) -}}
+        {{- $s.Add (printf "c|%s" $pk) 1 -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $nodes := slice -}}
+{{- range $k, $name := ($s.Get "names" | default dict) -}}
+  {{- $p := $s.Get (printf "p|%s" $k) -}}
+  {{- $url := printf "/tags/%s/" $k | relLangURL -}}
+  {{- with site.GetPage (printf "/tags/%s" $k) }}{{ $url = .RelPermalink }}{{ end -}}
+  {{- $nodes = $nodes | append (dict "id" $k "name" $name "n" (len $p) "g" (index $grpOf $k | default "other") "url" $url "p" $p) -}}
+{{- end -}}
+{{- $nodes = sort $nodes "n" "desc" -}}
+
+{{- $edges := slice -}}
+{{- range $pk, $ab := ($s.Get "pairs" | default dict) -}}
+  {{- $a := index $ab 0 -}}{{- $b := index $ab 1 -}}
+  {{- $c := $s.Get (printf "c|%s" $pk) -}}
+  {{- $na := len ($s.Get (printf "p|%s" $a)) -}}{{- $nb := len ($s.Get (printf "p|%s" $b)) -}}
+  {{- $w := div (float $c) (add (sub (add $na $nb) $c) 1) -}}
+  {{- $edges = $edges | append (dict "s" $a "t" $b "c" $c "w" (div (math.Round (mul $w 10000)) 10000)) -}}
+{{- end -}}
+
+{{- $groups := slice -}}
+{{- range $groupDefs -}}
+  {{- $groups = $groups | append (dict "id" .id "title" (cond $isEn .title_en .title_zh)) -}}
+{{- end -}}
+{{- $groups = $groups | append (dict "id" "other" "title" (T "tagGraphGroupOther")) -}}
+{{- $coreCount := len (where $nodes "n" "ge" 2) -}}
+{{- $nicheCount := sub (len $nodes) $coreCount -}}
+
+{{- return (dict "posts" $postList "nodes" $nodes "edges" $edges "groups" $groups "groupDefs" $groupDefs "coreCount" $coreCount "nicheCount" $nicheCount "postCount" (len $posts) "isEn" $isEn) -}}

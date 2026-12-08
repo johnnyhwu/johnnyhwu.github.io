@@ -1,0 +1,11 @@
+{{- /*
+  /api-data/graph.json (and /en/api-data/graph.json): the /tags/ knowledge graph for the AI assistant's
+  explore_knowledge_graph tool. Same nodes / edges / groups as the /tags/ page (layouts/_partials/tag-graph-data.html).
+  posts: [{k,t,u,lv,d}] newest first; nodes[].p indexes into posts.
+*/ -}}
+{{- $tg := partialCached "tag-graph-data.html" . .Site.Language.Lang -}}
+{{- $posts := slice -}}
+{{- range $tg.posts }}{{ $posts = $posts | append (dict "k" .k "t" .t "u" .u "lv" .lv "d" .d) }}{{ end -}}
+{{- $nodes := slice -}}
+{{- range $tg.nodes }}{{ $nodes = $nodes | append (dict "id" .id "name" .name "n" .n "g" .g "url" .url "p" .p) }}{{ end -}}
+{{- dict "version" 1 "lang" (cond $tg.isEn "en" "zh-tw") "groups" $tg.groups "nodes" $nodes "edges" $tg.edges "posts" $posts | jsonify -}}

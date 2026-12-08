@@ -109,6 +109,80 @@ Unit tests (D1 mocked with an in-memory `node:sqlite` that loads `schema.sql`; O
 
 `LLM_MODEL` is any model the chosen free tier offers. Optional tuning vars: `LLM_MAX_TOKENS` (default `900`), `LLM_TEMPERATURE` (default `0.4`). Check the provider's free-tier data-use terms (some use prompts to improve their models); the privacy page tells readers not to type personal data.
 
+## v4: site-wide AI assistant (Pi Agent + Hybrid Retrieval)
+
+v4 keeps the v3 routes, quota, Turnstile and refund rules, and turns the answer into a small read-only agent loop
+(`@earendil-works/pi-agent-core` + `pi-ai` 1.8.0, `npm ci` in `cloudflare-worker/`). It is still a stateless Worker:
+no Durable Objects, no `nodejs_compat`, and nothing about the conversation is stored server-side.
+
+| Route | Notes |
+|---|---|
+| `POST /api/chat` | Body `{ lang, messages: [{ role, content }], page_context: { page_type, url, lang, slug, title, active_heading, selected_tag, active_roadmap }, local_done_slugs?, turnstileToken }` (max 48 KB; the v3 `{ slug, related }` body still works and becomes a `post` page_context). SSE: `meta` `{ limit, used, remaining, authenticated }` → `status` `{ tool, label }` (once per tool call that really runs) → `delta` `{ t }` → `sources` `[{ title, url }]` (site-relative, deduped, max 6) → `done` `{ rounds }`, or `error` `{ code }` (`EMPTY_ANSWER`, `UPSTREAM_BUSY`, `UPSTREAM_ERROR`; the question is refunded). |
+
+- **Files**: `src/chat.js` (routes, quota, agent loop, SSE), `src/agent-tools.js` (the 6 tools), `src/search.js`
+  (FTS5 + Vectorize + RRF), `src/system-prompt.js` (6 blocks: role, honesty, page context, reader state, tools,
+  guard), `src/llm-provider.js` (`createProviderStreamFn`: gemini / openai-compatible tool calling), `src/fake-llm.js`,
+  `src/assistant-stream.js`.
+- **Six read-only tools**: `search_articles`, `fetch_article` (the post's `index.md`, optional section, max 12 000
+  characters), `explore_knowledge_graph` (`/api-data/graph.json`), `list_roadmaps`, `get_roadmap`
+  (`/api-data/roadmaps.json`), `get_reader_progress`. There is no shell, web or write tool: the model is told it has
+  no internet access and answers that it cannot look things up.
+- **Budget**: at most 3 tool rounds and 4 calls per round (`beforeToolCall` blocks the rest, `finishTurn` ends the
+  loop); if the budget runs out before any text, a fixed fallback answer is sent.
+- **Isolation between readers** (`tests/check_worker_v3.js` checks each one):
+  1. `get_reader_progress` has an empty `{}` schema and drops whatever arguments the model sends;
+  2. it is created per request, closed over the user id from the verified `dso_session` JWT, never from the body;
+  3. its single SQL query binds that id (`WHERE user_id = ?1`);
+  4. signed-out readers only get back the `local_done_slugs` their own browser sent.
+- **Fake LLM** (`LLM_PROVIDER = "fake"`, local only): a deterministic model that plans real tool calls from the
+  question and `<page_context>`, then streams an answer built from the tool results. Used by the tests and for UI
+  work without an API key: `wrangler dev --var LLM_PROVIDER:fake` (optional `FAKE_LLM_DELAY_MS`, max 200). Never
+  deploy with it.
+
+### Search index (Sparse FTS5 + optional Dense Vectorize)
+
+```bash
+bash scripts/hugo.sh --gc --minify -d public          # not needed by the indexer, which reads content/ directly
+python3 scripts/build_search_index.py                 # -> cloudflare-worker/.search-index/ (gitignored)
+python3 scripts/build_search_index.py --check         # stats only
+```
+
+Output: `chunks.jsonl`, `d1-article-chunks.sql` (delete + insert per post, removes deleted posts), `vectorize-texts.jsonl`,
+`manifest.json`. Chunks follow the H2 / H3 sections (zh about 1 100, en about 2 000 characters), about 4.3k in total,
+which keeps the Dense index under the Vectorize free tier (5M stored dimensions with 1024-d `bge-m3`).
+
+- **Sparse** (always on): D1 table `article_chunks` + FTS5 `article_chunks_fts` (migration `0006`, also in
+  `schema.sql`). Text is pre-tokenized (CJK bigrams + Latin words) so the `unicode61` tokenizer works for Chinese.
+- **Dense** (optional): Workers AI `@cf/baai/bge-m3` + Vectorize. Without the `AI` / `VECTORIZE` bindings
+  `hybridSearch` quietly stays sparse-only.
+- **Hybrid**: Reciprocal Rank Fusion (k = 60), then a relevance gate so off-topic questions return nothing
+  (coverage of query terms for Sparse, cosine similarity for Dense). The similarity thresholds can be tuned with
+  `SEARCH_STRONG_SIMILARITY` (default `0.6`) and `SEARCH_AGREE_SIMILARITY` (default `0.45`) in `[vars]`.
+- **Eval**: `bash scripts/node.sh tests/eval_retrieval.js` (30 zh / en questions, Recall@5 and MRR for Sparse vs
+  Dense vs Hybrid, negatives must return nothing; `--diag` per question). Locally Dense uses
+  `Xenova/multilingual-e5-small` (transformers.js in `.tools/embed`) as a stand-in for `bge-m3`, with its own
+  gate. **Recalibrate `SEARCH_*_SIMILARITY` on real `bge-m3` scores before relying on Dense in production.**
+
+### Going live with v4 (user approval required)
+
+```bash
+# 1. FTS5 tables + data (the SQL file is regenerated after every publish)
+$W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/migrations/0006_article_chunks_fts.sql --config cloudflare-worker/wrangler.toml
+python3 scripts/build_search_index.py
+$W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/.search-index/d1-article-chunks.sql --config cloudflare-worker/wrangler.toml
+# 2. optional Dense half: create the index, embed with Workers AI, insert, then uncomment [ai] + [[vectorize]] in wrangler.toml
+$W vectorize create datasciocean-articles --dimensions 1024 --metric cosine --config cloudflare-worker/wrangler.toml
+$W vectorize create-metadata-index datasciocean-articles --property-name lang --type string --config cloudflare-worker/wrangler.toml
+CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… python3 scripts/build_search_index.py --embed workers-ai
+$W vectorize insert datasciocean-articles --file cloudflare-worker/.search-index/vectorize.ndjson --config cloudflare-worker/wrangler.toml
+# 3. bundle check, then deploy
+(cd cloudflare-worker && npm ci && npx wrangler deploy --dry-run)
+$W deploy --config cloudflare-worker/wrangler.toml
+```
+
+The site keeps working before any of this: without `article_chunks` the search tool returns nothing and the assistant
+answers from the page, graph and roadmaps; without the Worker the drawer shows its soft offline notice.
+
 ## Going live (user approval required for every step below)
 
 Run from the repo root with the repo-local Node (never install globally):
@@ -195,7 +269,7 @@ W="npx --cache .tools/npm-cache wrangler"
    $W deploy --config cloudflare-worker/wrangler.toml
    ```
 
-`[vars]` in `wrangler.toml`: `ALLOWED_ORIGIN`, `SITE_ORIGIN` (where callbacks redirect back to and where `index.md` is read from), `AUTH_ORIGIN` (base of the OAuth `redirect_uri`), `COOKIE_DOMAIN`, `KIT_FORM_ID`, `DAILY_QUOTA_ANON`, `DAILY_QUOTA_AUTH`, `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL` (optional `CHAT_ENABLED`, `LLM_MAX_TOKENS`, `LLM_TEMPERATURE`).
+`[vars]` in `wrangler.toml`: `ALLOWED_ORIGIN`, `SITE_ORIGIN` (where callbacks redirect back to and where `index.md` is read from), `AUTH_ORIGIN` (base of the OAuth `redirect_uri`), `COOKIE_DOMAIN`, `KIT_FORM_ID`, `DAILY_QUOTA_ANON`, `DAILY_QUOTA_AUTH`, `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL` (optional `CHAT_ENABLED`, `LLM_MAX_TOKENS`, `LLM_TEMPERATURE`, `SEARCH_STRONG_SIMILARITY`, `SEARCH_AGREE_SIMILARITY`).
 
 Until the schema, secrets and deploy are in place the site degrades gracefully: `/auth/*` answers `503` or is unreachable, `auth.js` hides the sign-in UI, `learning.js` keeps progress in localStorage only, `chat.js` shows a soft "assistant unavailable / coming soon" notice in the drawer, and every v1 route keeps working.
 

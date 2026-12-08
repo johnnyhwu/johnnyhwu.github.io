@@ -23,11 +23,28 @@ COOKIE_DOMAIN = ".datasciocean.com"
 # LLM_MODEL and the LLM_API_KEY secret are set. Secrets: LLM_API_KEY | TURNSTILE_SECRET_KEY | CHAT_IP_SALT
 DAILY_QUOTA_ANON = "2"
 DAILY_QUOTA_AUTH = "10"
-# LLM_PROVIDER = "gemini"                  # or "openai-compatible"
+# v4 site-wide agent (pi-agent-core loop + 6 read-only tools, see README "v4"). "fake" = deterministic Fake LLM
+# that runs the whole tool-calling loop without any key: use it locally (wrangler dev --var LLM_PROVIDER:fake),
+# never in production [vars] (it would switch the live assistant on with canned answers).
+# LLM_PROVIDER = "gemini"                  # or "openai-compatible" | "fake"
 # LLM_BASE_URL = ""                        # gemini: optional; openai-compatible: e.g. https://api.groq.com/openai/v1
-# LLM_MODEL = ""                           # a free-tier model name of the chosen provider
+# LLM_MODEL = ""                           # a free-tier model name of the chosen provider (must support tool calling)
+# Dense half of search_articles (optional; without these bindings search runs on D1 FTS5 alone, no error).
+# Similarity gate for bge-m3 (src/search.js GATE); recalibrate with tests/eval_retrieval.js if you change the model.
+# SEARCH_STRONG_SIMILARITY = "0.6"
+# SEARCH_AGREE_SIMILARITY = "0.45"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "datasciocean-metrics-db"
 database_id = "a436af68-5df7-4cbe-a7d0-611f6b1200e4"
+
+# v4 Hybrid Retrieval, Dense half (optional, Free plan friendly). Create once, then uncomment:
+#   npx wrangler vectorize create datasciocean-articles --dimensions 1024 --metric cosine
+#   npx wrangler vectorize create-metadata-index datasciocean-articles --property-name lang --type string
+#   npx wrangler vectorize insert datasciocean-articles --file .search-index/vectorize.ndjson
+# [ai]
+# binding = "AI"
+# [[vectorize]]
+# binding = "VECTORIZE"
+# index_name = "datasciocean-articles"

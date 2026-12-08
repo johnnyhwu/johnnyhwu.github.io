@@ -5,7 +5,8 @@
 {{- $siteJS := resources.Get "js/site.js" | minify | fingerprint -}}
 {{- $authJS := resources.Get "js/auth.js" | minify | fingerprint -}}
 {{- $learningJS := resources.Get "js/learning.js" | minify | fingerprint -}}
-{{- $hasChat := and .IsPage (eq .Section "posts") .Site.Params.chat.enable (ne (.Site.Params.auth.apiEndpoint | default "") "") -}}
+{{- /* v4: the AI assistant is site-wide (layouts/_partials/site-chat.html), not only on posts. */ -}}
+{{- $hasChat := and .Site.Params.chat.enable (ne (.Site.Params.auth.apiEndpoint | default "") "") -}}
 {{- $hasMath := and .IsPage (or (findRE `\$\$|\\\[|\\\(` .RawContent) (.Params.math)) -}}
 {{- $quizRes := false -}}
 {{- if .IsPage -}}{{- $quizRes = .Resources.GetMatch "quiz.json" -}}{{- end -}}
@@ -175,6 +176,8 @@
     <p class="auth-modal-foot"><a href="{{ "privacy/" | relLangURL }}">{{ T "authPrivacyLink" }}</a></p>
   </dialog>
   {{- end }}
+
+  {{- if $hasChat }}{{ partial "site-chat.html" . }}{{ end }}
 
   <!-- Image & SVG Diagram Lightbox -->
   <dialog id="dso-lightbox" class="lightbox-dialog" aria-label="Diagram and image preview">
