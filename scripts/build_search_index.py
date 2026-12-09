@@ -13,9 +13,12 @@ boundaries) and writes, into --out (default cloudflare-worker/.search-index/, gi
                         Apply with: wrangler d1 execute datasciocean-metrics-db --remote --file <this file>
                         (tables: migrations/0006_article_chunks_fts.sql)
   vectorize.ndjson      Vectorize upsert payload ({id, values, metadata}) — only with --embed workers-ai
-                        (Workers AI @cf/baai/bge-m3, 1024 dims). Without it, vectorize-texts.jsonl lists the
-                        {id, text, metadata} to embed, and tests/eval_retrieval.js embeds them locally.
-  manifest.json         counts, model, tokenizer version
+                        (Workers AI @cf/qwen/qwen3-embedding-0.6b: its 1024 dims are cut to the first 512
+                        Matryoshka dims and L2-normalised by truncate_and_normalize(), the same as
+                        cloudflare-worker/src/search.js truncateAndNormalize() on the query side). Without it,
+                        vectorize-texts.jsonl lists the {id, text, metadata} to embed, and
+                        tests/eval_retrieval.js embeds them locally.
+  manifest.json         counts, tokenizer version, embedding_model, embedding_dims
 
 FTS tokenisation (kept in sync with cloudflare-worker/src/search.js ftsTokens): lower-case; Latin / digit runs
 become words (SKILL.state -> skill state); CJK runs become overlapping bigrams (記憶管理 -> 記憶 憶管 管理), a
@@ -24,7 +27,7 @@ queries match without a CJK-aware tokenizer inside SQLite.
 
 Usage:
   python3 scripts/build_search_index.py                      # chunks + D1 SQL + texts to embed
-  python3 scripts/build_search_index.py --embed workers-ai   # also call Workers AI bge-m3 (needs
+  python3 scripts/build_search_index.py --embed workers-ai   # also call Workers AI qwen3-embedding-0.6b (needs
         CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN in the environment; free-tier neurons) -> vectorize.ndjson
   python3 scripts/build_search_index.py --check              # print stats only
 """
@@ -45,11 +48,13 @@ DEFAULT_OUT = ROOT / "cloudflare-worker" / ".search-index"
 LANGS = ("zh-tw", "en")
 TOKENIZER_VERSION = 1
 # Per-language chunk budget: ~1100 CJK characters and ~2000 Latin characters are a similar token count, and keep
-# the whole site under the Vectorize free tier (5M stored dimensions: ~4.5k chunks x 1024 bge-m3 dims).
+# the whole site well under the Vectorize free tier (5M stored dimensions: ~4.3k chunks x 512 MRL dims ~ 2.2M).
 MAX_CHUNK_CHARS = {"zh-tw": 1100, "en": 2000}
 MIN_CHUNK_CHARS = {"zh-tw": 280, "en": 520}  # smaller sections are merged into the next one
 EMBED_TEXT_CHARS = {"zh-tw": 1500, "en": 2400}
-WORKERS_AI_MODEL = "@cf/baai/bge-m3"
+WORKERS_AI_MODEL = "@cf/qwen/qwen3-embedding-0.6b"
+EMBED_DIMS = 512  # Matryoshka (MRL) prefix kept from the model's 1024 dims
+WORKERS_AI_BATCH = 32  # the model accepts at most 32 documents per call
 
 CJK = "㐀-䶿一-鿿豈-﫿぀-ヿ가-힯"
 TOKEN_RE = re.compile(rf"[{CJK}]+|[a-z0-9]+")
@@ -269,7 +274,14 @@ def build_sql(chunks: list[dict]) -> str:
 
 
 # -------------------------------------------------------------------------------------------- Workers AI embed
-def embed_workers_ai(texts: list[str], batch: int = 50) -> list[list[float]]:
+def truncate_and_normalize(vec: list[float], dim: int = EMBED_DIMS) -> list[float]:
+    """First `dim` values of a Matryoshka embedding, L2-normalised (same as truncateAndNormalize in search.js)."""
+    head = [float(x) for x in vec[:dim]]
+    norm = sum(x * x for x in head) ** 0.5
+    return [x / norm for x in head] if norm > 0 else head
+
+
+def embed_workers_ai(texts: list[str], batch: int = WORKERS_AI_BATCH) -> list[list[float]]:
     account = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
     token = os.environ.get("CLOUDFLARE_API_TOKEN")
     if not account or not token:
@@ -277,7 +289,7 @@ def embed_workers_ai(texts: list[str], batch: int = 50) -> list[list[float]]:
     url = f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{WORKERS_AI_MODEL}"
     out: list[list[float]] = []
     for i in range(0, len(texts), batch):
-        req = urllib.request.Request(url, data=json.dumps({"text": texts[i:i + batch]}).encode(),
+        req = urllib.request.Request(url, data=json.dumps({"documents": texts[i:i + batch]}).encode(),
                                      headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=120) as res:
             data = json.loads(res.read())
@@ -291,7 +303,7 @@ def embed_workers_ai(texts: list[str], batch: int = 50) -> list[list[float]]:
 
 def vector_metadata(c: dict) -> dict:
     return {"post_key": c["post_key"], "lang": c["lang"], "title": c["title"][:200], "heading": c["heading"][:200],
-            "url": c["url"], "difficulty": c["difficulty"], "tags": ", ".join(c["tags"])[:300]}
+            "url": c["url"], "difficulty": c["difficulty"], "tags": ", ".join(c["tags"])[:300], "date": c["date"]}
 
 
 def main() -> int:
@@ -319,13 +331,15 @@ def main() -> int:
         for c in chunks:
             f.write(json.dumps({"id": c["chunk_id"], "text": c["embed_text"], "metadata": vector_metadata(c)}, ensure_ascii=False) + "\n")
     manifest = {"tokenizer": TOKENIZER_VERSION, "posts": len(posts), "chunks": len(chunks), "per_lang": per_lang,
-                "dense_model": WORKERS_AI_MODEL if args.embed == "workers-ai" else None}
+                "embedding_model": WORKERS_AI_MODEL, "embedding_dims": EMBED_DIMS,
+                "stored_dimensions": len(chunks) * EMBED_DIMS,
+                "embedded": args.embed == "workers-ai"}
     if args.embed == "workers-ai":
         vecs = embed_workers_ai([c["embed_text"] for c in chunks])
         with (out / "vectorize.ndjson").open("w", encoding="utf-8") as f:
             for c, v in zip(chunks, vecs):
-                f.write(json.dumps({"id": c["chunk_id"], "values": v, "metadata": vector_metadata(c)}, ensure_ascii=False) + "\n")
-        manifest["dims"] = len(vecs[0]) if vecs else 0
+                f.write(json.dumps({"id": c["chunk_id"], "values": truncate_and_normalize(v), "metadata": vector_metadata(c)}, ensure_ascii=False) + "\n")
+        manifest["model_dims"] = len(vecs[0]) if vecs else 0
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     try:
         shown = out.relative_to(ROOT)

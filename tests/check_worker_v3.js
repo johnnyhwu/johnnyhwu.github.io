@@ -8,10 +8,14 @@
  * so the real quota SQL, BM25 search and user_progress queries run. LLM providers, Cloudflare Turnstile, the
  * site's index.md / api-data JSON and the Cache API are stubbed; nothing leaves this machine.
  *
- * Covers: quota (anonymous 2 -> AUTH_REQUIRED, signed-in DAILY_QUOTA_AUTH, refunds, Turnstile), input limits and
- * page_context sanitising, the 6-block system prompt, exactly 6 read-only tools (no bash / web), Gemini and
- * OpenAI-compatible tool calling through the agent loop, the Fake LLM driving all 6 tools with SSE
- * meta / status / delta / sources / done, the 3-round tool budget, honest "no internet" answers, cross-reader
+ * Covers: v4.1 Weekly Credits (anonymous 250 via signed dso_anon_id + 5 questions a day + IP group 1,250,
+ * signed in 500, pro 3,000; percent_remaining only, never credits / USD; refunds; Turnstile; migration 0007),
+ * input limits and page_context sanitising, the 6-block system prompt (10 iterations / 5 parallel / image
+ * boundary), exactly 8 read-only tools (no bash / web): Top-5 Post Fusion search, get_article_outline, two-stage
+ * fetch_article (whole / head + outline / section pages), grep_article (no ReDoS), Gemini and OpenAI-compatible
+ * tool calling through the agent loop, LLM_ROUTES_JSON conditional routing + 429 / 5xx failover + AI Gateway
+ * headers, credit metering from provider usage, the Fake LLM driving every tool with SSE meta / status / delta /
+ * sources / done, the 10-round tool budget, honest "no internet" answers, cross-reader
  * isolation (user A never reads user B, forged arguments / cookies ignored, no email, private no-store, nothing
  * personal in the Cache API), and v1 / v2 routes unchanged.
  *
@@ -130,7 +134,7 @@ function makeEnv(overrides = {}) {
 
 /* ------------------------------------------------------------ fetch stubs */
 const outbound = [];
-const stub = { llm: 'ok', articleStatus: 200, articleBody: ARTICLE_MD, openai: null, gemini: null };
+const stub = { llm: 'ok', articleStatus: 200, articleBody: ARTICLE_MD, openai: null, gemini: null, routes: null, routeBodies: null };
 
 function sseResponse(lines, { split = 7 } = {}) {
   // Deliver the SSE text in small uneven pieces so the parser has to stitch events across chunks.
@@ -171,6 +175,12 @@ globalThis.fetch = async (input, init = {}) => {
   }
   const data = url.match(/^https:\/\/datasciocean\.com\/(?:en\/)?api-data\/(graph|roadmaps)\.json$/);
   if (data) return jsonRes(fixtures[data[1]]);
+  if (stub.routes && Object.prototype.hasOwnProperty.call(stub.routes, url)) {
+    const mode = stub.routes[url];
+    if (typeof mode === 'number') return jsonRes({ error: { message: `status ${mode}` } }, mode);
+    if (stub.routeBodies) return sseResponse(stub.routeBodies(JSON.parse(init.body)));
+    return sseResponse(OPENAI_SSE);
+  }
   if (url === 'https://llm.test/v1/chat/completions') {
     if (stub.llm === 'down') return jsonRes({ error: { message: 'rate limited' } }, 429);
     if (stub.llm === 'empty') return sseResponse(['data: [DONE]\n\n']);
@@ -303,6 +313,20 @@ async function readSse(res) {
     expect(names.join() === 'article_chunks,article_chunks_fts', tag, `0006 creates article_chunks + FTS5 (${names})`);
     const ftsCols = env.DB.raw.prepare('PRAGMA table_info(article_chunks_fts)').all().map((r) => r.name).join(',');
     expect(ftsCols === 'chunk_id,post_key,lang,title,heading,tags,body', tag, `FTS columns (${ftsCols})`);
+    // v4.1: chat_credits + users.tier (schema.sql and migrations/0007 agree; re-running 0007 stops at the ALTER only).
+    const creditCols = env.DB.raw.prepare('PRAGMA table_info(chat_credits)').all().map((r) => r.name).join(',');
+    expect(creditCols === 'subject_key,period,credits_used,requests,updated_at', tag, `chat_credits columns (${creditCols})`);
+    expect(env.DB.raw.prepare('PRAGMA table_info(users)').all().some((r) => r.name === 'tier' && r.dflt_value === "'free'"), tag, "users.tier defaults to 'free'");
+    const m7 = fs.readFileSync(path.join(WORKER_DIR, 'migrations', '0007_chat_credits_v41.sql'), 'utf8');
+    const pre = createD1(SCHEMA.replace(/\n  tier TEXT[^\n]*/, '').replace(/CREATE TABLE IF NOT EXISTS chat_credits[\s\S]*?CREATE INDEX IF NOT EXISTS idx_chat_credits_updated[^;]*;/, ''));
+    expect(!pre.raw.prepare("SELECT name FROM sqlite_master WHERE name = 'chat_credits'").get(), tag, 'pre-v4.1 fixture has no chat_credits');
+    pre.raw.prepare("INSERT INTO users (id, provider, provider_uid) VALUES ('keep', 'github', '1')").run();
+    pre.raw.exec(m7);
+    expect(pre.raw.prepare("SELECT tier FROM users WHERE id = 'keep'").get().tier === 'free' && pre.raw.prepare("SELECT name FROM sqlite_master WHERE name = 'chat_credits'").get(), tag, '0007 adds chat_credits and users.tier, existing users become free');
+    let rerun = '';
+    try { pre.raw.exec(m7); } catch (e) { rerun = String(e.message); }
+    expect(/duplicate column name: tier/.test(rerun) && pre.raw.prepare("SELECT COUNT(*) AS n FROM users").get().n === 1, tag, `re-running 0007 stops at the ALTER and changes nothing (${rerun})`);
+    pre.raw.exec(SCHEMA);
   }
 
   /* 2. SSE parsers -------------------------------------------------------- */
@@ -354,33 +378,51 @@ async function readSse(res) {
     stub.llm = 'ok';
   }
 
-  /* 3. Anonymous: quota, Turnstile, AUTH_REQUIRED (openai-compatible model, plain answer) ---- */
+  /* 3. Anonymous: Weekly Credits, dso_anon_id, daily cap, IP group, Turnstile ---- */
+  const QUOTA_KEYS = ['authenticated', 'tier', 'percent_remaining', 'reset_at', 'limited', 'enabled'];
+  const anonCookieOf = (res) => (res.headers.getSetCookie ? res.headers.getSetCookie() : []).find((c) => c.startsWith(`${auth.ANON_COOKIE}=`)) || '';
+  const cookiePair = (setCookie) => setCookie.split(';')[0];
+  const week = chat.isoWeek();
+  const creditRow = (env, subject, period = week) => env.DB.raw.prepare('SELECT credits_used, requests FROM chat_credits WHERE subject_key = ? AND period = ?').get(subject, period) || { credits_used: 0, requests: 0 };
+  const noLeak = (obj) => !/credit|usd|dollar|token|cost|limit|used|remaining"/i.test(Object.keys(obj || {}).join(' ').replace('percent_remaining', '').replace('limited', ''));
   {
     const tag = 'anonymous';
     const env = makeEnv();
     let r = await call(env, 'GET', '/api/chat/quota');
-    expect(r.status === 200 && r.data.authenticated === false && r.data.limit === 2 && r.data.used === 0 && r.data.remaining === 2 && r.data.enabled === true, tag, `quota ${JSON.stringify(r.data)}`);
+    expect(r.status === 200 && r.data.authenticated === false && r.data.tier === 'anon' && r.data.percent_remaining === 100 && r.data.limited === null && r.data.enabled === true, tag, `quota ${JSON.stringify(r.data)}`);
+    expect(Object.keys(r.data).sort().join() === [...QUOTA_KEYS].sort().join() && noLeak(r.data), tag, `quota exposes only ${QUOTA_KEYS.join('/')} (no credits / USD / limits): ${Object.keys(r.data)}`);
+    expect(r.data.reset_at === chat.weekResetAt() && /^\d{4}-\d{2}-\d{2}T00:00:00\.000Z$/.test(r.data.reset_at), tag, `reset_at = next Monday 00:00 UTC (${r.data.reset_at})`);
     expect(r.res.headers.get('Access-Control-Allow-Credentials') === 'true', tag, 'quota is a credentialed CORS response');
     expect(r.res.headers.get('Cache-Control') === 'private, no-store', tag, `quota Cache-Control private, no-store (${r.res.headers.get('Cache-Control')})`);
+    const setA = anonCookieOf(r.res);
+    expect(/^dso_anon_id=[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}; Path=\/api\/chat; HttpOnly; SameSite=Lax; Secure; Max-Age=604800$/.test(setA), tag, `first quota call issues a signed 7-day HttpOnly dso_anon_id (${setA})`);
+    expect(!/Domain=/.test(setA), tag, 'dso_anon_id is host-only (API origin)');
+    const cookieA = cookiePair(setA);
+    const anonA = cookieA.split('=')[1].split('.')[0];
+    r = await call(env, 'GET', '/api/chat/quota', { cookie: cookieA });
+    expect(!anonCookieOf(r.res), tag, 'a valid dso_anon_id is not re-issued');
+    r = await call(env, 'GET', '/api/chat/quota', { cookie: `${auth.ANON_COOKIE}=${anonA}.forgedsignature000000000000000000000000000000` });
+    expect(anonCookieOf(r.res) && !anonCookieOf(r.res).includes(anonA), tag, 'a forged dso_anon_id signature is ignored (fresh id issued)');
 
     outbound.length = 0;
-    r = await call(env, 'POST', '/api/chat', { body: ask('Mem0 怎麼更新記憶？', { turnstileToken: 'bad-token' }) });
+    r = await call(env, 'POST', '/api/chat', { cookie: cookieA, body: ask('Mem0 怎麼更新記憶？', { turnstileToken: 'bad-token' }) });
     expect(r.status === 403 && r.data.code === 'TURNSTILE_FAILED', tag, `bad Turnstile token -> 403 (${r.status} ${JSON.stringify(r.data)})`);
-    r = await call(env, 'POST', '/api/chat', { body: ask('Mem0 怎麼更新記憶？', { turnstileToken: '' }) });
+    r = await call(env, 'POST', '/api/chat', { cookie: cookieA, body: ask('Mem0 怎麼更新記憶？', { turnstileToken: '' }) });
     expect(r.status === 403 && r.data.code === 'TURNSTILE_FAILED', tag, 'missing Turnstile token -> 403');
     expect(llmCalls().length === 0, tag, 'no model call without a valid Turnstile token');
-    r = await call(env, 'GET', '/api/chat/quota');
-    expect(r.data.used === 0, tag, 'failed Turnstile must not use quota');
+    expect(creditRow(env, `a:${anonA}`).credits_used === 0, tag, 'failed Turnstile must not use credits');
 
     outbound.length = 0;
-    r = await call(env, 'POST', '/api/chat', { body: ask('Mem0 怎麼更新記憶？') });
+    r = await call(env, 'POST', '/api/chat', { cookie: cookieA, body: ask('Mem0 怎麼更新記憶？') });
     expect(r.status === 200 && r.res.headers.get('Content-Type').startsWith('text/event-stream'), tag, `question 1 streams (${r.status})`);
     expect(r.res.headers.get('Access-Control-Allow-Origin') === SITE, tag, 'SSE response keeps CORS headers');
     expect(r.res.headers.get('Cache-Control') === 'private, no-store', tag, 'SSE Cache-Control private, no-store');
     const meta = r.events.find((e) => e.event === 'meta');
-    expect(r.events[0].event === 'meta' && meta.data.remaining === 1 && meta.data.limit === 2 && meta.data.used === 1, tag, `meta first, after question 1 ${JSON.stringify(meta && meta.data)}`);
+    expect(r.events[0].event === 'meta' && meta.data.tier === 'anon' && meta.data.percent_remaining === 99 && meta.data.authenticated === false, tag, `meta first: percent after the 1-credit reservation ${JSON.stringify(meta && meta.data)}`);
+    expect(Object.keys(meta.data).sort().join() === 'authenticated,percent_remaining,reset_at,tier' && noLeak(meta.data), tag, `meta has no credits / USD (${Object.keys(meta.data)})`);
     expect(answerText(r.events) === 'Mem0 keeps \\(k\\) facts.', tag, `answer text ${JSON.stringify(answerText(r.events))}`);
-    expect(r.events[r.events.length - 1].event === 'done', tag, 'stream ends with done');
+    const done = r.events[r.events.length - 1];
+    expect(done.event === 'done' && typeof done.data.percent_remaining === 'number' && noLeak(done.data), tag, `stream ends with done + percent_remaining (${JSON.stringify(done.data)})`);
     const ts = outbound.find((o) => o.url.includes('siteverify'));
     expect(ts && new URLSearchParams(ts.init.body).get('remoteip') === '203.0.113.7', tag, 'Turnstile gets the client IP');
     const req = JSON.parse(llmCalls()[0].init.body);
@@ -388,63 +430,132 @@ async function readSse(res) {
     expect(req.messages[0].role === 'system' && req.messages[req.messages.length - 1].content === 'Mem0 怎麼更新記憶？', tag, 'system prompt first, question last');
     ['# 1. Role', '# 2. Context', '# 3. Tools', '# 4. Limits', '# 5. Links', '# 6. Guard'].forEach((h) => expect(sys.includes(h), tag, `system prompt block "${h}"`));
     expect(sys.includes('沒有聯網搜尋能力') && sys.includes('繁體中文'), tag, 'zh-TW prompt declares no web access');
+    expect(sys.includes('無法直接檢視文章內圖片') && sys.includes('alt text'), tag, 'zh-TW prompt declares it cannot see images');
+    expect(sys.includes('最多 10 輪') && sys.includes('最多 5 個') && sys.includes('1–3 輪') && sys.includes('第 8 輪'), tag, 'zh-TW prompt: 10 iterations / 5 parallel / 1-3 rounds / converge from round 8');
+    ['get_article_outline', 'grep_article', 'fetch_article', 'search_articles'].forEach((n) => expect(sys.includes(n), tag, `prompt routes ${n}`));
     expect(sys.includes('<page_context>') && sys.includes('slug: paper-intro/mem0') && sys.includes('page_type: post'), tag, 'page_context injected (v3 slug body -> post page)');
-    expect(sys.includes('signed_in: false') && sys.includes('questions_left_today: 1'), tag, 'reader_state injected');
+    expect(sys.includes('signed_in: false') && sys.includes('weekly_quota_left: 99%'), tag, 'reader_state injected (percentage only)');
+    expect(req.max_tokens === 1024, tag, `LLM_MAX_TOKENS defaults to 1024 (${req.max_tokens})`);
     const toolNames = (req.tools || []).map((t) => t.function.name).sort();
-    expect(toolNames.join() === [...agentTools.TOOL_NAMES].sort().join(), tag, `exactly the 6 read-only tools are offered (${toolNames.join()})`);
+    expect(toolNames.length === 8 && toolNames.join() === [...agentTools.TOOL_NAMES].sort().join(), tag, `exactly the 8 read-only tools are offered (${toolNames.join()})`);
     expect(!toolNames.some((n) => /bash|shell|web|fetch_url|sql|exec/i.test(n.replace('fetch_article', ''))), tag, 'no bash / web_search / web_fetch / sql tool');
     const progressTool = req.tools.find((t) => t.function.name === 'get_reader_progress');
     expect(progressTool && Object.keys(progressTool.function.parameters.properties || {}).length === 0 && !(progressTool.function.parameters.required || []).length, tag, 'get_reader_progress has a zero-parameter schema');
+    const rowA = creditRow(env, `a:${anonA}`);
+    expect(rowA.requests === 1 && rowA.credits_used >= 1, tag, `question charged to a:<anon id> this ISO week (${JSON.stringify(rowA)})`);
 
-    r = await call(env, 'POST', '/api/chat', { body: ask('第二題') });
-    expect(r.status === 200 && r.events.find((e) => e.event === 'meta').data.remaining === 0, tag, 'question 2 leaves 0');
+    // A brand-new reader (no cookie) gets its id on the first question that passes Turnstile.
+    r = await call(env, 'POST', '/api/chat', { body: ask('no cookie yet') });
+    const setB = anonCookieOf(r.res);
+    expect(r.status === 200 && setB && !setB.includes(anonA), tag, 'POST without a cookie issues dso_anon_id after Turnstile');
+    const cookieB = cookiePair(setB);
+    const anonB = cookieB.split('=')[1].split('.')[0];
+
+    // Same IP, two readers: independent budgets.
+    env.DB.raw.prepare('UPDATE chat_credits SET credits_used = 250 WHERE subject_key = ? AND period = ?').run(`a:${anonA}`, week);
+    r = await call(env, 'GET', '/api/chat/quota', { cookie: cookieA });
+    expect(r.data.percent_remaining === 0 && r.data.limited === 'weekly', tag, `A used 250/250 -> 0% weekly (${JSON.stringify(r.data)})`);
     outbound.length = 0;
-    r = await call(env, 'POST', '/api/chat', { body: ask('第三題') });
-    expect(r.status === 429 && r.data.code === 'AUTH_REQUIRED' && r.data.remaining === 0 && r.data.limit === 2, tag, `question 3 -> 429 AUTH_REQUIRED (${r.status} ${JSON.stringify(r.data)})`);
-    expect(outbound.length === 0, tag, 'exhausted quota answers before Turnstile / model');
+    r = await call(env, 'POST', '/api/chat', { cookie: cookieA, body: ask('A again') });
+    expect(r.status === 429 && r.data.code === 'AUTH_REQUIRED' && r.data.percent_remaining === 0 && r.data.limited === 'weekly' && noLeak(r.data), tag, `A exhausted -> 429 AUTH_REQUIRED (${r.status} ${JSON.stringify(r.data)})`);
+    expect(outbound.length === 0, tag, 'exhausted budget answers before Turnstile / model');
+    r = await call(env, 'POST', '/api/chat', { cookie: cookieB, body: ask('B on the same IP') });
+    expect(r.status === 200, tag, 'B on the same IP is unaffected by A');
+    r = await call(env, 'GET', '/api/chat/quota', { cookie: cookieB });
+    expect(r.data.percent_remaining >= 95 && r.data.limited === null, tag, `B keeps its own budget (${JSON.stringify(r.data)})`);
 
-    r = await call(env, 'POST', '/api/chat', { body: ask('other ip'), ip: '198.51.100.9' });
-    expect(r.status === 200, tag, 'a different IP gets its own quota');
-    const rows = env.DB.raw.prepare('SELECT * FROM chat_usage').all();
-    expect(rows.length === 2 && rows.every((row) => /^ip:[0-9a-f]{40}$/.test(row.subject_key)), tag, `anonymous subjects are hashed (${JSON.stringify(rows)})`);
-    const dump = JSON.stringify(env.DB.raw.prepare('SELECT * FROM chat_usage').all());
-    expect(!dump.includes('203.0.113.7') && !dump.includes('Mem0') && !dump.includes('第二題'), tag, 'D1 holds no IP and no chat content');
+    // Daily hard cap: 5 questions per anon id per UTC day.
+    const envD = makeEnv({ TURNSTILE_SECRET_KEY: '' });
+    const first = await call(envD, 'GET', '/api/chat/quota');
+    const cookieD = cookiePair(anonCookieOf(first.res));
+    let codes = [];
+    for (let i = 0; i < 6; i++) codes.push((await call(envD, 'POST', '/api/chat', { cookie: cookieD, body: ask(`daily ${i}`) })).status);
+    expect(codes.join() === '200,200,200,200,200,429', tag, `DAILY_REQ_ANON = 5: 6th question blocked (${codes})`);
+    r = await call(envD, 'POST', '/api/chat', { cookie: cookieD, body: ask('daily 7') });
+    expect(r.data.code === 'AUTH_REQUIRED' && r.data.limited === 'daily' && r.data.reset_at === chat.dayResetAt() && r.data.percent_remaining > 0, tag, `daily cap -> AUTH_REQUIRED limited "daily", reset at next UTC midnight (${JSON.stringify(r.data)})`);
+    r = await call(envD, 'GET', '/api/chat/quota', { cookie: cookieD });
+    expect(r.data.limited === 'daily' && r.data.percent_remaining > 0, tag, `quota reports the daily cap without zeroing the weekly % (${JSON.stringify(r.data)})`);
+
+    // IP group: incognito windows (fresh cookies) on one IP share 5 x 250 = 1,250 credits a week.
+    const envG = makeEnv({ TURNSTILE_SECRET_KEY: '' });
+    const groupIp = '192.0.2.44';
+    const group = await chat.ipGroupKey(new Request(API, { headers: { 'CF-Connecting-IP': groupIp } }), envG);
+    for (let i = 0; i < 3; i++) await call(envG, 'POST', '/api/chat', { body: ask(`incognito ${i}`), ip: groupIp });
+    const gRow = creditRow(envG, group);
+    const anonRows = envG.DB.raw.prepare("SELECT COUNT(*) AS n FROM chat_credits WHERE subject_key LIKE 'a:%' AND period = ?").get(week).n;
+    expect(anonRows === 3 && gRow.requests === 3 && gRow.credits_used >= 3, tag, `3 fresh cookies -> 3 anon subjects, 1 IP group summing them (${anonRows} / ${JSON.stringify(gRow)})`);
+    envG.DB.raw.prepare('UPDATE chat_credits SET credits_used = 1250 WHERE subject_key = ? AND period = ?').run(group, week);
+    r = await call(envG, 'POST', '/api/chat', { body: ask('incognito 4'), ip: groupIp });
+    expect(r.status === 429 && r.data.code === 'AUTH_REQUIRED' && r.data.limited === 'weekly', tag, `IP group at 1,250 -> new incognito reader blocked (${r.status} ${JSON.stringify(r.data)})`);
+    r = await call(envG, 'GET', '/api/chat/quota', { ip: groupIp });
+    expect(r.data.percent_remaining === 0, tag, 'quota of a new reader in a full IP group is 0%');
+    r = await call(envG, 'POST', '/api/chat', { body: ask('other ip'), ip: '198.51.100.9' });
+    expect(r.status === 200, tag, 'another IP is not affected by a full IP group');
+    envG.DB.raw.prepare('UPDATE chat_credits SET credits_used = 1000 WHERE subject_key = ? AND period = ?').run(group, week);
+    r = await call(envG, 'GET', '/api/chat/quota', { ip: groupIp });
+    expect(r.data.percent_remaining === 100, tag, `IP group with 250 left still shows a fresh reader 100% (${r.data.percent_remaining})`);
+    envG.DB.raw.prepare('UPDATE chat_credits SET credits_used = 1125 WHERE subject_key = ? AND period = ?').run(group, week);
+    r = await call(envG, 'GET', '/api/chat/quota', { ip: groupIp });
+    expect(r.data.percent_remaining === 50, tag, `IP group with 125 left caps a fresh reader at 50% (${r.data.percent_remaining})`);
+
+    const dump = JSON.stringify([...env.DB.raw.prepare('SELECT * FROM chat_credits').all(), ...envG.DB.raw.prepare('SELECT * FROM chat_credits').all()]);
+    expect(!dump.includes('203.0.113.7') && !dump.includes(groupIp) && !dump.includes('Mem0') && !dump.includes('incognito'), tag, 'D1 holds no IP and no chat content');
+    expect(/^ipgrp:[0-9a-f]{40}$/.test(group), tag, `IP group key is a salted hash (${group})`);
 
     const env2 = makeEnv({ TURNSTILE_SECRET_KEY: '' });
     r = await call(env2, 'POST', '/api/chat', { body: ask('no turnstile', { turnstileToken: '' }) });
     expect(r.status === 200, tag, 'Turnstile optional when the secret is not set');
-    const env3 = makeEnv({ DAILY_QUOTA_ANON: '1' });
-    await call(env3, 'POST', '/api/chat', { body: ask('one') });
-    r = await call(env3, 'POST', '/api/chat', { body: ask('two') });
-    expect(r.status === 429 && r.data.code === 'AUTH_REQUIRED' && r.data.limit === 1, tag, 'DAILY_QUOTA_ANON is honoured');
+    const env3 = makeEnv({ WEEKLY_CREDITS_ANON: '1', TURNSTILE_SECRET_KEY: '' });
+    const q3 = await call(env3, 'GET', '/api/chat/quota');
+    const c3 = cookiePair(anonCookieOf(q3.res));
+    await call(env3, 'POST', '/api/chat', { cookie: c3, body: ask('one') });
+    r = await call(env3, 'POST', '/api/chat', { cookie: c3, body: ask('two') });
+    expect(r.status === 429 && r.data.code === 'AUTH_REQUIRED', tag, 'WEEKLY_CREDITS_ANON is honoured');
   }
 
-  /* 4. Signed in: DAILY_QUOTA_AUTH, no Turnstile -------------------------- */
+  /* 4. Signed in: WEEKLY_CREDITS_AUTH (500) / PRO (3,000), no Turnstile -------- */
   {
     const tag = 'signed-in';
-    const env = makeEnv({ DAILY_QUOTA_AUTH: '3' });
+    const env = makeEnv();
     const cookie = await signIn(env);
     let r = await call(env, 'GET', '/api/chat/quota', { cookie });
-    expect(r.data.authenticated === true && r.data.limit === 3 && r.data.remaining === 3, tag, `quota ${JSON.stringify(r.data)}`);
+    expect(r.data.authenticated === true && r.data.tier === 'free' && r.data.percent_remaining === 100 && !anonCookieOf(r.res), tag, `quota ${JSON.stringify(r.data)} (no anon cookie when signed in)`);
     outbound.length = 0;
     for (let i = 0; i < 3; i++) {
       r = await call(env, 'POST', '/api/chat', { cookie, body: ask(`q${i}`, { turnstileToken: '', lang: 'en' }) });
-      expect(r.status === 200 && r.events.find((e) => e.event === 'meta').data.remaining === 2 - i, tag, `signed-in question ${i + 1}`);
+      expect(r.status === 200 && r.events.find((e) => e.event === 'meta').data.tier === 'free', tag, `signed-in question ${i + 1}`);
     }
     expect(!outbound.some((o) => o.url.includes('siteverify')), tag, 'signed-in readers skip Turnstile');
     const sys = JSON.parse(llmCalls()[0].init.body).messages[0].content;
-    expect(sys.includes('Always answer in English') && sys.includes('NO internet or web search access') && sys.includes('signed_in: true'), tag, 'English prompt with signed-in reader_state');
+    expect(sys.includes('Always answer in English') && sys.includes('NO internet or web search access') && sys.includes('cannot see the pixels') && sys.includes('signed_in: true'), tag, 'English prompt with signed-in reader_state and the image boundary');
+    const row = creditRow(env, 'u:user-1');
+    expect(row.requests === 3 && row.credits_used >= 3, tag, `subject u:<id> per ISO week (${JSON.stringify(row)})`);
+    env.DB.raw.prepare('UPDATE chat_credits SET credits_used = 250 WHERE subject_key = ?').run('u:user-1');
+    r = await call(env, 'GET', '/api/chat/quota', { cookie });
+    expect(r.data.percent_remaining === 50, tag, `250 / 500 used -> 50% (${r.data.percent_remaining})`);
+    env.DB.raw.prepare('UPDATE chat_credits SET credits_used = 500 WHERE subject_key = ?').run('u:user-1');
     r = await call(env, 'POST', '/api/chat', { cookie, body: ask('q4', { lang: 'en' }) });
-    expect(r.status === 429 && r.data.code === 'QUOTA_EXCEEDED' && r.data.limit === 3, tag, `signed-in over quota -> QUOTA_EXCEEDED (${JSON.stringify(r.data)})`);
-    const row = env.DB.raw.prepare('SELECT subject_key, requests FROM chat_usage').get();
-    expect(row.subject_key === 'u:user-1' && row.requests === 3, tag, `subject u:<id> (${JSON.stringify(row)})`);
+    expect(r.status === 429 && r.data.code === 'QUOTA_EXCEEDED' && r.data.percent_remaining === 0 && noLeak(r.data), tag, `signed-in over budget -> QUOTA_EXCEEDED (${JSON.stringify(r.data)})`);
+    // Pro tier: same usage is only a sixth of the budget.
+    env.DB.raw.exec("UPDATE users SET tier = 'pro' WHERE id = 'user-1'");
+    r = await call(env, 'GET', '/api/chat/quota', { cookie });
+    expect(r.data.tier === 'pro' && r.data.percent_remaining === 83, tag, `pro: 500 / 3,000 used -> 83% (${JSON.stringify(r.data)})`);
+    r = await call(env, 'POST', '/api/chat', { cookie, body: ask('pro q', { lang: 'en' }) });
+    expect(r.status === 200 && r.events[0].data.tier === 'pro', tag, 'pro reader can keep asking');
+
+    // Before migration 0007 (no users.tier): every signed-in reader is "free", nothing breaks.
+    const old = makeEnv();
+    old.DB.raw.exec('ALTER TABLE users DROP COLUMN tier');
+    const ck = await signIn(old, 'user-old');
+    r = await call(old, 'GET', '/api/chat/quota', { cookie: ck });
+    expect(r.status === 200 && r.data.tier === 'free', tag, 'users.tier missing -> tier free');
 
     const env2 = makeEnv();
     const cookie2 = await signIn(env2, 'user-2');
-    r = await call(env2, 'GET', '/api/chat/quota', { cookie: cookie2 });
-    expect(r.data.limit === 10, tag, 'DAILY_QUOTA_AUTH defaults to 10');
     r = await call(env2, 'GET', '/api/chat/quota', { cookie: cookie2.slice(0, -3) + 'xyz' });
-    expect(r.data.authenticated === false && r.data.limit === 2, tag, 'invalid session -> anonymous quota');
+    expect(r.data.authenticated === false && r.data.tier === 'anon', tag, 'invalid session -> anonymous budget');
+    expect(chat.creditLimits({}).anon === 250 && chat.creditLimits({}).free === 500 && chat.creditLimits({}).pro === 3000 && chat.creditLimits({}).dailyAnon === 5 && chat.creditLimits({}).ipGroup === 1250, tag, 'defaults 250 / 500 / 3,000, 5 questions a day, IP group 1,250');
+    expect(chat.isoWeek(new Date('2026-12-09T12:00:00Z')) === '2026-W50' && chat.isoWeek(new Date('2027-01-03T12:00:00Z')) === '2026-W53' && chat.weekResetAt(new Date('2026-12-09T12:00:00Z')) === '2026-12-14T00:00:00.000Z', tag, 'ISO week keys and Monday reset');
   }
 
   /* 5. Validation, limits, refunds ---------------------------------------- */
@@ -492,18 +603,24 @@ async function readSse(res) {
     const prompt = systemPrompt.buildAgentSystemPrompt({ lang: 'en', pageContext: parsed.pageContext, readerState: {} });
     expect((prompt.match(/<\/page_context>/g) || []).length === 1, tag, 'injected text cannot close the <page_context> block');
 
-    // Model down / empty answer: refunded, SSE error event.
+    // Model down / empty answer: fully refunded, SSE error event (percentage only).
     stub.llm = 'down';
     const env2 = makeEnv({ TURNSTILE_SECRET_KEY: '' });
-    r = await call(env2, 'POST', '/api/chat', { body: ask('ok') });
+    const q2 = await call(env2, 'GET', '/api/chat/quota');
+    const c2 = cookiePair(anonCookieOf(q2.res));
+    const anon2 = c2.split('=')[1].split('.')[0];
+    r = await call(env2, 'POST', '/api/chat', { cookie: c2, body: ask('ok') });
     const err = r.events && r.events.find((e) => e.event === 'error');
-    expect(r.status === 200 && err && err.data.code === 'UPSTREAM_BUSY' && err.data.remaining === 2, tag, `model rate-limited -> SSE error UPSTREAM_BUSY (${JSON.stringify(err)})`);
+    expect(r.status === 200 && err && err.data.code === 'UPSTREAM_BUSY' && err.data.percent_remaining === 100 && noLeak(err.data), tag, `model rate-limited -> SSE error UPSTREAM_BUSY, 100% again (${JSON.stringify(err)})`);
     stub.llm = 'empty';
-    r = await call(env2, 'POST', '/api/chat', { body: ask('ok') });
+    r = await call(env2, 'POST', '/api/chat', { cookie: c2, body: ask('ok') });
     expect(r.status === 200 && r.events.some((e) => e.event === 'error' && e.data.code === 'EMPTY_ANSWER'), tag, 'empty answer -> SSE error EMPTY_ANSWER');
     stub.llm = 'ok';
-    r = await call(env2, 'GET', '/api/chat/quota');
-    expect(r.data.used === 0, tag, `failed answers are refunded (used ${r.data.used})`);
+    const refunded = creditRow(env2, `a:${anon2}`);
+    const refundedDay = creditRow(env2, `a:${anon2}`, chat.utcDay());
+    expect(refunded.credits_used === 0 && refunded.requests === 0 && refundedDay.requests === 0, tag, `failed answers are refunded: weekly + daily (${JSON.stringify(refunded)} / ${JSON.stringify(refundedDay)})`);
+    r = await call(env2, 'GET', '/api/chat/quota', { cookie: c2 });
+    expect(r.data.percent_remaining === 100, tag, 'quota back to 100% after refunds');
 
     const off = makeEnv({ LLM_API_KEY: '' });
     r = await call(off, 'GET', '/api/chat/quota');
@@ -527,7 +644,7 @@ async function readSse(res) {
     expect(r.status === 200 && answerText(r.events) === 'Gemini answer.', tag, `gemini answer streamed (${JSON.stringify(answerText(r.events || []))})`);
     const g = JSON.parse(llmCalls()[0].init.body);
     const decl = g.tools && g.tools[0].functionDeclarations;
-    expect(decl && decl.length === 6, tag, 'gemini gets 6 functionDeclarations');
+    expect(decl && decl.length === 8, tag, 'gemini gets 8 functionDeclarations');
     expect(!JSON.stringify(decl).includes('maxLength') && !JSON.stringify(decl).includes('additionalProperties'), tag, 'gemini schema stripped to the OpenAPI subset');
     expect(llmCalls()[0].init.headers['x-goog-api-key'] === 'sk-test', tag, 'gemini key header');
 
@@ -581,7 +698,7 @@ async function readSse(res) {
   /* 7. Fake LLM drives all 6 tools end to end ----------------------------- */
   {
     const tag = 'fake-agent';
-    const env = makeEnv({ LLM_PROVIDER: 'fake', LLM_API_KEY: '', LLM_MODEL: '', TURNSTILE_SECRET_KEY: '', DAILY_QUOTA_ANON: '50' });
+    const env = makeEnv({ LLM_PROVIDER: 'fake', LLM_API_KEY: '', LLM_MODEL: '', TURNSTILE_SECRET_KEY: '', DAILY_REQ_ANON: '50' });
     seedSearch(env.DB);
     const fake = (q, pc, extra = {}) => call(env, 'POST', '/api/chat', { body: { lang: 'zh-tw', messages: [{ role: 'user', content: q }], page_context: pc, ...extra }, ip: `198.51.100.${Math.floor(Math.random() * 200)}` });
     const statuses = (ev) => ev.filter((e) => e.event === 'status').map((e) => e.data.tool);
@@ -653,17 +770,224 @@ async function readSse(res) {
     expect(out.mode === 'sparse' && out.count > 0, tag, 'Workers AI failure degrades to sparse silently');
     expect(search.rrfFuse([['a', 'b'], ['b', 'c']])[0].id === 'b', tag, 'RRF favours agreement');
     expect(search.ftsTokens('SKILL.state 長期記憶').join(' ') === 'skill state 長期 期記 記憶', tag, 'ftsTokens: Latin words + CJK bigrams');
+
+    // Fake LLM: outline -> section, and grep, end to end.
+    r = await fake('這篇後半段在講什麼？', { page_type: 'post', slug: 'paper-intro/mem0', title: 'Mem0' });
+    expect(statuses(r.events).join() === 'get_article_outline,fetch_article' && r.events.find((e) => e.event === 'done').data.rounds === 2, tag, `"後半段" -> get_article_outline, then fetch_article(section) (${statuses(r.events)})`);
+    a = answerText(r.events);
+    expect(a.includes('Extraction Phase → Update Phase') && a.includes('「Update Phase」') && a.includes('NOOP'), tag, `outline answer reads the last section (${a.slice(0, 200)})`);
+    r = await fake('這篇哪裡提到「NOOP」？', { page_type: 'post', slug: 'paper-intro/mem0' });
+    a = answerText(r.events);
+    expect(statuses(r.events).join() === 'grep_article' && a.includes('「NOOP」') && a.includes('**Update Phase**'), tag, `"哪裡提到" -> grep_article with headings (${a.slice(0, 200)})`);
   }
 
-  /* 8. 3-round tool budget ------------------------------------------------ */
+  /* 7b. v4.1 article tools: outline, two-stage fetch_article, grep_article, Top-5 Post Fusion ---- */
+  {
+    const tag = 'article-tools';
+    const env = makeEnv({ LLM_PROVIDER: 'fake', LLM_API_KEY: '', LLM_MODEL: '' });
+    const tools = agentTools.createAgentTools({ env, lang: 'zh-tw' });
+    const run = async (name, args) => JSON.parse((await tools.find((t) => t.name === name).execute('x', args)).content[0].text);
+    const savedBody = stub.articleBody;
+
+    // Short post (<= 8,000 chars): whole text, images kept as ![alt](site url) + caption.
+    stub.articleBody = ['# Short post', '', 'Intro paragraph that is long enough to be the summary of this short post.', '',
+      '## Figure', '', '{{< image src="figure1.png" alt="Architecture [diagram] of the system" caption="Figure 1: the pipeline." >}}', '',
+      '{{< admonition tip "Tip" >}}', 'Inside the admonition.', '{{< /admonition >}}', '', '## End', '', '![Result chart](chart.png)'].join('\n');
+    let out = await run('fetch_article', { slug: 'paper-intro/short' });
+    expect(out.truncated === false && !out.outline && out.content.includes('Intro paragraph'), tag, 'short post -> whole post');
+    expect(out.content.includes('![Architecture diagram of the system](/paper-intro/short/figure1.png)') && out.content.includes('*Figure 1: the pipeline.*'), tag, `image shortcode -> ![alt](site url) + caption (${out.content.slice(0, 300)})`);
+    expect(out.content.includes('![Result chart](/paper-intro/short/chart.png)') && out.content.includes('Inside the admonition.') && !out.content.includes('{{<'), tag, 'relative Markdown image resolved, shortcode tags dropped, inner text kept');
+    out = await run('fetch_article', { slug: 'paper-intro/short', lang: 'en' });
+    expect(out.url === '/en/paper-intro/short/' && out.content.includes('(/en/paper-intro/short/figure1.png)'), tag, 'en post resolves images under /en/');
+
+    // Long post (> 8,000 chars): head 3,500 + outline + hint; sections page by 10,000 chars.
+    const para = (n, ch) => Array.from({ length: n }, (_, i) => `${ch}${i} `.repeat(60)).join('\n\n');
+    stub.articleBody = ['# Long post', '', 'Summary line of the long post, it explains everything that follows in detail.', '',
+      '## Background', '', para(8, 'bg'), '', '### Details', '', para(4, 'dt'), '',
+      '## Method', '', para(40, 'md'), 'The KEYWORD sits here in the method.', '', '## Results', '', para(6, 'rs'), 'Another keyword line in results.'].join('\n');
+    out = await run('fetch_article', { slug: 'paper-intro/long' });
+    expect(out.truncated === true && out.partial === 'head' && out.content.length === 3500 && /section_heading/.test(out.hint), tag, `long post -> first 3,500 chars + hint (${out.content.length}, total ${out.total_chars})`);
+    expect(out.total_chars > 8000 && out.outline.map((h) => h.heading).join() === 'Background,Details,Method,Results' && out.outline.every((h) => h.chars > 0), tag, `long post carries the outline (${out.outline.map((h) => `${h.heading}:${h.chars}`)})`);
+    let o = await run('get_article_outline', { slug: 'paper-intro/long' });
+    expect(o.title === 'Long post' && o.summary.startsWith('Summary line') && o.total_chars === out.total_chars && o.est_tokens > 0, tag, `get_article_outline summary + size (${o.summary.slice(0, 40)}, ${o.est_tokens} tokens)`);
+    expect(o.outline.length === 4 && o.outline[0].level === 2 && o.outline[1].level === 3 && o.outline[0].chars > o.outline[1].chars, tag, 'outline levels, H2 size includes its H3');
+    expect(Buffer.byteLength(JSON.stringify(o)) < 1600, tag, `outline stays small (${Buffer.byteLength(JSON.stringify(o))} bytes)`);
+    out = await run('fetch_article', { slug: 'paper-intro/long', section_heading: 'method' });
+    expect(out.section === 'method' && out.content.startsWith('## Method') && out.truncated === true && out.content.length === 10000 && out.next_offset_chars === 10000, tag, `section page 1: 10,000 chars + next_offset_chars (${out.content.length}, ${out.next_offset_chars})`);
+    const page2 = await run('fetch_article', { slug: 'paper-intro/long', section_heading: 'Method', offset_chars: out.next_offset_chars });
+    expect(page2.offset_chars === 10000 && page2.truncated === false && page2.content.includes('The KEYWORD sits here') && !page2.content.includes('## Results'), tag, 'section page 2 continues and stops at the next H2');
+    out = await run('fetch_article', { slug: 'paper-intro/long', section_heading: 'Details' });
+    expect(out.content.startsWith('### Details') && !out.content.includes('## Method') && out.truncated === false, tag, 'H3 section stops at the next heading of the same or higher level');
+    out = await run('fetch_article', { slug: 'paper-intro/long', section_heading: 'Nope' });
+    expect(out.error === 'section not found' && out.headings.includes('Method'), tag, 'unknown section -> error with the available headings');
+
+    // grep_article: case-insensitive, context lines, heading, max_matches, no ReDoS.
+    let g = await run('grep_article', { slug: 'paper-intro/long', query: 'keyword' });
+    expect(g.total_hits === 2 && g.count === 2 && g.matches[0].heading === 'Method' && g.matches[1].heading === 'Results', tag, `grep: 2 case-insensitive hits with headings (${JSON.stringify(g.matches.map((m) => m.heading))})`);
+    expect(g.matches[0].snippet.split('\n').length >= 2 && g.matches[0].line > 0, tag, 'grep hits carry +-2 lines and a line number');
+    g = await run('grep_article', { slug: 'paper-intro/long', query: 'md1', max_matches: 2 });
+    expect(g.count === 2 && g.total_hits > 2, tag, `max_matches caps hits (${g.count} of ${g.total_hits})`);
+    g = await run('grep_article', { slug: 'paper-intro/long', query: 'md', max_matches: 99 });
+    expect(g.count <= 10 && Buffer.byteLength(JSON.stringify(g)) < 9000, tag, `grep output bounded (${g.count} hits, ${Buffer.byteLength(JSON.stringify(g))} bytes)`);
+    stub.articleBody = `# Evil\n\n${'a'.repeat(30000)}!\n`;
+    const t0 = Date.now();
+    g = await run('grep_article', { slug: 'paper-intro/evil', query: '(a+)+$ (a|aa)*b .*.*.*=' });
+    expect(Date.now() - t0 < 200 && g.total_hits === 0, tag, `regex-looking query is plain text: no ReDoS (${Date.now() - t0} ms)`);
+    g = await run('grep_article', { slug: 'paper-intro/evil', query: '' });
+    expect(g.error === 'empty query', tag, 'empty grep query rejected');
+    out = await run('get_article_outline', { slug: '../../etc/passwd' });
+    expect(/invalid slug/.test(out.error), tag, 'invalid slug rejected by every article tool');
+    stub.articleBody = savedBody;
+
+    // search_articles: Top-5 Post Fusion with matched_headings and metadata.
+    const DB = env.DB;
+    const t = (x) => search.ftsTokens(x).join(' ');
+    const ins = (id, post, heading, body, date = '2025-01-01') => {
+      DB.raw.prepare('INSERT OR REPLACE INTO article_chunks (chunk_id, post_key, lang, title, heading, url, difficulty, tags, date, content) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(id, post, 'zh-tw', `${post} title`, heading, `/${post}/`, 3, 'Agent Memory, RAG', date, body);
+      DB.raw.prepare('INSERT INTO article_chunks_fts (chunk_id, post_key, lang, title, heading, tags, body) VALUES (?, ?, ?, ?, ?, ?, ?)').run(id, post, 'zh-tw', t(`${post} title`), t(heading), t('Agent Memory, RAG'), t(body));
+    };
+    ins('zh-tw:paper-intro/p1#0', 'paper-intro/p1', '記憶寫入', '長期記憶 寫入 更新 檢索 記憶');
+    ins('zh-tw:paper-intro/p1#1', 'paper-intro/p1', '記憶更新', '長期記憶 更新 刪除 記憶');
+    ins('zh-tw:paper-intro/p1#2', 'paper-intro/p1', '記憶檢索', '長期記憶 檢索 記憶');
+    for (let i = 2; i <= 8; i++) ins(`zh-tw:paper-intro/p${i}#0`, `paper-intro/p${i}`, `第 ${i} 篇`, `長期記憶 記憶 第${i}篇`, `2025-0${Math.min(9, i)}-01`);
+    const fused = await search.hybridSearch({ DB }, '長期記憶', { lang: 'zh-tw' });
+    const keys = fused.results.map((x) => x.post_key);
+    expect(fused.results.length === 5 && new Set(keys).size === 5, tag, `Top-5 distinct posts (${keys})`);
+    const p1 = fused.results.find((x) => x.post_key === 'paper-intro/p1');
+    expect(p1 && p1.matched_headings.length === 3 && p1.hits === 3 && p1.matched_headings[0] === p1.heading, tag, `same-post chunks fold into matched_headings (${p1 && p1.matched_headings})`);
+    const st = JSON.parse((await agentTools.createAgentTools({ env, lang: 'zh-tw' }).find((x) => x.name === 'search_articles').execute('s', { query: '長期記憶' })).content[0].text);
+    const r1 = st.results.find((x) => x.slug === 'paper-intro/p1');
+    expect(st.count === 5 && r1 && r1.matched_headings.length === 2 && !r1.matched_headings.includes(r1.heading) && r1.tags.join() === 'Agent Memory,RAG' && r1.date === '2025-01-01' && r1.lv === 3 && r1.snippet.length <= 360, tag, `search_articles result shape (${JSON.stringify(r1)})`);
+    expect(Buffer.byteLength(JSON.stringify(st)) < 4000, tag, `Top-5 output stays compact (${Buffer.byteLength(JSON.stringify(st))} bytes)`);
+    expect(search.fusePosts([{ post_key: 'a', heading: 'h1' }, { post_key: 'a', heading: 'h1' }, { post_key: 'a', heading: 'h2' }, { post_key: 'b', heading: '' }], 5).map((x) => `${x.post_key}:${x.matched_headings.join('|')}:${x.hits}`).join() === 'a:h1|h2:3,b::1', tag, 'fusePosts dedupes headings and counts hits');
+
+    // Dense side: Qwen3 512d MRL + L2 normalise, query instruction.
+    const v = search.truncateAndNormalize(Array.from({ length: 1024 }, (_, i) => (i < 2 ? [3, 4][i] : i >= 512 ? 99 : 0)));
+    expect(v.length === 512 && Math.abs(v[0] - 0.6) < 1e-9 && Math.abs(v[1] - 0.8) < 1e-9, tag, 'truncateAndNormalize keeps the first 512 dims, unit length');
+    const seen = [];
+    const envDense = { DB, AI: { async run(model, input) { seen.push({ model, input }); return { data: [Array.from({ length: 1024 }, (_, i) => (i === 0 ? 2 : 0))] }; } },
+      VECTORIZE: { async query(vec) { seen.push({ vec }); return { matches: [{ id: 'zh-tw:paper-intro/p1#0', score: 0.9, metadata: { lang: 'zh-tw' } }] }; } } };
+    const hy = await search.hybridSearch(envDense, '長期記憶', { lang: 'zh-tw' });
+    expect(seen[0].model === '@cf/qwen/qwen3-embedding-0.6b' && Array.isArray(seen[0].input.queries) && seen[0].input.instruction, tag, `query embedded with ${seen[0].model} { queries, instruction }`);
+    expect(seen[1].vec.length === 512 && seen[1].vec[0] === 1, tag, 'Vectorize is queried with the 512d normalised vector');
+    expect(hy.mode === 'hybrid' && hy.results[0].post_key === 'paper-intro/p1', tag, 'hybrid fusion with the dense hit');
+  }
+
+  /* 7c. Credits, pricing and routing ------------------------------------------ */
+  {
+    const tag = 'credits-routing';
+    const pricing = await import(path.join(WORKER_DIR, 'src', 'pricing.js'));
+    expect(pricing.USD_PER_CREDIT === 0.0001, tag, '1 credit = 0.0001 USD');
+    expect(pricing.normaliseModelId('@cf/qwen/Qwen3.8-27B:free') === 'qwen3.8-27b' && pricing.modelPrice('groq/openai/gpt-oss-120b').input === pricing.MODEL_PRICING['gpt-oss-120b'].input, tag, 'model ids normalised across providers');
+    expect(pricing.modelPrice('some-unknown-model') === pricing.MODEL_PRICING.default && pricing.MODEL_PRICING.default.input === 0.1 && pricing.MODEL_PRICING.default.output === 0.4, tag, 'unknown model -> default $0.10 / $0.40 per M');
+    expect(pricing.computeCredits({ model: 'x', inputTokens: 10000, outputTokens: 1000 }) === 14, tag, `10K in + 1K out at default = 0.0014 USD = 14 credits (${pricing.computeCredits({ model: 'x', inputTokens: 10000, outputTokens: 1000 })})`);
+    expect(pricing.computeCredits({ model: 'x', inputTokens: 1, outputTokens: 1 }) === 1, tag, 'a successful answer costs at least 1 credit');
+    expect(pricing.estimateTokens('記憶管理') === 4 && pricing.estimateTokens('abcdefgh') === 2, tag, 'token estimate: 1 per CJK char, 1 per 4 other chars');
+
+    // Credits charged = sum of every model call's usage in the turn (Fake LLM reports usage per call).
+    const env = makeEnv({ LLM_PROVIDER: 'fake', LLM_API_KEY: '', LLM_MODEL: '', TURNSTILE_SECRET_KEY: '' });
+    seedSearch(env.DB);
+    const cookie = await signIn(env, 'user-credit');
+    const before = creditRow(env, 'u:user-credit').credits_used;
+    let r = await call(env, 'POST', '/api/chat', { cookie, body: { lang: 'zh-tw', messages: [{ role: 'user', content: '推薦我下一篇' }], page_context: { page_type: 'post', slug: 'paper-intro/mem0' } } });
+    const charged = creditRow(env, 'u:user-credit').credits_used - before;
+    expect(r.status === 200 && charged >= 2, tag, `a 3-call turn is charged its real usage (${charged} credits)`);
+    const body = chat.parseChatBody(JSON.stringify({ lang: 'zh-tw', messages: [{ role: 'user', content: '推薦我下一篇' }], page_context: { page_type: 'post', slug: 'paper-intro/mem0' } }));
+    const fakeLLM = await import(path.join(WORKER_DIR, 'src', 'fake-llm.js'));
+    const run = chat.runAgentStream({ env, ctx: null, user: { id: 'user-credit' }, body, meta: { tier: 'free', percent_remaining: 99 }, streamFn: fakeLLM.createFakeStreamFn() });
+    await new Response(run.readable).text();
+    const res = await run.done;
+    const expected = pricing.roundCredits(res.usage.reduce((acc, u) => acc + pricing.usageCredits({ model: u.model, inputTokens: u.input, outputTokens: u.output }), 0));
+    expect(res.calls === 3 && res.usage.length === 3 && res.usage.every((u) => u.reported && u.input > 0 && u.output > 0 && u.model === 'fake-agent-1') && res.credits === expected && res.credits >= 2, tag, `credits = rounded sum of the provider-reported usage of all 3 calls (${res.credits} vs ${expected}: ${JSON.stringify(res.usage)})`);
+    // Without a usage report (the stubbed OpenAI stream has none) the estimate is charged: request size in, text out.
+    const envEst = makeEnv({ TURNSTILE_SECRET_KEY: '' });
+    const run2 = chat.runAgentStream({ env: envEst, ctx: null, user: null, body: chat.parseChatBody(JSON.stringify({ lang: 'en', messages: [{ role: 'user', content: 'hi' }], page_context: { page_type: 'home' } })), meta: { tier: 'anon', percent_remaining: 100 } });
+    await new Response(run2.readable).text();
+    const res2 = await run2.done;
+    expect(res2.usage.length === 1 && !res2.usage[0].reported && res2.usage[0].input > 1500 && res2.usage[0].output > 0 && res2.usage[0].model === 'free-model' && res2.credits >= 1, tag, `no provider usage -> conservative estimate (${JSON.stringify(res2.usage)}, ${res2.credits} credits)`);
+
+    // LLM_ROUTES_JSON: conditional skip, 429 / 503 failover, all down -> refund; AI Gateway headers.
+    const routes = [
+      { name: 'groq', provider: 'openai-compatible', base_url: 'https://groq.test/v1', model: 'openai/gpt-oss-120b', api_key_env: 'GROQ_KEY', max_input_tokens: 6500 },
+      { name: 'gw', provider: 'openai-compatible', base_url: 'https://gateway.ai.cloudflare.com/v1/acc/gw/compat', model: '@cf/qwen/qwen3.8-27b', api_key_env: 'GW_KEY' },
+      { name: 'or', provider: 'openai-compatible', base_url: 'https://or.test/api/v1', model: 'qwen/qwen3.8-27b:free', api_key_env: 'OR_KEY' },
+    ];
+    const renv = makeEnv({ LLM_PROVIDER: '', LLM_BASE_URL: '', LLM_MODEL: '', LLM_API_KEY: '', LLM_ROUTES_JSON: JSON.stringify(routes), GROQ_KEY: 'g', GW_KEY: 'w', OR_KEY: 'o', AI_GATEWAY_TOKEN: 'aig', TURNSTILE_SECRET_KEY: '' });
+    expect(llm.isConfigured(renv) && llm.parseRoutes(renv).length === 3, tag, 'LLM_ROUTES_JSON alone configures the assistant');
+    expect(llm.parseRoutes({ ...renv, OR_KEY: '' }).length === 2, tag, 'a route whose key secret is missing is ignored');
+    const routeCalls = () => outbound.filter((o) => /groq\.test|gateway\.ai|or\.test/.test(o.url));
+    stub.routes = { 'https://groq.test/v1/chat/completions': 'ok', 'https://gateway.ai.cloudflare.com/v1/acc/gw/compat/chat/completions': 'ok', 'https://or.test/api/v1/chat/completions': 'ok' };
+    // Through the chat route: a context that grew past 6,500 est. tokens (a long fetched post) skips Groq.
+    stub.articleBody = `# Long\n\n## Part\n\n${'記憶管理與上下文工程。'.repeat(700)}`;
+    stub.openai = null;
+    let routeTurn = 0;
+    const savedRoutes = stub.routes;
+    stub.routes = null;
+    const routeStub = (body) => {
+      routeTurn += 1;
+      if (!body.messages.some((m) => m.role === 'tool')) {
+        return [`data: ${JSON.stringify({ choices: [{ delta: { tool_calls: [{ index: 0, id: 'f1', type: 'function', function: { name: 'fetch_article', arguments: '{"slug":"paper-intro/long","section_heading":"Part"}' } }] } }] })}\n\n`, 'data: [DONE]\n\n'];
+      }
+      return [`data: ${JSON.stringify({ choices: [{ delta: { content: 'Read it.' } }] })}\n\n`, 'data: [DONE]\n\n'];
+    };
+    stub.routeBodies = routeStub;
+    stub.routes = savedRoutes;
+    outbound.length = 0;
+    r = await call(renv, 'POST', '/api/chat', { body: ask('read the long post', { lang: 'en' }) });
+    stub.routeBodies = null;
+    stub.articleBody = ARTICLE_MD;
+    let rc = routeCalls();
+    expect(r.status === 200 && answerText(r.events) === 'Read it.', tag, `routed tool turn answers (${answerText(r.events)})`);
+    expect(rc.length === 2 && rc[0].url.startsWith('https://groq.test') && rc[1].url.startsWith('https://gateway.ai'), tag, `call 1 (~2K tokens) uses Groq, call 2 (+ a 7,700-char section, > 6,500 tokens) skips it (${rc.map((c) => c.url.split('/')[2])})`);
+    expect(rc[1].init.headers['x-dso-tier'] === 'anon' && Number(rc[1].init.headers['x-dso-est-tokens']) > 6500 && rc[1].init.headers['cf-aig-authorization'] === 'Bearer aig' && rc[1].init.headers.Authorization === 'Bearer w', tag, `AI Gateway gets x-dso-tier / x-dso-est-tokens / cf-aig-authorization (${JSON.stringify(rc[1].init.headers)})`);
+    expect(!rc[0].init.headers['x-dso-tier'] && JSON.parse(rc[0].init.body).model === 'openai/gpt-oss-120b' && JSON.parse(rc[1].init.body).model === '@cf/qwen/qwen3.8-27b', tag, 'each route sends its own model; no gateway headers to Groq');
+
+    // Small context: Groq eligible; 429 -> next route; 503 -> next route.
+    const tiny = { role: 'system', content: 'sys', timestamp: 0 };
+    const events = [];
+    const fn = llm.createProviderStreamFn(renv, { tier: 'free', onRoute: (e) => events.push(e) });
+    const collect = async (st) => { let text = ''; let msg = null; for await (const ev of st) { if (ev.type === 'text_delta') text += ev.delta; if (ev.type === 'done') msg = ev.message; if (ev.type === 'error') msg = ev.error; } return { text, msg }; };
+    outbound.length = 0;
+    let got = await collect(fn(llm.agentModel(renv), { messages: [tiny, { role: 'user', content: 'q', timestamp: 0 }] }, {}));
+    expect(routeCalls()[0].url.startsWith('https://groq.test') && got.msg.route === 'groq' && got.msg.model === 'openai/gpt-oss-120b' && !routeCalls()[0].init.headers['x-dso-tier'], tag, 'small context uses the first route (Groq), no gateway headers outside the gateway');
+    stub.routes['https://groq.test/v1/chat/completions'] = 429;
+    stub.routes['https://gateway.ai.cloudflare.com/v1/acc/gw/compat/chat/completions'] = 503;
+    events.length = 0;
+    outbound.length = 0;
+    got = await collect(fn(llm.agentModel(renv), { messages: [tiny, { role: 'user', content: 'q', timestamp: 0 }] }, {}));
+    expect(got.text === 'Mem0 keeps \\(k\\) facts.' && got.msg.route === 'or', tag, `429 -> 503 -> third route answers (${got.msg.route})`);
+    expect(events.map((e) => `${e.type}:${e.route}${e.status ? `:${e.status}` : ''}`).join() === 'failover:groq:429,failover:gw:503,use:or', tag, `routing events (${events.map((e) => `${e.type}:${e.route}:${e.status || ''}`)})`);
+    expect(routeCalls()[1].init.headers['x-dso-tier'] === 'free', tag, 'tier forwarded to the gateway');
+    stub.routes['https://or.test/api/v1/chat/completions'] = 500;
+    got = await collect(fn(llm.agentModel(renv), { messages: [tiny, { role: 'user', content: 'q', timestamp: 0 }] }, {}));
+    expect(got.msg.stopReason === 'error' && got.msg.upstreamStatus === 500, tag, 'every route down -> error');
+    stub.routes['https://groq.test/v1/chat/completions'] = 401;
+    stub.routes['https://gateway.ai.cloudflare.com/v1/acc/gw/compat/chat/completions'] = 'ok';
+    events.length = 0;
+    got = await collect(fn(llm.agentModel(renv), { messages: [tiny, { role: 'user', content: 'q', timestamp: 0 }] }, {}));
+    expect(got.msg.stopReason === 'error' && got.msg.upstreamStatus === 401 && !events.some((e) => e.type === 'failover'), tag, '401 (bad key) is not a failover status');
+    // All routes down through the chat route: refunded.
+    stub.routes = { 'https://groq.test/v1/chat/completions': 429, 'https://gateway.ai.cloudflare.com/v1/acc/gw/compat/chat/completions': 503, 'https://or.test/api/v1/chat/completions': 502 };
+    const q = await call(renv, 'GET', '/api/chat/quota');
+    const ck = cookiePair(anonCookieOf(q.res));
+    r = await call(renv, 'POST', '/api/chat', { cookie: ck, body: ask('down', { lang: 'en' }) });
+    const e = r.events.find((x) => x.event === 'error');
+    expect(e && e.data.code === 'UPSTREAM_ERROR' && e.data.percent_remaining === 100, tag, `all routes down -> SSE error, fully refunded (${JSON.stringify(e && e.data)})`);
+    stub.routes = null;
+    // Legacy single route still works, and LLM_ROUTES_JSON with a bad value falls back to it.
+    expect(llm.resolveRoutes(makeEnv({ LLM_ROUTES_JSON: 'not json' })).map((x) => x.name).join() === 'openai-compatible', tag, 'invalid LLM_ROUTES_JSON -> legacy single route');
+    expect(llm.estimateContextTokens([{ role: 'system', content: '系統提示', timestamp: 0 }, { role: 'user', content: 'hello world', timestamp: 0 }]) > 4, tag, 'context token estimate');
+  }
+
+  /* 8. 10-round tool budget (5 parallel calls per round) ------------------ */
   {
     const tag = 'tool-budget';
     const env = makeEnv({ LLM_PROVIDER: 'fake', LLM_API_KEY: '', LLM_MODEL: '', TURNSTILE_SECRET_KEY: '' });
     seedSearch(env.DB);
     let r = await call(env, 'POST', '/api/chat', { body: { lang: 'zh-tw', messages: [{ role: 'user', content: '[loop-test] 記憶' }], page_context: { page_type: 'home' } } });
     const st = r.events.filter((e) => e.event === 'status');
-    expect(st.length === 3, tag, `a model that never stops calling tools gets exactly 3 rounds (${st.length} status events)`);
-    expect(r.events.find((e) => e.event === 'done').data.rounds === 3 && answerText(r.events).length > 0, tag, 'loop ends with an honest fallback answer');
+    expect(st.length === 10, tag, `a model that never stops calling tools gets exactly 10 rounds (${st.length} status events)`);
+    expect(r.events.find((e) => e.event === 'done').data.rounds === 10 && answerText(r.events).length > 0, tag, 'loop ends with an honest fallback answer');
 
     // Count model calls and tool executions with the exported runner.
     const fakeLLM = await import(path.join(WORKER_DIR, 'src', 'fake-llm.js'));
@@ -671,31 +995,32 @@ async function readSse(res) {
     let modelCalls = 0;
     const counting = (m, c, o) => { modelCalls++; return base(m, c, o); };
     const body = chat.parseChatBody(JSON.stringify({ lang: 'en', messages: [{ role: 'user', content: '[loop-test] memory' }], page_context: { page_type: 'home' } }));
-    const run = chat.runAgentStream({ env, ctx: null, user: null, body, meta: { limit: 2, used: 1, remaining: 1, authenticated: false }, subject: 'ip:test', streamFn: counting });
+    const run = chat.runAgentStream({ env, ctx: null, user: null, body, meta: { authenticated: false, tier: 'anon', percent_remaining: 99 }, streamFn: counting });
     const text = await new Response(run.readable).text();
     const res = await run.done;
-    expect(modelCalls === 4 && res.rounds === 4, tag, `3 executed rounds + 1 blocked round, then stop (model calls ${modelCalls}, rounds ${res.rounds})`);
+    expect(modelCalls === 11 && res.rounds === 11, tag, `10 executed rounds + 1 blocked round, then stop (model calls ${modelCalls}, rounds ${res.rounds})`);
     expect(text.includes('event: done'), tag, 'stream still completes');
 
-    // A real provider that keeps asking for tools (and for 6 calls per round) is capped the same way.
+    // A real provider that keeps asking for tools (and for 7 calls per round) is capped the same way.
     const env2 = makeEnv({ TURNSTILE_SECRET_KEY: '' });
     seedSearch(env2.DB);
     stub.openai = () => [
-      `data: ${JSON.stringify({ choices: [{ delta: { tool_calls: Array.from({ length: 6 }, (_, i) => ({ index: i, id: `c${i}`, type: 'function', function: { name: 'list_roadmaps', arguments: '{}' } })) } }] })}\n\n`,
+      `data: ${JSON.stringify({ choices: [{ delta: { tool_calls: Array.from({ length: 7 }, (_, i) => ({ index: i, id: `c${i}`, type: 'function', function: { name: 'list_roadmaps', arguments: '{}' } })) } }] })}\n\n`,
       'data: [DONE]\n\n',
     ];
     outbound.length = 0;
     r = await call(env2, 'POST', '/api/chat', { body: ask('loop') });
     stub.openai = null;
     const sts = r.events.filter((e) => e.event === 'status').length;
-    expect(llmCalls().length === 4, tag, `openai-compatible looping model: 4 model calls max (${llmCalls().length})`);
-    expect(sts === 3 * 4, tag, `at most 4 calls per round executed (${sts} status events for 3 rounds)`);
+    expect(llmCalls().length === 11, tag, `openai-compatible looping model: 11 model calls max (${llmCalls().length})`);
+    expect(sts === 10 * 5, tag, `at most 5 calls per round executed (${sts} status events for 10 rounds)`);
+    expect(chat.MAX_TOOL_ROUNDS === 10 && chat.MAX_CALLS_PER_ROUND === 5, tag, 'MAX_TOOL_ROUNDS = 10, MAX_CALLS_PER_ROUND = 5');
   }
 
   /* 9. Cross-reader isolation --------------------------------------------- */
   {
     const tag = 'isolation';
-    const env = makeEnv({ TURNSTILE_SECRET_KEY: '', DAILY_QUOTA_AUTH: '50', DAILY_QUOTA_ANON: '50' });
+    const env = makeEnv({ TURNSTILE_SECRET_KEY: '', DAILY_REQ_ANON: '50' });
     const cookieA = await signIn(env, 'user-A');
     const cookieB = await signIn(env, 'user-B');
     env.DB.raw.exec(`UPDATE users SET email = 'b-secret@example.com' WHERE id = 'user-B'`);
@@ -796,7 +1121,7 @@ async function readSse(res) {
     console.log(`\nFAILED (${failures.length} of ${checks} checks):\n` + failures.map((f) => '  - ' + f).join('\n'));
     process.exit(1);
   }
-  console.log(`OK: ${checks} Worker v3/v4 checks passed (quota, Turnstile, 6 read-only tools, Fake LLM agent loop, 3-round budget, cross-reader isolation, honest no-internet answers, gemini + openai tool calling, legacy routes)`);
+  console.log(`OK: ${checks} Worker v3/v4/v4.1 checks passed (Weekly Credits + dso_anon_id + IP group, Turnstile, 8 read-only tools, two-stage fetch / outline / grep, Top-5 Post Fusion, Fake LLM agent loop, 10-round budget, routing + failover, cross-reader isolation, honest no-internet answers, gemini + openai tool calling, legacy routes)`);
 })().catch((e) => {
   console.error(e);
   process.exit(1);

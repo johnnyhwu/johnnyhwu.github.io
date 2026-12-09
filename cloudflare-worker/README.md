@@ -84,6 +84,9 @@ Unit tests (D1 mocked with an in-memory `node:sqlite` that loads `schema.sql`; O
 
 ## v3 endpoints (article AI assistant)
 
+> Quota and SSE budget fields below are the v3 / v4 design; **v4.1 replaced them with Weekly Credits** (see
+> [v4.1](#v41-weekly-credits-8-tools-qwen3-retrieval-routing)). The `chat_usage` table is no longer written.
+
 | Route | Notes |
 |---|---|
 | `GET /api/chat/quota` | `{ authenticated, limit, used, remaining, enabled }` for today (UTC). `enabled` is `false` until `LLM_MODEL` + `LLM_API_KEY` are set (or when `CHAT_ENABLED = "false"`). |
@@ -123,11 +126,10 @@ no Durable Objects, no `nodejs_compat`, and nothing about the conversation is st
   (FTS5 + Vectorize + RRF), `src/system-prompt.js` (6 blocks: role, honesty, page context, reader state, tools,
   guard), `src/llm-provider.js` (`createProviderStreamFn`: gemini / openai-compatible tool calling), `src/fake-llm.js`,
   `src/assistant-stream.js`.
-- **Six read-only tools**: `search_articles`, `fetch_article` (the post's `index.md`, optional section, max 12 000
-  characters), `explore_knowledge_graph` (`/api-data/graph.json`), `list_roadmaps`, `get_roadmap`
+- **Read-only tools** (v4.1: eight, see below): `search_articles`, `fetch_article` (the post's `index.md`, optional section), `explore_knowledge_graph` (`/api-data/graph.json`), `list_roadmaps`, `get_roadmap`
   (`/api-data/roadmaps.json`), `get_reader_progress`. There is no shell, web or write tool: the model is told it has
   no internet access and answers that it cannot look things up.
-- **Budget**: at most 3 tool rounds and 4 calls per round (`beforeToolCall` blocks the rest, `finishTurn` ends the
+- **Budget** (v4.1: 10 rounds × 5 calls): at most 3 tool rounds and 4 calls per round (`beforeToolCall` blocks the rest, `finishTurn` ends the
   loop); if the budget runs out before any text, a fixed fallback answer is sent.
 - **Isolation between readers** (`tests/check_worker_v3.js` checks each one):
   1. `get_reader_progress` has an empty `{}` schema and drops whatever arguments the model sends;
@@ -149,16 +151,16 @@ python3 scripts/build_search_index.py --check         # stats only
 
 Output: `chunks.jsonl`, `d1-article-chunks.sql` (delete + insert per post, removes deleted posts), `vectorize-texts.jsonl`,
 `manifest.json`. Chunks follow the H2 / H3 sections (zh about 1 100, en about 2 000 characters), about 4.3k in total,
-which keeps the Dense index under the Vectorize free tier (5M stored dimensions with 1024-d `bge-m3`).
+which keeps the Dense index under the Vectorize free tier (about 2.19M stored dimensions at 512-d, limit 5M).
 
 - **Sparse** (always on): D1 table `article_chunks` + FTS5 `article_chunks_fts` (migration `0006`, also in
   `schema.sql`). Text is pre-tokenized (CJK bigrams + Latin words) so the `unicode61` tokenizer works for Chinese.
-- **Dense** (optional): Workers AI `@cf/baai/bge-m3` + Vectorize. Without the `AI` / `VECTORIZE` bindings
+- **Dense** (optional): Workers AI `@cf/qwen/qwen3-embedding-0.6b` (v4.1; was `bge-m3`), first 512 MRL dimensions + L2 normalisation, + Vectorize. Without the `AI` / `VECTORIZE` bindings
   `hybridSearch` quietly stays sparse-only.
 - **Hybrid**: Reciprocal Rank Fusion (k = 60), then a relevance gate so off-topic questions return nothing
   (coverage of query terms for Sparse, cosine similarity for Dense). The similarity thresholds can be tuned with
   `SEARCH_STRONG_SIMILARITY` (default `0.6`) and `SEARCH_AGREE_SIMILARITY` (default `0.45`) in `[vars]`.
-- **Eval**: `bash scripts/node.sh tests/eval_retrieval.js` (30 zh / en questions, Recall@5 and MRR for Sparse vs
+- **Eval** (v4.1: 58 questions on Qwen3, see below): `bash scripts/node.sh tests/eval_retrieval.js` (30 zh / en questions, Recall@5 and MRR for Sparse vs
   Dense vs Hybrid, negatives must return nothing; `--diag` per question). Locally Dense uses
   `Xenova/multilingual-e5-small` (transformers.js in `.tools/embed`) as a stand-in for `bge-m3`, with its own
   gate. **Recalibrate `SEARCH_*_SIMILARITY` on real `bge-m3` scores before relying on Dense in production.**
@@ -171,7 +173,7 @@ $W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/migratio
 python3 scripts/build_search_index.py
 $W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/.search-index/d1-article-chunks.sql --config cloudflare-worker/wrangler.toml
 # 2. optional Dense half: create the index, embed with Workers AI, insert, then uncomment [ai] + [[vectorize]] in wrangler.toml
-$W vectorize create datasciocean-articles --dimensions 1024 --metric cosine --config cloudflare-worker/wrangler.toml
+$W vectorize create datasciocean-articles --dimensions 512 --metric cosine --config cloudflare-worker/wrangler.toml
 $W vectorize create-metadata-index datasciocean-articles --property-name lang --type string --config cloudflare-worker/wrangler.toml
 CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… python3 scripts/build_search_index.py --embed workers-ai
 $W vectorize insert datasciocean-articles --file cloudflare-worker/.search-index/vectorize.ndjson --config cloudflare-worker/wrangler.toml
@@ -182,6 +184,117 @@ $W deploy --config cloudflare-worker/wrangler.toml
 
 The site keeps working before any of this: without `article_chunks` the search tool returns nothing and the assistant
 answers from the page, graph and roadmaps; without the Worker the drawer shows its soft offline notice.
+
+## v4.1: Weekly Credits, 8 tools, Qwen3 retrieval, routing
+
+v4.1 keeps every v4 route and the stateless design (no Durable Objects; nothing about the conversation is stored
+server-side; Phase 2 `chat_sessions` / compaction is **not** part of it).
+
+### Weekly Credits (replaces the daily question quota)
+
+- **Unit**: 1 credit = 0.0001 USD of model usage at the paid-equivalent market rate in `src/pricing.js`
+  (`MODEL_PRICING`, USD per 1M input / output tokens, normalised model ids; unknown models use `default`
+  $0.10 / $0.40). A turn is charged the sum of every model call in it: the provider's reported `usage` when present
+  (`stream_options.include_usage` is requested), else an estimate (1 token per CJK character, 1 per 4 other
+  characters). Review the table with `python3 scripts/sync_model_pricing.py` (OpenRouter public list, report only).
+- **Budgets per ISO week** (`YYYY-Www`, reset Monday 00:00 UTC), `[vars]`:
+
+  | Tier | Subject | Budget | Extra |
+  |---|---|---|---|
+  | anonymous | `a:<dso_anon_id>` | `WEEKLY_CREDITS_ANON` = 250 | `DAILY_REQ_ANON` = 5 questions per UTC day, Turnstile |
+  | anonymous IP group | `g:<sha256(ip \| week \| CHAT_IP_SALT)>` | 250 × `CHAT_IP_GROUP_MULTIPLIER` (5) = 1 250 | caps cookie clearing / many browsers behind one IP |
+  | signed in (`users.tier = 'free'`) | `u:<user id>` | `WEEKLY_CREDITS_AUTH` = 500 | |
+  | `users.tier = 'pro'` | `u:<user id>` | `WEEKLY_CREDITS_PRO` = 3 000 | set by hand in D1 for now |
+
+- **`dso_anon_id`**: random id + HMAC (`CHAT_ANON_SECRET`, else `JWT_SECRET`), `HttpOnly; Secure; SameSite=Lax;
+  Path=/api/chat; Max-Age=604800`, host-only (`api.datasciocean.com`). Issued on the first answered question; a
+  forged or missing cookie falls back to a fresh id, and the IP group still bounds the total.
+- **Accounting** (`chat_credits`: `subject_key`, `period`, `credits_used`, `requests`, `updated_at`): 1 credit is
+  reserved atomically before the model runs (conditional upsert, `429` if the budget is gone), the real cost is
+  settled when the answer ends (it may run past the budget by one answer, never more), and failures (no answer,
+  provider down) are fully refunded. Rows older than 21 days are purged.
+- **What the browser sees**: only `percent_remaining` (0–100, a non-empty budget shows at least 1%), `reset_at` and
+  `limited` (`null` / `'daily'` / `'weekly'`) — never credits, dollars or the IP group. `GET /api/chat/quota` →
+  `{ authenticated, tier, percent_remaining, reset_at, limited, enabled }`; SSE `meta` / `done` / `error` carry
+  `percent_remaining`; `429` is `AUTH_REQUIRED` (anonymous) or `QUOTA_EXCEEDED` (signed in) with the same fields.
+- **Order of checks** in `POST /api/chat`: origin, body, budget (no outbound call when it is empty), Turnstile,
+  issue `dso_anon_id`, reserve, run, settle / refund.
+
+### Agent: 8 read-only tools, 10 rounds
+
+`MAX_TOOL_ROUNDS = 10`, `MAX_CALLS_PER_ROUND = 5`, `LLM_MAX_TOKENS = 1024`; the system prompt asks for 1–3 rounds on
+ordinary questions and to converge from round 8, and says the model cannot see image pixels (only alt text and
+captions).
+
+| Tool | Returns |
+|---|---|
+| `search_articles` | Top-5 posts (Post Fusion: each post once, its best snippet ≤ 360 chars, other `matched_headings`, `lv`, `tags`, `date`) |
+| `get_article_outline` | title, summary, `total_chars`, `est_tokens`, H2 / H3 outline with sizes |
+| `fetch_article` | posts ≤ 8 000 chars whole; longer posts: first 3 500 chars + outline + hint; `section_heading` (+ `offset_chars`) pages a section 10 000 chars at a time (`next_offset_chars`). Image shortcodes become `![alt](site url)` + caption |
+| `grep_article` | plain-text (no regex), case-insensitive hits with ±2 lines and their heading, `max_matches` ≤ 10 |
+| `explore_knowledge_graph`, `list_roadmaps`, `get_roadmap`, `get_reader_progress` | unchanged from v4 (isolation rules unchanged) |
+
+### Retrieval: Qwen3-Embedding 512-d
+
+`@cf/qwen/qwen3-embedding-0.6b` for both sides: documents as `{ documents: [...] }` (≤ 32 per call), queries as
+`{ queries: [q], instruction }`; both truncated to the first 512 dimensions (Matryoshka) and L2-normalised, so the
+Vectorize index is `--dimensions 512 --metric cosine` (about 2.19M stored dimensions for 4 274 chunks).
+Recalibrated gate (`src/search.js` `GATE`, overridable in `[vars]`): `strongSimilarity` **0.58**
+(`SEARCH_STRONG_SIMILARITY`), `agreeSimilarity` **0.48** (`SEARCH_AGREE_SIMILARITY`); coverage thresholds unchanged
+(0.75 / 0.4 / sparse-only 0.6). Post-level Fusion now reads the best 20 gated chunks (`FUSION_CHUNKS`; 12 left too
+few distinct posts and Hybrid fell below Dense).
+
+| Mode (58 questions, local Qwen3-Embedding-0.6B 512d) | Recall@5 | MRR | Hit@5 | off-topic → 0 results |
+|---|---|---|---|---|
+| Sparse (FTS5) | 0.804 | 0.908 | 0.938 | 9 / 10 |
+| Dense | 0.909 | 0.969 | 1.000 | 10 / 10 |
+| **Hybrid (RRF 60)** | **0.930** | **0.990** | **1.000** | **10 / 10** |
+
+Off-topic questions peak at cosine 0.506 (0.417 when both lists agree) and answerable ones bottom out at 0.618;
+every check passes for `strongSimilarity` 0.52–0.64 and any `agreeSimilarity` in 0.42–0.52, so the defaults sit in
+the middle. Sparse-only (no Vectorize binding) lets one off-topic question through at coverage 0.60; raising
+`sparseOnlyCoverage` to 0.62 blocks it but drops Sparse Recall@5 to 0.760, so it stays at 0.6 for now.
+Calibrate again with `--gate '{"strongSimilarity":0.6}'` / `--fusion-chunks N` (chunk vectors are cached, a run
+takes about 8 s).
+`tests/eval_retrieval.js` (58 questions: 20 proper nouns, 20 concepts, 8 practice, 10 off-topic) runs the real
+`onnx-community/Qwen3-Embedding-0.6B-ONNX` (q8, last-token pooling, same instruction, 512-d MRL + L2) locally;
+targets Recall@5 ≥ 0.80, MRR ≥ 0.75, 10 / 10 off-topic questions return nothing. `--model e5` keeps the old stand-in.
+
+### Model routing (`LLM_ROUTES_JSON`, optional)
+
+A JSON array tried in order, e.g.
+`[{"name":"groq","provider":"openai-compatible","base_url":"https://api.groq.com/openai/v1","model":"openai/gpt-oss-120b","api_key_env":"GROQ_API_KEY","max_input_tokens":6500},{"name":"gateway","provider":"openai-compatible","base_url":"https://gateway.ai.cloudflare.com/v1/<account>/<gateway>/compat","model":"workers-ai/@cf/qwen/qwen3.8-27b","api_key_env":"LLM_API_KEY"}]`.
+
+- A route is skipped when the estimated input of that call exceeds its `max_input_tokens` (the agent's own prompt is
+  about 2.2K tokens; long fetched sections push later rounds past Groq's free-tier limit).
+- A route whose `api_key_env` secret is missing is ignored; invalid JSON falls back to the single
+  `LLM_PROVIDER` / `LLM_BASE_URL` / `LLM_MODEL` route.
+- Failover to the next route on 408 / 429 / 5xx / unreachable, **only before any output was streamed**; 401 / 400 are
+  not retried. All routes down → `UPSTREAM_ERROR`, fully refunded.
+- **AI Gateway**: URLs on `gateway.ai.cloudflare.com` (or `LLM_GATEWAY_HEADERS = "true"`) get `x-dso-tier`
+  (`anon` / `free` / `pro`) and `x-dso-est-tokens`, plus `cf-aig-authorization: Bearer <AI_GATEWAY_TOKEN>` when that
+  secret is set, so Gateway rules / logs can tell tiers apart.
+
+### Going live with v4.1 (user approval required for every step)
+
+```bash
+# 1. D1: chat_credits + users.tier (re-running stops at the ALTER with "duplicate column name: tier" and changes nothing)
+$W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/migrations/0007_chat_credits_v41.sql --config cloudflare-worker/wrangler.toml
+# 2. secrets (optional ones fall back as noted)
+$W secret put CHAT_ANON_SECRET --config cloudflare-worker/wrangler.toml   # optional, else JWT_SECRET
+$W secret put CHAT_IP_SALT --config cloudflare-worker/wrangler.toml       # optional, else JWT_SECRET
+$W secret put AI_GATEWAY_TOKEN --config cloudflare-worker/wrangler.toml   # only for an authenticated AI Gateway
+$W secret put GROQ_API_KEY --config cloudflare-worker/wrangler.toml       # only if a route names it
+# 3. Dense (optional): a 512-d index. If a 1024-d bge-m3 index was created earlier it cannot take these vectors:
+#    `$W vectorize delete datasciocean-articles` first, then create it again at 512 dimensions
+$W vectorize create datasciocean-articles --dimensions 512 --metric cosine --config cloudflare-worker/wrangler.toml
+$W vectorize create-metadata-index datasciocean-articles --property-name lang --type string --config cloudflare-worker/wrangler.toml
+CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… python3 scripts/build_search_index.py --embed workers-ai
+$W vectorize insert datasciocean-articles --file cloudflare-worker/.search-index/vectorize.ndjson --config cloudflare-worker/wrangler.toml
+# 4. bundle check, then deploy (the Worker tolerates a D1 without users.tier: everyone signed in counts as free)
+(cd cloudflare-worker && npm ci && npx wrangler deploy --dry-run)
+$W deploy --config cloudflare-worker/wrangler.toml
+```
 
 ## Going live (user approval required for every step below)
 
@@ -269,7 +382,7 @@ W="npx --cache .tools/npm-cache wrangler"
    $W deploy --config cloudflare-worker/wrangler.toml
    ```
 
-`[vars]` in `wrangler.toml`: `ALLOWED_ORIGIN`, `SITE_ORIGIN` (where callbacks redirect back to and where `index.md` is read from), `AUTH_ORIGIN` (base of the OAuth `redirect_uri`), `COOKIE_DOMAIN`, `KIT_FORM_ID`, `DAILY_QUOTA_ANON`, `DAILY_QUOTA_AUTH`, `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL` (optional `CHAT_ENABLED`, `LLM_MAX_TOKENS`, `LLM_TEMPERATURE`, `SEARCH_STRONG_SIMILARITY`, `SEARCH_AGREE_SIMILARITY`).
+`[vars]` in `wrangler.toml`: `ALLOWED_ORIGIN`, `SITE_ORIGIN` (where callbacks redirect back to and where `index.md` is read from), `AUTH_ORIGIN` (base of the OAuth `redirect_uri`), `COOKIE_DOMAIN`, `KIT_FORM_ID`, `WEEKLY_CREDITS_ANON`, `WEEKLY_CREDITS_AUTH`, `WEEKLY_CREDITS_PRO`, `DAILY_REQ_ANON`, `CHAT_IP_GROUP_MULTIPLIER`, `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL` (optional `CHAT_ENABLED`, `LLM_MAX_TOKENS`, `LLM_TEMPERATURE`, `LLM_ROUTES_JSON`, `LLM_GATEWAY_HEADERS`, `SEARCH_STRONG_SIMILARITY`, `SEARCH_AGREE_SIMILARITY`).
 
 Until the schema, secrets and deploy are in place the site degrades gracefully: `/auth/*` answers `503` or is unreachable, `auth.js` hides the sign-in UI, `learning.js` keeps progress in localStorage only, `chat.js` shows a soft "assistant unavailable / coming soon" notice in the drawer, and every v1 route keeps working.
 

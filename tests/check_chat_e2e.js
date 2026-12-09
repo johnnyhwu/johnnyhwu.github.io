@@ -14,8 +14,11 @@
  * run, collapsible "Sources" chips with site links, page_context (slug, active_heading, selected_tag,
  * active_roadmap, local_done_slugs), clicking a source keeps the conversation and re-opens the drawer on the next
  * page, "New chat", 20-message cap, honest no-internet answer, light / dark and 390px mobile with 0 horizontal
- * overflow and 0 pageerror. --shots DIR writes desktop-post-chat-{light,dark}.png, desktop-tags-chat-light.png,
- * desktop-roadmap-chat-light.png, mobile-post-chat-light.png.
+ * overflow and 0 pageerror. v4.1: the quota strip is a "% left this week" progress bar fed by the real Worker's
+ * Weekly Credits (HttpOnly dso_anon_id cookie, no counts shown), and a stubbed quota API drives the low (< 20%,
+ * amber + reset-date notice), exhausted (sign-in card) and daily-cap states. --shots DIR writes
+ * desktop-post-chat-{light,dark}.png, desktop-tags-chat-light.png, desktop-roadmap-chat-light.png,
+ * mobile-post-chat-light.png, desktop-budget-low-light.png, mobile-budget-low-dark.png.
  *
  * Usage: scripts/node.sh tests/check_chat_e2e.js --root public [--shots /tmp/dso-agent-p2]
  */
@@ -131,7 +134,9 @@ async function startWorker() {
     JWT_SECRET: 'e2e-secret-0123456789abcdef0123456789abcdef',
     LLM_PROVIDER: 'fake',
     FAKE_LLM_DELAY_MS: '45',
-    DAILY_QUOTA_ANON: '200',
+    // v4.1 Weekly Credits: a large anonymous budget so the whole run never hits it (percent stays ~100%).
+    WEEKLY_CREDITS_ANON: '200000',
+    DAILY_REQ_ANON: '500',
   };
   const server = http.createServer(async (req, res) => {
     const chunks = [];
@@ -159,7 +164,7 @@ async function startWorker() {
     res.end();
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  return { server, url: `http://127.0.0.1:${server.address().port}` };
+  return { server, env, url: `http://127.0.0.1:${server.address().port}` };
 }
 
 /* ------------------------------------------------------------ browser helpers */
@@ -256,15 +261,20 @@ async function shot(page, name) {
 /* ------------------------------------------------------------ scenarios */
 
 /** Home -> ask -> click a cited post: the conversation follows, the drawer re-opens; then the post page. */
-async function journeyScenario(browser, apiUrl, theme, shotName) {
+async function journeyScenario(browser, apiUrl, theme, shotName, workerEnv) {
   const tag = `zh-tw 1440px ${theme} journey`;
   const { context, page, errors } = await newScenario(browser, apiUrl, { width: 1440, theme });
   await page.goto(`${process.env.SITE_BASE}/`, { waitUntil: 'load' });
   expect(await page.locator('#dso-chat-fab').isVisible(), tag, '"Ask AI" button on the home page');
   await openDrawer(page);
   expect((await chipTexts(page)).join('|') === ZH.home.join('|'), tag, `home chips (${await chipTexts(page)})`);
-  const quota = (await page.locator('#dso-chat [data-chat-quota]').textContent()).trim();
-  expect(/200\/200/.test(quota), tag, `quota label from the real Worker (${quota})`);
+  const quota = (await page.locator('#dso-chat [data-chat-quota-label]').textContent()).trim();
+  expect(/本週剩餘 100%/.test(quota) && !/\d+\s*\/\s*\d+/.test(quota), tag, `percentage quota label from the real Worker, no counts (${quota})`);
+  const bar = page.locator('#dso-chat [data-chat-quota-bar]');
+  expect(await bar.isVisible() && await bar.getAttribute('aria-valuenow') === '100' && await bar.getAttribute('role') === 'progressbar', tag, 'quota progress bar at 100%');
+  const fillW = await page.$eval('#dso-chat [data-chat-quota-fill]', (el) => el.getBoundingClientRect().width / el.parentElement.getBoundingClientRect().width);
+  expect(fillW > 0.98, tag, `bar fill matches 100% (${fillW.toFixed(2)})`);
+  expect(await page.locator('#dso-chat [data-chat-quota]').getAttribute('data-state') === 'anon', tag, 'anonymous strip state');
 
   let r = await askAndWait(page, { chip: 0 });
   expect(r.sawStatus && r.statusText.includes('正在檢索站內文章'), tag, `status line while search_articles runs (${r.statusText})`);
@@ -272,6 +282,14 @@ async function journeyScenario(browser, apiUrl, theme, shotName) {
   expect(r.body && r.body.page_context.page_type === 'home' && r.body.page_context.url === '/' && r.body.lang === 'zh-tw', tag, `home page_context (${JSON.stringify(r.body && r.body.page_context)})`);
   expect(Array.isArray(r.body && r.body.local_done_slugs), tag, 'signed-out reader sends local_done_slugs');
   expect(r.links.length >= 1 && r.links.every((h) => /^\/[a-z-]+\/[a-z0-9._-]+\/$/.test(h)), tag, `answer links are site-relative (${r.links})`);
+  const after = Number(await bar.getAttribute('aria-valuenow'));
+  expect(after >= 99 && after <= 100, tag, `bar updated from SSE meta / done (${after}%)`);
+  const anonCookie = (await context.cookies()).find((c) => c.name === 'dso_anon_id');
+  expect(anonCookie && anonCookie.httpOnly && anonCookie.path === '/api/chat' && anonCookie.sameSite === 'Lax', tag, `HttpOnly dso_anon_id set by the Worker (${anonCookie && `${anonCookie.path} ${anonCookie.sameSite}`})`);
+  if (workerEnv) {
+    const subjects = workerEnv.DB.raw.prepare("SELECT subject_key, requests FROM chat_credits WHERE subject_key LIKE 'a:%' AND period LIKE '%-W%'").all();
+    expect(subjects.length === 1 && subjects[0].requests === 1 && anonCookie && subjects[0].subject_key === `a:${anonCookie.value.split('.')[0]}`, tag, `the question was charged to this browser's dso_anon_id (${JSON.stringify(subjects)})`);
+  }
   expect(r.sources.length >= 1 && r.sourcesOpen === false && r.sourcesSummary.startsWith('參考來源'), tag, `collapsed "參考來源" chips (${r.sourcesSummary})`);
   await page.locator('#dso-chat .chat-sources-sum').last().click();
   expect(await page.locator('#dso-chat .chat-sources').last().evaluate((d) => d.open), tag, 'sources expand on click');
@@ -312,7 +330,7 @@ async function postScenario(browser, apiUrl, { width, theme, lang, shotName }) {
     const hs = Array.from(document.querySelectorAll('.content h2[id]'));
     const h = hs[1] || hs[0];
     window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 120);
-    return h.textContent.replace(/\s+/g, ' ').trim();
+    return h.textContent.replace(/\s+/g, ' ').replace(/\s*#+\s*$/, '').trim();
   });
   await page.waitForTimeout(500);
   await openDrawer(page);
@@ -322,7 +340,7 @@ async function postScenario(browser, apiUrl, { width, theme, lang, shotName }) {
 
   let r = await askAndWait(page, { chip: 1 });
   expect(r.body && r.body.page_context.page_type === 'post' && r.body.page_context.slug === POST && r.body.slug === POST, tag, 'post page_context.slug');
-  expect(r.body && r.body.page_context.active_heading === heading, tag, `active_heading from IntersectionObserver ("${r.body && r.body.page_context.active_heading}" vs "${heading}")`);
+  expect(r.body && r.body.page_context.active_heading === heading && !/#/.test(heading), tag, `active_heading from IntersectionObserver ("${r.body && r.body.page_context.active_heading}" vs "${heading}")`);
   expect(r.body && r.body.page_context.active_roadmap === 'agent-context-memory', tag, `active_roadmap from the post's track pill (${r.body && r.body.page_context.active_roadmap})`);
   expect(r.answer.includes(heading.slice(0, 6)), tag, `"這段" answer is about the current section (${r.answer.slice(0, 80)})`);
   expect(r.sawStatus, tag, 'status line shown for fetch_article');
@@ -423,6 +441,42 @@ async function matrixScenario(browser, apiUrl, { lang, width, theme }) {
   console.log(`ok   ${tag}`);
 }
 
+/** Low (< 20%) and exhausted weekly budgets: amber strip + notice, then the sign-in card (quota API stubbed). */
+async function budgetScenario(browser, apiUrl, { width, theme, lang, shotName }) {
+  const tag = `${lang} ${width}px ${theme} budget`;
+  const { context, page, errors } = await newScenario(browser, apiUrl, { width, theme });
+  let answer = { authenticated: false, tier: 'anon', percent_remaining: 12, reset_at: '2026-12-14T00:00:00.000Z', limited: null, enabled: true };
+  await page.route(`${apiUrl}/api/chat/quota`, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': process.env.SITE_BASE, 'Access-Control-Allow-Credentials': 'true' }, body: JSON.stringify(answer) }));
+  const prefix = lang === 'en' ? '/en' : '';
+  await page.goto(`${process.env.SITE_BASE}${prefix}/`, { waitUntil: 'load' });
+  await openDrawer(page);
+  const strip = page.locator('#dso-chat [data-chat-quota]');
+  const label = (await page.locator('#dso-chat [data-chat-quota-label]').textContent()).trim();
+  expect(await strip.getAttribute('data-state') === 'low' && (lang === 'en' ? /12% left this week/.test(label) : /本週剩餘 12%/.test(label)), tag, `12% -> low (amber) state (${label})`);
+  const colors = await strip.evaluate((el) => ({ fill: getComputedStyle(el.querySelector('.chat-quota-fill')).backgroundColor, fg: getComputedStyle(el).color }));
+  expect(colors.fill === colors.fg, tag, `fill uses the strip's amber colour (${colors.fill})`);
+  const notice = page.locator('#dso-chat [data-chat-notice]');
+  expect(await notice.isVisible() && /(快用完|Almost out)/.test(await notice.textContent()) && /(12|14|Dec)/.test(await notice.textContent()), tag, `low-budget notice with the reset date (${await notice.textContent()})`);
+  expect(!(await page.locator('#dso-chat [data-chat-input]').isDisabled()), tag, 'still able to ask at 12%');
+  if (SHOTS_DIR && shotName) await page.screenshot({ path: path.join(SHOTS_DIR, shotName) });
+
+  answer = { ...answer, percent_remaining: 0, limited: 'weekly' };
+  await page.reload({ waitUntil: 'load' });
+  await openDrawer(page);
+  expect(await strip.getAttribute('data-state') === 'empty' && await page.locator('#dso-chat [data-chat-quota-bar]').getAttribute('aria-valuenow') === '0', tag, '0% -> empty state, bar at 0');
+  expect(await page.locator('#dso-chat [data-chat-login]').isVisible() && await page.locator('#dso-chat [data-chat-input]').isDisabled(), tag, 'exhausted anonymous budget -> sign-in card, input disabled');
+
+  answer = { ...answer, percent_remaining: 64, limited: 'daily' };
+  await page.reload({ waitUntil: 'load' });
+  await openDrawer(page);
+  expect(await strip.getAttribute('data-state') === 'daily' && /(明天|tomorrow)/.test(await page.locator('#dso-chat [data-chat-quota-label]').textContent()), tag, 'daily cap -> "come back tomorrow" strip');
+  expect(await page.locator('#dso-chat [data-chat-login]').isVisible(), tag, 'daily cap offers sign-in');
+  expect(await overflow(page) <= 0, tag, 'no horizontal overflow');
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
 async function capScenario(browser, apiUrl) {
   const tag = 'storage cap';
   const many = Array.from({ length: 30 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }));
@@ -448,7 +502,9 @@ async function capScenario(browser, apiUrl) {
   try { browser = await pw.chromium.launch({ args: ['--no-sandbox'] }); }
   catch (e) { console.error('SKIPPED: could not launch Chromium (' + e.message.split('\n')[0] + ').'); process.exit(2); }
   try {
-    await journeyScenario(browser, worker.url, 'light');
+    await journeyScenario(browser, worker.url, 'light', '', worker.env);
+    await budgetScenario(browser, worker.url, { width: 1440, theme: 'light', lang: 'zh-tw', shotName: 'desktop-budget-low-light.png' });
+    await budgetScenario(browser, worker.url, { width: 390, theme: 'dark', lang: 'en', shotName: 'mobile-budget-low-dark.png' });
     await postScenario(browser, worker.url, { width: 1440, theme: 'light', lang: 'zh-tw', shotName: 'desktop-post-chat-light.png' });
     await postScenario(browser, worker.url, { width: 1440, theme: 'dark', lang: 'zh-tw', shotName: 'desktop-post-chat-dark.png' });
     await postScenario(browser, worker.url, { width: 390, theme: 'light', lang: 'zh-tw', shotName: 'mobile-post-chat-light.png' });

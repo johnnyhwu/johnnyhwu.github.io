@@ -4,18 +4,41 @@
  *   Sparse : D1 FTS5 BM25 over article_chunks_fts (migrations/0006_article_chunks_fts.sql). Text is
  *            pre-tokenised by ftsTokens() (CJK bigrams + Latin words), identical to
  *            scripts/build_search_index.py fts_tokens(), so D1's unicode61 tokenizer only splits on spaces.
- *   Dense  : Workers AI embedding (env.AI, default @cf/baai/bge-m3) + Vectorize (env.VECTORIZE). Optional:
- *            when either binding is missing or fails, search degrades to Sparse only, without an error.
+ *   Dense  : Workers AI embedding (env.AI, default @cf/qwen/qwen3-embedding-0.6b) + Vectorize (env.VECTORIZE).
+ *            Qwen3-Embedding is Matryoshka-trained: both sides keep only the first EMBED_DIMS (512) of its 1024
+ *            dimensions and L2-normalise them (truncateAndNormalize), exactly like scripts/build_search_index.py,
+ *            so the whole site fits the Vectorize free tier. Optional: when either binding is missing or fails,
+ *            search degrades to Sparse only, without an error.
  *   Fusion : Reciprocal Rank Fusion, score = sum 1 / (k + rank), k = 60.
  *
  * Honest empty results: a candidate is kept only when the evidence is real, so an off-topic question returns
- * nothing instead of the "least bad" chunks (see GATE). Results are deduplicated to the best chunk per post.
+ * nothing instead of the "least bad" chunks (see GATE). v4.1 Post-level Fusion: the best FUSION_CHUNKS gated chunks
+ * are grouped by post; each post keeps its best chunk's snippet plus the deduplicated headings of every other
+ * chunk of that post that matched (matched_headings), and the Top-5 posts are returned.
  * tests/eval_retrieval.js measures Recall@5 / MRR of Sparse vs Dense vs Hybrid with this exact code.
  */
 
 export const RRF_K = 60;
-export const EMBED_MODEL = '@cf/baai/bge-m3';
+export const EMBED_MODEL = '@cf/qwen/qwen3-embedding-0.6b';
+export const EMBED_DIMS = 512; // Matryoshka (MRL) prefix of the model's 1024 dims
+/** Query-side instruction (Qwen3-Embedding is instruction-aware; documents are embedded without one). */
+export const EMBED_INSTRUCTION = 'Given a question from a reader of an AI / machine learning / Python blog, retrieve blog passages that answer it';
 export const CANDIDATES = 24; // per retriever, before fusion
+export const FUSION_CHUNKS = 20; // gated chunks that feed Post-level Fusion (12 left too few distinct posts: Hybrid recall < Dense)
+export const MAX_MATCHED_HEADINGS = 4;
+export const SNIPPET_CHARS = 360;
+
+/** First `dims` values of a Matryoshka embedding, L2-normalised (cosine == dot product afterwards). */
+export function truncateAndNormalize(vec, dims = EMBED_DIMS) {
+  const src = Array.isArray(vec) || ArrayBuffer.isView(vec) ? vec : [];
+  const n = Math.min(dims, src.length);
+  const out = new Array(n);
+  let sum = 0;
+  for (let i = 0; i < n; i++) { const v = Number(src[i]) || 0; out[i] = v; sum += v * v; }
+  const norm = Math.sqrt(sum);
+  if (norm > 0) for (let i = 0; i < n; i++) out[i] /= norm;
+  return out;
+}
 
 /**
  * Relevance gate (tuned on tests/eval_retrieval.js; same values in production):
@@ -27,11 +50,15 @@ export const CANDIDATES = 24; // per retriever, before fusion
  *   in both lists and coverage >= agreeCoverage and similarity >= agreeSimilarity  (two weaker signals agree)
  * A Sparse-only run (no Dense binding) uses sparseOnlyCoverage.
  */
+// Calibrated on tests/eval_retrieval.js with the real Qwen3-Embedding-0.6B (512-d MRL + L2), 58 questions:
+// off-topic questions peak at cosine 0.506 (0.417 when both lists agree), answerable ones bottom out at 0.618.
+// strongSimilarity passes every check from 0.52 to 0.64; 0.58 sits in the middle. agreeSimilarity is flat from
+// 0.42 to 0.52; 0.48 keeps a 0.06 margin over the off-topic agree peak. Recalibrate after changing model / dims.
 export const GATE = {
   strongCoverage: 0.75,
-  strongSimilarity: 0.6,
+  strongSimilarity: 0.58,
   agreeCoverage: 0.4,
-  agreeSimilarity: 0.45,
+  agreeSimilarity: 0.48,
   sparseOnlyCoverage: 0.6,
   minTerms: 1,
 };
@@ -121,9 +148,10 @@ export async function sparseSearch(db, query, { lang = 'zh-tw', tag = '', diffic
 export async function denseSearch(env, query, { lang = 'zh-tw', tag = '', difficulty = 0, limit = CANDIDATES } = {}) {
   if (!env || !env.AI || !env.VECTORIZE || typeof env.AI.run !== 'function' || typeof env.VECTORIZE.query !== 'function') return null;
   try {
-    const emb = await env.AI.run(env.EMBED_MODEL || EMBED_MODEL, { text: [String(query).slice(0, 2000)] });
-    const vector = emb && Array.isArray(emb.data) ? emb.data[0] : null;
-    if (!vector || !vector.length) return null;
+    const emb = await env.AI.run(env.EMBED_MODEL || EMBED_MODEL, { queries: [String(query).slice(0, 2000)], instruction: EMBED_INSTRUCTION });
+    const raw = emb && Array.isArray(emb.data) ? emb.data[0] : null;
+    if (!raw || !raw.length) return null;
+    const vector = truncateAndNormalize(raw, EMBED_DIMS);
     const res = await env.VECTORIZE.query(vector, { topK: Math.min(limit * 2, 50), returnMetadata: 'all', filter: { lang } });
     let matches = (res && Array.isArray(res.matches) ? res.matches : []).map((m) => ({
       chunk_id: m.id,
@@ -166,13 +194,14 @@ function passesGate(c, mode, gate) {
 }
 
 /**
- * search_articles core. opts: { lang, tag, difficulty, limit (5-8), mode: 'hybrid' | 'sparse' | 'dense', gate,
- * dedupe (default true: best chunk per post) }. Returns { mode, terms, results: [chunk + { rrf, coverage,
- * similarity }] }. mode reports what actually ran ('sparse' when Dense is unavailable).
+ * search_articles core. opts: { lang, tag, difficulty, limit (1-8, default 5), mode: 'hybrid' | 'sparse' | 'dense',
+ * gate, dedupe (default true: Post-level Fusion; false: raw gated chunks) }. Returns { mode, terms, results }:
+ * with dedupe, one entry per post = its best chunk + { rrf, coverage, similarity, matched_headings: string[],
+ * hits: number of fused chunks of that post }. mode reports what actually ran ('sparse' when Dense is unavailable).
  */
 export async function hybridSearch(env, query, opts = {}) {
   const lang = opts.lang === 'en' ? 'en' : 'zh-tw';
-  const limit = Math.max(1, Math.min(8, Number(opts.limit) || 6));
+  const limit = Math.max(1, Math.min(8, Number(opts.limit) || 5));
   const gate = { ...GATE, ...(opts.gate || {}) };
   const wanted = opts.mode || 'hybrid';
   const filters = { lang, tag: opts.tag || '', difficulty: Number(opts.difficulty) || 0 };
@@ -192,9 +221,11 @@ export async function hybridSearch(env, query, opts = {}) {
   const missing = denseList.map((m) => m.chunk_id).filter((id) => !byId.has(id));
   const hydrated = missing.length ? await hydrate(db, missing).catch(() => new Map()) : new Map();
   denseList.forEach((m, i) => {
-    const base = byId.get(m.chunk_id) || hydrated.get(m.chunk_id) || (m.metadata && m.metadata.url ? {
+    const prev = byId.get(m.chunk_id);
+    const base = prev || hydrated.get(m.chunk_id) || (m.metadata && m.metadata.url ? {
       chunk_id: m.chunk_id, post_key: m.metadata.post_key, lang: m.metadata.lang, title: m.metadata.title,
-      heading: m.metadata.heading || '', url: m.metadata.url, difficulty: m.metadata.difficulty, tags: m.metadata.tags || '', content: '',
+      heading: m.metadata.heading || '', url: m.metadata.url, difficulty: m.metadata.difficulty, tags: m.metadata.tags || '',
+      date: m.metadata.date || '', content: '',
     } : null);
     if (!base) return;
     byId.set(m.chunk_id, { ...base, inDense: true, denseRank: i + 1, similarity: m.similarity });
@@ -212,17 +243,31 @@ export async function hybridSearch(env, query, opts = {}) {
   if (mode !== 'dense') lists.push(sparse.rows.map((r) => r.chunk_id));
   if (mode !== 'sparse') lists.push(denseList.map((m) => m.chunk_id).filter((id) => byId.has(id)));
   const fused = rrfFuse(lists).map(({ id, rrf }) => ({ ...byId.get(id), rrf }));
+  const gated = fused.filter((c) => passesGate(c, mode, gate));
 
-  const results = [];
-  const perPost = new Set();
-  for (const c of fused) {
-    if (!passesGate(c, mode, gate)) continue;
-    if (opts.dedupe !== false) {
-      if (perPost.has(c.post_key)) continue;
-      perPost.add(c.post_key);
+  if (opts.dedupe === false) return { mode, terms, results: gated.slice(0, limit) };
+  const take = Math.max(limit, Math.min(40, Number(opts.fusionChunks) || FUSION_CHUNKS));
+  return { mode, terms, results: fusePosts(gated.slice(0, take), limit) };
+}
+
+/**
+ * Post-level Fusion: chunks (best first) -> one entry per post in order of its best chunk. The entry is the best
+ * chunk, plus matched_headings (deduplicated, best chunk's heading first, at most MAX_MATCHED_HEADINGS) and hits.
+ */
+export function fusePosts(chunks, limit = 5) {
+  const posts = new Map();
+  for (const c of chunks) {
+    const key = c.post_key;
+    if (!key) continue;
+    let p = posts.get(key);
+    if (!p) {
+      if (posts.size >= limit) continue;
+      p = { ...c, matched_headings: [], hits: 0 };
+      posts.set(key, p);
     }
-    results.push(c);
-    if (results.length >= limit) break;
+    p.hits += 1;
+    const h = String(c.heading || '').trim();
+    if (h && !p.matched_headings.includes(h) && p.matched_headings.length < MAX_MATCHED_HEADINGS) p.matched_headings.push(h);
   }
-  return { mode, terms, results };
+  return [...posts.values()];
 }

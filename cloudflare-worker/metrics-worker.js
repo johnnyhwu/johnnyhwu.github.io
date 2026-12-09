@@ -30,6 +30,11 @@
  *   loop (6 tools, max 3 tool rounds); SSE adds `status` (tool progress) and `sources` events. Search uses the
  *   D1 FTS5 table article_chunks_fts (migration 0006) + optional Workers AI / Vectorize (RRF hybrid).
  *
+ * v4.1 (src/chat.js, src/pricing.js, src/llm-provider.js): 8 read-only tools (get_article_outline, two-stage
+ *   fetch_article, grep_article added; search_articles returns Top-5 posts), 10 tool rounds x 5 parallel calls,
+ *   Weekly Credits in D1 chat_credits (migration 0007; anonymous dso_anon_id cookie + IP group cap), quota answers
+ *   { authenticated, tier, percent_remaining, reset_at, limited, enabled } only, and LLM_ROUTES_JSON failover routing.
+ *
  * CORS: Origin must be in ALLOWED_ORIGIN (comma-separated; www. variant of the apex is implied) or
  * http://localhost:<port> / http://127.0.0.1:<port>; credentialed responses echo that exact origin.
  */

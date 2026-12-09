@@ -1,8 +1,21 @@
 /**
- * DataSci Ocean — the AI assistant's 6 read-only tools (pi-agent-core AgentTool shape).
+ * DataSci Ocean — the AI assistant's 8 read-only tools (pi-agent-core AgentTool shape). v4.1.
  *
- *   search_articles({ query, lang?, tag?, difficulty? })  Hybrid Dense (Vectorize) + Sparse (D1 FTS5), RRF k=60
- *   fetch_article({ slug, lang?, section_heading? })      public SITE_ORIGIN/<en/>section/slug/index.md (Cache API 1 h)
+ *   search_articles({ query, lang?, tag?, difficulty? })  Hybrid Dense (Vectorize, Qwen3 512d) + Sparse (D1 FTS5),
+ *                                                         RRF k=60, Post-level Fusion: Top-5 posts, each with its
+ *                                                         best snippet + matched_headings + tags / Lv / date
+ *   get_article_outline({ slug, lang? })                  H2 / H3 outline with per-section size (~300 tokens)
+ *   fetch_article({ slug, lang?, section_heading?, offset_chars? })
+ *                                                         two-stage, never explodes the context:
+ *                                                           no section, <= 8,000 chars -> the whole post
+ *                                                           no section, >  8,000 chars -> first 3,500 chars + outline
+ *                                                           section_heading -> that section, pages of 10,000 chars
+ *                                                         (offset_chars / next_offset_chars). Image shortcodes become
+ *                                                         ![alt](url) + caption, so figures stay describable.
+ *   grep_article({ slug, query, lang?, max_matches? })    in-memory, case-insensitive phrase / keyword match over the
+ *                                                         post's lines (plain String.includes: no user regex, no
+ *                                                         ReDoS), +-2 lines of context, <= ~1,500 tokens
+ *   (all article tools read public SITE_ORIGIN/<en/>section/slug/index.md through the Cache API, 1 h)
  *   explore_knowledge_graph({ tag?, group? })              /api-data/graph.json (Cache API 1 h)
  *   list_roadmaps()                                       /api-data/roadmaps.json, compact table of contents (< 1 KB)
  *   get_roadmap({ roadmap_id })                           one track, sorted by (difficulty ASC, date ASC), Lv.1-5
@@ -26,16 +39,27 @@
 import { isValidPostKey } from './progress.js';
 import { siteOrigin } from './auth.js';
 import { hybridSearch, GATE } from './search.js';
+import { estimateTokens } from './pricing.js';
 
-export const TOOL_NAMES = ['search_articles', 'fetch_article', 'explore_knowledge_graph', 'list_roadmaps', 'get_roadmap', 'get_reader_progress'];
-export const MAX_FETCH_CHARS = 12000;
+export const TOOL_NAMES = ['search_articles', 'get_article_outline', 'fetch_article', 'grep_article', 'explore_knowledge_graph', 'list_roadmaps', 'get_roadmap', 'get_reader_progress'];
+export const FULL_ARTICLE_CHARS = 8000;   // fetch_article without a section: whole post up to this size
+export const LONG_ARTICLE_HEAD_CHARS = 3500; // ...otherwise its first 3,500 chars + the outline
+export const SECTION_PAGE_CHARS = 10000;  // fetch_article(section_heading): one page of a section
+export const SEARCH_LIMIT = 5;
+export const GREP_DEFAULT_MATCHES = 6;
+export const GREP_MAX_MATCHES = 10;
+const GREP_CONTEXT_LINES = 2;
+const GREP_MAX_LINE_CHARS = 280;
+const GREP_MAX_OUTPUT_CHARS = 5200; // ~1,500 tokens of CJK-heavy text
 const CACHE_SECONDS = 3600;
 const MAX_LOCAL_DONE = 400;
 
 /** Human-readable status labels for the SSE `status` event (zh-TW / en). */
 export const TOOL_LABELS = {
   search_articles: { 'zh-tw': '正在檢索站內文章…', en: 'Searching the blog…' },
+  get_article_outline: { 'zh-tw': '正在查看文章大綱…', en: 'Checking the article outline…' },
   fetch_article: { 'zh-tw': '正在閱讀文章內容…', en: 'Reading the article…' },
+  grep_article: { 'zh-tw': '正在文章中搜尋關鍵字…', en: 'Searching inside the article…' },
   explore_knowledge_graph: { 'zh-tw': '正在探索知識圖譜…', en: 'Exploring the knowledge graph…' },
   list_roadmaps: { 'zh-tw': '正在查看學習路線…', en: 'Checking the learning roadmaps…' },
   get_roadmap: { 'zh-tw': '正在讀取學習路線…', en: 'Opening the learning roadmap…' },
@@ -95,25 +119,140 @@ async function loadJson(env, ctx, lang, name, memo) {
   return data;
 }
 
-/** Section of a Markdown document under the heading that best matches `heading` (case-insensitive substring). */
+/* ---------------------------------------------------------------- article Markdown helpers */
+
+function attr(tag, name) {
+  const m = tag.match(new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`));
+  return m ? m[1] : '';
+}
+
+/** Site URL of an image referenced from a post bundle ("figure2.png" -> "/paper-intro/table-rag/figure2.png"). */
+function resolveAsset(src, postUrl) {
+  const s = String(src || '').trim();
+  if (!s) return '';
+  if (/^(https?:)?\/\//i.test(s) || s.startsWith('/')) return s;
+  return `${postUrl}${s.replace(/^\.\//, '')}`;
+}
+
+/**
+ * Hugo's index.md output is the post's raw Markdown. Make it model-friendly without losing figures:
+ *   {{< image src alt caption >}} -> ![alt](site url) + "*caption*" line; relative ![alt](x.png) -> site url;
+ *   other shortcode tags (admonition, fold, widget...) are dropped but their inner text stays; HTML comments go.
+ */
+export function normalizeArticleMarkdown(md, postUrl = '/') {
+  let s = String(md || '').replace(/\r\n?/g, '\n');
+  s = s.replace(/<!--[\s\S]*?-->/g, '');
+  s = s.replace(/\{\{<\s*image\b([\s\S]*?)>\}\}/g, (_, inner) => {
+    const tag = ` ${inner} `;
+    const alt = attr(tag, 'alt').replace(/[[\]]/g, '');
+    const url = resolveAsset(attr(tag, 'src'), postUrl);
+    const caption = attr(tag, 'caption');
+    return `![${alt}](${url})${caption ? `\n*${caption}*` : ''}`;
+  });
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)([^)]*)\)/g, (_, alt, src, rest) => `![${alt}](${resolveAsset(src, postUrl)}${rest})`);
+  s = s.replace(/\{\{[<%]\s*\/?\s*[\w-]+[\s\S]*?[>%]\}\}/g, '');
+  return s.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/** H2 / H3 headings outside fenced code: [{ level, heading, line, start, end }] (end = start of next heading). */
+export function parseHeadings(markdown) {
+  const lines = String(markdown || '').split('\n');
+  const out = [];
+  let inFence = false;
+  let pos = 0;
+  lines.forEach((line, i) => {
+    if (/^\s*```/.test(line)) inFence = !inFence;
+    const m = !inFence && line.match(/^(#{2,3})\s+(.+?)\s*#*\s*$/);
+    if (m) out.push({ level: m[1].length, heading: m[2].replace(/\{#[^}]*\}/g, '').trim(), line: i + 1, start: pos });
+    pos += line.length + 1;
+  });
+  out.forEach((h, i) => { h.end = i + 1 < out.length ? out[i + 1].start : pos; });
+  return out;
+}
+
+/** Compact outline [{ level, heading, chars, est_tokens }] (sizes include the heading's own sub-sections for H2). */
+export function articleOutline(markdown) {
+  const heads = parseHeadings(markdown);
+  return heads.map((h, i) => {
+    let end = h.end;
+    if (h.level === 2) {
+      let j = i + 1;
+      while (j < heads.length && heads[j].level > 2) j++;
+      end = j < heads.length ? heads[j].start : markdown.length;
+    }
+    const text = markdown.slice(h.start, end);
+    return { level: h.level, heading: h.heading, chars: text.length, est_tokens: estimateTokens(text) };
+  });
+}
+
+/** First real paragraph (not a heading / image / list / table / quote), at most `max` chars. */
+export function articleSummary(markdown, max = 280) {
+  const para = String(markdown || '').split(/\n\s*\n/).map((p) => p.trim())
+    .find((p) => p.length > 30 && !/^(#|!\[|\*[^*]|\||>|```|-\s|\d+\.\s)/.test(p));
+  if (!para) return '';
+  const flat = para.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*\*/g, '').replace(/\s+/g, ' ');
+  return flat.length > max ? `${flat.slice(0, max)}…` : flat;
+}
+
+/** Matching section text, or null. Exact heading (case / space-insensitive) wins over the first substring match. */
 export function extractSection(markdown, heading) {
-  const want = String(heading || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const norm = (x) => String(x || '').toLowerCase().replace(/[*`_]/g, '').replace(/\s+/g, ' ').trim();
+  const want = norm(heading);
   if (!want) return null;
-  const lines = markdown.split('\n');
-  let start = -1;
-  let level = 0;
+  const lines = String(markdown || '').split('\n');
+  const heads = [];
   let inFence = false;
   for (let i = 0; i < lines.length; i++) {
     if (/^\s*```/.test(lines[i])) inFence = !inFence;
     const m = !inFence && lines[i].match(/^(#{1,6})\s+(.+?)\s*$/);
-    if (!m) continue;
-    if (start < 0) {
-      if (m[2].toLowerCase().replace(/\s+/g, ' ').includes(want)) { start = i; level = m[1].length; }
-    } else if (m[1].length <= level) {
-      return lines.slice(start, i).join('\n');
-    }
+    if (m) heads.push({ i, level: m[1].length, text: norm(m[2].replace(/\{#[^}]*\}/g, '')) });
   }
-  return start >= 0 ? lines.slice(start).join('\n') : null;
+  const hit = heads.find((h) => h.text === want) || heads.find((h) => h.text.includes(want)) || heads.find((h) => h.text.length >= 2 && want.includes(h.text) && h.level >= 2);
+  if (!hit) return null;
+  const next = heads.find((h) => h.i > hit.i && h.level <= hit.level);
+  return lines.slice(hit.i, next ? next.i : lines.length).join('\n');
+}
+
+/** Case-insensitive keyword lines of a document. No regex is built from the query (no ReDoS). */
+export function grepMarkdown(markdown, query, maxMatches = GREP_DEFAULT_MATCHES) {
+  const q = String(query || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (!q) return { terms: [], matches: [], total: 0 };
+  const terms = [...new Set(q.split(' ').filter(Boolean))].slice(0, 6);
+  const lines = String(markdown || '').split('\n');
+  const lower = lines.map((l) => l.toLowerCase());
+  const heads = parseHeadings(markdown);
+  const headingAt = (lineNo) => { let h = ''; for (const x of heads) { if (x.line <= lineNo) h = x.heading; else break; } return h; };
+  const scored = [];
+  lower.forEach((l, i) => {
+    if (!l.trim()) return;
+    const phrase = terms.length > 1 && l.includes(q);
+    const n = terms.filter((t) => l.includes(t)).length;
+    if (!n) return;
+    scored.push({ i, score: (phrase ? 100 : 0) + n * 10 - (/^#{1,6}\s/.test(lines[i]) ? 1 : 0) });
+  });
+  const total = scored.length;
+  // Best lines first (phrase, then most keywords), then keep reading order; skip lines already shown as context.
+  scored.sort((a, b) => b.score - a.score || a.i - b.i);
+  const picked = [];
+  const covered = new Set();
+  for (const s of scored) {
+    if (picked.length >= Math.max(1, Math.min(GREP_MAX_MATCHES, maxMatches))) break;
+    if (covered.has(s.i)) continue;
+    picked.push(s.i);
+    for (let k = s.i - GREP_CONTEXT_LINES; k <= s.i + GREP_CONTEXT_LINES; k++) covered.add(k);
+  }
+  picked.sort((a, b) => a - b);
+  let budget = GREP_MAX_OUTPUT_CHARS;
+  const matches = [];
+  for (const i of picked) {
+    const from = Math.max(0, i - GREP_CONTEXT_LINES);
+    const to = Math.min(lines.length - 1, i + GREP_CONTEXT_LINES);
+    const snippet = lines.slice(from, to + 1).map((l) => (l.length > GREP_MAX_LINE_CHARS ? `${l.slice(0, GREP_MAX_LINE_CHARS)}…` : l)).join('\n').trim();
+    if (snippet.length > budget) break;
+    budget -= snippet.length;
+    matches.push({ heading: headingAt(i + 1), line: i + 1, snippet });
+  }
+  return { terms, matches, total };
 }
 
 function postSource(p) {
@@ -134,6 +273,27 @@ export function createAgentTools({ env, ctx, verifiedUserId = null, localDoneSlu
     ...(Number.isFinite(parseFloat(env.SEARCH_AGREE_SIMILARITY)) ? { agreeSimilarity: parseFloat(env.SEARCH_AGREE_SIMILARITY) } : {}),
   };
   const boundUserId = verifiedUserId ? String(verifiedUserId) : null; // closure-bound, never from the model
+  const articles = new Map();
+
+  /** { slug, url, title, body } of a public post (normalised Markdown, memoised per request) or { error }. */
+  async function loadArticle(rawSlug, rawLang) {
+    const slug = String(rawSlug || '').replace(/^\/+|\/+$/g, '').replace(/^en\//, '');
+    if (!isValidPostKey(slug)) return { error: 'invalid slug, expected "<section>/<slug>"' };
+    const l = pickLang(rawLang);
+    const k = `${l}:${slug}`;
+    if (articles.has(k)) return articles.get(k);
+    const text = await fetchPublic(`${siteOrigin(env)}/${l === 'en' ? 'en/' : ''}${slug}/index.md`, ctx);
+    let out;
+    if (!text || !text.trim()) out = { error: 'post not found', slug };
+    else {
+      const url = `/${l === 'en' ? 'en/' : ''}${slug}/`;
+      const title = ((text.match(/^#\s+(.+)$/m) || [])[1] || slug).trim();
+      const body = normalizeArticleMarkdown(text.replace(/^#\s+.+\n?/, ''), url);
+      out = { slug, url, title, body };
+    }
+    articles.set(k, out);
+    return out;
+  }
   const localDone = [...new Set((Array.isArray(localDoneSlugs) ? localDoneSlugs : [])
     .filter((s) => typeof s === 'string' && isValidPostKey(s)))].slice(0, MAX_LOCAL_DONE);
 
@@ -141,7 +301,7 @@ export function createAgentTools({ env, ctx, verifiedUserId = null, localDoneSlu
     {
       name: 'search_articles',
       label: TOOL_LABELS.search_articles[readerLang],
-      description: 'Search this blog\'s published posts (hybrid keyword + semantic). Use for concepts, papers, named methods or anything that may be covered across posts. Returns up to 6 relevant chunks; an empty list means the blog does not cover it.',
+      description: 'Search this blog\'s published posts (hybrid keyword + semantic). Use for concepts, papers, named methods or anything that may be covered across posts. Returns the Top-5 posts; each has its best matching snippet, the other headings of that post that matched (matched_headings), tags, Lv and date. An empty list means the blog does not cover it.',
       parameters: {
         type: 'object',
         properties: {
@@ -156,51 +316,109 @@ export function createAgentTools({ env, ctx, verifiedUserId = null, localDoneSlu
         const query = clean(params.query, 200);
         if (!query) return result({ error: 'empty query' });
         const out = await hybridSearch(env, query, {
-          lang: pickLang(params.lang), tag: clean(params.tag, 60), difficulty: params.difficulty, limit: 6, gate,
+          lang: pickLang(params.lang), tag: clean(params.tag, 60), difficulty: params.difficulty, limit: SEARCH_LIMIT, gate,
         });
         const results = out.results.map((r) => ({
-          title: r.title,
-          heading: r.heading || undefined,
-          url: r.url,
           slug: r.post_key,
+          title: r.title,
+          url: r.url,
           lv: r.difficulty,
-          snippet: clean(r.content, 320),
+          tags: String(r.tags || '').split(',').map((t) => t.trim()).filter(Boolean).slice(0, 6),
+          date: r.date || undefined,
+          heading: r.heading || undefined,
+          matched_headings: (r.matched_headings || []).filter((h) => h !== r.heading),
+          snippet: clean(r.content, 360),
         }));
         return result({ mode: out.mode, count: results.length, results }, results.map((r) => ({ title: r.title, url: r.url })));
       },
     },
     {
-      name: 'fetch_article',
-      label: TOOL_LABELS.fetch_article[readerLang],
-      description: 'Read one post of this blog (plain Markdown). Use when the reader asks about "this post" / a specific post, or to quote details. Optionally only the section under a heading.',
+      name: 'get_article_outline',
+      label: TOOL_LABELS.get_article_outline[readerLang],
+      description: 'Table of contents of one post: its H2 / H3 headings with the size of each section, plus total length and a one-line summary. Cheap (~300 tokens): call it before reading a long post, then fetch_article with section_heading.',
       parameters: {
         type: 'object',
         properties: {
           slug: { type: 'string', description: 'Post key "<section>/<slug>", e.g. "paper-intro/mem0".', maxLength: 140 },
           lang: { type: 'string', enum: ['zh-tw', 'en'] },
-          section_heading: { type: 'string', description: 'Optional heading text; only that section is returned.', maxLength: 120 },
         },
         required: ['slug'],
       },
       async execute(_id, params) {
-        const slug = String(params.slug || '').replace(/^\/+|\/+$/g, '').replace(/^en\//, '');
-        if (!isValidPostKey(slug)) return result({ error: 'invalid slug, expected "<section>/<slug>"' });
-        const l = pickLang(params.lang);
-        const text = await fetchPublic(`${siteOrigin(env)}/${l === 'en' ? 'en/' : ''}${slug}/index.md`, ctx);
-        if (!text || !text.trim()) return result({ error: 'post not found', slug });
-        const title = (text.match(/^#\s+(.+)$/m) || [])[1] || slug;
-        const url = `/${l === 'en' ? 'en/' : ''}${slug}/`;
-        let content = text;
-        let section = null;
-        if (params.section_heading) {
-          section = extractSection(text, params.section_heading);
-          if (section) content = section;
-        }
-        const truncated = content.length > MAX_FETCH_CHARS;
+        const a = await loadArticle(params.slug, params.lang);
+        if (a.error) return result(a);
         return result({
-          slug, url, title: title.trim(), section: section ? clean(params.section_heading, 120) : undefined,
-          truncated, content: content.slice(0, MAX_FETCH_CHARS),
-        }, [{ title: title.trim(), url }]);
+          slug: a.slug, title: a.title, url: a.url, total_chars: a.body.length, est_tokens: estimateTokens(a.body),
+          summary: articleSummary(a.body), outline: articleOutline(a.body),
+        }, [{ title: a.title, url: a.url }]);
+      },
+    },
+    {
+      name: 'fetch_article',
+      label: TOOL_LABELS.fetch_article[readerLang],
+      description: `Read one post of this blog (Markdown; figures appear as ![alt text](url) plus their caption). Without section_heading: posts up to ${FULL_ARTICLE_CHARS} chars come back whole; longer posts return their first ${LONG_ARTICLE_HEAD_CHARS} chars plus the outline, then ask again with section_heading. With section_heading: that section, ${SECTION_PAGE_CHARS} chars per page (continue with offset_chars = next_offset_chars).`,
+      parameters: {
+        type: 'object',
+        properties: {
+          slug: { type: 'string', description: 'Post key "<section>/<slug>", e.g. "paper-intro/mem0".', maxLength: 140 },
+          lang: { type: 'string', enum: ['zh-tw', 'en'] },
+          section_heading: { type: 'string', description: 'Optional heading text (from get_article_outline); only that section is returned.', maxLength: 120 },
+          offset_chars: { type: 'integer', minimum: 0, description: 'Optional start offset inside the section, from a previous next_offset_chars.' },
+        },
+        required: ['slug'],
+      },
+      async execute(_id, params) {
+        const a = await loadArticle(params.slug, params.lang);
+        if (a.error) return result(a);
+        const src = [{ title: a.title, url: a.url }];
+        const total = a.body.length;
+        if (params.section_heading) {
+          const wanted = clean(params.section_heading, 120);
+          const section = extractSection(a.body, wanted);
+          if (!section) {
+            return result({ error: 'section not found', slug: a.slug, section_heading: wanted, headings: articleOutline(a.body).map((h) => h.heading) }, src);
+          }
+          const offset = Math.max(0, Math.min(section.length, Math.floor(Number(params.offset_chars) || 0)));
+          const end = Math.min(section.length, offset + SECTION_PAGE_CHARS);
+          const truncated = end < section.length;
+          return result({
+            slug: a.slug, url: a.url, title: a.title, section: wanted, section_chars: section.length, offset_chars: offset,
+            truncated, ...(truncated ? { next_offset_chars: end } : {}), content: section.slice(offset, end),
+          }, src);
+        }
+        if (total <= FULL_ARTICLE_CHARS) {
+          return result({ slug: a.slug, url: a.url, title: a.title, total_chars: total, truncated: false, content: a.body }, src);
+        }
+        return result({
+          slug: a.slug, url: a.url, title: a.title, total_chars: total, truncated: true, partial: 'head',
+          content: a.body.slice(0, LONG_ARTICLE_HEAD_CHARS),
+          outline: articleOutline(a.body).map((h) => ({ level: h.level, heading: h.heading, chars: h.chars })),
+          hint: 'article is long; call fetch_article with section_heading or use grep_article',
+        }, src);
+      },
+    },
+    {
+      name: 'grep_article',
+      label: TOOL_LABELS.grep_article[readerLang],
+      description: 'Find where one post mentions something: case-insensitive phrase / keyword match over its lines, with 2 lines of context and the heading of each hit. Best for exact terms, numbers, names or "where does it say X". Plain text only (no regex).',
+      parameters: {
+        type: 'object',
+        properties: {
+          slug: { type: 'string', description: 'Post key "<section>/<slug>".', maxLength: 140 },
+          query: { type: 'string', description: 'Phrase or space-separated keywords, e.g. "NOOP" or "update phase".', maxLength: 120 },
+          lang: { type: 'string', enum: ['zh-tw', 'en'] },
+          max_matches: { type: 'integer', minimum: 1, maximum: GREP_MAX_MATCHES, description: `How many hits to return (default ${GREP_DEFAULT_MATCHES}).` },
+        },
+        required: ['slug', 'query'],
+      },
+      async execute(_id, params) {
+        const query = clean(params.query, 120);
+        if (!query) return result({ error: 'empty query' });
+        const a = await loadArticle(params.slug, params.lang);
+        if (a.error) return result(a);
+        const max = Math.max(1, Math.min(GREP_MAX_MATCHES, Math.floor(Number(params.max_matches) || GREP_DEFAULT_MATCHES)));
+        const g = grepMarkdown(a.body, query, max);
+        return result({ slug: a.slug, url: a.url, title: a.title, query, total_hits: g.total, count: g.matches.length, matches: g.matches }, [{ title: a.title, url: a.url }]);
       },
     },
     {

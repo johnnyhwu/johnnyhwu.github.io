@@ -423,13 +423,22 @@ other = "用生活化的比喻解釋關鍵方法"
 other = "這個方法有什麼限制？接著該讀哪篇？"
 
 [chatQuotaAnon]
-other = "免費體驗 {remaining}/{limit} 題"
+other = "免費體驗・本週剩餘 {percent}%"
 
 [chatQuotaAuth]
-other = "今日剩餘 {remaining}/{limit} 題"
+other = "本週額度剩餘 {percent}%"
 
 [chatQuotaLoading]
-other = "正在確認今日額度…"
+other = "正在確認本週額度…"
+
+[chatQuotaDaily]
+other = "今天的免費提問已達上限，明天再來或登入繼續"
+
+[chatQuotaLow]
+other = "本週額度快用完了，{reset} 重新補滿"
+
+[chatQuotaBar]
+other = "本週 AI 助教額度剩餘百分比"
 
 [chatThinking]
 other = "AI 正在思考"
@@ -444,22 +453,22 @@ other = "AI 助教暫時無法連線，文章內容不受影響，請稍後再�
 other = "AI 助教準備中，很快就會開放。"
 
 [chatError]
-other = "這次回答沒有成功，本題不會扣除額度，請再試一次。"
+other = "這次回答沒有成功，不會扣除額度，請再試一次。"
 
 [chatTurnstileFailed]
 other = "人機驗證沒有通過，請再送出一次。"
 
 [chatAuthRequired]
-other = "免費體驗額度已用完。登入後每天可以再問更多題。"
+other = "免費體驗額度已用完。登入後每週有更多提問額度。"
 
 [chatQuotaExceeded]
-other = "今天的提問額度已用完，明天再來繼續聊！"
+other = "本週額度已用完，{reset} 會重新補滿，下週再來繼續聊！"
 
 [chatLoginTitle]
 other = "登入，繼續向 AI 助教提問"
 
 [chatLoginLead]
-other = "免費體驗已用完。使用 Google 或 GitHub 一鍵登入，每天都有更多提問額度，學習進度也會跨裝置同步。"
+other = "免費體驗已用完。使用 Google 或 GitHub 一鍵登入，每週都有更多提問額度，學習進度也會跨裝置同步。"
 
 [chatPlaceholder]
 other = "針對這篇文章提問…"

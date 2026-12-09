@@ -22,10 +22,13 @@
  *     (?newsletter=1, carried through the signed state cookie) AND a verified email came back AND KIT_API_KEY +
  *     KIT_FORM_ID are set, the callback subscribes the email to the Kit (ConvertKit) form in the background
  *     (ctx.waitUntil). A Kit failure is swallowed: it never blocks or delays the sign-in.
+ *   - v4.1 anonymous AI-assistant id: readAnonId / issueAnonId sign a random id into the HttpOnly dso_anon_id
+ *     cookie (HMAC with CHAT_ANON_SECRET, else JWT_SECRET; 7 days; host-only, Path=/api/chat) used by
+ *     src/chat.js as the anonymous Weekly Credit subject 'a:<id>'. A forged or tampered cookie is ignored.
  *
  * Secrets / vars: JWT_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_ID,
  *   GITHUB_CLIENT_SECRET, KIT_API_KEY (wrangler secret put) and COOKIE_DOMAIN, SITE_ORIGIN, AUTH_ORIGIN,
- *   KIT_FORM_ID ([vars]).
+ *   KIT_FORM_ID ([vars]); optional CHAT_ANON_SECRET.
  */
 
 export const SESSION_COOKIE = 'dso_session';
@@ -165,6 +168,41 @@ function cookieOpts(env, url, extra) {
   // Browsers accept Secure cookies on http://localhost, but wrangler dev may run on plain http elsewhere.
   const secure = url.protocol === 'https:' || isLocalHost(url.hostname);
   return { domain: cookieDomain(env, url), secure, ...extra };
+}
+
+/* ------------------------------------------------- v4.1 anonymous chat id */
+// dso_anon_id = "<16 random bytes, base64url>.<HMAC-SHA256(secret, 'anon.' + id), base64url>", HttpOnly; Secure;
+// SameSite=Lax; host-only on the API origin (only /api/chat* reads it); 7 days. It only keys the anonymous
+// reader's Weekly Credits ('a:<id>'): no IP, no fingerprint, nothing else is attached to it.
+export const ANON_COOKIE = 'dso_anon_id';
+export const ANON_TTL_SECONDS = 7 * 24 * 60 * 60;
+const ANON_ID_RE = /^[A-Za-z0-9_-]{22}$/;
+
+function anonSecret(env) {
+  return env.CHAT_ANON_SECRET || env.JWT_SECRET || '';
+}
+
+/** The verified anonymous id of the request, or null (missing, malformed or not signed by us). */
+export async function readAnonId(request, env) {
+  const secret = anonSecret(env);
+  if (!secret) return null;
+  const raw = parseCookies(request.headers.get('Cookie'))[ANON_COOKIE];
+  if (typeof raw !== 'string' || raw.length > 128) return null;
+  const dot = raw.indexOf('.');
+  if (dot < 0) return null;
+  const id = raw.slice(0, dot);
+  if (!ANON_ID_RE.test(id)) return null;
+  const expected = await hmac(secret, `anon.${id}`);
+  return timingSafeEqual(expected, raw.slice(dot + 1)) ? id : null;
+}
+
+/** A fresh anonymous id and its Set-Cookie header value. */
+export async function issueAnonId(request, env) {
+  const id = randomToken(16);
+  const url = new URL(request.url);
+  const secure = url.protocol === 'https:' || isLocalHost(url.hostname);
+  const value = `${id}.${await hmac(anonSecret(env), `anon.${id}`)}`;
+  return { id, cookie: serializeCookie(ANON_COOKIE, value, { maxAge: ANON_TTL_SECONDS, path: '/api/chat', domain: '', secure }) };
 }
 
 /* ---------------------------------------------------------- open redirect */

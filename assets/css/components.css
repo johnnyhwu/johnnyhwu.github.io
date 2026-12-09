@@ -1753,17 +1753,42 @@
 
 .chat-quota {
   margin: 10px 16px 0;
-  padding: 7px 12px;
-  border-radius: var(--radius-full);
+  padding: 7px 12px 8px;
+  border-radius: 12px;
   background: var(--bg-subtle);
   color: var(--text-secondary);
   font-size: 0.8rem;
   font-weight: 700;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  --chat-quota-fill: var(--emerald);
+  --chat-quota-track: color-mix(in srgb, var(--text-muted) 18%, transparent);
 }
-.chat-quota[data-state="anon"] { background: var(--gold-bg); color: var(--gold); }
-.chat-quota[data-state="auth"] { background: var(--emerald-bg); color: var(--emerald); }
-.chat-quota[data-state="empty"], .chat-quota[data-state="offline"], .chat-quota[data-state="disabled"] { background: var(--bg-subtle); color: var(--text-muted); }
+.chat-quota-label { display: block; line-height: 1.35; overflow-wrap: anywhere; }
+.chat-quota-track {
+  display: block;
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--chat-quota-track);
+  overflow: hidden;
+}
+.chat-quota-track[hidden] { display: none; }
+.chat-quota-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--chat-quota-fill);
+  transition: width 0.45s ease, background-color 0.3s ease;
+}
+.chat-quota[data-state="anon"] { background: var(--gold-bg); color: var(--gold); --chat-quota-fill: var(--gold); }
+.chat-quota[data-state="auth"] { background: var(--emerald-bg); color: var(--emerald); --chat-quota-fill: var(--emerald); }
+.chat-quota[data-state="low"], .chat-quota[data-state="daily"] { background: var(--amber-bg); color: var(--amber); --chat-quota-fill: var(--amber); }
+.chat-quota[data-state="empty"], .chat-quota[data-state="offline"], .chat-quota[data-state="disabled"] { background: var(--bg-subtle); color: var(--text-muted); --chat-quota-fill: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) { .chat-quota-fill { transition: none; } }
 
 .chat-body {
   flex: 1 1 auto;

@@ -3,6 +3,8 @@
   page (home, posts, /roadmap/, /tags/, lists). Rendered once from layouts/baseof.html when [chat] enable = true
   and [auth] apiEndpoint is set (config/_default/params.toml). Driven by assets/js/chat.js, which talks to the
   Worker's GET /api/chat/quota and POST /api/chat (SSE: meta / status / delta / sources / done / error).
+  v4.1: the quota strip under the title is a "% of this week's quota left" progress bar (the Worker only ever
+  returns percent_remaining, never credits or dollars); below 20% it turns a soft amber.
   The conversation is kept in this browser only (localStorage 'dso-chat-v1', last 20 messages) so it survives
   page changes; nothing is stored server-side.
   page: the server-known part of page_context; chat.js adds url, active_heading, selected_tag, active_roadmap.
@@ -49,6 +51,8 @@
     "quotaAnon" (T "chatQuotaAnon")
     "quotaAuth" (T "chatQuotaAuth")
     "quotaLoading" (T "chatQuotaLoading")
+    "quotaDaily" (T "chatQuotaDaily")
+    "quotaLow" (T "chatQuotaLow")
     "thinking" (T "chatThinking")
     "tooLong" (T "chatTooLong")
     "offline" (T "chatOffline")
@@ -86,7 +90,10 @@
       <button type="button" class="chat-close" data-chat-close aria-label="{{ T "authClose" }}">✕</button>
     </div>
   </header>
-  <div class="chat-quota" data-chat-quota data-state="loading" aria-live="polite">{{ T "chatQuotaLoading" }}</div>
+  <div class="chat-quota" data-chat-quota data-state="loading">
+    <span class="chat-quota-label" data-chat-quota-label aria-live="polite">{{ T "chatQuotaLoading" }}</span>
+    <span class="chat-quota-track" data-chat-quota-bar role="progressbar" aria-label="{{ T "chatQuotaBar" }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="chat-quota-fill" data-chat-quota-fill></span></span>
+  </div>
 
   <div class="chat-body" data-chat-body>
     <div class="chat-log" data-chat-log aria-live="polite">

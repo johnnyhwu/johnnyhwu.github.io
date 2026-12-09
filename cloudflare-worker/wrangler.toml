@@ -19,20 +19,36 @@ COOKIE_DOMAIN = ".datasciocean.com"
 # Newsletter opt-in at sign-in (Kit API v4, see README "Email + newsletter opt-in"). No Kit call until both
 # the KIT_API_KEY secret and this numeric form id are set.
 # KIT_FORM_ID = 
-# v3 article AI assistant (see README "v3"). The assistant stays off (quota answers enabled: false) until
-# LLM_MODEL and the LLM_API_KEY secret are set. Secrets: LLM_API_KEY | TURNSTILE_SECRET_KEY | CHAT_IP_SALT
-DAILY_QUOTA_ANON = "2"
-DAILY_QUOTA_AUTH = "10"
+# AI assistant (see README "v3" / "v4" / "v4.1"). The assistant stays off (quota answers enabled: false) until
+# a model route is configured. Secrets: LLM_API_KEY | TURNSTILE_SECRET_KEY | CHAT_IP_SALT | CHAT_ANON_SECRET (optional)
+# v4.1 Weekly Credits (1 credit = 0.0001 USD paid-equivalent, src/pricing.js; ISO week, reset Monday 00:00 UTC).
+# Readers only ever see a percentage. Apply migrations/0007_chat_credits_v41.sql BEFORE deploying v4.1.
+WEEKLY_CREDITS_ANON = "250"
+WEEKLY_CREDITS_AUTH = "500"
+WEEKLY_CREDITS_PRO = "3000"
+DAILY_REQ_ANON = "5"                       # anonymous hard cap: questions per UTC day per dso_anon_id
+CHAT_IP_GROUP_MULTIPLIER = "5"             # anonymous IP group cap = 5 x WEEKLY_CREDITS_ANON = 1,250 credits / week
+LLM_MAX_TOKENS = "1024"
 # v4 site-wide agent (pi-agent-core loop + 6 read-only tools, see README "v4"). "fake" = deterministic Fake LLM
 # that runs the whole tool-calling loop without any key: use it locally (wrangler dev --var LLM_PROVIDER:fake),
 # never in production [vars] (it would switch the live assistant on with canned answers).
 # LLM_PROVIDER = "gemini"                  # or "openai-compatible" | "fake"
 # LLM_BASE_URL = ""                        # gemini: optional; openai-compatible: e.g. https://api.groq.com/openai/v1
 # LLM_MODEL = ""                           # a free-tier model name of the chosen provider (must support tool calling)
+# v4.1 multi-route failover (overrides the single route above when it holds at least one usable route). Each key
+# lives in its own secret named by api_key_env. Routes whose max_input_tokens is below the call's estimated input
+# are skipped (Groq free tier: 8K TPM); 408 / 429 / 5xx / timeout fail over to the next route. Example:
+# LLM_ROUTES_JSON = '[{"name":"workers-ai","provider":"openai-compatible","base_url":"https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1","model":"@cf/qwen/qwen3.8-27b","api_key_env":"CF_AI_TOKEN","max_input_tokens":24000},{"name":"groq","provider":"openai-compatible","base_url":"https://api.groq.com/openai/v1","model":"openai/gpt-oss-120b","api_key_env":"GROQ_API_KEY","max_input_tokens":6500},{"name":"openrouter","provider":"openai-compatible","base_url":"https://openrouter.ai/api/v1","model":"qwen/qwen3.8-27b:free","api_key_env":"OPENROUTER_API_KEY","max_input_tokens":60000}]'
+# Cloudflare AI Gateway: point a route's base_url at https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY>/...
+# and requests carry x-dso-tier / x-dso-est-tokens for Gateway dynamic routing (secret AI_GATEWAY_TOKEN ->
+# cf-aig-authorization). LLM_GATEWAY_HEADERS = "true" forces the headers for any base_url.
 # Dense half of search_articles (optional; without these bindings search runs on D1 FTS5 alone, no error).
-# Similarity gate for bge-m3 (src/search.js GATE); recalibrate with tests/eval_retrieval.js if you change the model.
-# SEARCH_STRONG_SIMILARITY = "0.6"
-# SEARCH_AGREE_SIMILARITY = "0.45"
+# Similarity gate for qwen3-embedding-0.6b 512d MRL (src/search.js GATE, calibrated by tests/eval_retrieval.js);
+# recalibrate with that eval if you change the model or the dimensions. Defaults come from the 58-question eval
+# (off-topic max cosine 0.506, answerable min 0.618; every check passes for strong 0.52-0.64): Hybrid Recall@5 0.930,
+# MRR 0.990, 10/10 off-topic questions return nothing. Override only after re-running the eval:
+# SEARCH_STRONG_SIMILARITY = "0.58"
+# SEARCH_AGREE_SIMILARITY = "0.48"
 
 [[d1_databases]]
 binding = "DB"
@@ -40,7 +56,9 @@ database_name = "datasciocean-metrics-db"
 database_id = "a436af68-5df7-4cbe-a7d0-611f6b1200e4"
 
 # v4 Hybrid Retrieval, Dense half (optional, Free plan friendly). Create once, then uncomment:
-#   npx wrangler vectorize create datasciocean-articles --dimensions 1024 --metric cosine
+#   npx wrangler vectorize create datasciocean-articles --dimensions 512 --metric cosine
+#   (v4.1 switched to @cf/qwen/qwen3-embedding-0.6b, first 512 Matryoshka dims: an older 1024-dim bge-m3 index
+#    cannot take these vectors; delete it and create the 512-dim one, then re-insert)
 #   npx wrangler vectorize create-metadata-index datasciocean-articles --property-name lang --type string
 #   npx wrangler vectorize insert datasciocean-articles --file .search-index/vectorize.ndjson
 # [ai]

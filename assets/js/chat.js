@@ -9,7 +9,9 @@
  *    active_roadmap (roadmap card in view on /roadmap/, or the post's first learning-track pill).
  *    Signed-out readers also send local_done_slugs (posts marked done in localStorage['dso-learning-v1']).
  *  - 3 quick-question chips per page type (home / post / roadmap / tags).
- *  - Quota from GET {api}/api/chat/quota (fetched lazily on first open, refreshed on 'dso:auth-change').
+ *  - Quota from GET {api}/api/chat/quota (fetched lazily on first open, refreshed on 'dso:auth-change'). v4.1:
+ *    the Worker only returns { authenticated, tier, percent_remaining, reset_at, limited, enabled }; the drawer
+ *    shows "% of this week's quota left" as a progress bar (amber below 20%), updated from SSE meta / done / error.
  *  - POST {api}/api/chat streams Server-Sent Events: meta / status (soft tool progress line) / delta / sources
  *    (collapsible "Sources" chips under the answer) / done / error. 429 AUTH_REQUIRED shows the Google / GitHub
  *    card, which opens #dso-auth-modal via window.dsoAuth.openLoginModal({ source: 'chat' }).
@@ -44,6 +46,10 @@
   const log = q('[data-chat-log]');
   const body = q('[data-chat-body]');
   const quotaEl = q('[data-chat-quota]');
+  const quotaLabel = q('[data-chat-quota-label]');
+  const quotaBar = q('[data-chat-quota-bar]');
+  const quotaFill = q('[data-chat-quota-fill]');
+  const LOW_PERCENT = 20;
   const suggest = q('[data-chat-suggest]');
   const loginCard = q('[data-chat-login]');
   const notice = q('[data-chat-notice]');
@@ -61,7 +67,7 @@
   }
 
   /* ------------------------------------------------------------ state */
-  let quota = null;          // { authenticated, limit, used, remaining, enabled }
+  let quota = null;          // { authenticated, tier, percent, resetAt, limited, enabled }
   let status = 'idle';       // idle | loading | ready | offline | disabled
   let busy = false;
   let loadedOnce = false;
@@ -86,6 +92,10 @@
 
   /* ------------------------------------------------------------ page_context */
   let activeHeading = '';
+  /** Heading text without the hover anchor ("#") that the theme appends to h2 / h3. */
+  function headingText(el) {
+    return (el.textContent || '').replace(/\s+/g, ' ').replace(/\s*#+\s*$/, '').trim().slice(0, 120);
+  }
   let selectedTag = PAGE.selected_tag || '';
   let activeRoadmap = '';
 
@@ -95,7 +105,7 @@
     if (!heads.length) return;
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
-        if (e.isIntersecting) activeHeading = (e.target.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+        if (e.isIntersecting) activeHeading = headingText(e.target);
       });
     }, { rootMargin: '0px 0px -65% 0px' });
     heads.forEach((h) => io.observe(h));
@@ -107,9 +117,9 @@
     if (activeHeading) return activeHeading;
     let best = '';
     document.querySelectorAll('.content h2[id], .content h3[id]').forEach((h) => {
-      if (h.getBoundingClientRect().top < window.innerHeight * 0.35) best = (h.textContent || '').replace(/\s+/g, ' ').trim();
+      if (h.getBoundingClientRect().top < window.innerHeight * 0.35) best = headingText(h);
     });
-    return best.slice(0, 120);
+    return best;
   }
 
   function watchRoadmap() {
@@ -166,8 +176,21 @@
 
   function isOpen() { return drawer.classList.contains('is-open'); }
 
+  function hasBudget() {
+    return !!(quota && quota.enabled && quota.percent > 0 && !quota.limited);
+  }
+
   function canAsk() {
-    return status === 'ready' && !busy && quota && quota.enabled && quota.remaining > 0;
+    return status === 'ready' && !busy && hasBudget();
+  }
+
+  function resetLabel() {
+    if (!quota || !quota.resetAt) return '';
+    const d = new Date(quota.resetAt);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return d.toLocaleDateString(DATA.lang === 'en' ? 'en-US' : 'zh-TW', { month: 'short', day: 'numeric', weekday: 'short' });
+    } catch (e) { return d.toISOString().slice(0, 10); }
   }
 
   function showNotice(msg) {
@@ -180,29 +203,44 @@
     drawer.setAttribute('data-state', status);
     let label = t('quotaLoading');
     let state = status;
+    let showBar = false;
     if (status === 'ready' && quota) {
-      label = quota.authenticated
-        ? t('quotaAuth', { remaining: quota.remaining, limit: quota.limit })
-        : t('quotaAnon', { remaining: quota.remaining, limit: quota.limit });
-      state = quota.remaining > 0 ? (quota.authenticated ? 'auth' : 'anon') : 'empty';
+      const pct = quota.percent;
+      showBar = true;
+      if (quota.limited === 'daily') {
+        label = t('quotaDaily');
+        state = 'daily';
+      } else {
+        label = quota.authenticated ? t('quotaAuth', { percent: pct }) : t('quotaAnon', { percent: pct });
+        state = !hasBudget() ? 'empty' : pct < LOW_PERCENT ? 'low' : (quota.authenticated ? 'auth' : 'anon');
+      }
     } else if (status === 'offline') {
       label = t('offline');
     } else if (status === 'disabled') {
       label = t('disabled');
     }
-    if (quotaEl) { quotaEl.textContent = label; quotaEl.setAttribute('data-state', state); }
+    if (quotaEl) quotaEl.setAttribute('data-state', state);
+    if (quotaLabel) quotaLabel.textContent = label;
+    else if (quotaEl) quotaEl.textContent = label;
+    if (quotaBar) {
+      quotaBar.hidden = !showBar;
+      const pct = showBar ? quota.percent : 0;
+      quotaBar.setAttribute('aria-valuenow', String(pct));
+      if (quotaFill) quotaFill.style.width = `${pct}%`;
+    }
 
-    const needLogin = status === 'ready' && quota && !quota.authenticated && quota.remaining <= 0;
+    const needLogin = status === 'ready' && quota && !quota.authenticated && !hasBudget();
     const authAvailable = authStateNow() !== 'offline';
     if (loginCard) loginCard.hidden = !(needLogin && authAvailable);
     if (status === 'offline') showNotice(t('offline'));
     else if (status === 'disabled') showNotice(t('disabled'));
     else if (needLogin && !authAvailable) showNotice(t('offline'));
-    else if (status === 'ready' && quota && quota.authenticated && quota.remaining <= 0) showNotice(t('quotaExceeded'));
+    else if (status === 'ready' && quota && quota.authenticated && !hasBudget()) showNotice(t('quotaExceeded', { reset: resetLabel() }));
+    else if (status === 'ready' && quota && hasBudget() && quota.percent < LOW_PERCENT) showNotice(t('quotaLow', { reset: resetLabel() }));
     else if (notice && notice.getAttribute('data-sticky') !== 'true') showNotice('');
 
     const enabled = canAsk();
-    if (input) input.disabled = !(status === 'ready' && quota && quota.enabled && quota.remaining > 0);
+    if (input) input.disabled = !(status === 'ready' && hasBudget());
     if (sendBtn) sendBtn.disabled = !enabled || !input || !input.value.trim() || [...input.value].length > MAX_CHARS;
     if (suggest) {
       suggest.hidden = history.length > 0;
@@ -223,12 +261,13 @@
     if (!quota) { status = 'loading'; render(); }
     return apiFetch('/api/chat/quota', { timeout: 7000 })
       .then((res) => res.json().catch(() => null).then((data) => {
-        if (!res.ok || !data || typeof data.limit !== 'number') { status = 'offline'; return; }
+        if (!res.ok || !data || typeof data.percent_remaining !== 'number') { status = 'offline'; return; }
         quota = {
           authenticated: !!data.authenticated,
-          limit: data.limit,
-          used: data.used || 0,
-          remaining: Math.max(0, data.remaining || 0),
+          tier: data.tier || (data.authenticated ? 'free' : 'anon'),
+          percent: clampPercent(data.percent_remaining),
+          resetAt: typeof data.reset_at === 'string' ? data.reset_at : '',
+          limited: data.limited === 'daily' || data.limited === 'weekly' ? data.limited : null,
           enabled: data.enabled !== false,
         };
         status = quota.enabled ? 'ready' : 'disabled';
@@ -578,10 +617,18 @@
   }
 
   /* ------------------------------------------------------------ ask */
-  function setRemaining(n) {
-    if (!quota) return;
-    quota.remaining = Math.max(0, n);
-    quota.used = Math.max(0, quota.limit - quota.remaining);
+  function clampPercent(n) {
+    const v = Math.round(Number(n));
+    return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+  }
+
+  /** Budget update from SSE meta / done / error or a 429 body: { percent_remaining, reset_at?, limited? }. */
+  function applyBudget(data) {
+    if (!quota || !data || typeof data.percent_remaining !== 'number') return;
+    quota.percent = clampPercent(data.percent_remaining);
+    if (typeof data.reset_at === 'string') quota.resetAt = data.reset_at;
+    if ('limited' in data) quota.limited = data.limited === 'daily' || data.limited === 'weekly' ? data.limited : null;
+    else if (quota.percent > 0 && quota.limited === 'weekly') quota.limited = null;
   }
 
   function ask(question) {
@@ -633,12 +680,12 @@
           return res.json().catch(() => null).then((data) => {
             const code = data && data.code;
             if (code === 'AUTH_REQUIRED') {
-              setRemaining(0);
+              applyBudget(Object.assign({ percent_remaining: 0, limited: 'weekly' }, data));
               if (quota) quota.authenticated = false;
-              fail(t('authRequired'));
+              fail(quota && quota.limited === 'daily' ? t('quotaDaily') : t('authRequired'));
             } else if (code === 'QUOTA_EXCEEDED') {
-              setRemaining(0);
-              fail(t('quotaExceeded'));
+              applyBudget(Object.assign({ percent_remaining: 0, limited: 'weekly' }, data));
+              fail(t('quotaExceeded', { reset: resetLabel() }));
             } else if (code === 'TURNSTILE_FAILED') {
               fail(t('turnstileFailed'));
             } else if (code === 'CHAT_DISABLED') {
@@ -647,15 +694,14 @@
             } else if (code === 'TOO_LONG') {
               fail(t('tooLong'));
             } else {
-              if (data && typeof data.remaining === 'number') setRemaining(data.remaining);
+              applyBudget(data);
               fail(t('error'));
             }
           });
         }
         return readSse(res, (event, payload) => {
           if (event === 'meta' && payload) {
-            if (typeof payload.remaining === 'number') setRemaining(payload.remaining);
-            if (quota && typeof payload.limit === 'number') quota.limit = payload.limit;
+            applyBudget(payload);
             render();
           } else if (event === 'status' && payload && typeof payload.label === 'string') {
             if (!answer) setStatus(bubble, payload.label.slice(0, 80) || t('working'));
@@ -664,8 +710,10 @@
           } else if (event === 'delta' && payload && typeof payload.t === 'string') {
             answer += payload.t;
             if (!frame) frame = typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame(paint) : setTimeout(paint, 16);
+          } else if (event === 'done') {
+            applyBudget(payload);
           } else if (event === 'error') {
-            if (payload && typeof payload.remaining === 'number') setRemaining(payload.remaining);
+            applyBudget(payload);
             if (!answer) fail(t('error'));
             else answer += `\n\n_${t('error')}_`;
           }

@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS users (
   avatar_url TEXT NOT NULL DEFAULT '',
   email TEXT NOT NULL DEFAULT '',            -- provider-verified email ('' if none was returned)
   newsletter_opt_in INTEGER NOT NULL DEFAULT 0, -- 1 once the reader ticked the opt-in box (never auto-reset)
+  tier TEXT NOT NULL DEFAULT 'free',         -- v4.1 AI assistant weekly budget: 'free' | 'pro' (migrations/0007)
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   last_login_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (provider, provider_uid)
@@ -88,6 +89,21 @@ CREATE TABLE IF NOT EXISTS chat_usage (
 );
 
 CREATE INDEX IF NOT EXISTS idx_chat_usage_day ON chat_usage(day);
+
+-- ---------------------------------------------------------------------------
+-- v4.1: AI assistant Weekly Credits (same as migrations/0007_chat_credits_v41.sql). Counters only: no chat
+-- content, no raw IP. subject_key 'u:<id>' | 'a:<dso_anon_id>' | 'ipgrp:<sha256(ip|week|salt)>'; period
+-- 'YYYY-Www' (ISO week, UTC) or 'YYYY-MM-DD' (anonymous daily question cap). chat_usage above is no longer written.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS chat_credits (
+  subject_key TEXT NOT NULL,
+  period TEXT NOT NULL,
+  credits_used INTEGER NOT NULL DEFAULT 0,
+  requests INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (subject_key, period)
+);
+CREATE INDEX IF NOT EXISTS idx_chat_credits_updated ON chat_credits(updated_at);
 
 -- ---------------------------------------------------------------------------
 -- v4: site-wide AI assistant search index (same as migrations/0006_article_chunks_fts.sql).
