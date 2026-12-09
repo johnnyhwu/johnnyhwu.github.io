@@ -19,7 +19,7 @@
  * Neither the API nor the SSE stream ever exposes credits, tokens or dollars: only a 0-100 percentage.
  *
  * Agent loop (src/agent-tools.js, src/system-prompt.js, src/llm-provider.js createProviderStreamFn):
- *   - pi-agent-core runAgentLoop with a per-request tool set; no Durable Objects, nothing kept between requests.
+ *   - pi-agent-core runAgentLoop with a per-request tool set; no Durable Objects; history lives in D1 (v4.2).
  *   - at most MAX_TOOL_ROUNDS (10) rounds of tool calls and MAX_CALLS_PER_ROUND (5) parallel calls per round: an
  *     11th round is blocked with a TOOL_BUDGET error result and the loop ends after that turn; an answer is
  *     always sent. Output is capped by LLM_MAX_TOKENS (default 1024) per model call.
@@ -41,7 +41,21 @@
  *     every model call of the turn (provider usage, else a conservative token estimate) is charged. A question
  *     that never produces an answer (every route down, empty answer) is fully refunded.
  *
- * Chat content is never stored or logged. Every response of this route is Cache-Control: private, no-store.
+ * v4.2 conversations (src/session.js, src/context-manager.js, migrations/0008_chat_sessions_v42.sql):
+ *   - body.session_id (optional): a conversation of the same verified owner ('u:<id>' or 'a:<dso_anon_id>'). Its
+ *     committed chat_events (after the compaction checkpoint) become the history, through the History Sanitizer;
+ *     the browser-sent messages are then ignored except the new question. Unknown, expired or foreign ids silently
+ *     start a new session (a fresh server-side id; nothing of the other session is read).
+ *   - every model call goes through transformContext = View-time Tool Output Pruning (> 5 model calls old and
+ *     > 2,000 tokens -> placeholder; tool_call name + arguments kept).
+ *   - at turn start, history + question > CHAT_COMPACT_THRESHOLD (32,000) tokens -> all but the last 2 turns are
+ *     summarised once into chat_sessions.compacted_summary / compacted_up_to_seq (SSE status tool 'compact').
+ *   - Atomic Turn Commit: only a finished answer (event done) is written, in one D1 batch with committed = 1. An
+ *     interrupted turn (client gone -> abort, timeout -> error INTERRUPTED, upstream error) writes nothing.
+ *     done carries { session_id, persisted } when it was stored.
+ *   - migration 0008 missing: no persistence, the browser's last 4 rounds are the history (v4.1 behaviour).
+ * Chat content is stored only there (7 days anonymous / 30 days signed in after the last turn, deletable through
+ * /api/chat/sessions) and never logged. Every response of this route is Cache-Control: private, no-store.
  */
 
 import { runAgentLoop } from '@earendil-works/pi-agent-core';
@@ -51,6 +65,14 @@ import { isConfigured, agentModel, createProviderStreamFn } from './llm-provider
 import { createAgentTools, TOOL_LABELS } from './agent-tools.js';
 import { buildAgentSystemPrompt, sanitizePageContext } from './system-prompt.js';
 import { estimateTokens, usageCredits, roundCredits } from './pricing.js';
+import {
+  handleSessions, isValidSessionId, loadSession, loadEvents, newSessionId, commitTurn, buildTurnEvents,
+  saveCompaction, cleanupExpired, sessionTitle,
+} from './session.js';
+import {
+  sanitizeHistory, turnsToMessages, piAssistantMessage, createTransformContext, planCompaction, summarizeTurns,
+  COMPACT_MAX_OUTPUT_TOKENS,
+} from './context-manager.js';
 
 export const MAX_QUESTION_CHARS = 600;
 export const MAX_HISTORY_ROUNDS = 4;
@@ -332,6 +354,7 @@ export function parseChatBody(text) {
     pageContext,
     messages: [...history, { role: 'user', content: question }],
     localDone,
+    sessionId: isValidSessionId(body.session_id) ? body.session_id : '',
     turnstileToken: typeof body.turnstileToken === 'string' ? body.turnstileToken : '',
   };
 }
@@ -351,15 +374,34 @@ export function pickSources(answer, toolSources) {
 }
 
 function piAssistant(model, text) {
-  return {
-    role: 'assistant',
-    content: [{ type: 'text', text }],
-    api: model.api, provider: model.provider, model: model.id,
-    usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
-    stopReason: 'stop',
-    timestamp: Date.now(),
-  };
+  return { ...piAssistantMessage(model, [{ type: 'text', text }]), timestamp: Date.now() };
 }
+
+/**
+ * Opens the conversation for this question. Returns { available: false } when there is no verified owner, no D1
+ * or no migration 0008; else { available, id, isNew, ownerKey, title, turns, compactedUpToSeq, compactedSummary,
+ * dropped }. A requested id that is unknown, expired or someone else's yields a new session with a fresh id.
+ */
+export async function openChatSession(env, ownerKey, requestedId) {
+  if (!ownerKey || !env || !env.DB) return { available: false };
+  try {
+    const row = requestedId ? await loadSession(env, ownerKey, requestedId) : null;
+    if (!row) {
+      await env.DB.prepare('SELECT 1 FROM chat_sessions LIMIT 1').first(); // throws without migration 0008
+      return { available: true, id: newSessionId(), isNew: true, ownerKey, title: '', turns: [], compactedUpToSeq: 0, compactedSummary: '', dropped: 0 };
+    }
+    const rows = await loadEvents(env, row.id, row.compacted_up_to_seq);
+    const { turns, dropped } = sanitizeHistory(rows);
+    return {
+      available: true, id: row.id, isNew: false, ownerKey, title: row.title, turns,
+      compactedUpToSeq: Number(row.compacted_up_to_seq) || 0, compactedSummary: row.compacted_summary || '', dropped,
+    };
+  } catch (_) {
+    return { available: false };
+  }
+}
+
+const COMPACT_LABEL = { 'zh-tw': '整理先前的對話…', en: 'Condensing earlier messages…' };
 
 const FALLBACK = {
   'zh-tw': '我查了好幾輪資料還沒找到足夠的內容，換個更具體的問法再問我一次好嗎？',
@@ -371,7 +413,7 @@ const FALLBACK = {
  * sources, credits, calls, usage }> }. `ident` / `reservation` come from identify() / reserveCredit(); without them
  * (unit tests) nothing is charged. streamFn overrides the provider (tests).
  */
-export function runAgentStream({ env, ctx, user, body, meta, ident = null, reservation = null, streamFn, now }) {
+export function runAgentStream({ env, ctx, user, body, meta, ident = null, reservation = null, streamFn, now, session = null }) {
   const lang = body.lang;
   const model = agentModel(env);
   const tools = createAgentTools({ env, ctx, verifiedUserId: user ? user.id : null, localDoneSlugs: user ? [] : body.localDone, lang });
@@ -379,8 +421,16 @@ export function runAgentStream({ env, ctx, user, body, meta, ident = null, reser
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
   const encoder = new TextEncoder();
-  const send = (ev, data) => writer.write(encoder.encode(sseEvent(ev, data))).catch(() => {});
+  let clientGone = false;
+  let ctrl = null;
+  const send = (ev, data) => writer.write(encoder.encode(sseEvent(ev, data))).catch(() => {
+    // The reader went away (tab closed, network lost): stop the turn; it will not be committed.
+    clientGone = true;
+    if (ctrl && !ctrl.signal.aborted) ctrl.abort();
+  });
   const charging = !!(ident && reservation && env && env.DB);
+  const sess = session && session.available ? session : null;
+  const pruneStats = {};
 
   const run = (async () => {
     let answer = '';
@@ -396,8 +446,10 @@ export function runAgentStream({ env, ctx, user, body, meta, ident = null, reser
     let budgetHit = false;
     let toolTurns = 0; // assistant turns that asked for tools (status events stop after the budget)
     let startsInTurn = 0;
-    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), AGENT_TIMEOUT_MS) : null;
+    let persisted = false;
+    let compacted = false;
     const meter = (msg) => {
       // Real usage when the provider reported it, else a conservative estimate of what was sent / received.
       calls += 1;
@@ -421,19 +473,40 @@ export function runAgentStream({ env, ctx, user, body, meta, ident = null, reser
           completedCount = row ? row.n || 0 : 0;
         } catch (_) { completedCount = 0; }
       }
-      const systemPrompt = buildAgentSystemPrompt({
-        lang,
-        pageContext: body.pageContext,
-        readerState: { signed_in: !!user, completed_count: completedCount, quota_percent: meta && typeof meta.percent_remaining === 'number' ? meta.percent_remaining : undefined },
+      const question = body.messages[body.messages.length - 1].content;
+      const readerState = { signed_in: !!user, completed_count: completedCount, quota_percent: meta && typeof meta.percent_remaining === 'number' ? meta.percent_remaining : undefined };
+      const makeSystem = (compactedMemory) => ({
+        role: 'system',
+        content: buildAgentSystemPrompt({ lang, pageContext: body.pageContext, readerState, compactedMemory }),
+        timestamp: 0,
       });
-      const prompts = [
-        { role: 'system', content: systemPrompt, timestamp: 0 },
-        ...body.messages.map((m) => (m.role === 'user'
-          ? { role: 'user', content: m.content, timestamp: Date.now() }
-          : piAssistant(model, m.content))),
-      ];
+      let memory = sess ? sess.compactedSummary : '';
+      let turns = sess ? sess.turns : [];
+      if (sess && turns.length) {
+        // 32K Auto-Compaction Checkpoint: fold all but the last 2 turns into <compacted_memory>.
+        const plan = planCompaction({ env, systemMessage: makeSystem(memory), turns, question, model });
+        if (plan) {
+          await send('status', { tool: 'compact', label: COMPACT_LABEL[lang] });
+          const summaryStream = streamFn || createProviderStreamFn({ ...env, LLM_MAX_TOKENS: String(COMPACT_MAX_OUTPUT_TOKENS) }, { tier: meta && meta.tier ? meta.tier : (user ? 'free' : 'anon') });
+          const { summary, message } = await summarizeTurns({ stream: summaryStream, model, lang, turns: plan.summarize, previousSummary: memory, signal: ctrl ? ctrl.signal : undefined });
+          if (message && message.stopReason !== 'error') meter(message);
+          try {
+            await saveCompaction(env, { sessionId: sess.id, ownerKey: sess.ownerKey, upToSeq: plan.upToSeq, summary });
+            sess.compactedUpToSeq = plan.upToSeq;
+            sess.compactedSummary = summary;
+          } catch (_) { /* best effort: still use the summary for this turn */ }
+          memory = summary;
+          turns = plan.keep;
+          compacted = true;
+        }
+      }
+      const historyMessages = sess && !sess.isNew
+        ? turnsToMessages(turns, model)
+        : body.messages.slice(0, -1).map((m) => (m.role === 'user' ? { role: 'user', content: m.content, timestamp: Date.now() } : piAssistant(model, m.content)));
+      const prompts = [makeSystem(memory), ...historyMessages, { role: 'user', content: question, timestamp: Date.now() }];
       const config = {
         model,
+        transformContext: createTransformContext(env, pruneStats),
         convertToLlm: (msgs) => msgs.filter((m) => m.role === 'system' || m.role === 'user' || m.role === 'assistant' || m.role === 'toolResult'),
         toolExecution: 'parallel',
         beforeToolCall: async ({ assistantMessage }) => {
@@ -453,7 +526,7 @@ export function runAgentStream({ env, ctx, user, body, meta, ident = null, reser
         },
         finishTurn: async () => (budgetHit ? { action: 'end' } : undefined),
       };
-      await runAgentLoop(prompts, { messages: [], tools }, config, async (ev) => {
+      const loopMessages = await runAgentLoop(prompts, { messages: [], tools }, config, async (ev) => {
         if (ev.type === 'message_end' && ev.message && ev.message.role === 'assistant') {
           if (ev.message.stopReason !== 'error') meter(ev.message);
           if (ev.message.content.some((c) => c.type === 'toolCall')) {
@@ -477,15 +550,17 @@ export function runAgentStream({ env, ctx, user, body, meta, ident = null, reser
           upstreamStatus = ev.message.upstreamStatus || 0;
         }
       }, ctrl ? ctrl.signal : undefined, stream);
+      const generated = (loopMessages || []).slice(prompts.length);
+      const interrupted = clientGone || !!(ctrl && ctrl.signal.aborted);
 
-      if (!answer && !failed && budgetHit) {
+      if (!answer && !failed && !interrupted && budgetHit) {
         // The tool budget ran out before the model wrote anything: still answer, honestly.
         answer = FALLBACK[lang];
         await send('delta', { t: answer });
       }
       if (!answer) {
         if (charging) await refundCredit(env, ident, reservation);
-        const code = failed ? (upstreamStatus === 429 ? 'UPSTREAM_BUSY' : 'UPSTREAM_ERROR') : 'EMPTY_ANSWER';
+        const code = interrupted ? 'INTERRUPTED' : failed ? (upstreamStatus === 429 ? 'UPSTREAM_BUSY' : 'UPSTREAM_ERROR') : 'EMPTY_ANSWER';
         const after = charging ? await budgetStatus(env, ident, now).catch(() => null) : null;
         await send('error', { code, ...(after ? { percent_remaining: after.percent_remaining } : {}) });
       } else {
@@ -493,10 +568,28 @@ export function runAgentStream({ env, ctx, user, body, meta, ident = null, reser
         if (charging) await settleCredits(env, ident, reservation, credits - 1);
         const after = charging ? await budgetStatus(env, ident, now).catch(() => null) : null;
         const picked = pickSources(answer, sources);
+        const complete = !failed && !interrupted;
+        if (complete && sess) {
+          // Atomic Turn Commit: the whole turn in one D1 batch, only now that the answer is complete.
+          try {
+            persisted = await commitTurn(env, {
+              sessionId: sess.id, ownerKey: sess.ownerKey, title: sess.title || sessionTitle(question), lang,
+              turnId: newSessionId(), events: buildTurnEvents({ question, generated, answer, sources: picked }),
+            });
+          } catch (_) { persisted = false; }
+          // Lazy TTL Cleanup: a new session started, so purge expired ones (after our own batch, off the hot path).
+          if (sess.isNew && ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(cleanupExpired(env));
+        }
         if (picked.length) await send('sources', picked);
-        if (failed) await send('error', { code: 'UPSTREAM_ERROR', ...(after ? { percent_remaining: after.percent_remaining } : {}) });
-        else await send('done', { rounds: Math.min(rounds, MAX_TOOL_ROUNDS), ...(after ? { percent_remaining: after.percent_remaining, reset_at: after.reset_at } : {}) });
-        return { answer, rounds, sources, credits, calls, usage };
+        if (!complete) await send('error', { code: interrupted ? 'INTERRUPTED' : 'UPSTREAM_ERROR', ...(after ? { percent_remaining: after.percent_remaining } : {}) });
+        else {
+          await send('done', {
+            rounds: Math.min(rounds, MAX_TOOL_ROUNDS),
+            ...(after ? { percent_remaining: after.percent_remaining, reset_at: after.reset_at } : {}),
+            ...(persisted ? { session_id: sess.id, persisted: true } : {}),
+          });
+        }
+        return { answer, rounds, sources, credits, calls, usage, persisted, sessionId: persisted ? sess.id : null, generated, pruned: pruneStats.maxPruned || 0, compacted };
       }
     } catch (_) {
       if (!answer && charging) await refundCredit(env, ident, reservation);
@@ -506,7 +599,7 @@ export function runAgentStream({ env, ctx, user, body, meta, ident = null, reser
       if (timer) clearTimeout(timer);
       try { await writer.close(); } catch (_) { /* reader gone */ }
     }
-    return { answer, rounds, sources, credits: answer ? roundCredits(creditsFloat, 1) : 0, calls, usage };
+    return { answer, rounds, sources, credits: answer ? roundCredits(creditsFloat, 1) : 0, calls, usage, persisted, sessionId: null, pruned: pruneStats.maxPruned || 0, compacted };
   })();
   return { readable, done: run };
 }
@@ -525,6 +618,7 @@ function limitedResponse(ident, status, headers, extraCookies = []) {
  */
 export async function handleChat(request, env, cors, user, ctx) {
   const path = new URL(request.url).pathname.replace(/\/+$/, '');
+  if (path === '/api/chat/sessions' || path.startsWith('/api/chat/sessions/')) return handleSessions(request, env, cors, user);
   if (path !== '/api/chat' && path !== '/api/chat/quota') return null;
   const { headers, originAllowed } = cors;
   if (!originAllowed) return json({ error: 'forbidden origin', code: 'FORBIDDEN' }, 403, headers);
@@ -585,7 +679,9 @@ export async function handleChat(request, env, cors, user, ctx) {
   }
 
   const meta = { authenticated, tier: ident.tier, percent_remaining: st.percent_remaining, reset_at: st.reset_at };
-  const { readable, done } = runAgentStream({ env, ctx, user, body, meta, ident, reservation, now });
+  // 4. The conversation (v4.2): owner = the same verified subject that pays for the question.
+  const session = await openChatSession(env, ident.subject, body.sessionId);
+  const { readable, done } = runAgentStream({ env, ctx, user, body, meta, ident, reservation, now, session });
   if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(done);
 
   const h = new Headers({

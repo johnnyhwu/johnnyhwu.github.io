@@ -477,7 +477,7 @@ other = "Ask about this article…"
 other = "Send"
 
 [chatDisclaimer]
-other = "AI can make mistakes; the article is the reference. Chats are not stored."
+other = "AI can make mistakes; the article is the reference. Chats are kept 7 days (30 signed in) and can be deleted anytime."
 
 # v4 site-wide AI assistant (layouts/_partials/site-chat.html, assets/js/chat.js)
 [chatOpenSite]
@@ -493,7 +493,7 @@ other = "All posts, learning roadmaps and the knowledge graph"
 other = "Ask anything about the posts on this blog…"
 
 [chatDisclaimerSite]
-other = "AI can make mistakes; check the original post. The chat stays in your browser."
+other = "AI can make mistakes; check the original post. Chats are kept 7 days (30 signed in) and can be deleted anytime."
 
 [chatSources]
 other = "Sources"
@@ -503,6 +503,43 @@ other = "Gathering information…"
 
 [chatNewChat]
 other = "New chat"
+
+# v4.2 conversations (history list, delete, interrupted answers)
+[chatHistory]
+other = "History"
+
+[chatHistoryTitle]
+other = "Recent conversations"
+
+[chatHistoryEmpty]
+other = "No saved conversations yet. They show up here after your first question."
+
+[chatHistoryLoading]
+other = "Loading…"
+
+[chatHistoryError]
+other = "Could not load your conversations right now. Please try again later."
+
+[chatHistoryBack]
+other = "Back to chat"
+
+[chatHistoryNote]
+other = "Anonymous chats are kept 7 days, signed-in chats 30 days."
+
+[chatDeleteChat]
+other = "Delete conversation"
+
+[chatDeleteAll]
+other = "Delete all"
+
+[chatDeleteConfirm]
+other = "Delete?"
+
+[chatInterrupted]
+other = "The answer was interrupted and won't be kept in this conversation."
+
+[chatRetry]
+other = "Retry this question"
 
 [chatChip_home_1]
 other = "How should an AI agent manage long-term memory?"

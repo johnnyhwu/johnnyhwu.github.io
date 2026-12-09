@@ -19,6 +19,11 @@
  *   anything else                                                                  search_articles(query)
  *   "[loop-test]" (tests only)                                                     search_articles every round, never
  *                                                                                    answers -> exercises the 10-round cap
+ *   "what did you just do / 你剛剛做了什麼" (v4.2)                                   none: lists the tool calls (name +
+ *                                                                                    arguments) found in earlier turns of
+ *                                                                                    the history, + <compacted_memory>
+ *   system prompt with <compaction_request> (v4.2 summariser)                      none: deterministic bullet summary
+ *                                                                                    of the transcript it was given
  *
  * Every model call reports a usage estimate (input ~ transcript chars / 4, output ~ text chars / 4), like a real
  * provider, so the Weekly Credit accounting in src/chat.js is exercised end to end.
@@ -35,6 +40,7 @@ export const FAKE_MODEL = { id: 'fake-agent-1', name: 'Fake Agent', api: 'fake',
 const RE = {
   web: /(最新消息|最新新聞|新聞|即時|天氣|下雨|股價|股市|匯率|上網查|聯網|網路上|google 一下|搜尋網路|上網搜尋|latest news|breaking news|news today|weather|stock price|exchange rate|search the web|browse the web|look it up online|on the internet)/i,
   loop: /\[loop-test\]/i,
+  recap: /(剛剛做了什麼|剛才做了什麼|剛剛查了(什麼|哪些)|你查了哪些|用了哪些工具|what did you (just )?do|what (have you|did you) (just )?(look(ed)? up|check(ed)?|read)|which tools did you use)/i,
   outline: /(後半段|後面的?章節|最後一節|大綱|目錄|有哪些章節|outline|table of contents|later sections?|second half|last section)/i,
   grep: /(哪裡提到|在哪裡提到|在哪一段提到|提到.{1,30}的地方|where does (it|this post|the post) (say|mention)|find .{1,30} in this post)/i,
   next: /(下一篇|下一站|接下來(要|該)?讀|推薦.{0,6}(讀|文章)|讀到哪|我的進度|閱讀進度|next (post|read|article)|what should i read|recommend.{0,20}(read|next)|my (reading )?progress)/i,
@@ -55,6 +61,8 @@ function parsePageContext(messages) {
   });
   const rs = (text.match(/<reader_state>([\s\S]*?)<\/reader_state>/) || [])[1] || '';
   pc.signed_in = /signed_in: true/.test(rs);
+  pc.compacted_memory = ((text.match(/<compacted_memory>([\s\S]*?)<\/compacted_memory>/) || [])[1] || '').trim();
+  pc.compaction_request = text.includes('<compaction_request>');
   return pc;
 }
 
@@ -78,6 +86,7 @@ function readTurn(messages) {
 
 function intentOf(question, pc) {
   if (RE.loop.test(question)) return 'loop';
+  if (RE.recap.test(question)) return 'recap';
   if (RE.web.test(question)) return 'web';
   if (RE.next.test(question)) return 'next';
   if (RE.grep.test(question) && pc.slug) return 'grep';
@@ -96,6 +105,7 @@ function planTools(intent, turn, pc) {
     case 'loop':
       return [call('search_articles', { query: question.replace(RE.loop, '').trim() || 'agent' })];
     case 'web':
+    case 'recap':
       return null;
     case 'grep':
       if (rounds === 0) return [call('grep_article', { slug: pc.slug, query: grepTerm(question) })];
@@ -165,6 +175,39 @@ function firstParagraphs(md, max = 3) {
 
 function headingsOf(md, max = 5) {
   return (md.match(/^##\s+.+$/gm) || []).slice(0, max).map((h) => h.replace(/^##\s+/, '').trim());
+}
+
+/** Tool calls (name + arguments) the history shows before the current question, oldest first. */
+function earlierToolCalls(messages) {
+  let lastUser = -1;
+  for (let i = messages.length - 1; i >= 0; i--) if (messages[i].role === 'user') { lastUser = i; break; }
+  const out = [];
+  messages.slice(0, Math.max(0, lastUser)).forEach((m) => {
+    if (m.role === 'assistant' && Array.isArray(m.content)) {
+      m.content.forEach((c) => { if (c.type === 'toolCall') out.push(`${c.name}(${JSON.stringify(c.arguments || {})})`); });
+    }
+  });
+  return out;
+}
+
+function recapAnswer(messages, pc, zh) {
+  const calls = earlierToolCalls(messages);
+  const lines = [];
+  if (calls.length) {
+    lines.push(zh ? `在這段對話裡我先前呼叫了 ${calls.length} 次工具：` : `Earlier in this conversation I made ${calls.length} tool call(s):`);
+    calls.slice(-8).forEach((c) => lines.push(`- \`${c.slice(0, 160)}\``));
+  }
+  if (pc.compacted_memory) lines.push('', zh ? `更早的對話摘要：${pc.compacted_memory.slice(0, 200)}` : `Summary of earlier turns: ${pc.compacted_memory.slice(0, 200)}`);
+  if (!lines.length) return zh ? '這是我們這段對話的第一個問題，我還沒有查過任何資料。' : 'This is the first question of our conversation; I have not looked anything up yet.';
+  return lines.join('\n');
+}
+
+/** Deterministic summary for a <compaction_request> (the transcript is the user message). */
+function compactionAnswer(messages) {
+  const user = messages.find((m) => m.role === 'user');
+  const text = user ? contentToText(user.content) : '';
+  const keep = text.split('\n').filter((l) => /^(Reader|Tool call|\[Earlier memory\])/.test(l) || /^- /.test(l)).map((l) => l.slice(0, 160));
+  return ['Compacted memory (fake):', ...keep.slice(0, 24).map((l) => (l.startsWith('- ') ? l : `- ${l}`))].join('\n');
 }
 
 /** Grounded answer text from the tool results. */
@@ -289,8 +332,8 @@ export function createFakeStreamFn({ delayMs = 0 } = {}) {
       const pc = parsePageContext(messages);
       const turn = readTurn(messages);
       const zh = (pc.lang || 'zh-tw') !== 'en';
-      const intent = intentOf(turn.question, pc);
-      const calls = intent === 'loop' || !turn.blocked ? planTools(intent, turn, pc) : null;
+      const intent = pc.compaction_request ? 'compact' : intentOf(turn.question, pc);
+      const calls = intent === 'compact' ? null : intent === 'loop' || !turn.blocked ? planTools(intent, turn, pc) : null;
       const inputTokens = Math.ceil(JSON.stringify(messages).length / 4);
       if (calls && calls.length) {
         calls.forEach((c) => w.toolCall(c));
@@ -298,7 +341,9 @@ export function createFakeStreamFn({ delayMs = 0 } = {}) {
         w.done('toolUse');
         return;
       }
-      const answer = composeAnswer(intent, turn, pc, zh);
+      const answer = intent === 'compact' ? compactionAnswer(messages)
+        : intent === 'recap' ? recapAnswer(messages, pc, zh)
+          : composeAnswer(intent, turn, pc, zh);
       const parts = answer.match(/[\s\S]{1,14}/g) || [];
       for (const p of parts) {
         w.text(p);

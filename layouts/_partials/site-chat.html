@@ -5,8 +5,12 @@
   Worker's GET /api/chat/quota and POST /api/chat (SSE: meta / status / delta / sources / done / error).
   v4.1: the quota strip under the title is a "% of this week's quota left" progress bar (the Worker only ever
   returns percent_remaining, never credits or dollars); below 20% it turns a soft amber.
-  The conversation is kept in this browser only (localStorage 'dso-chat-v1', last 20 messages) so it survives
-  page changes; nothing is stored server-side.
+  v4.2: the conversation also lives in D1 (Worker chat_sessions / chat_events, 7 days anonymous / 30 days signed
+  in). The clock button toggles the compact "History" list (GET /api/chat/sessions; open one, delete one with a
+  two-step confirm, or delete all); it stays hidden while the Worker reports { available: false }. The browser
+  still keeps the last 20 messages + the current session_id in localStorage 'dso-chat-v1' for page changes. An
+  answer cut off before `done` gets a soft "interrupted" note and a "Retry this question" button and is never
+  added to the history.
   page: the server-known part of page_context; chat.js adds url, active_heading, selected_tag, active_roadmap.
 */ -}}
 {{- $chat := .Site.Params.chat -}}
@@ -64,6 +68,16 @@
     "sources" (T "chatSources")
     "working" (T "chatWorking")
     "newChat" (T "chatNewChat")
+    "history" (T "chatHistory")
+    "historyEmpty" (T "chatHistoryEmpty")
+    "historyLoading" (T "chatHistoryLoading")
+    "historyError" (T "chatHistoryError")
+    "historyBack" (T "chatHistoryBack")
+    "deleteChat" (T "chatDeleteChat")
+    "deleteAll" (T "chatDeleteAll")
+    "deleteConfirm" (T "chatDeleteConfirm")
+    "interrupted" (T "chatInterrupted")
+    "retry" (T "chatRetry")
   )
 -}}
 <button type="button" id="dso-chat-fab" class="chat-fab" aria-controls="dso-chat" aria-expanded="false" aria-label="{{ T "chatOpenSite" }}" title="{{ T "chatOpenSite" }}">
@@ -83,6 +97,9 @@
       </div>
     </div>
     <div class="chat-head-actions">
+      <button type="button" class="chat-icon-btn" data-chat-history-toggle aria-expanded="false" aria-controls="dso-chat-history" aria-label="{{ T "chatHistory" }}" title="{{ T "chatHistory" }}" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+      </button>
       <button type="button" class="chat-new" data-chat-new aria-label="{{ T "chatNewChat" }}" title="{{ T "chatNewChat" }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
         <span class="chat-new-label">{{ T "chatNewChat" }}</span>
@@ -96,6 +113,19 @@
   </div>
 
   <div class="chat-body" data-chat-body>
+    <section class="chat-history" id="dso-chat-history" data-chat-history aria-labelledby="dso-chat-history-title" hidden>
+      <div class="chat-history-head">
+        <button type="button" class="chat-history-back" data-chat-history-back>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>{{ T "chatHistoryBack" }}</span>
+        </button>
+        <button type="button" class="chat-history-clear" data-chat-delete-all hidden>{{ T "chatDeleteAll" }}</button>
+      </div>
+      <h3 class="chat-history-title" id="dso-chat-history-title">{{ T "chatHistoryTitle" }}</h3>
+      <p class="chat-history-note">{{ T "chatHistoryNote" }}</p>
+      <p class="chat-history-state" data-chat-history-state aria-live="polite"></p>
+      <ul class="chat-history-list" data-chat-history-list></ul>
+    </section>
     <div class="chat-log" data-chat-log aria-live="polite">
       <div class="chat-msg is-assistant chat-intro">
         <div class="chat-bubble">{{ T "chatIntroSite" }}</div>

@@ -6,6 +6,8 @@ One Worker, three jobs:
 2. **v2 optional sign-in + progress sync**: Google / GitHub SSO and cross-device "Mark as done" / quiz progress.
 3. **v3 article AI assistant**: an LLM proxy that answers questions about the current post, with a Turnstile-guarded
    anonymous free trial, a larger daily quota for signed-in readers, and no stored chat content.
+   (v4 / v4.1 grew it into the site-wide Pi Agent with Weekly Credits; **v4.2 stores conversations in D1**, see
+   [v4.2](#v42-d1-conversations-pruning-and-auto-compaction).)
 
 ```
 cloudflare-worker/
@@ -14,17 +16,23 @@ cloudflare-worker/
 ├── src/progress.js     # GET / PUT /api/progress, POST /api/progress/merge (union merge)
 ├── src/chat.js         # GET /api/chat/quota, POST /api/chat (quota, Turnstile, article context, SSE)
 ├── src/llm-provider.js # streamCompletion(): openai-compatible + gemini SSE adapters
+├── src/session.js      # v4.2: /api/chat/sessions REST, atomic turn commit, TTL cleanup (D1 chat_sessions / chat_events)
+├── src/context-manager.js # v4.2: history sanitizer, view-time tool-output pruning, 32K auto-compaction
 ├── schema.sql          # idempotent (CREATE ... IF NOT EXISTS), safe to re-run
 ├── migrations/0003_chat_usage_v3.sql  # one-off: re-key the v2 placeholder chat_usage table
 ├── migrations/0004_unify_zh_en_metrics.sql  # one-off: fold legacy "en/..." metrics / utm_hits rows into the shared key
 ├── migrations/0005_user_email_newsletter.sql  # one-off: users.email + users.newsletter_opt_in
+├── migrations/0006_article_chunks_fts.sql    # v4: FTS5 search index tables
+├── migrations/0007_chat_credits_v41.sql      # v4.1: chat_credits + users.tier
+├── migrations/0008_chat_sessions_v42.sql     # v4.2: chat_sessions + append-only chat_events (idempotent)
 ├── wrangler.toml
 └── package.json        # only marks the folder as ES modules (no dependencies)
 ```
 
 Unit tests (D1 mocked with an in-memory `node:sqlite` that loads `schema.sql`; OAuth, LLM and Turnstile stubbed):
 `bash scripts/node.sh tests/check_worker_v2.js`, `bash scripts/node.sh tests/check_worker_v3.js` and
-`bash scripts/node.sh tests/check_metrics_unify.js` (shared zh-TW / en slug + migration 0004).
+`bash scripts/node.sh tests/check_metrics_unify.js` (shared zh-TW / en slug + migration 0004) and
+`bash scripts/node.sh tests/check_worker_v42.js` (v4.2 sessions, isolation, atomic commit, pruning, compaction).
 
 ## v1 endpoints (unchanged)
 
@@ -187,8 +195,8 @@ answers from the page, graph and roadmaps; without the Worker the drawer shows i
 
 ## v4.1: Weekly Credits, 8 tools, Qwen3 retrieval, routing
 
-v4.1 keeps every v4 route and the stateless design (no Durable Objects; nothing about the conversation is stored
-server-side; Phase 2 `chat_sessions` / compaction is **not** part of it).
+v4.1 keeps every v4 route and the stateless design (no Durable Objects). (Conversations are stored from v4.2 on,
+see below.)
 
 ### Weekly Credits (replaces the daily question quota)
 
@@ -202,7 +210,7 @@ server-side; Phase 2 `chat_sessions` / compaction is **not** part of it).
   | Tier | Subject | Budget | Extra |
   |---|---|---|---|
   | anonymous | `a:<dso_anon_id>` | `WEEKLY_CREDITS_ANON` = 250 | `DAILY_REQ_ANON` = 5 questions per UTC day, Turnstile |
-  | anonymous IP group | `g:<sha256(ip \| week \| CHAT_IP_SALT)>` | 250 × `CHAT_IP_GROUP_MULTIPLIER` (5) = 1 250 | caps cookie clearing / many browsers behind one IP |
+  | anonymous IP group | `ipgrp:<sha256(ip \| week \| CHAT_IP_SALT)>` | 250 × `CHAT_IP_GROUP_MULTIPLIER` (5) = 1 250 | caps cookie clearing / many browsers behind one IP |
   | signed in (`users.tier = 'free'`) | `u:<user id>` | `WEEKLY_CREDITS_AUTH` = 500 | |
   | `users.tier = 'pro'` | `u:<user id>` | `WEEKLY_CREDITS_PRO` = 3 000 | set by hand in D1 for now |
 
@@ -292,6 +300,66 @@ $W vectorize create-metadata-index datasciocean-articles --property-name lang --
 CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… python3 scripts/build_search_index.py --embed workers-ai
 $W vectorize insert datasciocean-articles --file cloudflare-worker/.search-index/vectorize.ndjson --config cloudflare-worker/wrangler.toml
 # 4. bundle check, then deploy (the Worker tolerates a D1 without users.tier: everyone signed in counts as free)
+(cd cloudflare-worker && npm ci && npx wrangler deploy --dry-run)
+$W deploy --config cloudflare-worker/wrangler.toml
+```
+
+## v4.2: D1 conversations, pruning and auto-compaction
+
+Still no Durable Objects: each request loads its conversation from D1, runs the same pi-agent-core loop and appends
+the finished turn. Files: `src/session.js` (REST + commit + cleanup), `src/context-manager.js` (sanitizer, pruning,
+compaction), wired in `src/chat.js`; schema `migrations/0008_chat_sessions_v42.sql` (also in `schema.sql`).
+
+- **Tables**: `chat_sessions` (`id`, `owner_key`, `title`, `lang`, `compacted_up_to_seq`, `compacted_summary`,
+  `created_at`, `updated_at`, `expires_at`) and append-only `chat_events` (`session_id`, `seq`, `turn_id`, `role` =
+  `user` / `tool_call` / `tool_result` / `assistant`, `payload_json`, `est_tokens`, `committed`, `created_at`;
+  PK `(session_id, seq)`).
+- **Owner**: `u:<user id>` from the verified `dso_session` JWT, else `a:<dso_anon_id>` from the signed cookie (the
+  same subject that pays the Weekly Credits). Every query is `WHERE id = ? AND owner_key = ?`: another reader's id
+  answers `404` exactly like a missing one, and posting it as `session_id` silently starts a fresh session.
+- **REST** (`Cache-Control: private, no-store`; CORS now allows `DELETE`):
+
+  | Route | Answer |
+  |---|---|
+  | `GET /api/chat/sessions` | `{ available: true, sessions: [{ id, title, updated_at }] }` (latest 20 unexpired); `{ available: false, sessions: [] }` without migration 0008 |
+  | `GET /api/chat/sessions/:id` | `{ id, title, updated_at, messages: [{ role, content, sources? }] }` (user questions + final answers only; no tool traffic) or `404` |
+  | `DELETE /api/chat/sessions/:id` | `{ ok: true }` or `404` (events + session row in one batch) |
+  | `DELETE /api/chat/sessions` | `{ ok: true, deleted }`: every session of this owner |
+
+- **`POST /api/chat`** takes an optional `session_id`. Known (same owner, not expired): its committed events after
+  `compacted_up_to_seq` become the history (browser-sent `messages` are ignored except the new question).
+  Unknown / expired / foreign / missing: a new server-generated id, and the browser's last 4 rounds are the history
+  as in v4.1. `done` gains `{ session_id, persisted: true }` once the turn is stored.
+- **Atomic Turn Commit**: nothing is written while the turn runs. After a complete answer, one `env.DB.batch`
+  upserts the session (sliding `expires_at`) and inserts user → every `tool_call` / `tool_result` → assistant with
+  `committed = 1`; `seq` is `MAX(seq) + 1` inside each statement and inserts are guarded by the owner. Upstream
+  errors, the client going away (a failed SSE write aborts the loop) and the 90 s timeout (`error` `INTERRUPTED`)
+  write nothing; a failing batch rolls back and the answer is still delivered (`done` without `session_id`).
+- **History Sanitizer** (on load): a turn must read user → (tool_call → one result per call id)* → assistant. Orphan
+  tool calls, stray / duplicate results, out-of-order rows, bad JSON and turns without a question or an answer are
+  dropped, so providers never see an unmatched tool call.
+- **View-time Tool Output Pruning** (`transformContext`, before every model call): a tool result produced more than
+  `CHAT_PRUNE_AFTER_ITERATIONS` (5) model calls ago and above `CHAT_PRUNE_MIN_TOKENS` (2 000) is replaced, in the
+  request only, by `[Pruned tool_result: <tool>(<arguments>), ~N tokens, K model calls ago. Call <tool> again ...]`.
+  Tool calls (name + arguments) and all user / assistant messages stay, so "what did you just do?" still works; D1
+  keeps the full output.
+- **32K Auto-Compaction**: at turn start, if the pruned history + question is estimated above
+  `CHAT_COMPACT_THRESHOLD` (32 000) tokens, every turn but the last 2 is summarised once (same route,
+  `LLM_MAX_TOKENS` 600; a deterministic summary if the model fails; SSE `status` `{ tool: 'compact' }`), stored in
+  `compacted_summary` / `compacted_up_to_seq` and given to the model as `<compacted_memory>` in the system prompt.
+  `chat_events` is never rewritten; the display API still shows every message. The summary call is charged like any
+  other model call.
+- **TTL**: `expires_at` = last committed turn + 7 days (anonymous) / + 30 days (signed in); expired sessions are
+  never served and are purged (events + rows) in `ctx.waitUntil` whenever a new session is created.
+- **Without migration 0008** every session query fails softly: chat works as in v4.1, `done` has no `session_id`,
+  the drawer hides its History button.
+
+### Going live with v4.2 (user approval required for every step)
+
+```bash
+# 1. D1 (idempotent, safe to re-run; apply BEFORE or AFTER the deploy: the Worker degrades without it)
+$W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/migrations/0008_chat_sessions_v42.sql --config cloudflare-worker/wrangler.toml
+# 2. bundle check, then deploy
 (cd cloudflare-worker && npm ci && npx wrangler deploy --dry-run)
 $W deploy --config cloudflare-worker/wrangler.toml
 ```
@@ -396,3 +464,7 @@ $W d1 execute datasciocean-metrics-db --remote --config cloudflare-worker/wrangl
 `user_progress` rows are removed by `ON DELETE CASCADE` (D1 enforces foreign keys); the row's `email` goes with it. If the
 reader had opted in, also delete the subscriber in Kit (Subscribers → search the email → Delete / Unsubscribe). `chat_usage` only holds daily counters (`u:<id>` / hashed IP) and purges itself after 7 days; to drop a reader's counters right away:
 `--command "DELETE FROM chat_usage WHERE subject_key = 'u:<users.id>'"`.
+
+v4.2 conversations are not linked by a foreign key; delete them with the reader (readers can also do it themselves
+under History → Delete all):
+`--command "DELETE FROM chat_events WHERE session_id IN (SELECT id FROM chat_sessions WHERE owner_key = 'u:<users.id>'); DELETE FROM chat_sessions WHERE owner_key = 'u:<users.id>'"`.
