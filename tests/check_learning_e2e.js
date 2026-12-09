@@ -41,7 +41,7 @@
  *     re-mark, or a signed-in reader never sees it again. --shots DIR saves the nudge screenshots.
  *   - v3 AI assistant: the "Ask AI" button never overlaps back-to-top / the TOC button; with the API down the
  *     drawer opens with a soft offline notice; with a mocked api.datasciocean.com (quota + SSE) the drawer
- *     (400px side panel on desktop, full-width bottom sheet on mobile) shows the free-trial quota, a quick
+ *     (400px side panel on desktop, full-width bottom sheet on mobile) shows the free-trial weekly % bar, a quick
  *     question chip streams a Markdown + KaTeX answer (HTML and javascript: links neutralised), follow-ups
  *     send the history, 429 AUTH_REQUIRED shows the Google / GitHub card that opens #dso-auth-modal, and a
  *     used-up quota shows the card straight away
@@ -925,13 +925,14 @@ async function chatOfflineCheck(page, tag) {
   expect(!(await page.locator('#dso-chat').evaluate((el) => el.classList.contains('is-open'))), ctag, 'Escape should close the drawer');
 }
 
-/* Mock of the v3 Worker on api.datasciocean.com: anonymous reader, quota + SSE answers. */
+/* Mock of the v4.1 Worker on api.datasciocean.com: anonymous reader, weekly budget as percent_remaining + SSE answers. */
 function createChatMock(startUsed = 0) {
   const mock = {
     used: startUsed,
     limit: 2,
     forceAuthRequired: false,
     posts: [],
+    percent() { return Math.max(0, Math.round((100 * (mock.limit - mock.used)) / mock.limit)); },
     async handle(route, base) {
       const req = route.request();
       const u = new URL(req.url());
@@ -947,12 +948,12 @@ function createChatMock(startUsed = 0) {
       const json = (data, status = 200) => route.fulfill({ status, headers: { ...cors, 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       if (u.pathname === '/auth/me') return json({ authenticated: false, user: null });
       if (u.pathname === '/api/chat/quota') {
-        return json({ authenticated: false, limit: mock.limit, used: mock.used, remaining: Math.max(0, mock.limit - mock.used), enabled: true });
+        return json({ authenticated: false, tier: 'anon', percent_remaining: mock.percent(), reset_at: '2026-12-14T00:00:00.000Z', limited: mock.used >= mock.limit ? 'weekly' : null, enabled: true });
       }
       if (u.pathname === '/api/chat' && req.method() === 'POST') {
         const body = JSON.parse(req.postData() || '{}');
         mock.posts.push(body);
-        if (mock.forceAuthRequired || mock.used >= mock.limit) return json({ error: 'daily quota used up', code: 'AUTH_REQUIRED', remaining: 0, limit: mock.limit }, 429);
+        if (mock.forceAuthRequired || mock.used >= mock.limit) return json({ error: 'weekly budget used up', code: 'AUTH_REQUIRED', percent_remaining: 0, reset_at: '2026-12-14T00:00:00.000Z', limited: 'weekly' }, 429);
         mock.used += 1;
         const chunks = [
           '**直覺**：Mem0 把對話濃縮成事實，',
@@ -960,7 +961,7 @@ function createChatMock(startUsed = 0) {
           '<img src=x onerror="window.__dsoXss=1"> [壞連結](javascript:alert(1)) ',
           '延伸閱讀：[Context Engineering](https://datasciocean.com/ai-concept/context-engineering/)',
         ];
-        const sse = [`event: meta\ndata: ${JSON.stringify({ authenticated: false, limit: mock.limit, used: mock.used, remaining: mock.limit - mock.used })}\n\n`]
+        const sse = [`event: meta\ndata: ${JSON.stringify({ authenticated: false, tier: 'anon', percent_remaining: mock.percent() })}\n\n`]
           .concat(chunks.map((t) => `event: delta\ndata: ${JSON.stringify({ t })}\n\n`))
           .concat(['event: done\ndata: {}\n\n'])
           .join('');
@@ -990,7 +991,7 @@ async function chatScenario(browser, base, lang, width, theme) {
   expect(fabs.chat && fabs.chat.x >= 0 && fabs.chat.x + fabs.chat.width <= width, tag, 'chat button inside the viewport');
   expect(await overflow(page) <= 1, tag, 'horizontal overflow with the chat button');
 
-  // Open: side drawer (desktop) or bottom sheet (mobile), free-trial quota 2/2.
+  // Open: side drawer (desktop) or bottom sheet (mobile), free-trial budget 100% (percent only, no counts).
   await page.locator('#dso-chat-fab').click();
   await page.waitForFunction(() => document.getElementById('dso-chat').getAttribute('data-state') === 'ready', null, { timeout: 6000 }).catch(() => {});
   await page.waitForTimeout(350);
@@ -1003,7 +1004,7 @@ async function chatScenario(browser, base, lang, width, theme) {
   }
   expect(await page.locator('#dso-chat-fab').evaluate((el) => getComputedStyle(el).opacity === '0'), tag, 'chat button hides while the drawer is open');
   const quota1 = (await page.locator('#dso-chat [data-chat-quota]').textContent()).trim();
-  expect(quota1.includes('2/2') && (await page.locator('#dso-chat [data-chat-quota]').getAttribute('data-state')) === 'anon', tag, `free-trial quota label (${quota1})`);
+  expect(quota1.includes('100%') && !/\d+\/\d+/.test(quota1) && (await page.locator('#dso-chat [data-chat-quota]').getAttribute('data-state')) === 'anon', tag, `free-trial quota label (${quota1})`);
   expect(await page.locator('#dso-chat [data-chat-chip]').count() === 3, tag, '3 quick-question chips');
   expect(await page.locator('#dso-chat [data-chat-login]').isHidden(), tag, 'no login card while the trial lasts');
   expect(await overflow(page) <= 1, tag, 'horizontal overflow with the drawer open');
@@ -1040,7 +1041,7 @@ async function chatScenario(browser, base, lang, width, theme) {
   const post1 = mock.posts[0] || {};
   expect(post1.slug === MAIN_POST && post1.lang === lang && post1.messages.length === 1 && post1.messages[0].content === chipText, tag, `POST /api/chat body (${JSON.stringify(post1).slice(0, 200)})`);
   expect(Array.isArray(post1.related) && post1.related.length >= 1 && post1.related.every((r) => r.url.startsWith(`${prefix}/`)), tag, 'same-cluster related posts sent with the question');
-  expect((await page.locator('#dso-chat [data-chat-quota]').textContent()).includes('1/2'), tag, 'quota label updated from the SSE meta event');
+  expect((await page.locator('#dso-chat [data-chat-quota]').textContent()).includes('50%'), tag, 'quota label updated from the SSE meta event (50%)');
   expect(await page.locator('#dso-chat [data-chat-suggest]').isHidden(), tag, 'chips hide after the first question');
 
   // 600-character limit: the textarea stops typing at 600, and the script refuses anything longer.
@@ -1060,7 +1061,7 @@ async function chatScenario(browser, base, lang, width, theme) {
   expect(await page.locator('#dso-chat [data-chat-login]').isVisible(), tag, 'AUTH_REQUIRED shows the sign-in card');
   expect(await page.locator('#dso-chat .chat-msg.is-error').count() === 1, tag, 'soft notice bubble for AUTH_REQUIRED');
   expect(await inputEl.isDisabled(), tag, 'input disabled once the trial is used up');
-  expect((await page.locator('#dso-chat [data-chat-quota]').textContent()).includes('0/2'), tag, 'quota label shows 0/2');
+  expect((await page.locator('#dso-chat [data-chat-quota]').textContent()).includes('0%'), tag, 'quota label shows 0%');
   expect(await overflow(page) <= 1, tag, 'horizontal overflow with the sign-in card');
   const card = await page.locator('#dso-chat [data-chat-login]').boundingBox();
   expect(card && card.x >= 0 && card.x + card.width <= width + 1, tag, `sign-in card fits (${JSON.stringify(card)})`);

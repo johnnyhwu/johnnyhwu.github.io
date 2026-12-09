@@ -423,13 +423,22 @@ other = "Explain the key method with an everyday analogy"
 other = "What are the limitations, and what should I read next?"
 
 [chatQuotaAnon]
-other = "Free trial: {remaining}/{limit} questions"
+other = "Free trial · {percent}% left this week"
 
 [chatQuotaAuth]
-other = "{remaining}/{limit} questions left today"
+other = "{percent}% of this week's quota left"
 
 [chatQuotaLoading]
-other = "Checking today's allowance…"
+other = "Checking this week's quota…"
+
+[chatQuotaDaily]
+other = "Today's free questions are used up. Come back tomorrow or sign in to continue"
+
+[chatQuotaLow]
+other = "Almost out of this week's quota; it refills on {reset}"
+
+[chatQuotaBar]
+other = "AI assistant quota left this week"
 
 [chatThinking]
 other = "The assistant is thinking"
@@ -450,16 +459,16 @@ other = "That answer did not go through and was not counted. Please try again."
 other = "The human check did not pass. Please send your question again."
 
 [chatAuthRequired]
-other = "You have used the free trial. Sign in to ask more questions every day."
+other = "You have used the free trial. Sign in for a bigger weekly quota."
 
 [chatQuotaExceeded]
-other = "You have used today's questions. See you tomorrow!"
+other = "This week's quota is used up. It refills on {reset}. See you then!"
 
 [chatLoginTitle]
 other = "Sign in to keep asking"
 
 [chatLoginLead]
-other = "The free trial is used up. Sign in with Google or GitHub for more questions every day, and your learning progress syncs across devices too."
+other = "The free trial is used up. Sign in with Google or GitHub for a bigger weekly quota, and your learning progress syncs across devices too."
 
 [chatPlaceholder]
 other = "Ask about this article…"

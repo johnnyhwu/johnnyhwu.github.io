@@ -1,7 +1,8 @@
 /**
- * DataSci Ocean — site-wide AI assistant (v4): a stateless pi-agent-core Agent Loop with 6 read-only tools.
+ * DataSci Ocean — site-wide AI assistant (v4.1): a stateless pi-agent-core Agent Loop with 8 read-only tools and
+ * Weekly Credits.
  *
- *   GET  /api/chat/quota -> { authenticated, limit, used, remaining, enabled }
+ *   GET  /api/chat/quota -> { authenticated, tier, percent_remaining, reset_at, limited, enabled }
  *   POST /api/chat       -> text/event-stream
  *        body: { lang: 'zh-tw' | 'en', messages: [{ role, content }], page_context: { page_type, url, lang, slug,
  *                title, active_heading, selected_tag, active_roadmap }, local_done_slugs?: [post keys] (signed-out
@@ -9,63 +10,84 @@
  *        (v3 bodies with a top-level `slug` still work: it becomes page_context.slug of a post page.)
  *
  * SSE events sent to the browser:
- *   event: meta     data: { limit, used, remaining, authenticated }   quota after this question
+ *   event: meta     data: { authenticated, tier, percent_remaining, reset_at }   budget once this question started
  *   event: status   data: { tool, label }                             a tool started (soft progress line)
  *   event: delta    data: { t: "<text>" }                             answer chunks
  *   event: sources  data: [{ title, url }]                            site posts the answer actually used
- *   event: done     data: { rounds }
- *   event: error    data: { code, remaining? }
+ *   event: done     data: { rounds, percent_remaining, reset_at }     budget after the real cost was charged
+ *   event: error    data: { code, percent_remaining? }
+ * Neither the API nor the SSE stream ever exposes credits, tokens or dollars: only a 0-100 percentage.
  *
  * Agent loop (src/agent-tools.js, src/system-prompt.js, src/llm-provider.js createProviderStreamFn):
  *   - pi-agent-core runAgentLoop with a per-request tool set; no Durable Objects, nothing kept between requests.
- *   - at most MAX_TOOL_ROUNDS (3) rounds of tool calls (and MAX_CALLS_PER_ROUND per round): a 4th round is
- *     blocked with a TOOL_BUDGET error result and the loop ends after that turn; an answer is always sent.
+ *   - at most MAX_TOOL_ROUNDS (10) rounds of tool calls and MAX_CALLS_PER_ROUND (5) parallel calls per round: an
+ *     11th round is blocked with a TOOL_BUDGET error result and the loop ends after that turn; an answer is
+ *     always sent. Output is capped by LLM_MAX_TOKENS (default 1024) per model call.
  *   - no bash / web_search / web_fetch tool exists; unknown tool names come back as "not found" errors.
  *   - get_reader_progress is bound to the verified session user id (closure), see agent-tools.js.
  *
- * Abuse control and quota (per UTC day, D1 table chat_usage; daily counters only) — unchanged from v3:
- *   - signed in (valid dso_session): subject 'u:<user id>', limit DAILY_QUOTA_AUTH (default 10)
- *   - anonymous: Cloudflare Turnstile token checked when TURNSTILE_SECRET_KEY is set,
- *     subject 'ip:<sha256(ip | day | salt)>' (the raw IP is never stored), limit DAILY_QUOTA_ANON (default 2)
- *     -> when used up: 429 { code: 'AUTH_REQUIRED', remaining: 0, limit }
- *   - signed in and used up: 429 { code: 'QUOTA_EXCEEDED', remaining: 0, limit }
- *   - a question that never produces an answer (model down, empty answer) is refunded.
+ * Weekly Credits (D1 table chat_credits, migrations/0007_chat_credits_v41.sql; 1 credit = 0.0001 USD, see
+ * src/pricing.js). Weeks are ISO weeks (YYYY-Www, reset Monday 00:00 UTC):
+ *   - signed in (valid dso_session): subject 'u:<user id>', WEEKLY_CREDITS_AUTH (500) or, for users.tier = 'pro',
+ *     WEEKLY_CREDITS_PRO (3,000). Used up: 429 QUOTA_EXCEEDED.
+ *   - anonymous: Cloudflare Turnstile (when TURNSTILE_SECRET_KEY is set), then two layers:
+ *       1. subject 'a:<anon id>' from the HMAC-signed HttpOnly dso_anon_id cookie (7 days, src/auth.js), issued on
+ *          the first quota call or on the first question that passes Turnstile: WEEKLY_CREDITS_ANON (250) a week
+ *          and at most DAILY_REQ_ANON (5) questions a UTC day, so readers behind one IP never share a budget;
+ *       2. an IP group 'ipgrp:<sha256(ip | week | salt)>' capped at IP_GROUP_MULTIPLIER (5) x 250 = 1,250 credits a
+ *          week, so reopening private windows (new cookies) cannot mint unlimited budget. The raw IP is never
+ *          stored. Used up: 429 AUTH_REQUIRED (the drawer then offers sign-in).
+ *   - each question first reserves 1 credit (atomic, conditional UPSERT); when the answer is done the real cost of
+ *     every model call of the turn (provider usage, else a conservative token estimate) is charged. A question
+ *     that never produces an answer (every route down, empty answer) is fully refunded.
  *
  * Chat content is never stored or logged. Every response of this route is Cache-Control: private, no-store.
  */
 
 import { runAgentLoop } from '@earendil-works/pi-agent-core';
 import { isValidPostKey } from './progress.js';
-import { siteOrigin } from './auth.js';
+import { readAnonId, issueAnonId } from './auth.js';
 import { isConfigured, agentModel, createProviderStreamFn } from './llm-provider.js';
 import { createAgentTools, TOOL_LABELS } from './agent-tools.js';
 import { buildAgentSystemPrompt, sanitizePageContext } from './system-prompt.js';
+import { estimateTokens, usageCredits, roundCredits } from './pricing.js';
 
 export const MAX_QUESTION_CHARS = 600;
 export const MAX_HISTORY_ROUNDS = 4;
-export const MAX_TOOL_ROUNDS = 3;
-export const MAX_CALLS_PER_ROUND = 4;
-export const MAX_ARTICLE_CHARS = 16000;
+export const MAX_TOOL_ROUNDS = 10;
+export const MAX_CALLS_PER_ROUND = 5;
+export const WEEKLY_CREDITS = { anon: 250, free: 500, pro: 3000 };
+export const DAILY_REQ_ANON = 5;
+export const IP_GROUP_MULTIPLIER = 5;
 const MAX_HISTORY_MSG_CHARS = 2400;
 const MAX_BODY_BYTES = 48 * 1024;
 const MAX_LOCAL_DONE = 400;
 const MAX_SOURCES = 6;
-const AGENT_TIMEOUT_MS = 45000;
-const ARTICLE_CACHE_SECONDS = 3600;
+const AGENT_TIMEOUT_MS = 90000;
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const NO_STORE = 'private, no-store';
 
-function json(body, status, headers) {
-  return new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': NO_STORE } });
+function json(body, status, headers, cookies = []) {
+  const h = new Headers({ ...headers, 'Content-Type': 'application/json', 'Cache-Control': NO_STORE });
+  cookies.forEach((c) => h.append('Set-Cookie', c));
+  return new Response(JSON.stringify(body), { status, headers: h });
 }
 
-function intVar(value, fallback) {
+function intVar(value, fallback, max = 1000000) {
   const n = parseInt(value, 10);
-  return Number.isFinite(n) && n >= 0 ? Math.min(n, 1000) : fallback;
+  return Number.isFinite(n) && n >= 0 ? Math.min(n, max) : fallback;
 }
 
-export function quotaLimit(env, authenticated) {
-  return authenticated ? intVar(env.DAILY_QUOTA_AUTH, 10) : intVar(env.DAILY_QUOTA_ANON, 2);
+/** Weekly / daily limits from [vars] (WEEKLY_CREDITS_ANON / _AUTH / _PRO, DAILY_REQ_ANON, CHAT_IP_GROUP_MULTIPLIER). */
+export function creditLimits(env) {
+  const anon = intVar(env.WEEKLY_CREDITS_ANON, WEEKLY_CREDITS.anon);
+  return {
+    anon,
+    free: intVar(env.WEEKLY_CREDITS_AUTH, WEEKLY_CREDITS.free),
+    pro: intVar(env.WEEKLY_CREDITS_PRO, WEEKLY_CREDITS.pro),
+    dailyAnon: intVar(env.DAILY_REQ_ANON, DAILY_REQ_ANON, 1000),
+    ipGroup: anon * intVar(env.CHAT_IP_GROUP_MULTIPLIER, IP_GROUP_MULTIPLIER, 1000),
+  };
 }
 
 export function chatEnabled(env) {
@@ -76,56 +98,178 @@ export function utcDay(now = new Date()) {
   return now.toISOString().slice(0, 10);
 }
 
+/** ISO 8601 week of a date, e.g. '2026-W50' (weeks start Monday, UTC). */
+export function isoWeek(now = new Date()) {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - day);
+  const year = d.getUTCFullYear();
+  const week = Math.ceil(((d - Date.UTC(year, 0, 1)) / 86400000 + 1) / 7);
+  return `${year}-W${String(week).padStart(2, '0')}`;
+}
+
+/** Next Monday 00:00 UTC (ISO string): when the weekly budget resets. */
+export function weekResetAt(now = new Date()) {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + (8 - day));
+  return d.toISOString();
+}
+
+/** Next 00:00 UTC (ISO string): when the anonymous daily question cap resets. */
+export function dayResetAt(now = new Date()) {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  return d.toISOString();
+}
+
 async function sha256Hex(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Quota subject: the user id when signed in, else a salted daily hash of the client IP. */
-export async function subjectKey(request, env, user, day = utcDay()) {
-  if (user) return `u:${user.id}`;
+/** Salted, weekly-rotating IP group key; the raw IP is never stored. */
+export async function ipGroupKey(request, env, week = isoWeek()) {
   const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Real-IP') || 'unknown';
   const salt = env.CHAT_IP_SALT || env.JWT_SECRET || 'datasciocean';
-  return `ip:${(await sha256Hex(`${ip}|${day}|${salt}`)).slice(0, 40)}`;
+  return `ipgrp:${(await sha256Hex(`${ip}|${week}|${salt}`)).slice(0, 40)}`;
 }
 
-async function readUsed(env, subject) {
-  const row = await env.DB.prepare(
-    `SELECT requests FROM chat_usage WHERE subject_key = ?1 AND day = date('now')`
-  ).bind(subject).first();
-  return row ? row.requests || 0 : 0;
+async function userTier(env, user) {
+  try {
+    const row = await env.DB.prepare('SELECT tier FROM users WHERE id = ?1').bind(user.id).first();
+    return row && row.tier === 'pro' ? 'pro' : 'free';
+  } catch (_) {
+    return 'free'; // users.tier not migrated yet (migrations/0007)
+  }
 }
 
-/** Atomically takes one question from today's quota. Returns the new count, or null when none is left. */
-async function consume(env, subject, limit) {
-  const row = await env.DB.prepare(
-    `INSERT INTO chat_usage (subject_key, day, requests, updated_at)
-     VALUES (?1, date('now'), 1, datetime('now'))
-     ON CONFLICT(subject_key, day) DO UPDATE SET
+/**
+ * Who is asking. { authenticated, tier: 'anon' | 'free' | 'pro', subject, limit, ipGroup?, anonId?, cookies: [] }.
+ * opts.issue: mint a dso_anon_id for an anonymous reader without one (quota call, or after Turnstile passed).
+ * Without a cookie and without issue, the subject is null: a brand-new reader whose own budget is untouched.
+ */
+export async function identify(request, env, user, { issue = false, now = new Date() } = {}) {
+  const limits = creditLimits(env);
+  if (user) {
+    const tier = await userTier(env, user);
+    return { authenticated: true, tier, subject: `u:${user.id}`, limit: tier === 'pro' ? limits.pro : limits.free, cookies: [] };
+  }
+  const ident = { authenticated: false, tier: 'anon', subject: null, limit: limits.anon, ipGroup: await ipGroupKey(request, env, isoWeek(now)), cookies: [] };
+  let anonId = await readAnonId(request, env);
+  if (!anonId && issue) {
+    const fresh = await issueAnonId(request, env);
+    anonId = fresh.id;
+    ident.cookies.push(fresh.cookie);
+  }
+  if (anonId) { ident.anonId = anonId; ident.subject = `a:${anonId}`; }
+  return ident;
+}
+
+async function readRow(env, subject, period) {
+  if (!subject) return { credits_used: 0, requests: 0 };
+  const row = await env.DB.prepare('SELECT credits_used, requests FROM chat_credits WHERE subject_key = ?1 AND period = ?2').bind(subject, period).first();
+  return row || { credits_used: 0, requests: 0 };
+}
+
+/**
+ * Budget view for the API: { percent_remaining (0-100), reset_at, limited: null | 'daily' | 'weekly' }.
+ * Anonymous readers get the smaller of their own budget and what is left in their IP group.
+ */
+export async function budgetStatus(env, ident, now = new Date()) {
+  const limits = creditLimits(env);
+  const week = isoWeek(now);
+  const own = await readRow(env, ident.subject, week);
+  let left = Math.max(0, ident.limit - own.credits_used);
+  let limited = null;
+  let resetAt = weekResetAt(now);
+  if (!ident.authenticated) {
+    const group = await readRow(env, ident.ipGroup, week);
+    left = Math.min(left, Math.max(0, limits.ipGroup - group.credits_used));
+    const day = await readRow(env, ident.subject, utcDay(now));
+    if (left > 0 && day.requests >= limits.dailyAnon) { limited = 'daily'; resetAt = dayResetAt(now); }
+  }
+  if (left <= 0) limited = 'weekly';
+  let percent = ident.limit > 0 ? Math.round((left / ident.limit) * 100) : 0;
+  if (left > 0 && percent === 0) percent = 1;
+  if (left < ident.limit && percent === 100) percent = 99;
+  if (limited) percent = limited === 'daily' ? percent : 0;
+  return { percent_remaining: Math.max(0, Math.min(100, percent)), reset_at: resetAt, limited };
+}
+
+/** +1 request / +credits on (subject, period) only while `column` stays under `cap`. Returns the row or null. */
+async function bump(env, subject, period, cap, column) {
+  return env.DB.prepare(
+    `INSERT INTO chat_credits (subject_key, period, credits_used, requests, updated_at)
+     VALUES (?1, ?2, 1, 1, datetime('now'))
+     ON CONFLICT(subject_key, period) DO UPDATE SET
+       credits_used = credits_used + 1,
        requests = requests + 1,
        updated_at = datetime('now')
-     WHERE chat_usage.requests < ?2
-     RETURNING requests`
-  ).bind(subject, limit).first();
-  if (!row) return null;
-  if (row.requests > limit) return null; // limit 0 and a fresh row
-  if (row.requests === 1) {
-    try { await env.DB.prepare(`DELETE FROM chat_usage WHERE day < date('now', '-7 days')`).run(); } catch (_) { /* best effort */ }
-  }
-  return row.requests;
+     WHERE chat_credits.${column} < ?3
+     RETURNING credits_used, requests`
+  ).bind(subject, period, cap).first();
 }
 
-async function refund(env, subject) {
+async function unbump(env, subject, period, credits = 1) {
   try {
     await env.DB.prepare(
-      `UPDATE chat_usage SET requests = MAX(requests - 1, 0), updated_at = datetime('now')
-       WHERE subject_key = ?1 AND day = date('now')`
-    ).bind(subject).run();
+      `UPDATE chat_credits SET credits_used = MAX(credits_used - ?3, 0), requests = MAX(requests - 1, 0), updated_at = datetime('now')
+       WHERE subject_key = ?1 AND period = ?2`
+    ).bind(subject, period, credits).run();
   } catch (_) { /* best effort */ }
 }
 
+/**
+ * Atomically reserves 1 credit (and one daily question for anonymous readers) before the model runs.
+ * Returns { ok: true, periods } or { ok: false, limited: 'daily' | 'weekly' }. Partial reservations are undone.
+ */
+export async function reserveCredit(env, ident, now = new Date()) {
+  const limits = creditLimits(env);
+  const week = isoWeek(now);
+  const day = utcDay(now);
+  const done = [];
+  const undo = async () => { for (const [s, p] of done) await unbump(env, s, p); };
+  if (!ident.authenticated) {
+    const d = await bump(env, ident.subject, day, limits.dailyAnon, 'requests');
+    if (!d || d.requests > limits.dailyAnon) { if (d) done.push([ident.subject, day]); await undo(); return { ok: false, limited: 'daily' }; }
+    done.push([ident.subject, day]);
+    const g = await bump(env, ident.ipGroup, week, limits.ipGroup, 'credits_used');
+    if (!g || g.credits_used > limits.ipGroup) { if (g) done.push([ident.ipGroup, week]); await undo(); return { ok: false, limited: 'weekly' }; }
+    done.push([ident.ipGroup, week]);
+  }
+  const w = await bump(env, ident.subject, week, ident.limit, 'credits_used');
+  if (!w || w.credits_used > ident.limit) { if (w) done.push([ident.subject, week]); await undo(); return { ok: false, limited: 'weekly' }; }
+  done.push([ident.subject, week]);
+  if (w.credits_used === 1 && w.requests === 1) {
+    // A new week for this subject: drop rows nobody needs any more (daily rows, past weeks).
+    try { await env.DB.prepare(`DELETE FROM chat_credits WHERE updated_at < datetime('now', '-21 days')`).run(); } catch (_) { /* best effort */ }
+    try { await env.DB.prepare(`DELETE FROM chat_usage WHERE day < date('now', '-7 days')`).run(); } catch (_) { /* legacy table */ }
+  }
+  return { ok: true, week, day };
+}
+
+/** Charges the rest of a finished answer (`extra` credits beyond the 1 reserved) to the reader and its IP group. */
+export async function settleCredits(env, ident, reservation, extra) {
+  const n = Math.max(0, Math.floor(extra));
+  if (!n) return;
+  const stmt = `UPDATE chat_credits SET credits_used = credits_used + ?3, updated_at = datetime('now') WHERE subject_key = ?1 AND period = ?2`;
+  try {
+    await env.DB.prepare(stmt).bind(ident.subject, reservation.week, n).run();
+    if (!ident.authenticated) await env.DB.prepare(stmt).bind(ident.ipGroup, reservation.week, n).run();
+  } catch (_) { /* best effort: the answer was already delivered */ }
+}
+
+/** Gives back a reservation of a question that produced no answer. */
+export async function refundCredit(env, ident, reservation) {
+  await unbump(env, ident.subject, reservation.week);
+  if (!ident.authenticated) {
+    await unbump(env, ident.ipGroup, reservation.week);
+    await unbump(env, ident.subject, reservation.day, 0);
+  }
+}
+
 export async function verifyTurnstile(env, token, ip) {
-  if (!env.TURNSTILE_SECRET_KEY) return true; // not configured: rely on the IP quota alone
+  if (!env.TURNSTILE_SECRET_KEY) return true; // not configured: rely on the credit limits alone
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
   const form = new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token });
   if (ip) form.set('remoteip', ip);
@@ -192,39 +336,6 @@ export function parseChatBody(text) {
   };
 }
 
-export function articleUrl(env, slug, lang) {
-  return `${siteOrigin(env)}/${lang === 'en' ? 'en/' : ''}${slug}/index.md`;
-}
-
-/** Plain-text Markdown of the post (Cache API, 1 hour), truncated; null when it does not exist. */
-export async function loadArticle(env, slug, lang, ctx) {
-  const url = articleUrl(env, slug, lang);
-  const cache = typeof caches !== 'undefined' && caches && caches.default ? caches.default : null;
-  const key = new Request(url, { method: 'GET' });
-  if (cache) {
-    try {
-      const hit = await cache.match(key);
-      if (hit) return (await hit.text()).slice(0, MAX_ARTICLE_CHARS);
-    } catch (_) { /* cache miss */ }
-  }
-  let res;
-  try {
-    res = await fetch(url, { headers: { Accept: 'text/plain, text/markdown' }, cf: { cacheTtl: ARTICLE_CACHE_SECONDS } });
-  } catch (_) {
-    return null;
-  }
-  if (!res.ok) return null;
-  const text = (await res.text()).slice(0, MAX_ARTICLE_CHARS);
-  if (!text.trim()) return null;
-  if (cache) {
-    const put = cache.put(key, new Response(text, {
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': `public, max-age=${ARTICLE_CACHE_SECONDS}` },
-    })).catch(() => {});
-    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(put);
-  }
-  return text;
-}
-
 function sseEvent(event, data) {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 }
@@ -256,24 +367,29 @@ const FALLBACK = {
 };
 
 /**
- * Runs one agent turn and streams it. Exported for tests. Returns { readable, done: Promise }.
- * hooks.streamFn overrides the provider (tests).
+ * Runs one agent turn and streams it. Exported for tests. Returns { readable, done: Promise<{ answer, rounds,
+ * sources, credits, calls, usage }> }. `ident` / `reservation` come from identify() / reserveCredit(); without them
+ * (unit tests) nothing is charged. streamFn overrides the provider (tests).
  */
-export function runAgentStream({ env, ctx, user, body, meta, subject, streamFn }) {
+export function runAgentStream({ env, ctx, user, body, meta, ident = null, reservation = null, streamFn, now }) {
   const lang = body.lang;
   const model = agentModel(env);
   const tools = createAgentTools({ env, ctx, verifiedUserId: user ? user.id : null, localDoneSlugs: user ? [] : body.localDone, lang });
-  const stream = streamFn || createProviderStreamFn(env);
+  const stream = streamFn || createProviderStreamFn(env, { tier: meta && meta.tier ? meta.tier : (user ? 'free' : 'anon') });
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
   const encoder = new TextEncoder();
   const send = (ev, data) => writer.write(encoder.encode(sseEvent(ev, data))).catch(() => {});
+  const charging = !!(ident && reservation && env && env.DB);
 
   const run = (async () => {
     let answer = '';
     let rounds = 0;
     let failed = false;
     let upstreamStatus = 0;
+    let creditsFloat = 0;
+    let calls = 0;
+    const usage = []; // [{ model, input, output, reported }] one per model call
     const sources = [];
     const roundOf = new WeakMap(); // assistant message -> round number
     const callsInRound = new Map();
@@ -282,6 +398,20 @@ export function runAgentStream({ env, ctx, user, body, meta, subject, streamFn }
     let startsInTurn = 0;
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), AGENT_TIMEOUT_MS) : null;
+    const meter = (msg) => {
+      // Real usage when the provider reported it, else a conservative estimate of what was sent / received.
+      calls += 1;
+      const out = (msg.content || []).map((c) => (c.type === 'text' ? c.text : c.type === 'toolCall' ? `${c.name}${JSON.stringify(c.arguments || {})}` : '')).join('');
+      const u = msg.usage || {};
+      const one = {
+        model: msg.model || model.id,
+        input: u.input > 0 ? u.input : (msg.estInputTokens || 0),
+        output: u.output > 0 ? u.output : estimateTokens(out),
+        reported: u.input > 0 || u.output > 0,
+      };
+      usage.push(one);
+      creditsFloat += usageCredits({ model: one.model, inputTokens: one.input, outputTokens: one.output });
+    };
     try {
       await send('meta', meta);
       let completedCount = body.localDone.length;
@@ -294,7 +424,7 @@ export function runAgentStream({ env, ctx, user, body, meta, subject, streamFn }
       const systemPrompt = buildAgentSystemPrompt({
         lang,
         pageContext: body.pageContext,
-        readerState: { signed_in: !!user, completed_count: completedCount, quota_remaining: meta.remaining },
+        readerState: { signed_in: !!user, completed_count: completedCount, quota_percent: meta && typeof meta.percent_remaining === 'number' ? meta.percent_remaining : undefined },
       });
       const prompts = [
         { role: 'system', content: systemPrompt, timestamp: 0 },
@@ -324,9 +454,12 @@ export function runAgentStream({ env, ctx, user, body, meta, subject, streamFn }
         finishTurn: async () => (budgetHit ? { action: 'end' } : undefined),
       };
       await runAgentLoop(prompts, { messages: [], tools }, config, async (ev) => {
-        if (ev.type === 'message_end' && ev.message && ev.message.role === 'assistant' && ev.message.content.some((c) => c.type === 'toolCall')) {
-          toolTurns += 1;
-          startsInTurn = 0;
+        if (ev.type === 'message_end' && ev.message && ev.message.role === 'assistant') {
+          if (ev.message.stopReason !== 'error') meter(ev.message);
+          if (ev.message.content.some((c) => c.type === 'toolCall')) {
+            toolTurns += 1;
+            startsInTurn = 0;
+          }
         }
         if (ev.type === 'tool_execution_start') {
           // Announce only calls that will really run (within the round and per-round budgets).
@@ -351,25 +484,39 @@ export function runAgentStream({ env, ctx, user, body, meta, subject, streamFn }
         await send('delta', { t: answer });
       }
       if (!answer) {
-        await refund(env, subject);
+        if (charging) await refundCredit(env, ident, reservation);
         const code = failed ? (upstreamStatus === 429 ? 'UPSTREAM_BUSY' : 'UPSTREAM_ERROR') : 'EMPTY_ANSWER';
-        await send('error', { code, remaining: meta.remaining + 1 });
+        const after = charging ? await budgetStatus(env, ident, now).catch(() => null) : null;
+        await send('error', { code, ...(after ? { percent_remaining: after.percent_remaining } : {}) });
       } else {
+        const credits = roundCredits(creditsFloat, 1);
+        if (charging) await settleCredits(env, ident, reservation, credits - 1);
+        const after = charging ? await budgetStatus(env, ident, now).catch(() => null) : null;
         const picked = pickSources(answer, sources);
         if (picked.length) await send('sources', picked);
-        if (failed) await send('error', { code: 'UPSTREAM_ERROR' });
-        else await send('done', { rounds: Math.min(rounds, MAX_TOOL_ROUNDS) });
+        if (failed) await send('error', { code: 'UPSTREAM_ERROR', ...(after ? { percent_remaining: after.percent_remaining } : {}) });
+        else await send('done', { rounds: Math.min(rounds, MAX_TOOL_ROUNDS), ...(after ? { percent_remaining: after.percent_remaining, reset_at: after.reset_at } : {}) });
+        return { answer, rounds, sources, credits, calls, usage };
       }
     } catch (_) {
-      if (!answer) await refund(env, subject);
-      await send('error', { code: 'UPSTREAM_ERROR', ...(answer ? {} : { remaining: meta.remaining + 1 }) });
+      if (!answer && charging) await refundCredit(env, ident, reservation);
+      else if (answer && charging) await settleCredits(env, ident, reservation, roundCredits(creditsFloat, 1) - 1);
+      await send('error', { code: 'UPSTREAM_ERROR' });
     } finally {
       if (timer) clearTimeout(timer);
       try { await writer.close(); } catch (_) { /* reader gone */ }
     }
-    return { answer, rounds, sources };
+    return { answer, rounds, sources, credits: answer ? roundCredits(creditsFloat, 1) : 0, calls, usage };
   })();
   return { readable, done: run };
+}
+
+function limitedResponse(ident, status, headers, extraCookies = []) {
+  const code = ident.authenticated ? 'QUOTA_EXCEEDED' : 'AUTH_REQUIRED';
+  return json({
+    error: status.limited === 'daily' ? 'daily question limit reached' : 'weekly quota used up',
+    code, limited: status.limited || 'weekly', percent_remaining: status.limited === 'daily' ? status.percent_remaining : 0, reset_at: status.reset_at,
+  }, 429, headers, [...ident.cookies, ...extraCookies]);
 }
 
 /**
@@ -383,14 +530,15 @@ export async function handleChat(request, env, cors, user, ctx) {
   if (!originAllowed) return json({ error: 'forbidden origin', code: 'FORBIDDEN' }, 403, headers);
 
   const authenticated = !!user;
-  const limit = quotaLimit(env, authenticated);
   const enabled = chatEnabled(env);
+  const now = new Date();
 
   if (path === '/api/chat/quota') {
     if (request.method !== 'GET') return json({ error: 'method not allowed' }, 405, headers);
     try {
-      const used = Math.min(limit, await readUsed(env, await subjectKey(request, env, user)));
-      return json({ authenticated, limit, used, remaining: Math.max(0, limit - used), enabled }, 200, headers);
+      const ident = await identify(request, env, user, { issue: enabled, now });
+      const st = await budgetStatus(env, ident, now);
+      return json({ authenticated, tier: ident.tier, percent_remaining: st.percent_remaining, reset_at: st.reset_at, limited: st.limited, enabled }, 200, headers, ident.cookies);
     } catch (_) {
       return json({ error: 'database error' }, 500, headers);
     }
@@ -406,43 +554,46 @@ export async function handleChat(request, env, cors, user, ctx) {
   const body = parseChatBody(text);
   if (body.error) return json({ error: body.error, code: body.code }, body.status, headers);
 
-  let subject;
+  // 1. Who is asking, and is anything left? (before Turnstile and before any model call)
+  let ident;
   try {
-    subject = await subjectKey(request, env, user);
-    const used = await readUsed(env, subject);
-    if (used >= limit) {
-      return json({ error: 'daily quota used up', code: authenticated ? 'QUOTA_EXCEEDED' : 'AUTH_REQUIRED', remaining: 0, limit }, 429, headers);
-    }
+    ident = await identify(request, env, user, { issue: false, now });
+    const st = await budgetStatus(env, ident, now);
+    if (st.limited) return limitedResponse(ident, st, headers);
   } catch (_) {
     return json({ error: 'database error' }, 500, headers);
   }
 
+  // 2. Anonymous: Turnstile, then make sure the reader has its own signed id.
   if (!authenticated) {
     const ok = await verifyTurnstile(env, body.turnstileToken, request.headers.get('CF-Connecting-IP') || '');
     if (!ok) return json({ error: 'turnstile verification failed', code: 'TURNSTILE_FAILED' }, 403, headers);
+    if (!ident.subject) {
+      try { ident = await identify(request, env, user, { issue: true, now }); } catch (_) { return json({ error: 'database error' }, 500, headers); }
+    }
   }
 
-  let used;
+  // 3. Reserve 1 credit atomically (also the anonymous daily question and the IP group).
+  let reservation;
+  let st;
   try {
-    used = await consume(env, subject, limit);
+    reservation = await reserveCredit(env, ident, now);
+    if (!reservation.ok) return limitedResponse(ident, { ...(await budgetStatus(env, ident, now)), limited: reservation.limited }, headers);
+    st = await budgetStatus(env, ident, now);
   } catch (_) {
     return json({ error: 'database error' }, 500, headers);
   }
-  if (used === null) {
-    return json({ error: 'daily quota used up', code: authenticated ? 'QUOTA_EXCEEDED' : 'AUTH_REQUIRED', remaining: 0, limit }, 429, headers);
-  }
 
-  const meta = { authenticated, limit, used, remaining: Math.max(0, limit - used) };
-  const { readable, done } = runAgentStream({ env, ctx, user, body, meta, subject });
+  const meta = { authenticated, tier: ident.tier, percent_remaining: st.percent_remaining, reset_at: st.reset_at };
+  const { readable, done } = runAgentStream({ env, ctx, user, body, meta, ident, reservation, now });
   if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(done);
 
-  return new Response(readable, {
-    status: 200,
-    headers: {
-      ...headers,
-      'Content-Type': 'text/event-stream; charset=utf-8',
-      'Cache-Control': NO_STORE,
-      'X-Accel-Buffering': 'no',
-    },
+  const h = new Headers({
+    ...headers,
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': NO_STORE,
+    'X-Accel-Buffering': 'no',
   });
+  ident.cookies.forEach((c) => h.append('Set-Cookie', c));
+  return new Response(readable, { status: 200, headers: h });
 }

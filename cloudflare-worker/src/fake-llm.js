@@ -9,13 +9,19 @@
  *   ---------------------------------------------------------------------------    ---------------------------------
  *   live news / weather / stock / "search the web"                                 none: honest "no internet access"
  *   "this post / this section / summarise"  (page_context.slug present)            fetch_article(slug, section_heading?)
+ *   "later sections / outline / table of contents" (slug present)                  get_article_outline, then
+ *                                                                                    fetch_article(section_heading) (2 rounds)
+ *   "where does this post mention X" (slug present)                                grep_article(slug, X)
  *   "recommend my next post / my progress"                                         get_reader_progress + list_roadmaps,
  *                                                                                    then get_roadmap  (2 rounds)
  *   "related topics / tags / knowledge graph"                                      explore_knowledge_graph(tag?)
  *   "learning path / roadmap / where to start"                                     list_roadmaps | get_roadmap(active)
  *   anything else                                                                  search_articles(query)
  *   "[loop-test]" (tests only)                                                     search_articles every round, never
- *                                                                                    answers -> exercises the 3-round cap
+ *                                                                                    answers -> exercises the 10-round cap
+ *
+ * Every model call reports a usage estimate (input ~ transcript chars / 4, output ~ text chars / 4), like a real
+ * provider, so the Weekly Credit accounting in src/chat.js is exercised end to end.
  *
  * After the tools ran, it writes a grounded answer from the real tool results (titles, snippets, site links),
  * streamed in small text deltas. Optional env.FAKE_LLM_DELAY_MS (max 200) adds a short "thinking" pause per model call
@@ -29,6 +35,8 @@ export const FAKE_MODEL = { id: 'fake-agent-1', name: 'Fake Agent', api: 'fake',
 const RE = {
   web: /(最新消息|最新新聞|新聞|即時|天氣|下雨|股價|股市|匯率|上網查|聯網|網路上|google 一下|搜尋網路|上網搜尋|latest news|breaking news|news today|weather|stock price|exchange rate|search the web|browse the web|look it up online|on the internet)/i,
   loop: /\[loop-test\]/i,
+  outline: /(後半段|後面的?章節|最後一節|大綱|目錄|有哪些章節|outline|table of contents|later sections?|second half|last section)/i,
+  grep: /(哪裡提到|在哪裡提到|在哪一段提到|提到.{1,30}的地方|where does (it|this post|the post) (say|mention)|find .{1,30} in this post)/i,
   next: /(下一篇|下一站|接下來(要|該)?讀|推薦.{0,6}(讀|文章)|讀到哪|我的進度|閱讀進度|next (post|read|article)|what should i read|recommend.{0,20}(read|next)|my (reading )?progress)/i,
   thisPost: /(這篇|本文|這段|這一節|這個章節|這部分|this (post|article|section|part)|summari[sz]e|重點|總結|摘要|tl;?dr|在講什麼|講了什麼)/i,
   section: /(這段|這一節|這個章節|這部分|this (section|part))/i,
@@ -72,6 +80,8 @@ function intentOf(question, pc) {
   if (RE.loop.test(question)) return 'loop';
   if (RE.web.test(question)) return 'web';
   if (RE.next.test(question)) return 'next';
+  if (RE.grep.test(question) && pc.slug) return 'grep';
+  if (RE.outline.test(question) && pc.slug) return 'outline';
   if (RE.thisPost.test(question) && pc.slug) return 'thisPost';
   if (RE.graph.test(question)) return 'graph';
   if (RE.roadmap.test(question)) return 'roadmap';
@@ -86,6 +96,17 @@ function planTools(intent, turn, pc) {
     case 'loop':
       return [call('search_articles', { query: question.replace(RE.loop, '').trim() || 'agent' })];
     case 'web':
+      return null;
+    case 'grep':
+      if (rounds === 0) return [call('grep_article', { slug: pc.slug, query: grepTerm(question) })];
+      return null;
+    case 'outline':
+      if (rounds === 0) return [call('get_article_outline', { slug: pc.slug })];
+      if (rounds === 1 && results.get_article_outline && Array.isArray(results.get_article_outline.outline) && results.get_article_outline.outline.length) {
+        const heads = results.get_article_outline.outline.filter((h) => h.level === 2);
+        const pick = (heads.length ? heads : results.get_article_outline.outline).slice(-1)[0];
+        return [call('fetch_article', { slug: pc.slug, section_heading: pick.heading })];
+      }
       return null;
     case 'thisPost':
       if (rounds === 0) {
@@ -121,6 +142,15 @@ function planTools(intent, turn, pc) {
   }
 }
 
+/** The term to grep for: a quoted phrase, else the longest Latin word / CJK run that is not question phrasing. */
+function grepTerm(question) {
+  const quoted = (question.match(/[「"'“]([^」"'”]{1,40})[」"'”]/) || [])[1];
+  if (quoted) return quoted.trim();
+  const words = (question.replace(RE.grep, ' ').match(/[A-Za-z][A-Za-z0-9._-]{1,40}|[\u4e00-\u9fff]{2,12}/g) || [])
+    .filter((w) => !/^(where|does|this|post|mention|say|find|the|it)$/i.test(w));
+  return (words.sort((a, b) => b.length - a.length)[0] || question).slice(0, 60);
+}
+
 function link(title, url) {
   return `[${String(title || url).replace(/[[\]]/g, '')}](${url})`;
 }
@@ -147,6 +177,28 @@ export function composeAnswer(intent, turn, pc, zh) {
     return zh
       ? '抱歉，我**沒有聯網搜尋能力**，無法查詢即時新聞、天氣、股價或網路上的最新消息，也不想憑印象亂猜。\n\n建議直接查看可靠的新聞或官方網站。如果你想了解相關的 AI 觀念，我可以幫你在 DataSci Ocean 站內找文章。'
       : 'Sorry, I **have no internet or web search access**, so I cannot check live news, weather, stock prices or anything recent, and I would rather not guess.\n\nPlease check a reliable news source or the official website. If you want the AI concepts behind it, I can search DataSci Ocean for you.';
+  }
+  if (intent === 'grep') {
+    const g = r.grep_article;
+    if (!g || g.error) return zh ? '我暫時讀不到這篇文章的內容，請稍後再試。' : 'I could not read this post right now; please try again later.';
+    if (!g.count) return zh ? `這篇文章裡沒有找到「${g.query}」。` : `This post does not mention "${g.query}".`;
+    const lines = [zh ? `${link(g.title, g.url)} 有 ${g.total_hits} 處提到「${g.query}」：` : `${link(g.title, g.url)} mentions "${g.query}" ${g.total_hits} time(s):`];
+    g.matches.slice(0, 3).forEach((m) => {
+      const line = m.snippet.split('\n').find((l) => l.toLowerCase().includes(String(g.query).toLowerCase().split(' ')[0])) || m.snippet.split('\n')[0];
+      lines.push(`- ${m.heading ? `**${m.heading}**${zh ? '：' : ': '}` : ''}${line.replace(/^#+\s*/, '').slice(0, 140)}`);
+    });
+    return lines.join('\n');
+  }
+  if (intent === 'outline') {
+    const o = r.get_article_outline;
+    const a = r.fetch_article;
+    if (!o || o.error) return zh ? '我暫時讀不到這篇文章的大綱，請稍後再試。' : 'I could not read the outline of this post right now.';
+    const lines = [zh ? `${link(o.title, o.url)} 共 ${o.outline.length} 個章節：${o.outline.filter((h) => h.level === 2).map((h) => h.heading).join(' → ')}` : `${link(o.title, o.url)} has ${o.outline.length} sections: ${o.outline.filter((h) => h.level === 2).map((h) => h.heading).join(' → ')}`];
+    if (a && !a.error && a.section) {
+      lines.push('', zh ? `最後一節「${a.section}」的重點：` : `Key points of the last section "${a.section}":`);
+      firstParagraphs(a.content, 2).forEach((p) => lines.push(`- ${p.replace(/\*\*/g, '').slice(0, 160)}`));
+    }
+    return lines.join('\n');
   }
   if (intent === 'thisPost') {
     const a = r.fetch_article;
@@ -239,8 +291,10 @@ export function createFakeStreamFn({ delayMs = 0 } = {}) {
       const zh = (pc.lang || 'zh-tw') !== 'en';
       const intent = intentOf(turn.question, pc);
       const calls = intent === 'loop' || !turn.blocked ? planTools(intent, turn, pc) : null;
+      const inputTokens = Math.ceil(JSON.stringify(messages).length / 4);
       if (calls && calls.length) {
         calls.forEach((c) => w.toolCall(c));
+        w.usage(inputTokens, Math.ceil(JSON.stringify(calls).length / 4));
         w.done('toolUse');
         return;
       }
@@ -250,7 +304,7 @@ export function createFakeStreamFn({ delayMs = 0 } = {}) {
         w.text(p);
         await sleep(delayMs);
       }
-      w.usage(Math.ceil(JSON.stringify(messages).length / 4), Math.ceil(answer.length / 4));
+      w.usage(inputTokens, Math.ceil(answer.length / 4));
       w.done('stop');
     })().catch((e) => w.fail(e && e.message));
     return w.stream;
