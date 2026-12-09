@@ -23,7 +23,8 @@
  * v3 (article AI assistant, see src/chat.js and src/llm-provider.js):
  *   GET  /api/chat/quota                                 -> { authenticated, limit, used, remaining, enabled }
  *   POST /api/chat                                       -> SSE answer grounded in the post (Turnstile + daily
- *                                                           quota in D1 chat_usage; chat content never stored)
+ *                                                           quota in D1 chat_usage; v3 stored no chat content —
+ *                                                           v4.2 stores conversations, see below)
  *
  * v4 (site-wide assistant, see src/chat.js, src/agent-tools.js, src/search.js, src/system-prompt.js):
  *   POST /api/chat takes { lang, messages, page_context, local_done_slugs? } and runs a read-only pi-agent-core
@@ -34,6 +35,11 @@
  *   fetch_article, grep_article added; search_articles returns Top-5 posts), 10 tool rounds x 5 parallel calls,
  *   Weekly Credits in D1 chat_credits (migration 0007; anonymous dso_anon_id cookie + IP group cap), quota answers
  *   { authenticated, tier, percent_remaining, reset_at, limited, enabled } only, and LLM_ROUTES_JSON failover routing.
+ *
+ * v4.2 (src/session.js, src/context-manager.js): server-side conversations in D1 chat_sessions / chat_events
+ *   (migration 0008; append-only, one atomic batch per finished turn, owner-bound, 7 / 30-day TTL):
+ *   GET | DELETE /api/chat/sessions, GET | DELETE /api/chat/sessions/:id; POST /api/chat takes session_id.
+ *   Tool-output pruning and 32K auto-compaction keep the model context small. Without 0008 it degrades to v4.1.
  *
  * CORS: Origin must be in ALLOWED_ORIGIN (comma-separated; www. variant of the apex is implied) or
  * http://localhost:<port> / http://127.0.0.1:<port>; credentialed responses echo that exact origin.
@@ -99,7 +105,7 @@ export default {
 
     const headers = {
       'Access-Control-Allow-Origin': corsOrigin,
-      'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
@@ -111,7 +117,7 @@ export default {
       return new Response(null, { status: 204, headers });
     }
 
-    if ((request.method === 'POST' || request.method === 'PUT') && origin && !originAllowed) {
+    if ((request.method === 'POST' || request.method === 'PUT' || request.method === 'DELETE') && origin && !originAllowed) {
       return new Response(JSON.stringify({ error: 'forbidden origin' }), { status: 403, headers });
     }
 

@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS user_progress (
 CREATE INDEX IF NOT EXISTS idx_user_progress_user ON user_progress(user_id);
 
 -- ---------------------------------------------------------------------------
--- v3: article AI assistant daily quota. Daily counters only; chat content is never stored.
+-- v3: article AI assistant daily quota. Daily counters only (v4.2 stores conversations in chat_sessions below).
 -- subject_key = 'u:<users.id>' (signed in) or 'ip:<sha256(ip | day | salt)>' (anonymous; raw IP never stored).
 -- Rows older than 7 days are purged by the Worker. A DB that already ran the v2 schema still has the old
 -- placeholder table (keyed by user_id): run migrations/0003_chat_usage_v3.sql once (see README).
@@ -104,6 +104,38 @@ CREATE TABLE IF NOT EXISTS chat_credits (
   PRIMARY KEY (subject_key, period)
 );
 CREATE INDEX IF NOT EXISTS idx_chat_credits_updated ON chat_credits(updated_at);
+
+-- ---------------------------------------------------------------------------
+-- v4.2: AI assistant conversations (same as migrations/0008_chat_sessions_v42.sql). Owned by a verified
+-- owner_key ('u:<id>' | 'a:<dso_anon_id>'); expires 7 days (anonymous) / 30 days (signed in) after the last turn;
+-- chat_events is append-only and written one whole turn at a time (committed = 1). See src/session.js.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS chat_sessions (
+  id TEXT PRIMARY KEY,
+  owner_key TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  lang TEXT NOT NULL DEFAULT 'zh-tw',
+  compacted_up_to_seq INTEGER NOT NULL DEFAULT 0,
+  compacted_summary TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_owner ON chat_sessions(owner_key, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_exp ON chat_sessions(expires_at);
+
+CREATE TABLE IF NOT EXISTS chat_events (
+  session_id TEXT NOT NULL,
+  seq INTEGER NOT NULL,
+  turn_id TEXT NOT NULL,
+  role TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  est_tokens INTEGER NOT NULL DEFAULT 0,
+  committed INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (session_id, seq)
+);
+CREATE INDEX IF NOT EXISTS idx_chat_events_turn ON chat_events(session_id, committed, seq);
 
 -- ---------------------------------------------------------------------------
 -- v4: site-wide AI assistant search index (same as migrations/0006_article_chunks_fts.sql).

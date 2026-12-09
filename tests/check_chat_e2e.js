@@ -19,6 +19,13 @@
  * amber + reset-date notice), exhausted (sign-in card) and daily-cap states. --shots DIR writes
  * desktop-post-chat-{light,dark}.png, desktop-tags-chat-light.png, desktop-roadmap-chat-light.png,
  * mobile-post-chat-light.png, desktop-budget-low-light.png, mobile-budget-low-dark.png.
+ * v4.2 conversations (real Worker + D1 chat_sessions / chat_events): session_id from SSE done is stored and sent
+ * with the next question, "what did you just do?" is answered from the server-side tool trail, the History list
+ * (open / switch / two-step delete one / delete all, D1 rows really gone), the History button hidden when the
+ * Worker reports { available: false }, and interrupted answers (stream ends before done, or an error event after
+ * partial text): soft note + "Retry this question", nothing added to localStorage, retry replaces the pair.
+ * Extra shots: desktop-history-{light,dark}.png, mobile-history-dark.png, desktop-interrupted-light.png,
+ * mobile-interrupted-dark.png.
  *
  * Usage: scripts/node.sh tests/check_chat_e2e.js --root public [--shots /tmp/dso-agent-p2]
  */
@@ -477,6 +484,142 @@ async function budgetScenario(browser, apiUrl, { width, theme, lang, shotName })
   console.log(`ok   ${tag}`);
 }
 
+/** v4.2: server-side conversation, cross-turn memory, history list, switching and deleting. */
+async function sessionScenario(browser, apiUrl, { width, theme, lang, shotName }, workerEnv) {
+  const prefix = lang === 'en' ? '/en' : '';
+  const tag = `${lang} ${width}px ${theme} sessions`;
+  const { context, page, errors } = await newScenario(browser, apiUrl, { width, theme });
+  await page.goto(`${process.env.SITE_BASE}${prefix}/${POST}/`, { waitUntil: 'load' });
+  await page.waitForTimeout(250);
+  await openDrawer(page);
+  await page.waitForFunction(() => window.DSOChat.state().sessionsAvailable === true, null, { timeout: 5000 }).catch(() => {});
+  const toggle = page.locator('#dso-chat [data-chat-history-toggle]');
+  expect(await toggle.isVisible(), tag, 'History button shown (Worker stores conversations)');
+
+  let r = await askAndWait(page, { chip: 0 });
+  const sid1 = await page.evaluate(() => window.DSOChat.state().sessionId);
+  expect(r.body && !r.body.session_id && /^[A-Za-z0-9-]{8,64}$/.test(sid1 || ''), tag, `first question starts a session; id from SSE done (${sid1})`);
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('dso-chat-v1')).session_id)) === sid1, tag, 'session_id stored with the messages');
+  r = await askAndWait(page, { text: lang === 'en' ? 'What did you just do?' : '你剛剛做了什麼？' });
+  expect(r.body && r.body.session_id === sid1, tag, 'follow-up sends session_id');
+  expect(/fetch_article/.test(r.answer) && r.answer.includes(POST), tag, `answer recalls the earlier tool call from D1 (${r.answer.slice(0, 90)})`);
+  if (workerEnv) {
+    const roles = workerEnv.DB.raw.prepare('SELECT role FROM chat_events WHERE session_id = ? ORDER BY seq').all(sid1).map((x) => x.role).join(',');
+    expect(roles === 'user,tool_call,tool_result,assistant,user,assistant', tag, `D1 has both turns, tool trail included (${roles})`);
+  }
+
+  // A second conversation, then the history list.
+  await page.locator('#dso-chat [data-chat-new]').click();
+  expect((await page.evaluate(() => window.DSOChat.state().sessionId)) === '', tag, '"New chat" forgets the session id');
+  r = await askAndWait(page, { text: lang === 'en' ? 'Recommend my next post to read' : '推薦我下一篇該讀什麼' });
+  const sid2 = await page.evaluate(() => window.DSOChat.state().sessionId);
+  expect(sid2 && sid2 !== sid1, tag, 'new conversation gets its own id');
+  await toggle.click();
+  await page.waitForFunction(() => document.querySelectorAll('#dso-chat .chat-history-row').length >= 2, null, { timeout: 5000 }).catch(() => {});
+  const rows = await page.$$eval('#dso-chat .chat-history-row', (els) => els.map((e) => ({ id: e.getAttribute('data-session-id'), current: e.classList.contains('is-current'), name: e.querySelector('.chat-history-name').textContent, date: e.querySelector('.chat-history-date').textContent })));
+  expect(rows.length === 2 && rows[0].id === sid2 && rows[0].current && rows[1].id === sid1 && rows[1].name && rows[1].date, tag, `history list: newest first, current marked, title + date (${JSON.stringify(rows)})`);
+  expect(await page.locator('#dso-chat [data-chat-log]').isHidden() && await page.locator('#dso-chat [data-chat-form]').isHidden(), tag, 'history view replaces the conversation');
+  expect(await toggle.getAttribute('aria-expanded') === 'true', tag, 'toggle aria-expanded');
+  expect(await overflow(page) <= 1, tag, 'no horizontal overflow (history open)');
+  await shot(page, shotName);
+
+  // Open the older conversation.
+  await page.locator(`#dso-chat [data-chat-session-open="${sid1}"]`).click();
+  await page.waitForFunction((id) => window.DSOChat.state().sessionId === id && !window.DSOChat.state().historyOpen, sid1, { timeout: 5000 }).catch(() => {});
+  const users = await page.$$eval('#dso-chat .chat-msg.is-user .chat-bubble', (els) => els.map((e) => e.textContent));
+  expect(users.length === 2 && await page.locator('#dso-chat .chat-msg.is-assistant:not(.chat-intro)').count() === 2, tag, `switching loads that conversation (${users})`);
+
+  // Delete one (two-step), then all.
+  await toggle.click();
+  await page.waitForFunction(() => document.querySelectorAll('#dso-chat .chat-history-row').length === 2, null, { timeout: 5000 }).catch(() => {});
+  const del = page.locator(`#dso-chat [data-chat-session-delete="${sid1}"]`);
+  await del.click();
+  expect(await del.evaluate((b) => b.classList.contains('is-confirm')) && /(確定刪除|Delete\?)/.test(await del.textContent()), tag, 'first click only arms the delete button');
+  expect(await page.locator('#dso-chat .chat-history-row').count() === 2, tag, 'nothing deleted on the first click');
+  await del.click();
+  await page.waitForFunction(() => document.querySelectorAll('#dso-chat .chat-history-row').length === 1, null, { timeout: 5000 }).catch(() => {});
+  expect(await page.locator('#dso-chat .chat-history-row').count() === 1, tag, 'row removed after confirming');
+  expect((await page.evaluate(() => window.DSOChat.state())).sessionId === '' && (await page.evaluate(() => JSON.parse(localStorage.getItem('dso-chat-v1')).messages.length)) === 0, tag, 'deleting the open conversation clears it locally too');
+  if (workerEnv) expect(!workerEnv.DB.raw.prepare('SELECT COUNT(*) AS n FROM chat_events WHERE session_id = ?').get(sid1).n, tag, 'its D1 events are gone');
+  const all = page.locator('#dso-chat [data-chat-delete-all]');
+  await all.click();
+  await all.click();
+  await page.waitForFunction(() => !document.querySelectorAll('#dso-chat .chat-history-row').length, null, { timeout: 5000 }).catch(() => {});
+  expect(/(還沒有保存的對話|No saved conversations)/.test(await page.locator('#dso-chat [data-chat-history-state]').textContent()) && await all.isHidden(), tag, 'delete all -> empty state');
+  if (workerEnv) expect(!workerEnv.DB.raw.prepare('SELECT COUNT(*) AS n FROM chat_sessions WHERE id IN (?, ?)').get(sid1, sid2).n, tag, 'every session of this reader deleted in D1');
+  await page.keyboard.press('Escape');
+  expect(!(await page.evaluate(() => window.DSOChat.state().historyOpen)) && await page.locator('#dso-chat').evaluate((el) => el.classList.contains('is-open')), tag, 'Escape closes the history view first, not the drawer');
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
+/** v4.2: answers cut off before `done` get a soft note + retry and never enter the history. */
+async function interruptScenario(browser, apiUrl, { width, theme, lang, shotName }) {
+  const prefix = lang === 'en' ? '/en' : '';
+  const tag = `${lang} ${width}px ${theme} interrupted`;
+  const { context, page, errors } = await newScenario(browser, apiUrl, { width, theme });
+  const cors = { 'Access-Control-Allow-Origin': process.env.SITE_BASE, 'Access-Control-Allow-Credentials': 'true' };
+  let mode = 'cut';
+  await page.route(`${apiUrl}/api/chat`, (route) => {
+    if (mode === 'real' || route.request().method() !== 'POST') return route.continue();
+    const sse = [
+      `event: meta\ndata: ${JSON.stringify({ authenticated: false, tier: 'anon', percent_remaining: 98, reset_at: '2026-12-14T00:00:00.000Z' })}\n\n`,
+      `event: delta\ndata: ${JSON.stringify({ t: lang === 'en' ? 'Mem0 keeps long-term memory by extracting ' : 'Mem0 透過萃取重點事實來維護長期記憶，' })}\n\n`,
+      mode === 'error' ? `event: error\ndata: ${JSON.stringify({ code: 'INTERRUPTED', percent_remaining: 98 })}\n\n` : '',
+    ].join('');
+    return route.fulfill({ status: 200, headers: { ...cors, 'Content-Type': 'text/event-stream; charset=utf-8' }, body: sse });
+  });
+  await page.goto(`${process.env.SITE_BASE}${prefix}/${POST}/`, { waitUntil: 'load' });
+  await openDrawer(page);
+  const q = lang === 'en' ? 'What is this post about?' : '這篇文章的重點是什麼？';
+  for (const m of ['cut', 'error']) {
+    mode = m;
+    if (m === 'error') {
+      await page.locator('#dso-chat [data-chat-new]').click();
+    }
+    await askAndWait(page, { text: q });
+    const row = page.locator('#dso-chat .chat-msg.is-interrupted').last();
+    expect(await row.count() === 1, tag, `${m}: answer marked interrupted`);
+    expect((await row.locator('.chat-bubble').textContent()).includes('Mem0'), tag, `${m}: partial text kept`);
+    expect(/(中斷|interrupted)/.test(await row.locator('.chat-interrupted-note').textContent()), tag, `${m}: soft interrupted note`);
+    expect(await row.locator('[data-chat-retry]').isVisible() && /(重試這題|Retry this question)/.test(await row.locator('[data-chat-retry]').textContent()), tag, `${m}: "Retry this question" button`);
+    const color = await row.locator('.chat-interrupted-note').evaluate((el) => getComputedStyle(el).color);
+    expect(!/rgb\(2[0-5]\d, [0-6]?\d, [0-6]?\d\)/.test(color), tag, `${m}: amber, not red (${color})`);
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('dso-chat-v1') || '{"messages":[]}'));
+    expect(stored.messages.length === 0 && !stored.session_id, tag, `${m}: nothing added to the stored conversation (${stored.messages.length})`);
+  }
+  expect(await overflow(page) <= 1, tag, 'no horizontal overflow');
+  if (width < 768) await page.evaluate(() => { const b = document.querySelector('#dso-chat [data-chat-body]'); b.scrollTop = b.scrollHeight; });
+  await shot(page, shotName);
+  // Retry with the real Worker: the failed pair is replaced by a real answer.
+  mode = 'real';
+  await page.locator('#dso-chat [data-chat-retry]').last().click();
+  await page.waitForFunction(() => window.DSOChat && !window.DSOChat.state().busy && window.DSOChat.state().messages === 2, null, { timeout: 20000 }).catch(() => {});
+  expect(await page.locator('#dso-chat .chat-msg.is-user').count() === 1 && await page.locator('#dso-chat .chat-msg.is-interrupted').count() === 0, tag, 'retry replaces the interrupted pair (one question, no interrupted bubble)');
+  const after = await page.evaluate(() => ({ s: window.DSOChat.state(), st: JSON.parse(localStorage.getItem('dso-chat-v1')) }));
+  expect(after.st.messages.length === 2 && after.st.messages[0].content === q && after.s.sessionId, tag, 'retried answer stored with its session id');
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
+/** v4.2: Worker without migration 0008 -> no History button, chat still works. */
+async function degradeScenario(browser, apiUrl) {
+  const tag = 'sessions unavailable';
+  const { context, page, errors } = await newScenario(browser, apiUrl, { width: 1440, theme: 'light' });
+  await page.route(`${apiUrl}/api/chat/sessions`, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': process.env.SITE_BASE, 'Access-Control-Allow-Credentials': 'true' }, body: '{"available":false,"sessions":[]}' }));
+  await page.goto(`${process.env.SITE_BASE}/`, { waitUntil: 'load' });
+  await openDrawer(page);
+  await page.waitForTimeout(300);
+  expect(await page.locator('#dso-chat [data-chat-history-toggle]').isHidden(), tag, 'History button stays hidden');
+  const r = await askAndWait(page, { text: 'Mem0 是什麼？' });
+  expect(r.answer && !r.error, tag, 'chat still answers');
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
 async function capScenario(browser, apiUrl) {
   const tag = 'storage cap';
   const many = Array.from({ length: 30 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }));
@@ -517,6 +660,12 @@ async function capScenario(browser, apiUrl) {
       await matrixScenario(browser, worker.url, { lang, width, theme });
     }
     await capScenario(browser, worker.url);
+    await sessionScenario(browser, worker.url, { width: 1440, theme: 'light', lang: 'zh-tw', shotName: 'desktop-history-light.png' }, worker.env);
+    await sessionScenario(browser, worker.url, { width: 1440, theme: 'dark', lang: 'zh-tw', shotName: 'desktop-history-dark.png' }, worker.env);
+    await sessionScenario(browser, worker.url, { width: 390, theme: 'dark', lang: 'en', shotName: 'mobile-history-dark.png' }, worker.env);
+    await interruptScenario(browser, worker.url, { width: 1440, theme: 'light', lang: 'zh-tw', shotName: 'desktop-interrupted-light.png' });
+    await interruptScenario(browser, worker.url, { width: 390, theme: 'dark', lang: 'en', shotName: 'mobile-interrupted-dark.png' });
+    await degradeScenario(browser, worker.url);
   } catch (e) {
     failures.push(`unexpected error: ${e.stack || e.message}`);
   }

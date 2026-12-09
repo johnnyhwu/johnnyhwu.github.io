@@ -477,7 +477,7 @@ other = "針對這篇文章提問…"
 other = "送出"
 
 [chatDisclaimer]
-other = "AI 可能出錯，請以原文為準；對話內容不會被保存。"
+other = "AI 可能出錯，請以原文為準；對話保存 7 天（登入 30 天），可隨時刪除。"
 
 # v4 site-wide AI assistant (layouts/_partials/site-chat.html, assets/js/chat.js)
 [chatOpenSite]
@@ -493,7 +493,7 @@ other = "全站文章、學習路線與知識圖譜"
 other = "問我任何站內文章的問題…"
 
 [chatDisclaimerSite]
-other = "AI 可能出錯，請以原文為準；對話只存在你的瀏覽器。"
+other = "AI 可能出錯，請以原文為準；對話保存 7 天（登入 30 天），可隨時刪除。"
 
 [chatSources]
 other = "參考來源"
@@ -503,6 +503,43 @@ other = "正在整理資料…"
 
 [chatNewChat]
 other = "開新對話"
+
+# v4.2 conversations (history list, delete, interrupted answers)
+[chatHistory]
+other = "歷史紀錄"
+
+[chatHistoryTitle]
+other = "最近的對話"
+
+[chatHistoryEmpty]
+other = "還沒有保存的對話。問完第一題後，對話會出現在這裡。"
+
+[chatHistoryLoading]
+other = "載入中…"
+
+[chatHistoryError]
+other = "暫時讀不到對話紀錄，請稍後再試。"
+
+[chatHistoryBack]
+other = "返回對話"
+
+[chatHistoryNote]
+other = "匿名對話保存 7 天、登入後保存 30 天。"
+
+[chatDeleteChat]
+other = "刪除對話"
+
+[chatDeleteAll]
+other = "全部刪除"
+
+[chatDeleteConfirm]
+other = "確定刪除？"
+
+[chatInterrupted]
+other = "回答中斷了，這題不會被記進對話。"
+
+[chatRetry]
+other = "重試這題"
 
 [chatChip_home_1]
 other = "Agent 的長期記憶該怎麼設計？"
