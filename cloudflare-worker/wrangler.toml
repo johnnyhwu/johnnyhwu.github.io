@@ -18,7 +18,7 @@ COOKIE_DOMAIN = ".datasciocean.com"
 #                                                  | GITHUB_CLIENT_ID | GITHUB_CLIENT_SECRET | KIT_API_KEY
 # Newsletter opt-in at sign-in (Kit API v4, see README "Email + newsletter opt-in"). No Kit call until both
 # the KIT_API_KEY secret and this numeric form id are set.
-# KIT_FORM_ID = 
+KIT_FORM_ID = "10287970"
 # AI assistant (see README "v3" / "v4" / "v4.1"). The assistant stays off (quota answers enabled: false) until
 # a model route is configured. Secrets: LLM_API_KEY | TURNSTILE_SECRET_KEY | CHAT_IP_SALT | CHAT_ANON_SECRET (optional)
 # v4.1 Weekly Credits (1 credit = 0.0001 USD paid-equivalent, src/pricing.js; ISO week, reset Monday 00:00 UTC).
