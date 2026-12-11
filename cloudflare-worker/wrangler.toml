@@ -44,6 +44,14 @@ LLM_ROUTES_JSON = '[{"name":"workers-ai-qwen","provider":"openai-compatible","ba
 # Cloudflare AI Gateway: point a route's base_url at https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY>/...
 # and requests carry x-dso-tier / x-dso-est-tokens for Gateway dynamic routing (secret AI_GATEWAY_TOKEN ->
 # cf-aig-authorization). LLM_GATEWAY_HEADERS = "true" forces the headers for any base_url.
+# Input Guardrail (src/guardrail.js, see README "Input Guardrail"). Layer 1 rules always run (no API, no cost).
+# Layer 2 = Groq Llama Prompt Guard 2 on the reader's question, after quota + Turnstile, before any credit is
+# reserved; it reuses the existing GROQ_API_KEY secret (no new secret) and FAILS OPEN (no key, timeout, 429 / 5xx,
+# non-numeric answer -> the question goes on). GUARDRAIL_ENABLED = "false" switches Layer 2 off.
+GUARDRAIL_MODEL = "meta-llama/llama-prompt-guard-2-86m"
+GUARDRAIL_THRESHOLD = "0.85"               # malicious probability that blocks; strict on purpose (AI safety posts)
+GUARDRAIL_TIMEOUT_MS = "2500"              # Layer 2 budget; slower -> fail open
+# GUARDRAIL_BASE_URL = "https://api.groq.com/openai/v1"
 # Dense half of search_articles (optional; without these bindings search runs on D1 FTS5 alone, no error).
 # Similarity gate for qwen3-embedding-0.6b 512d MRL (src/search.js GATE, calibrated by tests/eval_retrieval.js);
 # recalibrate with that eval if you change the model or the dimensions. Defaults come from the 58-question eval

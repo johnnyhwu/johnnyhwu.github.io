@@ -41,7 +41,7 @@
 |---|---|
 | `tests/check_learning_e2e.js --root public` | Quiz、Mark as Done、`/roadmap/`（zh-TW／en × 1440／390px × Light／Dark，0 pageerror、0 水平溢位）；API 不可達降級；mock `api.datasciocean.com` 的 SSO modal → merge → PUT → 登出；`auth.js` 早於 `learning.js` 與 `window.dsoAuth` API；首次已精讀邀請（opt-in 每次開啟預設勾選且連結立即帶 `&newsletter=1`、取消／重新勾選、「先不用」、第 2 篇／重複／已登入／離線不再彈）；4 種慶祝特效與不連續重複；全對結果卡與「下一站」、已移除徽章不得復活、列表卡無進度徽章；11 條路線、錨點、Lv、排序、`page.clock` 驗證 NEW 30 天；路線膠囊；分享按鈕（無 `share`／`social` 命名、`window.open` intent URL、複製回饋）；文末桌機／手機分工與學習地圖連結不可巢狀於 `<button>`。截圖：`{desktop,mobile}-<lang>-first-done-<theme>.png` |
 | `tests/check_tags_graph_e2e.js --root public` | `/tags/`、`/en/tags/`（同上 4 維矩陣）：≥ 2 篇核心節點、Top-3 關聯、標籤 0 重疊、Full-Bleed 畫布與佈局舒展、抽屜開合與避讓、拖曳／縮放／重置、色群篩選、顯示全部專有標籤、搜尋 1 篇專有詞、主題切換、手機列表＋圖譜分頁；`/categories/` 維持 pill 列表。截圖：`desktop-<lang>-{default,selected}-<theme>.png`、`mobile-<lang>-{graph,selected}-<theme>.png` |
-| `tests/check_chat_e2e.js --root public` | 同程序啟動**真 Worker**（`LLM_PROVIDER=fake`＋`node:sqlite` FTS5）以真 SSE 回答；首頁／文章／`/roadmap/`／`/tags/`／列表（4 維矩陣、FAB 0 重疊）：快捷提問、狀態列、參考來源、`page_context`、跨頁保留與自動重開、開新對話、20 則上限、無聯網誠實回答；額度條（真 `dso_anon_id`；stub < 20% amber、0% 登入卡片、每日上限）；v4.2 `session_id`、跨 Turn 記憶、歷史清單開啟／切換／兩段式刪除且 D1 真刪、`{ available: false }` 隱藏按鈕、中斷保留半段＋重試。截圖：`desktop-{post,tags,roadmap}-chat-light.png`、`desktop-post-chat-dark.png`、`mobile-post-chat-light.png`、`desktop-budget-low-light.png`、`mobile-budget-low-dark.png`、`desktop-history-{light,dark}.png`、`mobile-history-dark.png`、`desktop-interrupted-light.png`、`mobile-interrupted-dark.png` |
+| `tests/check_chat_e2e.js --root public` | 同程序啟動**真 Worker**（`LLM_PROVIDER=fake`＋`node:sqlite` FTS5）以真 SSE 回答；首頁／文章／`/roadmap/`／`/tags/`／列表（4 維矩陣、FAB 0 重疊）：快捷提問、狀態列、參考來源、`page_context`、跨頁保留與自動重開、開新對話、20 則上限、無聯網誠實回答；額度條（真 `dso_anon_id`；stub < 20% amber、0% 登入卡片、每日上限）；v4.2 `session_id`、跨 Turn 記憶、歷史清單開啟／切換／兩段式刪除且 D1 真刪、`{ available: false }` 隱藏按鈕、中斷保留半段＋重試；Input Guardrail（Injection／洗版提問顯示溫和雙語提示、無重試、不入歷史、D1 無 session 與額度紀錄，討論 prompt injection 的技術提問正常回答）。截圖：`desktop-{post,tags,roadmap}-chat-light.png`、`desktop-post-chat-dark.png`、`mobile-post-chat-light.png`、`desktop-budget-low-light.png`、`mobile-budget-low-dark.png`、`desktop-history-{light,dark}.png`、`mobile-history-dark.png`、`desktop-interrupted-light.png`、`mobile-interrupted-dark.png` |
 
 ### 3.3 Worker 與檢索（`tests/`，`node:sqlite` 模擬 D1，外部服務皆 stub）
 
@@ -51,13 +51,14 @@
 | `tests/check_metrics_unify.js` | `canonicalMetricsSlug()` 剝除 `en/`、中英寫入同一列；`0004` 三情境（中英皆有／僅 en／僅 zh）加總無遺失、`utm_hits` 合併、重跑 idempotent |
 | `tests/check_worker_v3.js` | Weekly Credits（250／500／3000、匿名每日 5 題、`dso_anon_id` 發放與偽造、IP 群組 1250、只回 `percent_remaining`、失敗退還、無 `tier` 欄位退回 free）、Turnstile、600 字／4 輪、`0003`／`0006`／`0007`；8 個工具（兩段式 `fetch_article`、`grep_article` 無 ReDoS、Top-5 Post Fusion、512d MRL＋L2）、10 輪 × 5 次、按呼叫計點、路由跳過／故障轉移／Gateway 標頭、SSE、**跨讀者隔離**、無聯網誠實回答、gemini／openai-compatible tool calling |
 | `tests/check_worker_v42.js` | `0008` 欄位與 idempotent、未套用降級、Atomic Turn Commit（同一 `turn_id`、`committed = 1`、7／30 天 `expires_at`）、錯誤／斷線／batch 失敗 0 筆、跨 Turn 記憶與偽造歷史不入庫、**跨用戶隔離＋Mutation test**、Sanitizer、Pruning、32K Compaction、Lazy TTL、sessions REST（CORS DELETE、405） |
+| `tests/check_guardrail.js` | Input Guardrail：Layer 1 ≥ 10 個正常技術／AI 安全提問（中英、討論 prompt injection／jailbreak／system prompt）0 誤殺、≥ 10 個 Injection／系統提示竊取／標籤逃逸／洗版全擋（400＋`private, no-store`、不扣點、不呼叫主 LLM 與 Prompt Guard、D1 無紀錄）；Layer 2 Groq Prompt Guard 2 stub：0.95 攔截、0.03 放行、門檻邊界與覆寫、逾時／429／5xx／非數字／壞 JSON／網路錯誤 Fail-Open、`GUARDRAIL_ENABLED="false"`／無 `GROQ_API_KEY`／`fake` 跳過、Turnstile 未過不呼叫；`page_context` 閉合標籤逃逸；第 6 區塊偏題規則 |
 | `tests/eval_retrieval.js [--diag] [--json out.json] [--model qwen\|e5]` | Hybrid Retrieval 58 題評測，門檻 Recall@5 ≥ 0.80、MRR ≥ 0.75、Hybrid 不輸單一模式、離題 10/10 回 0 筆（細節見 [ai-assistant.md](ai-assistant.md) §4） |
 | `cd cloudflare-worker && npx wrangler deploy --dry-run` | Worker bundle 檢查 |
 
 ### 3.4 何時跑什麼
 
 - **發文／改文**：3.1 全部（OG 圖依需要）＋`check_learning_e2e.js`；動 tags 或圖譜時加 `check_tags_graph_e2e.js`。
-- **動 `cloudflare-worker/`**：3.3 的 4 個單元測試＋dry-run；動 AI 助教（Worker 或 `chat.js`／`site-chat.html`）加 `check_chat_e2e.js`；動 `search.js`／`build_search_index.py` 加 `eval_retrieval.js`。
+- **動 `cloudflare-worker/`**：3.3 的 5 個單元測試（含 `check_guardrail.js`）＋dry-run；動 AI 助教（Worker 或 `chat.js`／`site-chat.html`）加 `check_chat_e2e.js`；動 `search.js`／`build_search_index.py` 加 `eval_retrieval.js`。
 - 所有指令都必須 exit 0。
 
 ## 4. 日常維運 SOP

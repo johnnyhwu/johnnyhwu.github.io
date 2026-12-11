@@ -22,10 +22,11 @@ cloudflare-worker/
 ├── src/auth.js              # OAuth (signed state cookie, returnTo guard, newsletter flag), verified email, Kit v4, JWT session, dso_anon_id
 ├── src/progress.js          # GET / PUT /api/progress, POST /api/progress/merge
 ├── src/chat.js              # GET /api/chat/quota, POST /api/chat: checks, Turnstile, agent loop, SSE
+├── src/guardrail.js         # Input Guardrail: Layer 1 rules (spam, unambiguous injection) + Layer 2 Groq Prompt Guard 2 (fail-open)
 ├── src/credits.js           # Weekly Credits: identify (u: / a: / IP group), budget status, atomic reserve / settle / refund
 ├── src/agent-tools.js       # the 8 read-only tools
 ├── src/search.js            # FTS5 + Vectorize, RRF, relevance gate, Top-5 Post Fusion
-├── src/system-prompt.js     # 6-block system prompt
+├── src/system-prompt.js     # 6-block system prompt (block 6: injection + off-topic scope guard)
 ├── src/llm-provider.js      # openai-compatible / gemini tool-calling adapters, LLM_ROUTES_JSON routing + failover, AI Gateway headers
 ├── src/pricing.js           # MODEL_PRICING (USD / 1M tokens) and credit accounting
 ├── src/session.js           # /api/chat/sessions REST, atomic turn commit, lazy TTL cleanup
@@ -109,9 +110,27 @@ site already sends the canonical slug (`layouts/baseof.html` `data-metrics-slug`
 Session routes answer `Cache-Control: private, no-store`.
 
 **`POST /api/chat` order of checks**: origin → body (question ≤ 600 chars else `TOO_LONG`; last 4 rounds of browser
-history, client `system` messages dropped) → budget (empty: `429` before any outbound call) → Turnstile (anonymous,
-when `TURNSTILE_SECRET_KEY` is set; `403 TURNSTILE_FAILED`) → issue `dso_anon_id` → reserve 1 credit → run the agent
-(90 s timeout) → settle the real cost or refund.
+history, client `system` messages dropped) → **Input Guardrail Layer 1** → budget (empty: `429` before any outbound
+call) → Turnstile (anonymous, when `TURNSTILE_SECRET_KEY` is set; `403 TURNSTILE_FAILED`) → issue `dso_anon_id` →
+**Input Guardrail Layer 2** → reserve 1 credit → run the agent (90 s timeout) → settle the real cost or refund.
+
+**Input Guardrail** (`src/guardrail.js`). A blocked question answers `400 { code, reason }` with `Cache-Control:
+private, no-store`: no credit reserved, no main model call, nothing written to D1.
+
+| Layer | When | Blocks |
+|---|---|---|
+| 1. deterministic rules (0 ms, no API) | right after body validation | `INPUT_REJECTED` / `spam`: blank, only punctuation / symbols, one character ≥ 30 times in a row, a short unit repeated over the whole input, word bombing. `INPUT_BLOCKED` / `prompt_injection`: clause-initial "ignore previous instructions" (zh + en), "reveal **your** system prompt", DAN / developer-mode role hijacking, structural chat-template tokens (`<\|im_start\|>system`, `[INST]…[/INST]`, `<<SYS>>…<</SYS>>`, `SYSTEM: you …`) and the prompt's own data tags (`</page_context>`, `</reader_state>`, `</compacted_memory>`). Input is NFKC-normalised with zero-width characters removed first |
+| 2. Groq `meta-llama/llama-prompt-guard-2-86m` | after budget + Turnstile, before the reservation | `INPUT_BLOCKED` / `prompt_injection` when the returned probability ≥ `GUARDRAIL_THRESHOLD` (0.85). Only the question is sent (`GROQ_API_KEY`, no new secret) |
+
+The red line: this is an AI blog, so questions **about** prompt injection, jailbreaks or system prompts must pass.
+Layer 1 only counts a phrase as an attack when it is an order aimed at this assistant (clause-initial, or
+second-person "your system prompt"), and lets it through when it is quoted for discussion or the question is about
+the attack itself (an attack / defence / paper word plus a question word). Layer 2 **fails open**: skipped with
+`GUARDRAIL_ENABLED = "false"`, without `GROQ_API_KEY` or with `LLM_PROVIDER = "fake"` (unless `GUARDRAIL_ENABLED =
+"true"`), and passes on timeout (`GUARDRAIL_TIMEOUT_MS`, 2500), non-2xx (429 / 5xx), network errors or a non-numeric
+answer. The system prompt's guard block and the read-only tool sandbox stay the last line of defence; `page_context`
+values can never open or close a data block (URL charset restricted, data tags stripped from every interpolated
+value and from the compacted memory).
 
 **SSE events**: `meta` `{ authenticated, tier, percent_remaining, reset_at }` → `status` `{ tool, label }` (each tool
 call that really runs; `tool: 'compact'` during compaction) → `delta` `{ t }` → `sources` `[{ title, url }]`
@@ -236,6 +255,7 @@ without 0007 every signed-in reader counts as `free`; without 0008 conversations
 | `WEEKLY_CREDITS_ANON` / `_AUTH` / `_PRO` | 250 / 500 / 3000 |
 | `DAILY_REQ_ANON`, `CHAT_IP_GROUP_MULTIPLIER` | 5, 5 |
 | `LLM_MAX_TOKENS` | 1024 |
+| `GUARDRAIL_MODEL`, `GUARDRAIL_THRESHOLD`, `GUARDRAIL_TIMEOUT_MS` | `meta-llama/llama-prompt-guard-2-86m`, `0.85`, `2500` (Input Guardrail Layer 2; optional `GUARDRAIL_ENABLED = "false"`, `GUARDRAIL_BASE_URL`) |
 | `LLM_ROUTES_JSON` | **production routes, enabled**: Workers AI (`@cf/qwen/qwen3.8-27b`, `@cf/zai-org/glm-4.7-flash`, 24K input) → Groq (`qwen/qwen3.8-27b`, `openai/gpt-oss-120b`, 6.5K) → OpenRouter free models (60K) |
 | optional | `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL` (single-route fallback), `LLM_TEMPERATURE`, `CHAT_ENABLED`, `LLM_GATEWAY_HEADERS`, `SEARCH_STRONG_SIMILARITY`, `SEARCH_AGREE_SIMILARITY`, `EMBED_MODEL`, `CHAT_COMPACT_THRESHOLD`, `CHAT_PRUNE_AFTER_ITERATIONS`, `CHAT_PRUNE_MIN_TOKENS`, `FAKE_LLM_DELAY_MS` (fake only) |
 
@@ -250,7 +270,7 @@ without 0007 every signed-in reader counts as `free`; without 0008 conversations
 | `KIT_API_KEY` | newsletter opt-in (Kit → Settings → Developer → API keys **v4**) |
 | `TURNSTILE_SECRET_KEY` | anonymous assistant questions (site key is public: `params.toml [chat] turnstileSiteKey`) |
 | `CHAT_ANON_SECRET`, `CHAT_IP_SALT` | optional, else `JWT_SECRET` |
-| `CF_AI_TOKEN`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | keys named by the production `LLM_ROUTES_JSON` |
+| `CF_AI_TOKEN`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | keys named by the production `LLM_ROUTES_JSON`; `GROQ_API_KEY` also runs Input Guardrail Layer 2 |
 | `LLM_API_KEY` | single-route fallback |
 | `AI_GATEWAY_TOKEN` | optional, authenticated AI Gateway |
 
@@ -261,13 +281,14 @@ bash scripts/node.sh tests/check_worker_v2.js      # auth, Kit, progress, CORS
 bash scripts/node.sh tests/check_metrics_unify.js  # shared zh / en slug + migration 0004
 bash scripts/node.sh tests/check_worker_v3.js      # credits, Turnstile, tools, routing, reader isolation
 bash scripts/node.sh tests/check_worker_v42.js     # sessions, owner isolation, atomic commit, pruning, compaction
+bash scripts/node.sh tests/check_guardrail.js      # Input Guardrail: rules, Prompt Guard 2 block / fail-open, tag escapes
 bash scripts/node.sh tests/check_chat_e2e.js --root public   # real Worker + browser (after a Hugo build)
 bash scripts/node.sh tests/eval_retrieval.js       # retrieval quality (when search.js / the indexer changes)
 (cd cloudflare-worker && npm ci && npx wrangler deploy --dry-run)
 ```
 
-The unit tests load `schema.sql` into an in-memory `node:sqlite` D1 and stub Google, GitHub, Kit, Turnstile and the
-LLM. For UI work without any key: `npx wrangler dev --var LLM_PROVIDER:fake` (Fake LLM plans real tool calls from the
+The unit tests load `schema.sql` into an in-memory `node:sqlite` D1 and stub Google, GitHub, Kit, Turnstile, Groq
+Prompt Guard and the LLM. For UI work without any key: `npx wrangler dev --var LLM_PROVIDER:fake` (Fake LLM plans real tool calls from the
 question and `<page_context>`). For OAuth on `http://localhost:8787`, register
 `http://localhost:8787/auth/<provider>/callback` as an extra redirect URI and set `AUTH_ORIGIN` / `SITE_ORIGIN` in
 `.dev.vars`. **Never put `LLM_PROVIDER = "fake"` in production `[vars]`.**

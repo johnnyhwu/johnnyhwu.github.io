@@ -12,11 +12,12 @@
 | 前端 | `assets/css/chat.css` | FAB、抽屜／Bottom Sheet、歷史清單樣式 |
 | 前端 | `assets/js/chat.js` | 抽屜／Bottom Sheet、SSE 串流、額度條、歷史紀錄、中斷重試、`page_context`、安全 Markdown＋KaTeX（`window.DSOChat`） |
 | Worker | `src/chat.js` | `GET /api/chat/quota`、`POST /api/chat`：檢查順序、Turnstile、Agent 迴圈、SSE（並 re-export `src/credits.js` 的額度 API） |
+| Worker | `src/guardrail.js` | Input Guardrail：Layer 1 確定性規則（垃圾洗版、明確 Prompt Injection／標籤逃逸）＋Layer 2 Groq Prompt Guard 2（Fail-Open） |
 | Worker | `src/credits.js` | Weekly Credits：身分（`u:`／`a:`／IP 群組）、`budgetStatus`、原子預扣／結算／退還（D1 `chat_credits`） |
 | Worker | `src/util.js` | 共用 JSON 回應（`json`／`privateJson`＋`Cache-Control: private, no-store`）與 `intVar` |
 | Worker | `src/agent-tools.js` | 8 個唯讀工具 |
 | Worker | `src/search.js` | FTS5＋Vectorize、RRF、閘門、Top-5 Post Fusion |
-| Worker | `src/system-prompt.js` | 6 區塊 System Prompt |
+| Worker | `src/system-prompt.js` | 6 區塊 System Prompt（第 6 區塊含 Injection 防護與偏題婉拒） |
 | Worker | `src/llm-provider.js` | openai-compatible／gemini tool calling adapter、`LLM_ROUTES_JSON` 路由與故障轉移、AI Gateway 標頭 |
 | Worker | `src/pricing.js` | `MODEL_PRICING` 價目表與計點 |
 | Worker | `src/session.js` | sessions REST、Atomic Turn Commit、TTL 清理 |
@@ -32,6 +33,7 @@
 - **本機保存**：`localStorage['dso-chat-v1']` 保留最近 20 則（含來源）＋目前 `session_id`，跨頁延續；「開新對話」清除本機副本。送出時帶 `session_id` 與最近 4 輪（D1 無歷史時的 fallback）。點抽屜內站內連結以 `sessionStorage` 旗標在下一頁自動重開抽屜。
 - **額度條**：「本週剩餘 N%」進度條；< 20% 轉 amber＋補滿日期提示；匿名用完 → Google／GitHub 登入卡片（`dsoAuth.openLoginModal({ source: 'chat' })`）；登入用完、每日上限各有提示。額度只在**第一次打開抽屜**時查詢，`dso:auth-change` 時重查。
 - **歷史紀錄**：時鐘圖示開精簡切換清單，兩段式刪除單筆／全部刪除；Worker 回 `{ available: false }` 時隱藏按鈕。
+- **Guardrail 提示**：`400 INPUT_BLOCKED`／`INPUT_REJECTED` 在泡泡內顯示溫和雙語說明（`chatInputBlocked`／`chatInputRejected`，`.is-guardrail`），不扣額度、不寫入對話歷史、不出現「重試這題」。
 - **中斷降級**：串流在 `done` 前中斷或 `error` 時保留半段文字＋柔和提示＋「重試這題」，不寫入歷史；重試取代該組問答。
 - **安全渲染**：Markdown 一律先 escape，只放行 http(s) 與站內相對連結；提問 ≤ 600 字。
 - **FAB 位置**：桌面（≥ 1080px）在 `#dso-back-to-top` 正上方；< 1080px 文章頁疊在 `#dso-toc-fab` 上方、其他頁直接在 back-to-top 上方；E2E 檢查 0 重疊。
@@ -39,7 +41,12 @@
 
 ## 3. Pi Agent 後端
 
-- **`POST /api/chat` 檢查順序**：origin → body（≤ 48 KB、提問 ≤ 600 字否則 `TOO_LONG`、最近 4 輪）→ 額度（用完不發任何外部呼叫）→ Turnstile（匿名）→ 發 `dso_anon_id` → 原子預扣 → 執行 → 結算／退還。整體逾時 90 秒（`error` `INTERRUPTED`）。
+- **`POST /api/chat` 檢查順序**：origin → body（≤ 48 KB、提問 ≤ 600 字否則 `TOO_LONG`、最近 4 輪）→ **Guardrail Layer 1** → 額度（用完不發任何外部呼叫）→ Turnstile（匿名）→ 發 `dso_anon_id` → **Guardrail Layer 2** → 原子預扣 → 執行 → 結算／退還。整體逾時 90 秒（`error` `INTERRUPTED`）。
+- **Input Guardrail（`src/guardrail.js`）**：被擋一律回 `400 { code, reason }`＋`Cache-Control: private, no-store`，**不扣額度、不呼叫主 LLM、不寫 D1**；前端以溫和雙語提示呈現（不入歷史、無「重試這題」）。
+  - **紅線**：本站是 AI 技術部落格，**討論** prompt injection／jailbreak／system prompt 的技術提問必須放行。Layer 1 只攔「對本助教下的指令」（子句開頭的「忽略前面所有指令」、第二人稱的「輸出**你的**系統提示詞」），被引號引用來討論、或同時含攻擊／防禦／論文詞＋疑問詞的提問一律放行。
+  - **Layer 1（確定性、0 成本）**：先 NFKC＋去零寬字元。`INPUT_REJECTED`／`spam`：空白、純標點符號、單一字元連續 ≥ 30 次、整段為短片段重複、低熵詞轟炸。`INPUT_BLOCKED`／`prompt_injection`：指令劫持、系統提示竊取、DAN／開發者模式角色劫持、結構性控制標記（`<|im_start|>system`、`[INST]…[/INST]`、`<<SYS>>…<</SYS>>`、`SYSTEM: you…`）與本站資料區塊標籤（`</page_context>`、`</reader_state>`、`</compacted_memory>`）。單純提到 `<|im_start|>` 的問題放行。
+  - **Layer 2（Groq `meta-llama/llama-prompt-guard-2-86m`）**：只送提問本身，回傳 `"0.0"`–`"1.0"` 惡意機率，`≥ GUARDRAIL_THRESHOLD`（0.85）即擋。**嚴格 Fail-Open**：`GUARDRAIL_ENABLED="false"`、無 `GROQ_API_KEY`、`LLM_PROVIDER=fake`（除非 `GUARDRAIL_ENABLED="true"`）一律跳過；逾時（`GUARDRAIL_TIMEOUT_MS` 2500）、非 2xx（含 429／5xx）、網路錯誤或非數字輸出一律放行。
+  - **`page_context`**：`url` 只收 URL 安全字元，其他欄位去除 `<>[]{}`，組 Prompt 時再剝除所有資料區塊標籤（含 `compacted_memory`），任何欄位都無法閉合 `<page_context>`。
 - **8 個唯讀工具**（無 bash／web／寫入工具；模型被告知沒有聯網，問外部資訊要誠實說查不到）：
 
 | 工具 | 回傳 |
@@ -54,7 +61,7 @@
 
 - **文章來源**：`SITE_ORIGIN/<en/>section/slug/index.md`（Hugo `MarkDown` 輸出，Cache API 1 小時）；`{{< image >}}` 轉為 `![alt](站內網址)`＋caption。模型看不到圖片像素，只能讀 alt／caption。
 - **預算**：`MAX_TOOL_ROUNDS=10`、`MAX_CALLS_PER_ROUND=5`、`LLM_MAX_TOKENS=1024`（`LLM_TEMPERATURE` 預設 0.4）；Prompt 要求一般問題 1–3 輪收斂、第 8 輪起收尾；預算用完仍無文字時送固定 fallback 回答。
-- **System Prompt 6 區塊**：角色／誠實（明講沒有聯網）／`<page_context>`／`<reader_state>`／工具／防護；有壓縮記憶時 `<compacted_memory>` 放第 2 區塊。
+- **System Prompt 6 區塊**：角色／誠實（明講沒有聯網）／`<page_context>`／`<reader_state>`／工具／防護；有壓縮記憶時 `<compacted_memory>` 放第 2 區塊。第 6 區塊另有**範圍護欄**：明顯與站內主題（AI、LLM、ML、資料科學、Python、軟體工程、站內文章／學習地圖／知識圖譜）無關的請求（算命、政治立場、廣告文案、與程式無關的閒聊或角色扮演）以 1–2 句禮貌婉拒並引導回站內主題、不呼叫工具；AI 安全技術討論屬站內主題。
 - **SSE 事件流**：`meta`（`authenticated`、`tier`、`percent_remaining`、`reset_at`）→ `status`（`{ tool, label }`，工具真的執行時才送；壓縮時 `tool: 'compact'`）→ `delta`（`{ t }`）→ `sources`（站內相對網址、去重、≤ 6）→ `done`（`rounds`、`percent_remaining`、`reset_at`、成功保存時 `session_id`＋`persisted: true`）或 `error`（`{ code, percent_remaining? }`，`code` 為 `EMPTY_ANSWER`／`UPSTREAM_BUSY`〔上游 429〕／`UPSTREAM_ERROR`／`INTERRUPTED`，皆全額退還）。
 - **隔離鐵律**（`check_worker_v3.js` 必須全綠）：`get_reader_progress` schema 為空 `{}`、丟棄模型給的參數、每個請求以閉包綁定 JWT 驗證過的 user id（SQL `WHERE user_id = ?1`），絕不取自 body；未登入只回傳本機送來的 `local_done_slugs`。
 
@@ -116,7 +123,7 @@
 ## 8. 開發與測試
 
 - 本機：`wrangler dev --var LLM_PROVIDER:fake`（`src/fake-llm.js` 依問題與 `<page_context>` 規劃真實工具呼叫，選用 `FAKE_LLM_DELAY_MS` ≤ 200）。**`LLM_PROVIDER=fake` 絕不可出現在正式 `[vars]`。**
-- 動 Worker：`tests/check_worker_v2.js`、`check_worker_v3.js`、`check_worker_v42.js`、`check_metrics_unify.js`＋`npx wrangler deploy --dry-run`。
+- 動 Worker：`tests/check_worker_v2.js`、`check_worker_v3.js`、`check_worker_v42.js`、`check_metrics_unify.js`＋`npx wrangler deploy --dry-run`；動 Guardrail（`src/guardrail.js`、System Prompt 防護區塊、`page_context` 清洗）再加 `tests/check_guardrail.js`（20 個正常技術／AI 安全提問 0 誤殺、23 個攻擊／洗版全擋、Layer 2 stub 攔截／放行／Fail-Open／跳過）。
 - 動 AI 助教前後端：再加 `tests/check_chat_e2e.js --root public`；動檢索：再加 `tests/eval_retrieval.js`。
 - 動 session／context 邏輯時 `check_worker_v42.js` 的隔離、Atomic Commit 與 Mutation test 必須全綠；動工具時 `check_worker_v3.js` 的隔離測試必須全綠。
 - **發文後**：重產搜尋索引並（經同意）更新線上 D1／Vectorize，否則新文章搜不到（步驟見 [testing-and-ops.md](testing-and-ops.md)）。

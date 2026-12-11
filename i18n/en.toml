@@ -437,6 +437,12 @@ other = "That answer did not go through and was not counted. Please try again."
 [chatTurnstileFailed]
 other = "The human check did not pass. Please send your question again."
 
+[chatInputBlocked]
+other = "That message looks like an attempt to change how the assistant works, so it was not sent. Nothing was counted. Questions about prompt injection or AI safety are welcome: just ask them as questions."
+
+[chatInputRejected]
+other = "That message looks empty or repetitive, so it was not sent. Nothing was counted. Try asking a question in your own words."
+
 [chatAuthRequired]
 other = "You have used the free trial. Sign in for a bigger weekly quota."
 

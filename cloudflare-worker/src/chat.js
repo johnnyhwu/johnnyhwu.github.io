@@ -54,6 +54,10 @@
  *     interrupted turn (client gone -> abort, timeout -> error INTERRUPTED, upstream error) writes nothing.
  *     done carries { session_id, persisted } when it was stored.
  *   - migration 0008 missing: no persistence, the browser's last 4 rounds are the history (v4.1 behaviour).
+ * Input Guardrail (src/guardrail.js): Layer 1 rules right after the body is validated (before quota, Turnstile and
+ * any reservation), Layer 2 Groq Prompt Guard 2 after the quota check and Turnstile, before the credit is reserved.
+ * A blocked question gets 400 { code: 'INPUT_BLOCKED' | 'INPUT_REJECTED', reason }: no credit, no main model
+ * call, nothing written to D1. Layer 2 fails open (disabled, no key, timeout, non-2xx, non-numeric answer).
  * Chat content is stored only there (7 days anonymous / 30 days signed in after the last turn, deletable through
  * /api/chat/sessions) and never logged. Every response of this route is Cache-Control: private, no-store.
  */
@@ -74,6 +78,7 @@ import {
 } from './context-manager.js';
 import { identify, budgetStatus, reserveCredit, settleCredits, refundCredit } from './credits.js';
 import { NO_STORE, privateJson as json } from './util.js';
+import { checkInputRules, classifyPromptGuard } from './guardrail.js';
 
 // Weekly Credits live in src/credits.js; re-exported so existing importers of chat.js keep working.
 export {
@@ -411,6 +416,10 @@ export function runAgentStream({ env, ctx, user, body, meta, ident = null, reser
   return { readable, done: run };
 }
 
+function guardrailResponse(verdict, headers, cookies = []) {
+  return json({ error: 'input not accepted', code: verdict.code, reason: verdict.reason }, 400, headers, cookies);
+}
+
 function limitedResponse(ident, status, headers, extraCookies = []) {
   const code = ident.authenticated ? 'QUOTA_EXCEEDED' : 'AUTH_REQUIRED';
   return json({
@@ -455,6 +464,11 @@ export async function handleChat(request, env, cors, user, ctx) {
   const body = parseChatBody(text);
   if (body.error) return json({ error: body.error, code: body.code }, body.status, headers);
 
+  // 0. Input Guardrail, Layer 1: deterministic rules (spam, unambiguous injection), no I/O at all.
+  const question = body.messages[body.messages.length - 1].content;
+  const ruled = checkInputRules(question);
+  if (ruled) return guardrailResponse(ruled, headers);
+
   // 1. Who is asking, and is anything left? (before Turnstile and before any model call)
   let ident;
   try {
@@ -473,6 +487,10 @@ export async function handleChat(request, env, cors, user, ctx) {
       try { ident = await identify(request, env, user, { issue: true, now }); } catch (_) { return json({ error: 'database error' }, 500, headers); }
     }
   }
+
+  // 2b. Input Guardrail, Layer 2: Groq Prompt Guard 2 (fail-open), still before anything is reserved or stored.
+  const guard = await classifyPromptGuard(env, question);
+  if (guard.checked && guard.blocked) return guardrailResponse({ code: 'INPUT_BLOCKED', reason: 'prompt_injection' }, headers, ident.cookies);
 
   // 3. Reserve 1 credit atomically (also the anonymous daily question and the IP group).
   let reservation;

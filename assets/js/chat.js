@@ -26,6 +26,8 @@
  *  - An answer that stops before `done` (error event, dropped stream, network loss) keeps its partial text with a
  *    soft "interrupted" note and a "Retry this question" button; neither the question nor the partial answer is
  *    added to the history (the Worker does not commit it either).
+ *  - Input Guardrail (Worker src/guardrail.js): 400 INPUT_BLOCKED (prompt injection) / INPUT_REJECTED (spam) shows a
+ *    gentle bilingual notice in the bubble; nothing is counted, the question stays out of the history, no retry.
  */
 (function () {
   'use strict';
@@ -944,6 +946,10 @@
               fail(t('disabled'));
             } else if (code === 'TOO_LONG') {
               fail(t('tooLong'));
+            } else if (code === 'INPUT_BLOCKED' || code === 'INPUT_REJECTED') {
+              // Input Guardrail: a soft notice, nothing counted, kept out of the history, no retry button.
+              fail(t(code === 'INPUT_BLOCKED' ? 'inputBlocked' : 'inputRejected'));
+              bubble.parentNode.classList.add('is-guardrail');
             } else {
               applyBudget(data);
               fail(t('error'), { retry: true });
