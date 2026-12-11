@@ -2,7 +2,7 @@
 title: "Coding Agent Token Cost: Where Your Money Goes"
 subtitle: "Cache reads, not output, run the bill; spending more does not buy better fixes; and agents cannot estimate their own cost"
 date: 2026-12-06
-lastmod: 2026-12-06
+lastmod: 2026-12-11
 draft: false
 difficulty: 3
 url: "paper-intro/:contentbasename"
@@ -13,6 +13,10 @@ featuredImage: "cover.png"
 featuredImagePreview: "cover.png"
 toc: true
 math: true
+youtubeVideos:
+  - title: "Coding Agent 的錢花去哪？最貴的不是寫 code"
+    url: "https://youtu.be/5I4C5Tsczdc"
+    duration: "12:46"
 ---
 
 > **Paper**: *How Do AI Agents Spend Your Money? Analyzing and Predicting Token Consumption in Agentic Coding Tasks* ([arXiv:2604.22750](https://arxiv.org/abs/2604.22750)) · Longju Bai, Jiaxin Pei et al. (University of Michigan, Stanford, All Hands AI, Google DeepMind, Microsoft AI, MIT) · April 2026
