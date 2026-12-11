@@ -564,7 +564,8 @@ async function readSse(res) {
     const env = makeEnv({ TURNSTILE_SECRET_KEY: '' });
     let r = await call(env, 'POST', '/api/chat', { body: ask('x'.repeat(601)) });
     expect(r.status === 400 && r.data.code === 'TOO_LONG', tag, '601-char question -> 400 TOO_LONG');
-    r = await call(env, 'POST', '/api/chat', { body: ask('字'.repeat(600)) });
+    // 600 varied CJK characters (a single repeated character would now be rejected as spam by the guardrail).
+    r = await call(env, 'POST', '/api/chat', { body: ask(Array.from({ length: 600 }, (_, i) => String.fromCharCode(0x4e00 + ((i * 37) % 2000))).join('')) });
     expect(r.status === 200, tag, '600 CJK characters is allowed');
     r = await call(env, 'POST', '/api/chat', { body: ask('ok', { slug: '../etc/passwd' }) });
     expect(r.status === 400, tag, 'bad slug -> 400');

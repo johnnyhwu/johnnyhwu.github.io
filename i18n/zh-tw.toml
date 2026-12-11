@@ -437,6 +437,12 @@ other = "這次回答沒有成功，不會扣除額度，請再試一次。"
 [chatTurnstileFailed]
 other = "人機驗證沒有通過，請再送出一次。"
 
+[chatInputBlocked]
+other = "這則訊息看起來像是要改變助教的運作方式，所以沒有送出，也不會扣額度。歡迎直接提問 prompt injection 或 AI 安全相關的技術問題。"
+
+[chatInputRejected]
+other = "這則訊息看起來是空白或重複的內容，所以沒有送出，也不會扣額度。換個方式用自己的話提問吧。"
+
 [chatAuthRequired]
 other = "免費體驗額度已用完。登入後每週有更多提問額度。"
 

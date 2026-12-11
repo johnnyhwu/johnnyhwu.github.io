@@ -28,7 +28,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | SEO／GSC | `.agents/skills/seo/SKILL.md` | 同上（若改文） |
 | Quiz、已精讀、`/roadmap/`、登入、Kit | [docs/learning-and-auth.md](docs/learning-and-auth.md) | `tests/check_learning_e2e.js`；動 Worker 加 Worker 套件 |
 | Tags、`/tags/` 圖譜 | [docs/tags-graph.md](docs/tags-graph.md) | `tests/check_tags_graph_e2e.js` |
-| AI 助教、檢索、Worker | [docs/ai-assistant.md](docs/ai-assistant.md)、`cloudflare-worker/README.md` | Worker 套件；前端加 `check_chat_e2e.js`；檢索加 `eval_retrieval.js` |
+| AI 助教、檢索、Worker、Input Guardrail | [docs/ai-assistant.md](docs/ai-assistant.md)、`cloudflare-worker/README.md` | Worker 套件；前端加 `check_chat_e2e.js`；檢索加 `eval_retrieval.js` |
 | 測試、部署、維運 | [docs/testing-and-ops.md](docs/testing-and-ops.md) | 依該檔 §3.4 |
 
 ## 3. 目錄與核心模組
@@ -43,13 +43,13 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | `assets/js/learning.js` | 進度、Quiz、已精讀、學習地圖、雲端同步、慶祝特效 |
 | `assets/js/tag-graph.js` | `/tags/` 知識圖譜 |
 | `assets/js/chat.js`＋`layouts/_partials/site-chat.html` | 全站 AI 助教抽屜 |
-| `cloudflare-worker/` | 單一 Worker：計數、OAuth／進度、AI 助教（Pi Agent 1.8.0、D1、Vectorize）；額度記帳 `src/credits.js`、共用回應 helper `src/util.js` |
+| `cloudflare-worker/` | 單一 Worker：計數、OAuth／進度、AI 助教（Pi Agent 1.8.0、D1、Vectorize）；額度記帳 `src/credits.js`、輸入護欄 `src/guardrail.js`、共用回應 helper `src/util.js` |
 | `data/roadmaps.yaml`、`clusters.yaml`、`tag_groups.yaml`、`gsc_hits.json` | 11 條路線、主題群聚、6 色群、GSC 基準 |
 | `scripts/hugo.sh`、`scripts/node.sh` | 本地 Hugo 0.164.0、Node 22＋Playwright（`.tools/`） |
 | `scripts/validate_*.py`、`check_*.py`、`check_layout.js` | 上線前驗證 |
 | `scripts/build_search_index.py`、`sync_model_pricing.py` | 搜尋索引、價目表檢查（只報告） |
 | `scripts/generate_og_images.js`、`notify_indexnow.py`、`import_gsc_hits.py` | OG 圖、IndexNow、GSC 匯入 |
-| `tests/` | E2E（learning／tags／chat／fold）、Worker 單元測試、檢索評測 |
+| `tests/` | E2E（learning／tags／chat／fold）、Worker 單元測試（含 `check_guardrail.js`）、檢索評測 |
 | `docs/` | 專題文件（§2） |
 
 ## 4. 全站紅線（Redlines）
@@ -72,6 +72,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 - 前端只拿得到 `percent_remaining`／`reset_at`／`limited`，絕不外洩點數或金額；不存原始 IP。
 - OAuth state 必須 HMAC 簽章＋HttpOnly；Session 為 HS256 JWT（`dso_session`，30 天）。
 - Agent 工具只能唯讀（無 bash／web／寫入）；`LLM_PROVIDER=fake` 絕不部署。
+- Input Guardrail（`src/guardrail.js`）被擋回 `400 INPUT_BLOCKED｜INPUT_REJECTED`，不扣點、不呼叫主 LLM、不寫 D1；**絕不可誤殺討論 prompt injection／jailbreak／system prompt 的技術提問**；Layer 2（Groq Prompt Guard 2）必須 Fail-Open。
 - 對話只在完整回答後以單一 batch 寫入（Atomic Turn Commit）；動 session／工具邏輯時隔離測試必須全綠。
 
 **外部服務**（變更時同步更新 `content/privacy/index.*.md`）
@@ -80,7 +81,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 |---|---|
 | Cloudflare Workers＋D1 | 計數／UTM／學習事件、SSO 與進度、AI 助教額度與對話（匿名 7／登入 30 天） |
 | Workers AI＋Vectorize | 檢索嵌入（Qwen3 512d，只處理公開文章與提問） |
-| LLM 路由（Workers AI／Groq／OpenRouter，選用 AI Gateway） | AI 助教回答 |
+| LLM 路由（Workers AI／Groq／OpenRouter，選用 AI Gateway） | AI 助教回答；Groq Prompt Guard 2 輸入安全分類 |
 | Turnstile | 匿名提問人機驗證 |
 | Google／GitHub OAuth | 選用登入（只取已驗證 Email） |
 | Kit | 雙語電子報；登入 opt-in（預設勾選） |
@@ -113,6 +114,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
   bash scripts/node.sh tests/check_worker_v3.js
   bash scripts/node.sh tests/check_worker_v42.js
   bash scripts/node.sh tests/check_metrics_unify.js
+  bash scripts/node.sh tests/check_guardrail.js
   (cd cloudflare-worker && npx wrangler deploy --dry-run)
   ```
   動 AI 助教前端或 Worker 加 `tests/check_chat_e2e.js --root public`；動 `search.js`／`build_search_index.py` 加 `tests/eval_retrieval.js`。
