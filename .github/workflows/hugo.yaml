@@ -6,12 +6,14 @@ on:
   push:
     branches:
       - main
-    # SEO notes, the Planner's JSON plans and agent configs don't change the site
+    # SEO notes, the Planner's JSON plans, agent configs and repo docs don't change the site
     paths-ignore:
       - "seo/**"
       - "plans/**"
       - ".agents/**"
+      - "docs/**"
       - "AGENTS.md"
+      - "README.md"
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
