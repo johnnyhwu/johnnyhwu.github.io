@@ -589,7 +589,7 @@ bundle = false
 # skip the Turnstile widget. Set enable = false to remove the button and drawer entirely.
 [chat]
   enable = true
-  turnstileSiteKey = ""
+  turnstileSiteKey = "0x4AAAAAAGqH5x7glLRqKYmn"
 
 # Google AdSense publisher ID (matches static/ads.txt). Leave empty to disable.
 [adsense]
