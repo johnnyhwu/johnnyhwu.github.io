@@ -247,7 +247,9 @@ export async function getSessionUser(request, env) {
   const session = await getSession(request, env);
   if (!session) return null;
   const row = await loadUser(env, session.sub);
-  return row ? { id: row.id, provider: row.provider, name: row.display_name || '', avatar: row.avatar_url || '' } : null;
+  // Re-validated on the way out too: a row written before cleanAvatar / cleanText existed (or edited by hand)
+  // can never hand the browser a javascript: / data: avatar or markup in the name.
+  return row ? { id: row.id, provider: row.provider, name: cleanText(row.display_name, 80), avatar: cleanAvatar(row.avatar_url) } : null;
 }
 
 /* ------------------------------------------------------------- OAuth flow */
@@ -299,7 +301,7 @@ export function cleanEmail(value) {
   return s;
 }
 
-function cleanAvatar(value) {
+export function cleanAvatar(value) {
   const s = String(value || '').trim();
   return /^https:\/\/[^\s"'<>]+$/.test(s) && s.length <= 512 ? s : '';
 }

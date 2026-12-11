@@ -384,7 +384,9 @@
   function renderMarkdown(src) {
     const slots = [];
     const put = (html) => `\u0000${slots.push(html) - 1}\u0000`;
-    let text = String(src || '').replace(/\r\n?/g, '\n');
+    // NUL delimits the placeholders below: drop it from the model's text so it can never forge a slot reference
+    // (e.g. one that would land a slot's quoted HTML inside a link's href attribute).
+    let text = String(src || '').replace(/\u0000/g, '').replace(/\r\n?/g, '\n');
     // 1. Fenced code, then math, then inline code: replaced by opaque placeholders.
     text = text.replace(/```([\w+-]*)\n?([\s\S]*?)(```|$)/g, (m, lang, code) => put(`<pre class="chat-code"><code>${esc(code.replace(/\n$/, ''))}</code></pre>`));
     text = text.replace(/\$\$([\s\S]+?)\$\$/g, (m, tex) => put(`<div class="chat-math-block">${renderMath(tex.trim(), true)}</div>`));

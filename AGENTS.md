@@ -49,7 +49,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | `scripts/validate_*.py`、`check_*.py`、`check_layout.js` | 上線前驗證 |
 | `scripts/build_search_index.py`、`sync_model_pricing.py` | 搜尋索引、價目表檢查（只報告） |
 | `scripts/generate_og_images.js`、`notify_indexnow.py`、`import_gsc_hits.py` | OG 圖、IndexNow、GSC 匯入 |
-| `tests/` | E2E（learning／tags／chat／fold）、Worker 單元測試（含 `check_guardrail.js`）、檢索評測 |
+| `tests/` | E2E（learning／tags／chat／fold）、Worker 單元測試（含 `check_guardrail.js`）、安全回歸 `check_security.js`、檢索評測 |
 | `docs/` | 專題文件（§2） |
 
 ## 4. 全站紅線（Redlines）
@@ -74,6 +74,8 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 - Agent 工具只能唯讀（無 bash／web／寫入）；`LLM_PROVIDER=fake` 絕不部署。
 - Input Guardrail（`src/guardrail.js`）被擋回 `400 INPUT_BLOCKED｜INPUT_REJECTED`，不扣點、不呼叫主 LLM、不寫 D1；**絕不可誤殺討論 prompt injection／jailbreak／system prompt 的技術提問**；Layer 2（Groq Prompt Guard 2）必須 Fail-Open。
 - 對話只在完整回答後以單一 batch 寫入（Atomic Turn Commit）；動 session／工具邏輯時隔離測試必須全綠。
+- 讀 request body 一律走 `src/util.js` `readBodyText()`（Content-Length 先擋＋串流位元組上限），不可直接 `request.text()`／`json()`；所有回應帶 `X-Content-Type-Options: nosniff`（`SECURITY_HEADERS`）。
+- 前端動態 HTML 一律先 escape；Hugo 模板 `safeJS` 只能接在 `jsonify` 後，新增 `safeHTML`／`safeURL` 須更新 `tests/check_security.js` 白名單；CI job 權限最小化、checkout `persist-credentials: false`。
 
 **外部服務**（變更時同步更新 `content/privacy/index.*.md`）
 
@@ -115,6 +117,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
   bash scripts/node.sh tests/check_worker_v42.js
   bash scripts/node.sh tests/check_metrics_unify.js
   bash scripts/node.sh tests/check_guardrail.js
+  bash scripts/node.sh tests/check_security.js --root public
   (cd cloudflare-worker && npx wrangler deploy --dry-run)
   ```
   動 AI 助教前端或 Worker 加 `tests/check_chat_e2e.js --root public`；動 `search.js`／`build_search_index.py` 加 `tests/eval_retrieval.js`。
