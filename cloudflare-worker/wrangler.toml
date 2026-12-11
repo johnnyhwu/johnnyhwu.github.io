@@ -39,6 +39,8 @@ LLM_MAX_TOKENS = "1024"
 # lives in its own secret named by api_key_env. Routes whose max_input_tokens is below the call's estimated input
 # are skipped (Groq free tier: 8K TPM); 408 / 429 / 5xx / timeout fail over to the next route. Example:
 # LLM_ROUTES_JSON = '[{"name":"workers-ai","provider":"openai-compatible","base_url":"https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1","model":"@cf/qwen/qwen3.8-27b","api_key_env":"CF_AI_TOKEN","max_input_tokens":24000},{"name":"groq","provider":"openai-compatible","base_url":"https://api.groq.com/openai/v1","model":"openai/gpt-oss-120b","api_key_env":"GROQ_API_KEY","max_input_tokens":6500},{"name":"openrouter","provider":"openai-compatible","base_url":"https://openrouter.ai/api/v1","model":"qwen/qwen3.8-27b:free","api_key_env":"OPENROUTER_API_KEY","max_input_tokens":60000}]'
+# Production routes (tried in order; keys only via secrets CF_AI_TOKEN | GROQ_API_KEY | OPENROUTER_API_KEY):
+LLM_ROUTES_JSON = '[{"name":"workers-ai-qwen","provider":"openai-compatible","base_url":"https://api.cloudflare.com/client/v4/accounts/7b0ff655e483481d17def3a5a7ed8d5b/ai/v1","model":"@cf/qwen/qwen3.8-27b","api_key_env":"CF_AI_TOKEN","max_input_tokens":24000},{"name":"workers-ai-glm","provider":"openai-compatible","base_url":"https://api.cloudflare.com/client/v4/accounts/7b0ff655e483481d17def3a5a7ed8d5b/ai/v1","model":"@cf/zai-org/glm-4.7-flash","api_key_env":"CF_AI_TOKEN","max_input_tokens":24000},{"name":"groq-qwen","provider":"openai-compatible","base_url":"https://api.groq.com/openai/v1","model":"qwen/qwen3.8-27b","api_key_env":"GROQ_API_KEY","max_input_tokens":6500},{"name":"groq-gpt-oss","provider":"openai-compatible","base_url":"https://api.groq.com/openai/v1","model":"openai/gpt-oss-120b","api_key_env":"GROQ_API_KEY","max_input_tokens":6500},{"name":"openrouter-nemotron","provider":"openai-compatible","base_url":"https://openrouter.ai/api/v1","model":"nvidia/nemotron-3-ultra-550b-a55b:free","api_key_env":"OPENROUTER_API_KEY","max_input_tokens":60000},{"name":"openrouter-gemma","provider":"openai-compatible","base_url":"https://openrouter.ai/api/v1","model":"google/gemma-4-31b-it:free","api_key_env":"OPENROUTER_API_KEY","max_input_tokens":60000},{"name":"openrouter-free","provider":"openai-compatible","base_url":"https://openrouter.ai/api/v1","model":"openrouter/free","api_key_env":"OPENROUTER_API_KEY","max_input_tokens":60000}]'
 # Cloudflare AI Gateway: point a route's base_url at https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY>/...
 # and requests carry x-dso-tier / x-dso-est-tokens for Gateway dynamic routing (secret AI_GATEWAY_TOKEN ->
 # cf-aig-authorization). LLM_GATEWAY_HEADERS = "true" forces the headers for any base_url.
@@ -61,8 +63,9 @@ database_id = "a436af68-5df7-4cbe-a7d0-611f6b1200e4"
 #    cannot take these vectors; delete it and create the 512-dim one, then re-insert)
 #   npx wrangler vectorize create-metadata-index datasciocean-articles --property-name lang --type string
 #   npx wrangler vectorize insert datasciocean-articles --file .search-index/vectorize.ndjson
-# [ai]
-# binding = "AI"
-# [[vectorize]]
-# binding = "VECTORIZE"
-# index_name = "datasciocean-articles"
+[ai]
+binding = "AI"
+
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "datasciocean-articles"
