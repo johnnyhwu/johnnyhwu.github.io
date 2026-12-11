@@ -77,7 +77,7 @@ import {
   COMPACT_MAX_OUTPUT_TOKENS,
 } from './context-manager.js';
 import { identify, budgetStatus, reserveCredit, settleCredits, refundCredit } from './credits.js';
-import { NO_STORE, privateJson as json } from './util.js';
+import { NO_STORE, privateJson as json, readBodyText } from './util.js';
 import { checkInputRules, classifyPromptGuard } from './guardrail.js';
 
 // Weekly Credits live in src/credits.js; re-exported so existing importers of chat.js keep working.
@@ -91,7 +91,8 @@ export const MAX_HISTORY_ROUNDS = 4;
 export const MAX_TOOL_ROUNDS = 10;
 export const MAX_CALLS_PER_ROUND = 5;
 const MAX_HISTORY_MSG_CHARS = 2400;
-const MAX_BODY_BYTES = 48 * 1024;
+const MAX_BODY_CHARS = 48 * 1024;
+const MAX_BODY_BYTES = MAX_BODY_CHARS * 3; // UTF-8 worst case per UTF-16 unit: every accepted body still fits
 const MAX_SOURCES = 6;
 const AGENT_TIMEOUT_MS = 90000;
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
@@ -459,9 +460,9 @@ export async function handleChat(request, env, cors, user, ctx) {
   if (!(request.headers.get('Content-Type') || '').includes('application/json')) {
     return json({ error: 'expected application/json', code: 'BAD_REQUEST' }, 415, headers);
   }
-  const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) return json({ error: 'payload too large', code: 'BAD_REQUEST' }, 413, headers);
-  const body = parseChatBody(text);
+  const read = await readBodyText(request, MAX_BODY_BYTES);
+  if (read.tooLarge || read.text.length > MAX_BODY_CHARS) return json({ error: 'payload too large', code: 'BAD_REQUEST' }, 413, headers);
+  const body = parseChatBody(read.text);
   if (body.error) return json({ error: body.error, code: body.code }, body.status, headers);
 
   // 0. Input Guardrail, Layer 1: deterministic rules (spam, unambiguous injection), no I/O at all.

@@ -53,12 +53,13 @@
 | `tests/check_worker_v42.js` | `0008` 欄位與 idempotent、未套用降級、Atomic Turn Commit（同一 `turn_id`、`committed = 1`、7／30 天 `expires_at`）、錯誤／斷線／batch 失敗 0 筆、跨 Turn 記憶與偽造歷史不入庫、**跨用戶隔離＋Mutation test**、Sanitizer、Pruning、32K Compaction、Lazy TTL、sessions REST（CORS DELETE、405） |
 | `tests/check_guardrail.js` | Input Guardrail：Layer 1 ≥ 10 個正常技術／AI 安全提問（中英、討論 prompt injection／jailbreak／system prompt）0 誤殺、≥ 10 個 Injection／系統提示竊取／標籤逃逸／洗版全擋（400＋`private, no-store`、不扣點、不呼叫主 LLM 與 Prompt Guard、D1 無紀錄）；Layer 2 Groq Prompt Guard 2 stub：0.95 攔截、0.03 放行、門檻邊界與覆寫、逾時／429／5xx／非數字／壞 JSON／網路錯誤 Fail-Open、`GUARDRAIL_ENABLED="false"`／無 `GROQ_API_KEY`／`fake` 跳過、Turnstile 未過不呼叫；`page_context` 閉合標籤逃逸；第 6 區塊偏題規則 |
 | `tests/eval_retrieval.js [--diag] [--json out.json] [--model qwen\|e5]` | Hybrid Retrieval 58 題評測，門檻 Recall@5 ≥ 0.80、MRR ≥ 0.75、Hybrid 不輸單一模式、離題 10/10 回 0 筆（細節見 [ai-assistant.md](ai-assistant.md) §4） |
+| `tests/check_security.js [--root public]` | 安全回歸（Backlog #8）：JWT `alg` none／HS512／竄改／過期、`returnTo` open redirect 矩陣與實際 302、Cookie 屬性、look-alike Origin 無 credentialed CORS、所有寫入路由外來／缺 Origin 403、非 JSON 415、Body 上限（Content-Length 先擋、chunked 串流截斷、CJK 契約不變）、每帳號進度列上限、avatar／name 讀出時重驗、FTS5 MATCH 注入、`fetch_article` 路徑穿越／SSRF、`get_reader_progress` 忽略模型參數、Sessions IDOR 與壞 `%` 編碼 404、全回應 `nosniff`、未預期例外→通用 500；`chat.js` Markdown XSS（標籤／屬性白名單、NUL 佔位偽造）；模板 `safe*` 白名單、CI 最小權限＋`persist-credentials: false`＋Hugo checksum、tracked 檔案無 secret；加 `--root` 時檢查建置後所有內嵌 JSON 區塊可解析且無 `<` |
 | `cd cloudflare-worker && npx wrangler deploy --dry-run` | Worker bundle 檢查 |
 
 ### 3.4 何時跑什麼
 
 - **發文／改文**：3.1 全部（OG 圖依需要）＋`check_learning_e2e.js`；動 tags 或圖譜時加 `check_tags_graph_e2e.js`。
-- **動 `cloudflare-worker/`**：3.3 的 5 個單元測試（含 `check_guardrail.js`）＋dry-run；動 AI 助教（Worker 或 `chat.js`／`site-chat.html`）加 `check_chat_e2e.js`；動 `search.js`／`build_search_index.py` 加 `eval_retrieval.js`。
+- **動 `cloudflare-worker/`**：3.3 的 6 個單元測試（含 `check_guardrail.js`、`check_security.js`）＋dry-run；動模板 `safe*`、`chat.js` Markdown、`.github/workflows/` 也跑 `check_security.js --root public`；動 AI 助教（Worker 或 `chat.js`／`site-chat.html`）加 `check_chat_e2e.js`；動 `search.js`／`build_search_index.py` 加 `eval_retrieval.js`。
 - 所有指令都必須 exit 0。
 
 ## 4. 日常維運 SOP

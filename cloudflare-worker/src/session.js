@@ -218,7 +218,8 @@ export async function handleSessions(request, env, cors, user) {
   if (!m) return null;
   const { headers, originAllowed } = cors;
   if (!originAllowed) return json({ error: 'forbidden origin', code: 'FORBIDDEN' }, 403, headers);
-  const id = m[1] ? decodeURIComponent(m[1]) : '';
+  let id = '';
+  try { id = m[1] ? decodeURIComponent(m[1]) : ''; } catch (_) { id = '\u0000'; } // malformed %-escape -> 404 below
   if (m[1] && !isValidSessionId(id)) return json({ error: 'not found', code: 'NOT_FOUND' }, 404, headers);
   let ownerKey = null;
   try {

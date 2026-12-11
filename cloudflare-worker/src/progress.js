@@ -12,10 +12,15 @@
  * quiz_attempts = max, quiz_total = whichever is known, completed_at = the earliest known completion.
  */
 
-import { json } from './util.js';
+import { json, readBodyText } from './util.js';
 
 export const MAX_ENTRIES = 500;
-const MAX_BODY_BYTES = 256 * 1024;
+// Rows one account may hold in user_progress (the site has far fewer posts): stops a signed-in client from
+// growing D1 without bound with made-up post keys, 500 at a time.
+export const MAX_ROWS_PER_USER = 2000;
+const MAX_BODY_CHARS = 256 * 1024;
+// UTF-8 needs at most 3 bytes per UTF-16 code unit, so every body under MAX_BODY_CHARS still fits.
+const MAX_BODY_BYTES = MAX_BODY_CHARS * 3;
 const MAX_SCORE = 100;
 const POST_KEY_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9][A-Za-z0-9._-]*){0,2}$/;
 
@@ -161,8 +166,9 @@ function bindEntry(env, sql, userId, key, e) {
 async function readPosts(request) {
   const type = request.headers.get('Content-Type') || '';
   if (!type.includes('application/json')) return { error: 'expected application/json', status: 415 };
-  const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) return { error: 'payload too large', status: 413 };
+  const read = await readBodyText(request, MAX_BODY_BYTES);
+  if (read.tooLarge || read.text.length > MAX_BODY_CHARS) return { error: 'payload too large', status: 413 };
+  const text = read.text;
   let body;
   try { body = JSON.parse(text); } catch (_) { return { error: 'invalid json', status: 400 }; }
   const posts = body && typeof body.posts === 'object' && body.posts !== null && !Array.isArray(body.posts) ? body.posts : null;
@@ -176,6 +182,13 @@ async function readPosts(request) {
     if (e) map.set(k, e);
   });
   return { map };
+}
+
+/** True when writing `incoming` would leave the account with more than MAX_ROWS_PER_USER rows. */
+function exceedsRowCap(existing, incoming) {
+  let rows = existing.size;
+  for (const k of incoming.keys()) if (!existing.has(k)) rows += 1;
+  return rows > MAX_ROWS_PER_USER;
 }
 
 /**
@@ -199,6 +212,7 @@ export async function handleProgress(request, env, cors, user) {
     if (path === '/api/progress' && request.method === 'PUT') {
       const parsed = await readPosts(request);
       if (parsed.error) return json({ error: parsed.error }, parsed.status, headers);
+      if (exceedsRowCap(await readAll(env, user.id), parsed.map)) return json({ error: 'too many entries' }, 413, headers);
       await runBatched(env, [...parsed.map].map(([k, e]) => bindEntry(env, PUT_SQL, user.id, k, e)));
       return json({ ok: true, saved: parsed.map.size }, 200, headers);
     }
@@ -207,6 +221,7 @@ export async function handleProgress(request, env, cors, user) {
       const parsed = await readPosts(request);
       if (parsed.error) return json({ error: parsed.error }, parsed.status, headers);
       const remote = await readAll(env, user.id);
+      if (exceedsRowCap(remote, parsed.map)) return json({ error: 'too many entries' }, 413, headers);
       const merged = new Map(remote);
       const writes = [];
       parsed.map.forEach((local, k) => {

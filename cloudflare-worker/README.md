@@ -282,6 +282,7 @@ bash scripts/node.sh tests/check_metrics_unify.js  # shared zh / en slug + migra
 bash scripts/node.sh tests/check_worker_v3.js      # credits, Turnstile, tools, routing, reader isolation
 bash scripts/node.sh tests/check_worker_v42.js     # sessions, owner isolation, atomic commit, pruning, compaction
 bash scripts/node.sh tests/check_guardrail.js      # Input Guardrail: rules, Prompt Guard 2 block / fail-open, tag escapes
+bash scripts/node.sh tests/check_security.js       # security regressions: JWT, redirects, CORS/CSRF, body limits, FTS5, IDOR, headers
 bash scripts/node.sh tests/check_chat_e2e.js --root public   # real Worker + browser (after a Hugo build)
 bash scripts/node.sh tests/eval_retrieval.js       # retrieval quality (when search.js / the indexer changes)
 (cd cloudflare-worker && npm ci && npx wrangler deploy --dry-run)

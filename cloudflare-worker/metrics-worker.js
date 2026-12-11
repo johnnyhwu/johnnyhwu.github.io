@@ -47,9 +47,10 @@
 import { handleAuth, getSessionUser } from './src/auth.js';
 import { handleProgress } from './src/progress.js';
 import { handleChat } from './src/chat.js';
-import { json } from './src/util.js';
+import { json, readBodyText, SECURITY_HEADERS } from './src/util.js';
 
 const MAX_LIKE_DELTA = 16;
+const MAX_LIKE_BODY_BYTES = 1024;
 
 const EVENT_WHITELIST = new Set([
   'quiz_start',
@@ -103,239 +104,252 @@ export function isAllowedOrigin(origin, allowedOrigin) {
 
 export default {
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    const allowedOrigin = env.ALLOWED_ORIGIN || 'https://datasciocean.com';
-    const origin = request.headers.get('Origin') || '';
-    const originAllowed = isAllowedOrigin(origin, allowedOrigin);
-    const corsOrigin = originAllowed ? origin : allowedOrigin.split(',')[0].trim();
-
-    const headers = {
-      'Access-Control-Allow-Origin': corsOrigin,
-      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'Vary': 'Origin',
-    };
-    if (originAllowed) headers['Access-Control-Allow-Credentials'] = 'true';
-
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers });
-    }
-
-    if ((request.method === 'POST' || request.method === 'PUT' || request.method === 'DELETE') && origin && !originAllowed) {
-      return json({ error: 'forbidden origin' }, 403, headers);
-    }
-
-    const cors = { headers, originAllowed };
-    if (url.pathname.startsWith('/auth/')) {
-      return handleAuth(request, env, cors, ctx);
-    }
-    if (url.pathname.startsWith('/api/')) {
-      let user = null;
-      try {
-        user = await getSessionUser(request, env);
-      } catch (err) {
-        return json({ error: 'database error' }, 500, headers);
-      }
-      const res = url.pathname.startsWith('/api/chat')
-        ? await handleChat(request, env, cors, user, ctx)
-        : await handleProgress(request, env, cors, user);
-      return res || json({ error: 'not found' }, 404, headers);
-    }
-
-    if (request.method === 'GET' && url.pathname.endsWith('/utm-summary')) {
-      const days = windowDays(url);
-      const sinceExpr = `-${days} days`;
-      try {
-        const [totalRow, bySource, byCampaign, bySlug] = await Promise.all([
-          env.DB.prepare(
-            `SELECT COALESCE(SUM(hits), 0) AS total_hits
-             FROM utm_hits
-             WHERE day >= date('now', ?1)`
-          ).bind(sinceExpr).first(),
-          env.DB.prepare(
-            `SELECT utm_source, utm_medium, SUM(hits) AS hits
-             FROM utm_hits
-             WHERE day >= date('now', ?1)
-             GROUP BY utm_source, utm_medium
-             ORDER BY hits DESC
-             LIMIT 50`
-          ).bind(sinceExpr).all(),
-          env.DB.prepare(
-            `SELECT utm_source, utm_medium, utm_campaign, SUM(hits) AS hits
-             FROM utm_hits
-             WHERE day >= date('now', ?1)
-             GROUP BY utm_source, utm_medium, utm_campaign
-             ORDER BY hits DESC
-             LIMIT 50`
-          ).bind(sinceExpr).all(),
-          env.DB.prepare(
-            `SELECT slug, utm_source, SUM(hits) AS hits
-             FROM utm_hits
-             WHERE day >= date('now', ?1)
-             GROUP BY slug, utm_source
-             ORDER BY hits DESC
-             LIMIT 50`
-          ).bind(sinceExpr).all(),
-        ]);
-
-        return json({
-          window_days: days,
-          generated_at: new Date().toISOString(),
-          total_utm_hits: totalRow?.total_hits ?? 0,
-          by_source: bySource?.results ?? [],
-          by_campaign: byCampaign?.results ?? [],
-          by_slug: bySlug?.results ?? [],
-        }, 200, headers);
-      } catch (err) {
-        return json({ error: 'database error' }, 500, headers);
-      }
-    }
-
-    if (request.method === 'POST' && url.pathname.endsWith('/event')) {
-      const event = sanitizeToken(url.searchParams.get('event'), 32);
-      if (!EVENT_WHITELIST.has(event)) {
-        return json({ error: 'unknown event' }, 400, headers);
-      }
-      const eventSlug = (url.searchParams.get('slug') || '').replace(/[^a-zA-Z0-9/_-]/g, '').slice(0, 140);
-      const rawLang = sanitizeToken(url.searchParams.get('lang'), 8);
-      const lang = rawLang === 'en' || rawLang === 'zh-tw' ? rawLang : '';
-      const label = sanitizeToken(url.searchParams.get('label'), 32);
-      const parsedValue = parseInt(url.searchParams.get('value') || '0', 10);
-      const value = Number.isFinite(parsedValue) ? Math.min(1000, Math.max(-1000, parsedValue)) : 0;
-      try {
-        await env.DB.prepare(
-          `INSERT INTO events (day, event, slug, lang, label, count, value_sum, updated_at)
-           VALUES (date('now'), ?1, ?2, ?3, ?4, 1, ?5, datetime('now'))
-           ON CONFLICT(day, event, slug, lang, label) DO UPDATE SET
-             count = count + 1,
-             value_sum = value_sum + ?5,
-             updated_at = datetime('now')`
-        )
-          .bind(event, eventSlug, lang, label, value)
-          .run();
-        return json({ ok: true }, 200, headers);
-      } catch (err) {
-        return json({ error: 'database error' }, 500, headers);
-      }
-    }
-
-    if (request.method === 'GET' && url.pathname.endsWith('/event-summary')) {
-      const days = windowDays(url);
-      const sinceExpr = `-${days} days`;
-      try {
-        const [byEvent, bySlug] = await Promise.all([
-          env.DB.prepare(
-            `SELECT event, lang, label, SUM(count) AS count, SUM(value_sum) AS value_sum
-             FROM events
-             WHERE day >= date('now', ?1)
-             GROUP BY event, lang, label
-             ORDER BY count DESC
-             LIMIT 100`
-          ).bind(sinceExpr).all(),
-          env.DB.prepare(
-            `SELECT slug, event, SUM(count) AS count
-             FROM events
-             WHERE day >= date('now', ?1) AND slug != ''
-             GROUP BY slug, event
-             ORDER BY count DESC
-             LIMIT 100`
-          ).bind(sinceExpr).all(),
-        ]);
-        return json({
-          window_days: days,
-          generated_at: new Date().toISOString(),
-          by_event: byEvent?.results ?? [],
-          by_slug: bySlug?.results ?? [],
-        }, 200, headers);
-      } catch (err) {
-        return json({ error: 'database error' }, 500, headers);
-      }
-    }
-
-    // /hit, /like and /metrics all use the language-neutral canonical slug (also used for utm_hits rows).
-    const slug = canonicalMetricsSlug(url.searchParams.get('slug'));
-    if (!slug) {
-      return json({ error: 'missing slug' }, 400, headers);
-    }
-
     try {
-      if (request.method === 'POST' && url.pathname.endsWith('/hit')) {
-        const row = await env.DB.prepare(
-          `INSERT INTO metrics (slug, hits, likes, updated_at)
-           VALUES (?1, 1, 0, datetime('now'))
-           ON CONFLICT(slug) DO UPDATE SET
-             hits = hits + 1,
-             updated_at = datetime('now')
-           RETURNING hits, likes`
-        )
-          .bind(slug)
-          .first();
-
-        const utmSource = sanitizeUtm(url.searchParams.get('utm_source'), 48);
-        if (utmSource) {
-          const utmMedium = sanitizeUtm(url.searchParams.get('utm_medium'), 48);
-          const utmCampaign = sanitizeUtm(url.searchParams.get('utm_campaign'), 80);
-          const utmContent = sanitizeUtm(url.searchParams.get('utm_content'), 64);
-          try {
-            await env.DB.prepare(
-              `INSERT INTO utm_hits (day, slug, utm_source, utm_medium, utm_campaign, utm_content, hits, updated_at)
-               VALUES (date('now'), ?1, ?2, ?3, ?4, ?5, 1, datetime('now'))
-               ON CONFLICT(day, slug, utm_source, utm_medium, utm_campaign, utm_content) DO UPDATE SET
-                 hits = hits + 1,
-                 updated_at = datetime('now')`
-            )
-              .bind(slug, utmSource, utmMedium, utmCampaign, utmContent)
-              .run();
-          } catch (_) {
-            // Keep /hit resilient even if utm_hits migration has not run yet
-          }
-        }
-
-        return json({ slug, hits: row?.hits ?? 1, likes: row?.likes ?? 0 }, 200, headers);
-      }
-
-      if (request.method === 'POST' && url.pathname.endsWith('/like')) {
-        let rawDelta = url.searchParams.get('delta');
-        if (rawDelta === null && request.headers.get('Content-Type')?.includes('application/json')) {
-          try {
-            const body = await request.json();
-            if (body && body.delta !== undefined) rawDelta = String(body.delta);
-          } catch (_) {
-            // ignore malformed JSON body and fall back to default delta = 1
-          }
-        }
-        const parsed = parseInt(rawDelta || '1', 10);
-        const delta = Number.isFinite(parsed)
-          ? Math.min(MAX_LIKE_DELTA, Math.max(1, parsed))
-          : 1;
-
-        const row = await env.DB.prepare(
-          `INSERT INTO metrics (slug, hits, likes, updated_at)
-           VALUES (?1, 0, ?2, datetime('now'))
-           ON CONFLICT(slug) DO UPDATE SET
-             likes = likes + ?2,
-             updated_at = datetime('now')
-           RETURNING hits, likes`
-        )
-          .bind(slug, delta)
-          .first();
-
-        return json({ slug, hits: row?.hits ?? 0, likes: row?.likes ?? delta }, 200, headers);
-      }
-
-      if (request.method === 'GET') {
-        const row = await env.DB.prepare('SELECT hits, likes FROM metrics WHERE slug = ?1')
-          .bind(slug)
-          .first();
-
-        return json({ slug, hits: row?.hits ?? 0, likes: row?.likes ?? 0 }, 200, headers);
-      }
-
-      return json({ error: 'method not allowed' }, 405, headers);
-    } catch (err) {
-      return json({ error: 'database error' }, 500, headers);
+      return await route(request, env, ctx);
+    } catch (_) {
+      // Last line of defence: an unexpected exception never becomes a Cloudflare error page or leaks a stack.
+      return json({ error: 'internal error' }, 500, {
+        'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY_HEADERS,
+      });
     }
   },
 };
+
+async function route(request, env, ctx) {
+  const url = new URL(request.url);
+  const allowedOrigin = env.ALLOWED_ORIGIN || 'https://datasciocean.com';
+  const origin = request.headers.get('Origin') || '';
+  const originAllowed = isAllowedOrigin(origin, allowedOrigin);
+  const corsOrigin = originAllowed ? origin : allowedOrigin.split(',')[0].trim();
+
+  const headers = {
+    'Access-Control-Allow-Origin': corsOrigin,
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Vary': 'Origin',
+    ...SECURITY_HEADERS,
+  };
+  if (originAllowed) headers['Access-Control-Allow-Credentials'] = 'true';
+
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers });
+  }
+
+  if ((request.method === 'POST' || request.method === 'PUT' || request.method === 'DELETE') && origin && !originAllowed) {
+    return json({ error: 'forbidden origin' }, 403, headers);
+  }
+
+  const cors = { headers, originAllowed };
+  if (url.pathname.startsWith('/auth/')) {
+    return handleAuth(request, env, cors, ctx);
+  }
+  if (url.pathname.startsWith('/api/')) {
+    let user = null;
+    try {
+      user = await getSessionUser(request, env);
+    } catch (err) {
+      return json({ error: 'database error' }, 500, headers);
+    }
+    const res = url.pathname.startsWith('/api/chat')
+      ? await handleChat(request, env, cors, user, ctx)
+      : await handleProgress(request, env, cors, user);
+    return res || json({ error: 'not found' }, 404, headers);
+  }
+
+  if (request.method === 'GET' && url.pathname.endsWith('/utm-summary')) {
+    const days = windowDays(url);
+    const sinceExpr = `-${days} days`;
+    try {
+      const [totalRow, bySource, byCampaign, bySlug] = await Promise.all([
+        env.DB.prepare(
+          `SELECT COALESCE(SUM(hits), 0) AS total_hits
+           FROM utm_hits
+           WHERE day >= date('now', ?1)`
+        ).bind(sinceExpr).first(),
+        env.DB.prepare(
+          `SELECT utm_source, utm_medium, SUM(hits) AS hits
+           FROM utm_hits
+           WHERE day >= date('now', ?1)
+           GROUP BY utm_source, utm_medium
+           ORDER BY hits DESC
+           LIMIT 50`
+        ).bind(sinceExpr).all(),
+        env.DB.prepare(
+          `SELECT utm_source, utm_medium, utm_campaign, SUM(hits) AS hits
+           FROM utm_hits
+           WHERE day >= date('now', ?1)
+           GROUP BY utm_source, utm_medium, utm_campaign
+           ORDER BY hits DESC
+           LIMIT 50`
+        ).bind(sinceExpr).all(),
+        env.DB.prepare(
+          `SELECT slug, utm_source, SUM(hits) AS hits
+           FROM utm_hits
+           WHERE day >= date('now', ?1)
+           GROUP BY slug, utm_source
+           ORDER BY hits DESC
+           LIMIT 50`
+        ).bind(sinceExpr).all(),
+      ]);
+
+      return json({
+        window_days: days,
+        generated_at: new Date().toISOString(),
+        total_utm_hits: totalRow?.total_hits ?? 0,
+        by_source: bySource?.results ?? [],
+        by_campaign: byCampaign?.results ?? [],
+        by_slug: bySlug?.results ?? [],
+      }, 200, headers);
+    } catch (err) {
+      return json({ error: 'database error' }, 500, headers);
+    }
+  }
+
+  if (request.method === 'POST' && url.pathname.endsWith('/event')) {
+    const event = sanitizeToken(url.searchParams.get('event'), 32);
+    if (!EVENT_WHITELIST.has(event)) {
+      return json({ error: 'unknown event' }, 400, headers);
+    }
+    const eventSlug = (url.searchParams.get('slug') || '').replace(/[^a-zA-Z0-9/_-]/g, '').slice(0, 140);
+    const rawLang = sanitizeToken(url.searchParams.get('lang'), 8);
+    const lang = rawLang === 'en' || rawLang === 'zh-tw' ? rawLang : '';
+    const label = sanitizeToken(url.searchParams.get('label'), 32);
+    const parsedValue = parseInt(url.searchParams.get('value') || '0', 10);
+    const value = Number.isFinite(parsedValue) ? Math.min(1000, Math.max(-1000, parsedValue)) : 0;
+    try {
+      await env.DB.prepare(
+        `INSERT INTO events (day, event, slug, lang, label, count, value_sum, updated_at)
+         VALUES (date('now'), ?1, ?2, ?3, ?4, 1, ?5, datetime('now'))
+         ON CONFLICT(day, event, slug, lang, label) DO UPDATE SET
+           count = count + 1,
+           value_sum = value_sum + ?5,
+           updated_at = datetime('now')`
+      )
+        .bind(event, eventSlug, lang, label, value)
+        .run();
+      return json({ ok: true }, 200, headers);
+    } catch (err) {
+      return json({ error: 'database error' }, 500, headers);
+    }
+  }
+
+  if (request.method === 'GET' && url.pathname.endsWith('/event-summary')) {
+    const days = windowDays(url);
+    const sinceExpr = `-${days} days`;
+    try {
+      const [byEvent, bySlug] = await Promise.all([
+        env.DB.prepare(
+          `SELECT event, lang, label, SUM(count) AS count, SUM(value_sum) AS value_sum
+           FROM events
+           WHERE day >= date('now', ?1)
+           GROUP BY event, lang, label
+           ORDER BY count DESC
+           LIMIT 100`
+        ).bind(sinceExpr).all(),
+        env.DB.prepare(
+          `SELECT slug, event, SUM(count) AS count
+           FROM events
+           WHERE day >= date('now', ?1) AND slug != ''
+           GROUP BY slug, event
+           ORDER BY count DESC
+           LIMIT 100`
+        ).bind(sinceExpr).all(),
+      ]);
+      return json({
+        window_days: days,
+        generated_at: new Date().toISOString(),
+        by_event: byEvent?.results ?? [],
+        by_slug: bySlug?.results ?? [],
+      }, 200, headers);
+    } catch (err) {
+      return json({ error: 'database error' }, 500, headers);
+    }
+  }
+
+  // /hit, /like and /metrics all use the language-neutral canonical slug (also used for utm_hits rows).
+  const slug = canonicalMetricsSlug(url.searchParams.get('slug'));
+  if (!slug) {
+    return json({ error: 'missing slug' }, 400, headers);
+  }
+
+  try {
+    if (request.method === 'POST' && url.pathname.endsWith('/hit')) {
+      const row = await env.DB.prepare(
+        `INSERT INTO metrics (slug, hits, likes, updated_at)
+         VALUES (?1, 1, 0, datetime('now'))
+         ON CONFLICT(slug) DO UPDATE SET
+           hits = hits + 1,
+           updated_at = datetime('now')
+         RETURNING hits, likes`
+      )
+        .bind(slug)
+        .first();
+
+      const utmSource = sanitizeUtm(url.searchParams.get('utm_source'), 48);
+      if (utmSource) {
+        const utmMedium = sanitizeUtm(url.searchParams.get('utm_medium'), 48);
+        const utmCampaign = sanitizeUtm(url.searchParams.get('utm_campaign'), 80);
+        const utmContent = sanitizeUtm(url.searchParams.get('utm_content'), 64);
+        try {
+          await env.DB.prepare(
+            `INSERT INTO utm_hits (day, slug, utm_source, utm_medium, utm_campaign, utm_content, hits, updated_at)
+             VALUES (date('now'), ?1, ?2, ?3, ?4, ?5, 1, datetime('now'))
+             ON CONFLICT(day, slug, utm_source, utm_medium, utm_campaign, utm_content) DO UPDATE SET
+               hits = hits + 1,
+               updated_at = datetime('now')`
+          )
+            .bind(slug, utmSource, utmMedium, utmCampaign, utmContent)
+            .run();
+        } catch (_) {
+          // Keep /hit resilient even if utm_hits migration has not run yet
+        }
+      }
+
+      return json({ slug, hits: row?.hits ?? 1, likes: row?.likes ?? 0 }, 200, headers);
+    }
+
+    if (request.method === 'POST' && url.pathname.endsWith('/like')) {
+      let rawDelta = url.searchParams.get('delta');
+      if (rawDelta === null && request.headers.get('Content-Type')?.includes('application/json')) {
+        try {
+          const read = await readBodyText(request, MAX_LIKE_BODY_BYTES);
+          const body = read.tooLarge ? null : JSON.parse(read.text);
+          if (body && body.delta !== undefined) rawDelta = String(body.delta);
+        } catch (_) {
+          // ignore malformed JSON body and fall back to default delta = 1
+        }
+      }
+      const parsed = parseInt(rawDelta || '1', 10);
+      const delta = Number.isFinite(parsed)
+        ? Math.min(MAX_LIKE_DELTA, Math.max(1, parsed))
+        : 1;
+
+      const row = await env.DB.prepare(
+        `INSERT INTO metrics (slug, hits, likes, updated_at)
+         VALUES (?1, 0, ?2, datetime('now'))
+         ON CONFLICT(slug) DO UPDATE SET
+           likes = likes + ?2,
+           updated_at = datetime('now')
+         RETURNING hits, likes`
+      )
+        .bind(slug, delta)
+        .first();
+
+      return json({ slug, hits: row?.hits ?? 0, likes: row?.likes ?? delta }, 200, headers);
+    }
+
+    if (request.method === 'GET') {
+      const row = await env.DB.prepare('SELECT hits, likes FROM metrics WHERE slug = ?1')
+        .bind(slug)
+        .first();
+
+      return json({ slug, hits: row?.hits ?? 0, likes: row?.likes ?? 0 }, 200, headers);
+    }
+
+    return json({ error: 'method not allowed' }, 405, headers);
+  } catch (err) {
+    return json({ error: 'database error' }, 500, headers);
+  }
+}

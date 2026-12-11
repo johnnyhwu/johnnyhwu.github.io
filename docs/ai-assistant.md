@@ -123,7 +123,7 @@
 ## 8. 開發與測試
 
 - 本機：`wrangler dev --var LLM_PROVIDER:fake`（`src/fake-llm.js` 依問題與 `<page_context>` 規劃真實工具呼叫，選用 `FAKE_LLM_DELAY_MS` ≤ 200）。**`LLM_PROVIDER=fake` 絕不可出現在正式 `[vars]`。**
-- 動 Worker：`tests/check_worker_v2.js`、`check_worker_v3.js`、`check_worker_v42.js`、`check_metrics_unify.js`＋`npx wrangler deploy --dry-run`；動 Guardrail（`src/guardrail.js`、System Prompt 防護區塊、`page_context` 清洗）再加 `tests/check_guardrail.js`（20 個正常技術／AI 安全提問 0 誤殺、23 個攻擊／洗版全擋、Layer 2 stub 攔截／放行／Fail-Open／跳過）。
+- 動 Worker：`tests/check_worker_v2.js`、`check_worker_v3.js`、`check_worker_v42.js`、`check_metrics_unify.js`＋`tests/check_security.js`＋`npx wrangler deploy --dry-run`；動 Guardrail（`src/guardrail.js`、System Prompt 防護區塊、`page_context` 清洗）再加 `tests/check_guardrail.js`（20 個正常技術／AI 安全提問 0 誤殺、23 個攻擊／洗版全擋、Layer 2 stub 攔截／放行／Fail-Open／跳過）。
 - 動 AI 助教前後端：再加 `tests/check_chat_e2e.js --root public`；動檢索：再加 `tests/eval_retrieval.js`。
 - 動 session／context 邏輯時 `check_worker_v42.js` 的隔離、Atomic Commit 與 Mutation test 必須全綠；動工具時 `check_worker_v3.js` 的隔離測試必須全綠。
 - **發文後**：重產搜尋索引並（經同意）更新線上 D1／Vectorize，否則新文章搜不到（步驟見 [testing-and-ops.md](testing-and-ops.md)）。
