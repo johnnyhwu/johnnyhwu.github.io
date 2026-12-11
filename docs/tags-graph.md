@@ -11,7 +11,7 @@
 
 ## 2. 主題色群（`data/tag_groups.yaml`）
 
-6 個色群：`agent`、`memory`、`rag`、`llm`、`eval`、`foundations`；未列入的專有詞自動歸中性色（`other`）。顏色全走 CSS 變數 `--tg-c-<group>`（`assets/css/components.css` 的 `.tg-page`），亮暗主題即時生效。
+6 個色群：`agent`、`memory`、`rag`、`llm`、`eval`、`foundations`；未列入的專有詞自動歸中性色（`other`）。顏色全走 CSS 變數 `--tg-c-<group>`（`assets/css/tag-graph.css` 的 `.tg-page`），亮暗主題即時生效。
 
 ## 3. 架構與資料流
 
@@ -19,6 +19,7 @@
 |---|---|
 | `layouts/tags/taxonomy.html` | 只覆蓋 `/tags/`、`/en/tags/`（`/categories/` 仍用 `layouts/taxonomy.html` pill 列表）；伺服器端渲染的分群標籤清單同時是無 JS／手機版預設檢視與可爬連結 |
 | `layouts/_partials/tag-graph-data.html` | 建置時計算圖譜資料（posts／nodes／共現 edges＋平滑 Jaccard 權重），`/tags/` 頁與 `/api-data/graph.json`（`layouts/home.agentgraph.json`，AI 助教 `explore_knowledge_graph` 工具）**共用同一份來源** |
+| `assets/css/tag-graph.css` | 圖譜頁全部樣式（色群變數、畫布、抽屜、分組清單） |
 | `assets/js/tag-graph.js` | 前端 Top-3 剪枝、預先穩定化的決定性力導向佈局、互動；選取標籤時派發 `dso:tag-select`（AI 助教 `page_context.selected_tag` 來源） |
 | `content/tags/_index.{zh-tw,en}.md` | 頁首文案 |
 

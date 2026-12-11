@@ -20,7 +20,8 @@
  */
 import { estimateTokens } from './pricing.js';
 import { estimateContextTokens } from './llm-provider.js';
-import { contentToText } from './assistant-stream.js';
+import { contentToText, ZERO_USAGE } from './assistant-stream.js';
+import { intVar } from './util.js';
 
 export const PRUNE_AFTER_ITERATIONS = 5;
 export const PRUNE_MIN_TOKENS = 2000;
@@ -30,11 +31,6 @@ export const COMPACT_MAX_OUTPUT_TOKENS = 600;
 export const MAX_SUMMARY_CHARS = 4000;
 export const COMPACTION_MARKER = '<compaction_request>';
 const MAX_TRANSCRIPT_CHARS = 24000;
-
-function intVar(value, fallback, min, max) {
-  const n = parseInt(value, 10);
-  return Number.isFinite(n) && n >= min ? Math.min(n, max) : fallback;
-}
 
 /** Thresholds, overridable from [vars] for tests: CHAT_COMPACT_THRESHOLD, CHAT_PRUNE_AFTER_ITERATIONS, CHAT_PRUNE_MIN_TOKENS. */
 export function contextLimits(env = {}) {
@@ -131,8 +127,6 @@ export function sanitizeHistory(rows) {
   }
   return { turns, dropped };
 }
-
-const ZERO_USAGE = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } };
 
 export function piAssistantMessage(model, content, stopReason = 'stop') {
   return {

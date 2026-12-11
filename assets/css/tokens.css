@@ -100,6 +100,8 @@
   --bg-elevated: #12303a;
   --bg-glass: rgba(6, 21, 26, 0.88);
   --bg-hero: #081b22;
+  /* Ink on solid --accent fills (buttons, badges, the user's chat bubble): the bright dark-mode accent needs dark text */
+  --text-on-accent: #06151a;
 
   --bg-code: #041014;
   --bg-code-bar: #0a1f26;

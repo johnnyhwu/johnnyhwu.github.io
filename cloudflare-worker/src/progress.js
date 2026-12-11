@@ -12,6 +12,8 @@
  * quiz_attempts = max, quiz_total = whichever is known, completed_at = the earliest known completion.
  */
 
+import { json } from './util.js';
+
 export const MAX_ENTRIES = 500;
 const MAX_BODY_BYTES = 256 * 1024;
 const MAX_SCORE = 100;
@@ -174,10 +176,6 @@ async function readPosts(request) {
     if (e) map.set(k, e);
   });
   return { map };
-}
-
-function json(body, status, headers) {
-  return new Response(JSON.stringify(body), { status, headers });
 }
 
 /**

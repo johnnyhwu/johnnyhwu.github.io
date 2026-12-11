@@ -200,12 +200,18 @@
         (respects prefers-reduced-motion)
      ------------------------------------------------------------------------ */
   let audioCtx = null;
-  function chime() {
-    if (root.getAttribute('data-muted') === 'true') return;
+  // The shared AudioContext, or null when muted / unsupported. May throw (autoplay policies): callers wrap it.
+  function audio() {
+    if (root.getAttribute('data-muted') === 'true') return null;
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    return audioCtx;
+  }
+
+  function chime() {
     try {
-      if (!audioCtx) audioCtx = new AC();
+      if (!audio()) return;
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       [659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
         const now = audioCtx.currentTime + i * 0.09;
@@ -225,11 +231,8 @@
   }
 
   function softTone(freq) {
-    if (root.getAttribute('data-muted') === 'true') return;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
     try {
-      if (!audioCtx) audioCtx = new AC();
+      if (!audio()) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -756,19 +759,26 @@
     return age >= -NEW_WINDOW_MS && age <= NEW_WINDOW_MS;
   }
 
+  // Overall counts cover every published post (embedded as JSON), not only the curated tracks. The page never
+  // changes them, so they are read once instead of on every Store change.
+  let roadmapKeys = null;
+  function roadmapAllKeys() {
+    if (roadmapKeys) return roadmapKeys;
+    roadmapKeys = new Set();
+    try {
+      const keysEl = roadmap.querySelector('[data-rm-all-keys]');
+      (JSON.parse((keysEl && keysEl.textContent) || '[]') || []).forEach((k) => roadmapKeys.add(k));
+    } catch (e) {}
+    roadmap.querySelectorAll('.rm-node[data-post-key]').forEach((n) => roadmapKeys.add(n.getAttribute('data-post-key')));
+    return roadmapKeys;
+  }
+
   function renderRoadmap() {
     if (!roadmap) return;
     const posts = Store.all().posts;
     const isDone = (k) => !!(posts[k] && posts[k].done);
     const isAced = (k) => !!(posts[k] && posts[k].quiz && posts[k].quiz.perfect);
-
-    // Overall counts cover every published post (embedded as JSON), not only the curated tracks.
-    const allKeys = new Set();
-    try {
-      const keysEl = roadmap.querySelector('[data-rm-all-keys]');
-      (JSON.parse((keysEl && keysEl.textContent) || '[]') || []).forEach((k) => allKeys.add(k));
-    } catch (e) {}
-    roadmap.querySelectorAll('.rm-node[data-post-key]').forEach((n) => allKeys.add(n.getAttribute('data-post-key')));
+    const allKeys = roadmapAllKeys();
     let doneCount = 0;
     let acedCount = 0;
     allKeys.forEach((k) => { if (isDone(k)) doneCount++; if (isAced(k)) acedCount++; });

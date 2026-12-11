@@ -21,7 +21,8 @@ cloudflare-worker/
 ├── metrics-worker.js        # entry: CORS + metrics routes; dispatches /auth/* and /api/*
 ├── src/auth.js              # OAuth (signed state cookie, returnTo guard, newsletter flag), verified email, Kit v4, JWT session, dso_anon_id
 ├── src/progress.js          # GET / PUT /api/progress, POST /api/progress/merge
-├── src/chat.js              # GET /api/chat/quota, POST /api/chat: checks, Weekly Credits, Turnstile, agent loop, SSE
+├── src/chat.js              # GET /api/chat/quota, POST /api/chat: checks, Turnstile, agent loop, SSE
+├── src/credits.js           # Weekly Credits: identify (u: / a: / IP group), budget status, atomic reserve / settle / refund
 ├── src/agent-tools.js       # the 8 read-only tools
 ├── src/search.js            # FTS5 + Vectorize, RRF, relevance gate, Top-5 Post Fusion
 ├── src/system-prompt.js     # 6-block system prompt
@@ -31,6 +32,7 @@ cloudflare-worker/
 ├── src/context-manager.js   # history sanitizer, view-time tool-output pruning, 32K auto-compaction
 ├── src/assistant-stream.js  # stream assembly helpers
 ├── src/fake-llm.js          # deterministic Fake LLM for local dev and tests (never deployed)
+├── src/util.js              # shared JSON responses (json / privateJson) and the intVar [vars] parser
 ├── schema.sql               # full current schema, idempotent (CREATE ... IF NOT EXISTS)
 ├── migrations/              # one-off upgrades for databases created by an older schema.sql (see §3)
 ├── wrangler.toml            # routes, [vars], D1 / AI / Vectorize bindings

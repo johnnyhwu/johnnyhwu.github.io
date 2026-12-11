@@ -31,6 +31,8 @@
  *   KIT_FORM_ID ([vars]); optional CHAT_ANON_SECRET.
  */
 
+import { json } from './util.js';
+
 export const SESSION_COOKIE = 'dso_session';
 export const STATE_COOKIE = 'dso_oauth_state';
 export const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
@@ -249,10 +251,6 @@ export async function getSessionUser(request, env) {
 }
 
 /* ------------------------------------------------------------- OAuth flow */
-function json(body, status, headers) {
-  return new Response(JSON.stringify(body), { status, headers });
-}
-
 function redirect(location, cookies = []) {
   const h = new Headers({ Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
   cookies.forEach((c) => h.append('Set-Cookie', c));
@@ -458,9 +456,7 @@ export async function handleAuth(request, env, cors, ctx) {
   if (path === '/auth/logout') {
     if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405, headers);
     if (!originAllowed) return json({ error: 'forbidden origin' }, 403, headers);
-    const h = new Headers(headers);
-    h.append('Set-Cookie', serializeCookie(SESSION_COOKIE, '', cookieOpts(env, url, { maxAge: 0 })));
-    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: h });
+    return json({ ok: true }, 200, headers, [serializeCookie(SESSION_COOKIE, '', cookieOpts(env, url, { maxAge: 0 }))]);
   }
 
   const m = path.match(/^\/auth\/(google|github)(\/callback)?$/);
@@ -497,9 +493,7 @@ export async function handleAuth(request, env, cors, ctx) {
   const saved = await readStateCookie(env.JWT_SECRET, parseCookies(request.headers.get('Cookie'))[STATE_COOKIE]);
   const queryState = url.searchParams.get('state') || '';
   if (!saved || saved.provider !== provider || !timingSafeEqual(saved.state, queryState)) {
-    const h = new Headers(headers);
-    h.append('Set-Cookie', clearState);
-    return new Response(JSON.stringify({ error: 'invalid oauth state' }), { status: 400, headers: h });
+    return json({ error: 'invalid oauth state' }, 400, headers, [clearState]);
   }
 
   const back = siteOrigin(env) + saved.returnTo;

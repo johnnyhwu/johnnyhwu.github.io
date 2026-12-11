@@ -23,6 +23,7 @@
  */
 import { readAnonId } from './auth.js';
 import { estimateTokens } from './pricing.js';
+import { privateJson as json } from './util.js';
 
 export const SESSION_TTL_DAYS = { anon: 7, auth: 30 };
 export const MAX_SESSIONS_LISTED = 20;
@@ -31,7 +32,6 @@ export const MAX_DISPLAY_MESSAGES = 100;
 const MAX_TITLE_CHARS = 60;
 const MAX_TOOL_TEXT_CHARS = 24000;
 const SESSION_ID_RE = /^[A-Za-z0-9-]{8,64}$/;
-const NO_STORE = 'private, no-store';
 
 export function isValidSessionId(id) {
   return typeof id === 'string' && SESSION_ID_RE.test(id);
@@ -207,10 +207,6 @@ export async function saveCompaction(env, { sessionId, ownerKey, upToSeq, summar
     `UPDATE chat_sessions SET compacted_up_to_seq = ?3, compacted_summary = ?4
      WHERE id = ?1 AND owner_key = ?2 AND compacted_up_to_seq < ?3`
   ).bind(sessionId, ownerKey, Number(upToSeq) || 0, String(summary || '')).run();
-}
-
-function json(body, status, headers) {
-  return new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': NO_STORE } });
 }
 
 /**

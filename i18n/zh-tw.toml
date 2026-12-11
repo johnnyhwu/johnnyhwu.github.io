@@ -255,9 +255,6 @@ other = "目前進度暫存於本機瀏覽器，登入 Google / GitHub 可跨裝
 other = "登入以跨裝置保存"
 
 
-[roadmapTracks]
-other = "主題學習路線"
-
 [roadmapContinue]
 other = "繼續下一篇"
 
@@ -266,9 +263,6 @@ other = "從第一篇開始"
 
 [roadmapTrackDone]
 other = "這條路線已全部完成"
-
-[roadmapPostsCount]
-other = "{{ . }} 篇"
 
 [roadmapLegendTodo]
 other = "未讀"
@@ -404,23 +398,8 @@ other = "同時訂閱 DataSci Ocean 電子報（每週精選 AI 論文筆記，�
 [chatFab]
 other = "問 AI"
 
-[chatOpen]
-other = "打開 AI 助教，針對這篇文章提問"
-
 [chatTitle]
 other = "AI 助教"
-
-[chatIntro]
-other = "嗨！我讀過這篇文章了。看不懂的段落、公式或概念都可以問我，我會盡量用直覺的方式解釋，並在適合時推薦站內延伸閱讀。"
-
-[chatSuggest1]
-other = "用一句話說出這篇的核心直覺"
-
-[chatSuggest2]
-other = "用生活化的比喻解釋關鍵方法"
-
-[chatSuggest3]
-other = "這個方法有什麼限制？接著該讀哪篇？"
 
 [chatQuotaAnon]
 other = "免費體驗・本週剩餘 {percent}%"
@@ -470,14 +449,8 @@ other = "登入，繼續向 AI 助教提問"
 [chatLoginLead]
 other = "免費體驗已用完。使用 Google 或 GitHub 一鍵登入，每週都有更多提問額度，學習進度也會跨裝置同步。"
 
-[chatPlaceholder]
-other = "針對這篇文章提問…"
-
 [chatSend]
 other = "送出"
-
-[chatDisclaimer]
-other = "AI 可能出錯，請以原文為準；對話保存 7 天（登入 30 天），可隨時刪除。"
 
 # v4 site-wide AI assistant (layouts/_partials/site-chat.html, assets/js/chat.js)
 [chatOpenSite]

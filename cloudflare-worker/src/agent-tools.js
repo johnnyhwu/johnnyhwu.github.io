@@ -52,7 +52,7 @@ const GREP_CONTEXT_LINES = 2;
 const GREP_MAX_LINE_CHARS = 280;
 const GREP_MAX_OUTPUT_CHARS = 5200; // ~1,500 tokens of CJK-heavy text
 const CACHE_SECONDS = 3600;
-const MAX_LOCAL_DONE = 400;
+export const MAX_LOCAL_DONE = 400; // signed-out readers' local_done_slugs kept (also caps parseChatBody)
 
 /** Human-readable status labels for the SSE `status` event (zh-TW / en). */
 export const TOOL_LABELS = {
