@@ -36,8 +36,9 @@
  *   - auth.js split (Phase 1): auth.js loads before learning.js and exposes window.dsoAuth (getState /
  *     openLoginModal / startOAuth / logout / setSyncStatus) + the 'dso:auth-change' event; an anonymous
  *     reader's first Mark as Done (site-wide 0 -> 1) opens the "first_done" congratulation variant of
- *     #dso-auth-modal once (localStorage['dso_login_nudge_seen']), with an unticked newsletter opt-in box and
- *     a "not now" button; ticking the box adds &newsletter=1 to the provider links; a second done post, a
+ *     #dso-auth-modal once (localStorage['dso_login_nudge_seen']), with a newsletter opt-in box that is ticked on
+ *     every open (provider links carry &newsletter=1 right away) and a "not now" button; unticking the box
+ *     removes &newsletter=1 and re-ticking restores it; a second done post, a
  *     re-mark, or a signed-in reader never sees it again. --shots DIR saves the nudge screenshots.
  *   - v3 AI assistant: the "Ask AI" button never overlaps back-to-top / the TOC button; with the API down the
  *     drawer opens with a soft offline notice; with a mocked api.datasciocean.com (quota + SSE) the drawer
@@ -616,10 +617,10 @@ async function ssoScenario(browser, base, progressLib, lang, width, theme) {
   expect(await page.evaluate(() => document.getElementById('dso-auth-modal').open), tag, 'sign-in modal did not open');
   const rt = encodeURIComponent(`${prefix}/${MAIN_POST}/`);
   const hrefs = await page.locator('#dso-auth-modal [data-auth-provider]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs.length === 2 && hrefs[0] === `${API_ORIGIN}/auth/google?returnTo=${rt}` && hrefs[1] === `${API_ORIGIN}/auth/github?returnTo=${rt}`, tag, `provider links (${hrefs.join(' , ')})`);
+  expect(hrefs.length === 2 && hrefs[0] === `${API_ORIGIN}/auth/google?returnTo=${rt}&newsletter=1` && hrefs[1] === `${API_ORIGIN}/auth/github?returnTo=${rt}&newsletter=1`, tag, `provider links (${hrefs.join(' , ')})`);
   expect(await page.evaluate(() => document.getElementById('dso-auth-modal').getAttribute('data-variant')) === 'default', tag, 'header login uses the default copy');
   expect(await page.locator('#dso-auth-modal [data-auth-dismiss]').isHidden() && await page.locator('#dso-auth-modal .auth-modal-title [data-auth-variant="first_done"]').isHidden(), tag, 'default copy hides the nudge title / "not now" button');
-  expect(!(await page.locator('#dso-auth-modal [data-auth-newsletter]').isChecked()), tag, 'newsletter box unticked by default');
+  expect(await page.locator('#dso-auth-modal [data-auth-newsletter]').isChecked(), tag, 'newsletter box ticked by default');
   const box = await page.locator('#dso-auth-modal').boundingBox();
   expect(box && box.x >= 0 && box.x + box.width <= width + 1, tag, `modal fits the viewport (${JSON.stringify(box)})`);
   expect(await overflow(page) <= 1, tag, 'horizontal overflow with the modal open');
@@ -631,6 +632,9 @@ async function ssoScenario(browser, base, progressLib, lang, width, theme) {
   await openDrawer();
   await loginBtn.click();
   await page.waitForTimeout(150);
+  // The box is re-ticked on every open; untick it so this round-trip covers the no-newsletter path.
+  expect(await page.locator('#dso-auth-modal [data-auth-newsletter]').isChecked(), tag, 'newsletter box re-ticked on reopen');
+  await page.locator('#dso-auth-modal [data-auth-newsletter]').uncheck();
   await Promise.all([
     page.waitForURL(postUrl, { timeout: 8000 }),
     page.locator('#dso-auth-modal [data-auth-provider="google"]').click(),
@@ -794,9 +798,9 @@ async function nudgeScenario(browser, base, progressLib, lang, width, theme, sho
   expect(m.open && m.source === 'first_done' && m.variant === 'first_done', tag, `first_done nudge opened (${JSON.stringify({ open: m.open, source: m.source })})`);
   expect(m.nudgeTitle && !m.defaultTitle && m.dismiss && m.nudgeIcon && !m.defaultIcon, tag, `nudge shows the congratulation copy, badge and a "not now" button (${JSON.stringify({ icon: m.nudgeIcon, defIcon: m.defaultIcon })})`);
   expect(m.title.includes(lang === 'en' ? 'first deep read' : '第一篇精讀'), tag, `nudge title (${m.title})`);
-  expect(m.optInVisible && !m.optInChecked, tag, 'newsletter opt-in shown and unticked by default');
+  expect(m.optInVisible && m.optInChecked, tag, 'newsletter opt-in shown and ticked by default');
   const rt = encodeURIComponent(`${prefix}/${MAIN_POST}/`);
-  expect(m.hrefs[0] === `${API_ORIGIN}/auth/google?returnTo=${rt}` && m.hrefs[1] === `${API_ORIGIN}/auth/github?returnTo=${rt}`, tag, `unticked links carry no newsletter param (${m.hrefs.join(' , ')})`);
+  expect(m.hrefs[0] === `${API_ORIGIN}/auth/google?returnTo=${rt}&newsletter=1` && m.hrefs[1] === `${API_ORIGIN}/auth/github?returnTo=${rt}&newsletter=1`, tag, `default-ticked links carry &newsletter=1 on open (${m.hrefs.join(' , ')})`);
   const box = await page.locator('#dso-auth-modal').boundingBox();
   expect(box && box.x >= 0 && box.x + box.width <= width + 1 && box.y >= 0 && box.y + box.height <= (width < 820 ? 844 : 900) + 1, tag, `nudge fits the viewport (${JSON.stringify(box)})`);
   expect(await overflow(page) <= 1, tag, 'horizontal overflow with the nudge open');
@@ -806,13 +810,15 @@ async function nudgeScenario(browser, base, progressLib, lang, width, theme, sho
     await page.screenshot({ path: shot });
   }
 
-  // Ticking the box adds &newsletter=1; unticking removes it.
-  await page.locator('#dso-auth-modal [data-auth-newsletter]').check();
-  m = await modalState(page);
-  expect(m.hrefs.every((h) => h.endsWith('&newsletter=1')), tag, `ticked links carry &newsletter=1 (${m.hrefs.join(' , ')})`);
+  // Unticking the box removes &newsletter=1; re-ticking restores it.
   await page.locator('#dso-auth-modal [data-auth-newsletter]').uncheck();
   m = await modalState(page);
-  expect(m.hrefs.every((h) => !/newsletter/.test(h)), tag, 'unticking removes the newsletter param');
+  expect(!m.optInChecked && m.hrefs.every((h) => !/newsletter/.test(h)), tag, `unticking removes the newsletter param (${m.hrefs.join(' , ')})`);
+  await page.locator('#dso-auth-modal [data-auth-newsletter]').check();
+  m = await modalState(page);
+  expect(m.optInChecked && m.hrefs.every((h) => h.endsWith('&newsletter=1')), tag, `re-ticking restores &newsletter=1 (${m.hrefs.join(' , ')})`);
+  // Leave it unticked: the next open must re-tick it regardless.
+  await page.locator('#dso-auth-modal [data-auth-newsletter]').uncheck();
 
   // "Not now" closes it; un-mark + re-mark (0 -> 1 again) never re-opens it.
   await page.locator('#dso-auth-modal [data-auth-dismiss]').click();
@@ -833,12 +839,12 @@ async function nudgeScenario(browser, base, progressLib, lang, width, theme, sho
   expect(((await store(page, SECOND_POST)) || {}).done, tag, 'second post marked done');
   expect(!(await page.evaluate(() => document.getElementById('dso-auth-modal').open)), tag, 'second done post: no nudge');
 
-  // Header / drawer login: default copy, box unticked again; ticking it sends newsletter=1 through the round-trip.
+  // Header / drawer login: default copy, box ticked again (even after it was unticked); left ticked it sends newsletter=1 through the round-trip.
   await page.evaluate(() => window.dsoAuth.openLoginModal({ source: 'header' }));
   await page.waitForTimeout(150);
   m = await modalState(page);
-  expect(m.open && m.variant === 'default' && m.defaultTitle && !m.nudgeTitle && !m.dismiss && m.defaultIcon && !m.nudgeIcon && !m.optInChecked, tag, 'openLoginModal({ source: "header" }) shows the default copy, unticked');
-  await page.locator('#dso-auth-modal [data-auth-newsletter]').check();
+  expect(m.open && m.variant === 'default' && m.defaultTitle && !m.nudgeTitle && !m.dismiss && m.defaultIcon && !m.nudgeIcon && m.optInChecked, tag, 'openLoginModal({ source: "header" }) shows the default copy, ticked');
+  expect(m.hrefs.every((h) => h.endsWith('&newsletter=1')), tag, `reopened links carry &newsletter=1 (${m.hrefs.join(' , ')})`);
   const secondUrl = `${base}${prefix}/${SECOND_POST}/`;
   await Promise.all([
     page.waitForURL(secondUrl, { timeout: 8000 }),
@@ -1071,7 +1077,7 @@ async function chatScenario(browser, base, lang, width, theme) {
   await page.waitForTimeout(250);
   expect(await page.evaluate(() => document.getElementById('dso-auth-modal').open), tag, 'sign-in card should open #dso-auth-modal');
   const gh = await page.locator('#dso-auth-modal [data-auth-provider="github"]').getAttribute('href');
-  expect(gh === `${API_ORIGIN}/auth/github?returnTo=${encodeURIComponent(`${prefix}/${MAIN_POST}/`)}`, tag, `modal GitHub link (${gh})`);
+  expect(gh === `${API_ORIGIN}/auth/github?returnTo=${encodeURIComponent(`${prefix}/${MAIN_POST}/`)}&newsletter=1`, tag, `modal GitHub link (default-ticked newsletter) (${gh})`);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
   expect(!(await page.evaluate(() => document.getElementById('dso-auth-modal').open)), tag, 'Escape closes the modal first');

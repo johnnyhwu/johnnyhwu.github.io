@@ -1,8 +1,8 @@
 /* ==========================================================================
    DataSci Ocean — optional sign-in (Google / GitHub SSO), loaded before learning.js
    Owns: GET /auth/me, POST /auth/logout, the header / mobile-drawer account slot (login button, avatar
-   menu), the #dso-auth-modal dialog (default copy, the "first done" nudge copy, the unticked newsletter
-   opt-in box) and the OAuth redirect (/auth/<provider>?returnTo=...[&newsletter=1]).
+   menu), the #dso-auth-modal dialog (default copy, the "first done" nudge copy, the newsletter opt-in
+   box, pre-ticked on every open and untickable before sign-in) and the OAuth redirect (/auth/<provider>?returnTo=...[&newsletter=1]).
    Progress sync (POST /api/progress/merge, PUT /api/progress) stays in learning.js, which subscribes to
    the 'dso:auth-change' event and reports back through dsoAuth.setSyncStatus().
 
@@ -248,8 +248,9 @@
     if (authState === 'signed-in') return false;
     modalSource = source;
     applyVariant(source);
-    // Consent must be explicit every time: the newsletter box always starts unticked.
-    if (optInBox) optInBox.checked = false;
+    // The newsletter box is re-ticked on every open (the reader can untick it before choosing a provider);
+    // refresh right away so the provider links carry &newsletter=1 from the moment the dialog shows.
+    if (optInBox) optInBox.checked = true;
     refreshProviderLinks();
     if (!authModal.open) authModal.showModal();
     return true;
@@ -288,6 +289,7 @@
       });
     });
     authModal.addEventListener('click', (e) => { if (e.target === authModal) authModal.close(); });
+    // Unticking drops &newsletter=1 from both provider links; re-ticking restores it.
     if (optInBox) optInBox.addEventListener('change', refreshProviderLinks);
     authModal.querySelectorAll('[data-auth-provider]').forEach((a) => {
       a.addEventListener('click', () => {

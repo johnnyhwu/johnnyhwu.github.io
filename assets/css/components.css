@@ -1510,7 +1510,7 @@
 .auth-modal-foot { margin: 12px 0 0; font-size: 0.78rem; }
 .auth-modal-foot a { color: var(--text-muted); }
 
-/* Newsletter opt-in (unticked by default; ?newsletter=1 only when ticked) */
+/* Newsletter opt-in (ticked by default on every open; &newsletter=1 only while ticked) */
 .auth-optin {
   display: flex;
   align-items: flex-start;
