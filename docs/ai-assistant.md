@@ -9,8 +9,11 @@
 | 層 | 檔案 | 職責 |
 |---|---|---|
 | 前端 | `layouts/_partials/site-chat.html` | `baseof.html` 每頁渲染：FAB、抽屜、`page_type` 判定、各頁 3 個快捷提問 |
+| 前端 | `assets/css/chat.css` | FAB、抽屜／Bottom Sheet、歷史清單樣式 |
 | 前端 | `assets/js/chat.js` | 抽屜／Bottom Sheet、SSE 串流、額度條、歷史紀錄、中斷重試、`page_context`、安全 Markdown＋KaTeX（`window.DSOChat`） |
-| Worker | `src/chat.js` | `GET /api/chat/quota`、`POST /api/chat`：檢查順序、Weekly Credits、Turnstile、Agent 迴圈、SSE |
+| Worker | `src/chat.js` | `GET /api/chat/quota`、`POST /api/chat`：檢查順序、Turnstile、Agent 迴圈、SSE（並 re-export `src/credits.js` 的額度 API） |
+| Worker | `src/credits.js` | Weekly Credits：身分（`u:`／`a:`／IP 群組）、`budgetStatus`、原子預扣／結算／退還（D1 `chat_credits`） |
+| Worker | `src/util.js` | 共用 JSON 回應（`json`／`privateJson`＋`Cache-Control: private, no-store`）與 `intVar` |
 | Worker | `src/agent-tools.js` | 8 個唯讀工具 |
 | Worker | `src/search.js` | FTS5＋Vectorize、RRF、閘門、Top-5 Post Fusion |
 | Worker | `src/system-prompt.js` | 6 區塊 System Prompt |

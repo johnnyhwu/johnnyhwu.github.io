@@ -1,7 +1,9 @@
-{{- $tokens := resources.Get "css/tokens.css" -}}
-{{- $main := resources.Get "css/main.css" -}}
-{{- $comps := resources.Get "css/components.css" -}}
-{{- $bundleCSS := slice $tokens $main $comps | resources.Concat "css/dso.css" | minify | fingerprint -}}
+{{- /* One CSS bundle (zero extra requests); the order is the cascade order: tokens -> base -> components -> features. */ -}}
+{{- $cssParts := slice -}}
+{{- range slice "tokens" "main" "components" "learning" "auth" "chat" "tag-graph" -}}
+  {{- $cssParts = $cssParts | append (resources.Get (printf "css/%s.css" .)) -}}
+{{- end -}}
+{{- $bundleCSS := $cssParts | resources.Concat "css/dso.css" | minify | fingerprint -}}
 {{- $siteJS := resources.Get "js/site.js" | minify | fingerprint -}}
 {{- $authJS := resources.Get "js/auth.js" | minify | fingerprint -}}
 {{- $learningJS := resources.Get "js/learning.js" | minify | fingerprint -}}

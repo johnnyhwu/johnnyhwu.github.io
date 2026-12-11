@@ -104,55 +104,8 @@
 
     {{- if or (gt (len $ytList) 0) (gt (len $podList) 0) }}
     <div class="article-companion-bar" aria-label="Companion media">
-      {{- if eq (len $ytList) 1 }}
-        {{- $v := index $ytList 0 -}}
-        <a class="companion-pill companion-youtube" href="{{ $v.url }}" target="_blank" rel="noopener noreferrer"{{ with $v.title }} title="{{ . }}"{{ end }}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
-          <span>{{ T "companionYoutube" }}</span>
-          {{- with $v.duration }}<span class="companion-meta">{{ . }}</span>{{- end }}
-        </a>
-      {{- else if gt (len $ytList) 1 }}
-        <details class="companion-dropdown">
-          <summary class="companion-pill companion-youtube">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
-            <span>{{ T "companionYoutubeMulti" (len $ytList) }}</span>
-            <span class="companion-caret" aria-hidden="true">▾</span>
-          </summary>
-          <div class="companion-menu">
-            {{- range $ytList }}
-            <a class="companion-menu-item" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
-              <span class="companion-menu-title">{{ .title | default (T "companionYoutube") }}</span>
-              {{- with .duration }}<span class="companion-menu-dur">{{ . }}</span>{{- end }}
-            </a>
-            {{- end }}
-          </div>
-        </details>
-      {{- end }}
-
-      {{- if eq (len $podList) 1 }}
-        {{- $ep := index $podList 0 -}}
-        <a class="companion-pill companion-podcast" href="{{ $ep.url }}" target="_blank" rel="noopener noreferrer"{{ with $ep.title }} title="{{ . }}"{{ end }}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-          <span>{{ T "companionPodcast" }}</span>
-          {{- with $ep.duration }}<span class="companion-meta">{{ . }}</span>{{- end }}
-        </a>
-      {{- else if gt (len $podList) 1 }}
-        <details class="companion-dropdown">
-          <summary class="companion-pill companion-podcast">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-            <span>{{ T "companionPodcastMulti" (len $podList) }}</span>
-            <span class="companion-caret" aria-hidden="true">▾</span>
-          </summary>
-          <div class="companion-menu">
-            {{- range $podList }}
-            <a class="companion-menu-item" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
-              <span class="companion-menu-title">{{ .title | default (T "companionPodcast") }}</span>
-              {{- with .duration }}<span class="companion-menu-dur">{{ . }}</span>{{- end }}
-            </a>
-            {{- end }}
-          </div>
-        </details>
-      {{- end }}
+      {{- partial "companion-media.html" (dict "kind" "youtube" "list" $ytList) }}
+      {{- partial "companion-media.html" (dict "kind" "podcast" "list" $podList) }}
     </div>
     {{- end }}
 

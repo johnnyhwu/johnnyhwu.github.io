@@ -14,6 +14,7 @@
 | `layouts/roadmap/single.html`＋`content/roadmap/` | `/roadmap/`、`/en/roadmap/` |
 | `layouts/_partials/roadmap-nodes.html` | 路線節點排序（地圖、文章膠囊與下一站共用） |
 | `data/roadmaps.yaml` | 11 條精選路線（`frontier` 8＋`fundamentals` 3） |
+| `assets/css/learning.css`、`assets/css/auth.css` | 已精讀、Quiz、`/roadmap/`、文章路線 pill；登入按鈕／頭像選單／`#dso-auth-modal` 樣式 |
 | `cloudflare-worker/src/auth.js`、`src/progress.js` | OAuth／JWT／Kit 與進度 API（見 `cloudflare-worker/README.md`） |
 
 ## 2. Quiz（每篇新文必附）

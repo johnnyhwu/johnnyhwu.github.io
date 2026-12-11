@@ -297,7 +297,9 @@
     wrap.appendChild(table);
   });
 
-  // Horizontal scroll fade hints for wide tables and display math
+  // Horizontal scroll fade hints for wide tables and display math. One shared resize listener re-syncs every bound
+  // element (instead of one window listener per table / formula).
+  const scrollHintSyncs = [];
   function bindScrollHints() {
     const scrollables = document.querySelectorAll('.content .table-wrapper, .content .katex-display');
     scrollables.forEach((el) => {
@@ -310,10 +312,11 @@
         el.classList.toggle('has-scroll-left', overflow && el.scrollLeft > 4);
       };
       el.addEventListener('scroll', sync, { passive: true });
-      window.addEventListener('resize', sync, { passive: true });
+      scrollHintSyncs.push(sync);
       sync();
     });
   }
+  window.addEventListener('resize', () => scrollHintSyncs.forEach((sync) => sync()), { passive: true });
   bindScrollHints();
   window.addEventListener('dso:mathrendered', bindScrollHints);
 
@@ -342,21 +345,8 @@
   }
 
   if (lightbox && lightboxImg) {
-    if (lightboxZoomBtn) {
-      lightboxZoomBtn.addEventListener('click', () => {
-        setLightboxZoom(!lightbox.classList.contains('is-zoomed'));
-      });
-    }
-    if (lightboxImg) {
-      lightboxImg.addEventListener('click', () => {
-        setLightboxZoom(!lightbox.classList.contains('is-zoomed'));
-      });
-    }
-    if (lightboxSvg) {
-      lightboxSvg.addEventListener('click', () => {
-        setLightboxZoom(!lightbox.classList.contains('is-zoomed'));
-      });
-    }
+    const toggleZoom = () => setLightboxZoom(!lightbox.classList.contains('is-zoomed'));
+    [lightboxZoomBtn, lightboxImg, lightboxSvg].forEach((el) => { if (el) el.addEventListener('click', toggleZoom); });
     lightbox.addEventListener('close', () => setLightboxZoom(false));
 
     document.querySelectorAll('.content .dso-figure img').forEach((img) => {
@@ -405,6 +395,7 @@
   const hitEls = Array.from(document.querySelectorAll('[data-hit-count]'));
 
   if (metricsSlug && (heartBtns.length > 0 || hitEls.length > 0)) {
+    const apiBase = metricsApi.replace(/\/$/, '');
     const likeKey = 'dso-likes:' + metricsSlug;
     const hitKey = 'dso-hits:' + metricsSlug;
     const sessionHitKey = 'dso-hit-sent:' + metricsSlug;
@@ -455,7 +446,6 @@
     renderMetrics();
 
     if (metricsApi) {
-      const apiBase = metricsApi.replace(/\/$/, '');
       let alreadyCounted = false;
       try { alreadyCounted = sessionStorage.getItem(sessionHitKey) === '1'; } catch (e) {}
 
@@ -501,7 +491,6 @@
         clearTimeout(likeFlushTimer);
         likeFlushTimer = null;
       }
-      const apiBase = metricsApi.replace(/\/$/, '');
       const url = `${apiBase}/like?slug=${encodeURIComponent(metricsSlug)}&delta=${delta}`;
       fetch(url, { method: 'POST', keepalive: useKeepalive })
         .then((r) => (r.ok ? r.json() : null))

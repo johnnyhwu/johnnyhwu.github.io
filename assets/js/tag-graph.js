@@ -823,10 +823,10 @@
   }
 
   /* Colours are CSS variables, so a theme switch restyles the SVG instantly; this only mirrors the
-     theme on the graph for styling hooks / tests. */
+     theme on the graph for styling hooks / tests. The observer sees every data-theme change (the header toggle
+     fires dso:themechange right after setting it), so no extra event listener is needed. */
   function syncTheme() { root.setAttribute('data-tg-theme', document.documentElement.getAttribute('data-theme') || 'light'); }
   new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  window.addEventListener('dso:themechange', syncTheme);
 
   /* ---------- boot ---------- */
   function boot() {

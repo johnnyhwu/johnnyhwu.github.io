@@ -1,0 +1,34 @@
+{{- /* One companion-media entry of the article header: a pill for a single video / episode, a dropdown for several.
+       Called by layouts/posts/single.html with (dict "kind" "youtube"|"podcast" "list" <slice of dict url title duration>).
+       Site.js closes open .companion-dropdown menus on outside clicks. */ -}}
+{{- $kind := .kind -}}
+{{- $list := .list -}}
+{{- $label := cond (eq $kind "youtube") "companionYoutube" "companionPodcast" -}}
+{{- $icon := `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>` -}}
+{{- if eq $kind "youtube" -}}
+  {{- $icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>` -}}
+{{- end -}}
+{{- if eq (len $list) 1 }}
+  {{- $v := index $list 0 -}}
+  <a class="companion-pill companion-{{ $kind }}" href="{{ $v.url }}" target="_blank" rel="noopener noreferrer"{{ with $v.title }} title="{{ . }}"{{ end }}>
+    {{ $icon | safeHTML }}
+    <span>{{ T $label }}</span>
+    {{- with $v.duration }}<span class="companion-meta">{{ . }}</span>{{- end }}
+  </a>
+{{- else if gt (len $list) 1 }}
+  <details class="companion-dropdown">
+    <summary class="companion-pill companion-{{ $kind }}">
+      {{ $icon | safeHTML }}
+      <span>{{ T (printf "%sMulti" $label) (len $list) }}</span>
+      <span class="companion-caret" aria-hidden="true">▾</span>
+    </summary>
+    <div class="companion-menu">
+      {{- range $list }}
+      <a class="companion-menu-item" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
+        <span class="companion-menu-title">{{ .title | default (T $label) }}</span>
+        {{- with .duration }}<span class="companion-menu-dur">{{ . }}</span>{{- end }}
+      </a>
+      {{- end }}
+    </div>
+  </details>
+{{- end }}

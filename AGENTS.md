@@ -38,12 +38,12 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | `content/posts/<section>/<slug>/` | 雙語 bundle（`index.{zh-tw,en}.md`、`quiz.json`、`cover.png`、`og-<lang>.png`） |
 | `.agents/skills/publish-post/` | 唯一發文 skill；`references/` 放 Quiz 規範與 difficulty／tag／路線決策 |
 | `.agents/skills/seo/`、`.agents/plugins/gsc/`、`.agents/hooks.json` | SEO 檢查與追蹤、GSC MCP、SessionStart 到期提示 |
-| `layouts/`、`assets/css/` | 自製編輯風主題（無外部 theme） |
+| `layouts/`、`assets/css/` | 自製編輯風主題（無外部 theme）；CSS 依 cascade 順序 `tokens`→`main`→`components`→`learning`→`auth`→`chat`→`tag-graph` 由 `baseof.html` `resources.Concat` 成單一 bundle |
 | `assets/js/auth.js` | 選用登入（`window.dsoAuth`＋`dso:auth-change`） |
 | `assets/js/learning.js` | 進度、Quiz、已精讀、學習地圖、雲端同步、慶祝特效 |
 | `assets/js/tag-graph.js` | `/tags/` 知識圖譜 |
 | `assets/js/chat.js`＋`layouts/_partials/site-chat.html` | 全站 AI 助教抽屜 |
-| `cloudflare-worker/` | 單一 Worker：計數、OAuth／進度、AI 助教（Pi Agent 1.8.0、D1、Vectorize） |
+| `cloudflare-worker/` | 單一 Worker：計數、OAuth／進度、AI 助教（Pi Agent 1.8.0、D1、Vectorize）；額度記帳 `src/credits.js`、共用回應 helper `src/util.js` |
 | `data/roadmaps.yaml`、`clusters.yaml`、`tag_groups.yaml`、`gsc_hits.json` | 11 條路線、主題群聚、6 色群、GSC 基準 |
 | `scripts/hugo.sh`、`scripts/node.sh` | 本地 Hugo 0.164.0、Node 22＋Playwright（`.tools/`） |
 | `scripts/validate_*.py`、`check_*.py`、`check_layout.js` | 上線前驗證 |

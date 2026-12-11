@@ -441,39 +441,6 @@ a:hover {
   }
 }
 
-.social-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-}
-
-.social-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  font-weight: 600;
-  min-height: 34px;
-}
-
-.social-link svg {
-  width: 14px;
-  height: 14px;
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
-.social-link:hover {
-  border-color: var(--accent-border);
-  background: var(--accent-bg);
-  color: var(--text-heading);
-}
-
 /* Right Author & Brand Stats Card — Crisp Editorial Index Card */
 .hero-profile-card {
   background: var(--bg-surface);
@@ -2038,7 +2005,7 @@ pre.mermaid {
 }
 
 [data-theme="dark"] .newsletter-submit {
-  color: #06151a;
+  color: var(--text-on-accent);
 }
 
 .newsletter-status {
@@ -2431,7 +2398,7 @@ pre.mermaid {
 @media print {
   .site-header, .article-sidebar, .toc-mobile, .toc-fab, .reading-progress,
   .reaction-bar, .newsletter-card, .sponsor-card, .site-footer, .back-to-top,
-  .article-companion-bar, .post-nav, .related-section, .cluster-related,
+  .article-companion-bar, .post-nav, .cluster-related,
   .code-copy-btn, .heading-anchor, .dso-figure::after, .diagram-box .diagram-canvas::after {
     display: none !important;
   }

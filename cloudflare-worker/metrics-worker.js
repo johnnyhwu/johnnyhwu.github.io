@@ -21,17 +21,16 @@
  *   GET | PUT /api/progress, POST /api/progress/merge    -> signed-in progress table (D1 user_progress)
  *
  * v3 (article AI assistant, see src/chat.js and src/llm-provider.js):
- *   GET  /api/chat/quota                                 -> { authenticated, limit, used, remaining, enabled }
- *   POST /api/chat                                       -> SSE answer grounded in the post (Turnstile + daily
- *                                                           quota in D1 chat_usage; v3 stored no chat content —
- *                                                           v4.2 stores conversations, see below)
+ *   GET  /api/chat/quota                                 -> budget of the reader (v4.1 shape, see below)
+ *   POST /api/chat                                       -> SSE answer grounded in the post (Turnstile; v3 stored no
+ *                                                           chat content — v4.2 stores conversations, see below)
  *
  * v4 (site-wide assistant, see src/chat.js, src/agent-tools.js, src/search.js, src/system-prompt.js):
  *   POST /api/chat takes { lang, messages, page_context, local_done_slugs? } and runs a read-only pi-agent-core
  *   loop (6 tools, max 3 tool rounds); SSE adds `status` (tool progress) and `sources` events. Search uses the
  *   D1 FTS5 table article_chunks_fts (migration 0006) + optional Workers AI / Vectorize (RRF hybrid).
  *
- * v4.1 (src/chat.js, src/pricing.js, src/llm-provider.js): 8 read-only tools (get_article_outline, two-stage
+ * v4.1 (src/chat.js, src/credits.js, src/pricing.js, src/llm-provider.js): 8 read-only tools (get_article_outline, two-stage
  *   fetch_article, grep_article added; search_articles returns Top-5 posts), 10 tool rounds x 5 parallel calls,
  *   Weekly Credits in D1 chat_credits (migration 0007; anonymous dso_anon_id cookie + IP group cap), quota answers
  *   { authenticated, tier, percent_remaining, reset_at, limited, enabled } only, and LLM_ROUTES_JSON failover routing.
@@ -48,6 +47,7 @@
 import { handleAuth, getSessionUser } from './src/auth.js';
 import { handleProgress } from './src/progress.js';
 import { handleChat } from './src/chat.js';
+import { json } from './src/util.js';
 
 const MAX_LIKE_DELTA = 16;
 
@@ -80,6 +80,12 @@ export function canonicalMetricsSlug(raw) {
   slug = slug.replace(/^\/+/, '');
   while (/^en\//i.test(slug)) slug = slug.slice(3).replace(/^\/+/, '');
   return slug.replace(/\/+$/, '').slice(0, 140);
+}
+
+/** ?days= of the summary routes: 1..365, default 28. */
+function windowDays(url) {
+  const parsed = parseInt(url.searchParams.get('days') || '28', 10);
+  return Number.isFinite(parsed) ? Math.min(365, Math.max(1, parsed)) : 28;
 }
 
 const LOCAL_ORIGIN_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
@@ -118,7 +124,7 @@ export default {
     }
 
     if ((request.method === 'POST' || request.method === 'PUT' || request.method === 'DELETE') && origin && !originAllowed) {
-      return new Response(JSON.stringify({ error: 'forbidden origin' }), { status: 403, headers });
+      return json({ error: 'forbidden origin' }, 403, headers);
     }
 
     const cors = { headers, originAllowed };
@@ -130,17 +136,16 @@ export default {
       try {
         user = await getSessionUser(request, env);
       } catch (err) {
-        return new Response(JSON.stringify({ error: 'database error' }), { status: 500, headers });
+        return json({ error: 'database error' }, 500, headers);
       }
       const res = url.pathname.startsWith('/api/chat')
         ? await handleChat(request, env, cors, user, ctx)
         : await handleProgress(request, env, cors, user);
-      return res || new Response(JSON.stringify({ error: 'not found' }), { status: 404, headers });
+      return res || json({ error: 'not found' }, 404, headers);
     }
 
     if (request.method === 'GET' && url.pathname.endsWith('/utm-summary')) {
-      const parsedDays = parseInt(url.searchParams.get('days') || '28', 10);
-      const days = Number.isFinite(parsedDays) ? Math.min(365, Math.max(1, parsedDays)) : 28;
+      const days = windowDays(url);
       const sinceExpr = `-${days} days`;
       try {
         const [totalRow, bySource, byCampaign, bySlug] = await Promise.all([
@@ -175,29 +180,23 @@ export default {
           ).bind(sinceExpr).all(),
         ]);
 
-        return new Response(
-          JSON.stringify({
-            window_days: days,
-            generated_at: new Date().toISOString(),
-            total_utm_hits: totalRow?.total_hits ?? 0,
-            by_source: bySource?.results ?? [],
-            by_campaign: byCampaign?.results ?? [],
-            by_slug: bySlug?.results ?? [],
-          }),
-          { status: 200, headers }
-        );
+        return json({
+          window_days: days,
+          generated_at: new Date().toISOString(),
+          total_utm_hits: totalRow?.total_hits ?? 0,
+          by_source: bySource?.results ?? [],
+          by_campaign: byCampaign?.results ?? [],
+          by_slug: bySlug?.results ?? [],
+        }, 200, headers);
       } catch (err) {
-        return new Response(
-          JSON.stringify({ error: 'database error' }),
-          { status: 500, headers }
-        );
+        return json({ error: 'database error' }, 500, headers);
       }
     }
 
     if (request.method === 'POST' && url.pathname.endsWith('/event')) {
       const event = sanitizeToken(url.searchParams.get('event'), 32);
       if (!EVENT_WHITELIST.has(event)) {
-        return new Response(JSON.stringify({ error: 'unknown event' }), { status: 400, headers });
+        return json({ error: 'unknown event' }, 400, headers);
       }
       const eventSlug = (url.searchParams.get('slug') || '').replace(/[^a-zA-Z0-9/_-]/g, '').slice(0, 140);
       const rawLang = sanitizeToken(url.searchParams.get('lang'), 8);
@@ -216,15 +215,14 @@ export default {
         )
           .bind(event, eventSlug, lang, label, value)
           .run();
-        return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+        return json({ ok: true }, 200, headers);
       } catch (err) {
-        return new Response(JSON.stringify({ error: 'database error' }), { status: 500, headers });
+        return json({ error: 'database error' }, 500, headers);
       }
     }
 
     if (request.method === 'GET' && url.pathname.endsWith('/event-summary')) {
-      const parsedDays = parseInt(url.searchParams.get('days') || '28', 10);
-      const days = Number.isFinite(parsedDays) ? Math.min(365, Math.max(1, parsedDays)) : 28;
+      const days = windowDays(url);
       const sinceExpr = `-${days} days`;
       try {
         const [byEvent, bySlug] = await Promise.all([
@@ -245,24 +243,21 @@ export default {
              LIMIT 100`
           ).bind(sinceExpr).all(),
         ]);
-        return new Response(
-          JSON.stringify({
-            window_days: days,
-            generated_at: new Date().toISOString(),
-            by_event: byEvent?.results ?? [],
-            by_slug: bySlug?.results ?? [],
-          }),
-          { status: 200, headers }
-        );
+        return json({
+          window_days: days,
+          generated_at: new Date().toISOString(),
+          by_event: byEvent?.results ?? [],
+          by_slug: bySlug?.results ?? [],
+        }, 200, headers);
       } catch (err) {
-        return new Response(JSON.stringify({ error: 'database error' }), { status: 500, headers });
+        return json({ error: 'database error' }, 500, headers);
       }
     }
 
     // /hit, /like and /metrics all use the language-neutral canonical slug (also used for utm_hits rows).
     const slug = canonicalMetricsSlug(url.searchParams.get('slug'));
     if (!slug) {
-      return new Response(JSON.stringify({ error: 'missing slug' }), { status: 400, headers });
+      return json({ error: 'missing slug' }, 400, headers);
     }
 
     try {
@@ -298,10 +293,7 @@ export default {
           }
         }
 
-        return new Response(
-          JSON.stringify({ slug, hits: row?.hits ?? 1, likes: row?.likes ?? 0 }),
-          { status: 200, headers }
-        );
+        return json({ slug, hits: row?.hits ?? 1, likes: row?.likes ?? 0 }, 200, headers);
       }
 
       if (request.method === 'POST' && url.pathname.endsWith('/like')) {
@@ -330,10 +322,7 @@ export default {
           .bind(slug, delta)
           .first();
 
-        return new Response(
-          JSON.stringify({ slug, hits: row?.hits ?? 0, likes: row?.likes ?? delta }),
-          { status: 200, headers }
-        );
+        return json({ slug, hits: row?.hits ?? 0, likes: row?.likes ?? delta }, 200, headers);
       }
 
       if (request.method === 'GET') {
@@ -341,18 +330,12 @@ export default {
           .bind(slug)
           .first();
 
-        return new Response(
-          JSON.stringify({ slug, hits: row?.hits ?? 0, likes: row?.likes ?? 0 }),
-          { status: 200, headers }
-        );
+        return json({ slug, hits: row?.hits ?? 0, likes: row?.likes ?? 0 }, 200, headers);
       }
 
-      return new Response(JSON.stringify({ error: 'method not allowed' }), { status: 405, headers });
+      return json({ error: 'method not allowed' }, 405, headers);
     } catch (err) {
-      return new Response(
-        JSON.stringify({ error: 'database error' }),
-        { status: 500, headers }
-      );
+      return json({ error: 'database error' }, 500, headers);
     }
   },
 };
