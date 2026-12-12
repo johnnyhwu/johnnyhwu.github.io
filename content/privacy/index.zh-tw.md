@@ -65,4 +65,4 @@ description: "DataSci Ocean 的隱私權與 Cookie 使用說明，包含選用�
 
 ## 7. 聯絡方式
 
-若您對本隱私權政策有任何疑問，歡迎透過電子郵件聯絡作者：`l066858998@gmail.com`。
+若您對本隱私權政策有任何疑問，歡迎透過電子郵件聯絡作者：`hello@datasciocean.com`。

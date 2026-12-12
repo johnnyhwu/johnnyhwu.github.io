@@ -24,6 +24,6 @@ Hi, I'm **Hong-Wei Wu (Johnny)**, a software and AI engineer.
 - **LinkedIn**: [Hong-Wei Wu](https://www.linkedin.com/in/johnnyhwu/)
 - **GitHub**: [johnnyhwu](https://github.com/johnnyhwu)
 - **RSS**: [RSS Feed](/en/index.xml)
-- **Email**: `l066858998@gmail.com`
+- **Email**: `hello@datasciocean.com`
 
 Feel free to reach out if you'd like to discuss a paper or spot anything that can be improved. Unless noted otherwise, content on this site is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).

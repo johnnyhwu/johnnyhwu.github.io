@@ -65,4 +65,4 @@ Articles on this site link to external resources such as arXiv, GitHub, YouTube,
 
 ## 7. Contact
 
-If you have questions about this Privacy Policy, please contact `l066858998@gmail.com`.
+If you have questions about this Privacy Policy, please contact `hello@datasciocean.com`.

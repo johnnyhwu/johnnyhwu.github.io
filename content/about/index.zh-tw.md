@@ -26,6 +26,6 @@ description: "關於 DataSci Ocean 與作者 Hong-Wei Wu：AI 論文導讀、LLM
 - **LinkedIn**：[Hong-Wei Wu](https://www.linkedin.com/in/johnnyhwu/)
 - **GitHub**：[johnnyhwu](https://github.com/johnnyhwu)
 - **RSS 訂閱**：[RSS Feed](/index.xml)
-- **Email**：`l066858998@gmail.com`
+- **Email**：`hello@datasciocean.com`
 
 歡迎交流討論或指出文章中的任何錯誤。本站文章除另有註明外，採 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 授權。
