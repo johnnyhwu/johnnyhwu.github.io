@@ -1,0 +1,40 @@
+<svg viewBox="0 0 420 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="延遲工具呼叫與跨天審批 TOCTOU 四道防線流程圖（手機版）">
+          <defs>
+            <marker id="m-d2-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#076876"/>
+            </marker>
+          </defs>
+
+          <rect x="16" y="14" width="388" height="118" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="16" y="14" width="388" height="30" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">Day 1：凍結呼叫與放人</text>
+          <text x="30" y="66" font-size="13.5" fill="#0A2229">• 訂單 #9821 = paid (v3)，呼叫退款 $150</text>
+          <text x="30" y="90" font-size="13.5" fill="#0A2229">• 存盤 Session、釋放 Worker、綁 expected_v=3</text>
+          <text x="30" y="114" font-size="13.5" fill="#5F7278">• 同步設 24h Follow-up Timer 逾時自動撤回</text>
+
+          <line x1="210" y1="132" x2="210" y2="156" stroke="#076876" stroke-width="2" marker-end="url(#m-d2-teal)"/>
+
+          <rect x="16" y="160" width="388" height="92" rx="8" fill="#FDF0EE" stroke="#9B362C" stroke-width="1.5"/>
+          <rect x="16" y="160" width="388" height="30" rx="8" fill="#F7D9D5"/>
+          <text x="210" y="180" text-anchor="middle" font-size="14" font-weight="700" fill="#9B362C">Day 2：外部狀態變動（TOCTOU）</text>
+          <text x="30" y="212" font-size="13.5" fill="#0A2229">• 客戶致電客服完成人工退款</text>
+          <text x="30" y="236" font-size="13.5" font-weight="700" fill="#9B362C">• 訂單狀態已變成 refunded (v4)</text>
+
+          <line x1="210" y1="252" x2="210" y2="276" stroke="#076876" stroke-width="2" marker-end="url(#m-d2-teal)"/>
+
+          <rect x="16" y="280" width="388" height="106" rx="8" fill="#FBF4E4" stroke="#B57F1F" stroke-width="1.5"/>
+          <rect x="16" y="280" width="388" height="30" rx="8" fill="#F5E5C3"/>
+          <text x="210" y="300" text-anchor="middle" font-size="14" font-weight="700" fill="#8A5D0F">Day 4：遲來核准 → 防線 1（TTL）</text>
+          <text x="30" y="332" font-size="13.5" fill="#0A2229">• 過了 72h 才按「同意」，進入 HTTP Handler</text>
+          <text x="30" y="356" font-size="13.5" fill="#0A2229">• 超過 TTL 直接擋回並更新卡片，不喚醒代理</text>
+
+          <line x1="210" y1="386" x2="210" y2="410" stroke="#076876" stroke-width="2" marker-end="url(#m-d2-teal)"/>
+
+          <rect x="16" y="414" width="388" height="186" rx="8" fill="#EBF5F6" stroke="#076876" stroke-width="1.5"/>
+          <text x="210" y="442" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">續跑攔截：防線 2 &amp; 3</text>
+          <text x="30" y="472" font-size="13.5" fill="#0A2229">• <tspan font-weight="700">樂觀鎖 + 冪等鍵</tspan>：API 檢查 v3 ≠ v4，回傳</text>
+          <text x="42" y="494" font-size="13.5" fill="#0A2229">409 Conflict 退回 Session，絕不重複退款。</text>
+          <text x="30" y="526" font-size="13.5" fill="#0A2229">• <tspan font-weight="700">軟狀態重查</tspan>：對信件等無版本號動作，將</text>
+          <text x="42" y="548" font-size="13.5" fill="#0A2229">「已過 72h」注入會話，要求代理先重讀最新</text>
+          <text x="42" y="570" font-size="13.5" fill="#0A2229">上下文，前提變更即主動煞車。</text>
+        </svg>

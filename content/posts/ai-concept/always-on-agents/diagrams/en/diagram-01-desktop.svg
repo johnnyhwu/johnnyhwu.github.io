@@ -1,0 +1,102 @@
+<svg viewBox="0 0 920 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Integrated execution architecture of always-on and persistent agents across six engineering teams">
+          <defs>
+            <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#076876"/>
+            </marker>
+            <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#B57F1F"/>
+            </marker>
+          </defs>
+
+          <!-- Background Swimlanes (4 columns) -->
+          <rect x="12" y="14" width="204" height="310" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+          <rect x="234" y="14" width="218" height="310" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+          <rect x="470" y="14" width="218" height="310" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+          <rect x="706" y="14" width="202" height="310" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+
+          <!-- Column Headers -->
+          <rect x="12" y="14" width="204" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="114" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">1. Event sources &amp; alarms</text>
+
+          <rect x="234" y="14" width="218" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="343" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">2. Serialized intake &amp; wake</text>
+
+          <rect x="470" y="14" width="218" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="579" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">3. Execution core &amp; resume</text>
+
+          <rect x="706" y="14" width="202" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="807" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">4. Egress &amp; async waits</text>
+
+          <!-- Col 1 Nodes -->
+          <rect x="26" y="66" width="176" height="62" rx="6" fill="#FAF8F4" stroke="#CFC6B4" stroke-width="1.2"/>
+          <text x="114" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0A2229">Events &amp; messages</text>
+          <text x="114" y="111" text-anchor="middle" font-size="13" fill="#5F7278">Slack / Webhook / Email</text>
+
+          <rect x="26" y="146" width="176" height="66" rx="6" fill="#FBF4E4" stroke="#B57F1F" stroke-width="1.2"/>
+          <text x="114" y="171" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8A5D0F">Timers &amp; Heartbeat</text>
+          <text x="114" y="192" text-anchor="middle" font-size="13" fill="#5F7278">Follow-ups / schedules</text>
+
+          <rect x="26" y="230" width="176" height="74" rx="6" fill="#FAF8F4" stroke="#CFC6B4" stroke-width="1.2"/>
+          <text x="114" y="254" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0A2229">System 1 triage model</text>
+          <text x="114" y="274" text-anchor="middle" font-size="13" fill="#5F7278">Rubric Labs noise filter</text>
+          <text x="114" y="292" text-anchor="middle" font-size="13" fill="#5F7278">Signal wakes, noise waits</text>
+
+          <!-- Col 2 Nodes -->
+          <rect x="248" y="66" width="190" height="74" rx="6" fill="#FAF8F4" stroke="#076876" stroke-width="1.4"/>
+          <text x="343" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">Event Inbox table</text>
+          <text x="343" y="110" text-anchor="middle" font-size="13" fill="#395057">Handler dedups + fast 200</text>
+          <text x="343" y="128" text-anchor="middle" font-size="13" fill="#5F7278">Source of truth (Anthropic)</text>
+
+          <rect x="248" y="162" width="190" height="72" rx="6" fill="#FAF8F4" stroke="#076876" stroke-width="1.4"/>
+          <text x="343" y="186" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">Single active Worker</text>
+          <text x="343" y="206" text-anchor="middle" font-size="13" fill="#395057">No races + batching</text>
+          <text x="343" y="224" text-anchor="middle" font-size="13" fill="#5F7278">Route to new / old Session</text>
+
+          <rect x="248" y="252" width="190" height="54" rx="6" fill="#FBF4E4" stroke="#B57F1F" stroke-width="1.2"/>
+          <text x="343" y="275" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5D0F">Mid-run message policy</text>
+          <text x="343" y="294" text-anchor="middle" font-size="13" fill="#5F7278">Next run / fold in / restart</text>
+
+          <!-- Col 3 Nodes -->
+          <rect x="484" y="66" width="190" height="74" rx="6" fill="#EBF5F6" stroke="#076876" stroke-width="1.5"/>
+          <text x="579" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">Main agent loop (Run)</text>
+          <text x="579" y="110" text-anchor="middle" font-size="13" fill="#395057">Fixed-prefix Prompt Cache</text>
+          <text x="579" y="128" text-anchor="middle" font-size="13" fill="#5F7278">Agent-run fold / drop</text>
+
+          <rect x="484" y="158" width="190" height="66" rx="6" fill="#FAF8F4" stroke="#CFC6B4" stroke-width="1.2"/>
+          <text x="579" y="182" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0A2229">Sub-agents + sandbox</text>
+          <text x="579" y="203" text-anchor="middle" font-size="13" fill="#5F7278">Bg jobs, creds via Proxy</text>
+
+          <rect x="484" y="242" width="190" height="64" rx="6" fill="#FAF8F4" stroke="#076876" stroke-width="1.2"/>
+          <text x="579" y="266" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">Durable Execution</text>
+          <text x="579" y="287" text-anchor="middle" font-size="13" fill="#5F7278">Step checkpoints + replay</text>
+
+          <!-- Col 4 Nodes -->
+          <rect x="720" y="66" width="174" height="68" rx="6" fill="#FAF8F4" stroke="#076876" stroke-width="1.2"/>
+          <text x="807" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">Outbox / Send tool</text>
+          <text x="807" y="110" text-anchor="middle" font-size="13" fill="#5F7278">Send as a tool / pacing</text>
+
+          <rect x="720" y="152" width="174" height="72" rx="6" fill="#FBF4E4" stroke="#B57F1F" stroke-width="1.4"/>
+          <text x="807" y="176" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8A5D0F">Deferred tool calls</text>
+          <text x="807" y="196" text-anchor="middle" font-size="13" fill="#5F7278">Checkpoint, free Worker</text>
+          <text x="807" y="214" text-anchor="middle" font-size="13" fill="#5F7278">Approval back to Inbox</text>
+
+          <rect x="720" y="242" width="174" height="64" rx="6" fill="#FAF8F4" stroke="#CFC6B4" stroke-width="1.2"/>
+          <text x="807" y="266" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0A2229">Hibernate to zero</text>
+          <text x="807" y="287" text-anchor="middle" font-size="13" fill="#5F7278">Actor idles at zero cost</text>
+
+          <!-- Bottom Shared Layer: Persistent Memory & Audit -->
+          <rect x="12" y="346" width="896" height="68" rx="8" fill="#EBF5F6" stroke="#076876" stroke-width="1.5"/>
+          <text x="460" y="373" text-anchor="middle" font-size="14.5" font-weight="700" fill="#044C57">Cross-run persistence: file-based memory (index first / Supersession / Dreaming) + audit Trace &amp; Eval loop</text>
+          <text x="460" y="396" text-anchor="middle" font-size="13" fill="#395057">Approvals and newly set follow-up timers flow back into the Event Inbox: a sleep–wake cycle that never stops yet never burns idle tokens</text>
+
+          <!-- Connecting Arrows -->
+          <line x1="202" y1="97" x2="244" y2="97" stroke="#076876" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+          <line x1="202" y1="179" x2="244" y2="122" stroke="#B57F1F" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-gold)"/>
+          <line x1="343" y1="140" x2="343" y2="158" stroke="#076876" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+          <line x1="438" y1="196" x2="480" y2="112" stroke="#076876" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+          <line x1="579" y1="140" x2="579" y2="154" stroke="#076876" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+          <line x1="579" y1="224" x2="579" y2="238" stroke="#076876" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+          <line x1="674" y1="100" x2="716" y2="100" stroke="#076876" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+          <line x1="674" y1="122" x2="716" y2="180" stroke="#B57F1F" stroke-width="1.6" marker-end="url(#arrow-gold)"/>
+          <line x1="674" y1="274" x2="716" y2="274" stroke="#076876" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+        </svg>

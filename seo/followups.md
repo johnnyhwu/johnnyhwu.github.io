@@ -38,6 +38,8 @@ Recurring: `site` baseline monthly, never-crawled pages monthly.
 | 2027-01-31 | experiment | Blog Refresher Batch 1 (`dpo`, `dropout`, `fastapi-race-condition`): +56d final readout | full 56-day verdict on A5, B4, and `dropout` refresh; record outcome in `seo/plan.md` |
 | 2026-12-13 | post | `paper-intro/coding-agents-spend-your-money` (PR opened 2026-12-06): is it indexed and crawled? | `batch_url_inspection` on the zh and en URLs; pre-publish GSC checks were skipped (no gsc MCP tools in the session) |
 | 2026-12-27 | post | `paper-intro/coding-agents-spend-your-money`: impressions, position, CTR | post check; pre-publish GSC checks skipped (`suggest.py` ran: no demand for the paper title; concept demand on 'coding agent token usage/efficiency', 'agent token cost' (claude code / cursor / copilot variants), 'swe-bench verified 是什麼'); under about 30 impressions means record it and do not tweak the title |
+| 2026-12-19 | post | `ai-concept/always-on-agents` (PR opened 2026-12-12): is it indexed and crawled? | `batch_url_inspection` on the zh and en URLs; pre-publish GSC checks were skipped (no gsc MCP tools in the session) |
+| 2027-01-02 | post | `ai-concept/always-on-agents`: impressions, position, CTR | post check; pre-publish GSC checks skipped (`suggest.py` ran: en demand on 'always-on agents anthropic/claude', 'building always on agents', 'how always on agents work', 'always-on agent architecture', 'persistent agents langchain/claude/openclaw'; zh「常駐 agent」has no demand, so zh title leads with 'Always-on Agent 是什麼'); under about 30 impressions means record it and do not tweak the title |
 
 ## Done
 

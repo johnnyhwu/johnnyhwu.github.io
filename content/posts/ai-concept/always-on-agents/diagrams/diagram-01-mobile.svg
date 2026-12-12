@@ -1,0 +1,54 @@
+<svg viewBox="0 0 420 790" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="六家整合的常駐與持久型代理核心執行架構圖（手機直向版）">
+          <defs>
+            <marker id="m-arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#076876"/>
+            </marker>
+          </defs>
+
+          <!-- Step 1 -->
+          <rect x="16" y="14" width="388" height="126" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+          <rect x="16" y="14" width="388" height="32" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="35" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">1. 事件來源、鬧鐘與雜訊分流</text>
+          <text x="32" y="68" font-size="13.5" fill="#0A2229">• 外部事件：Slack / Email / Webhook</text>
+          <text x="32" y="92" font-size="13.5" fill="#8A5D0F">• Timers / Heartbeat：Follow-up 與週期排程</text>
+          <text x="32" y="116" font-size="13.5" fill="#395057">• System 1 小模型過濾：重要喚醒、雜訊堆積</text>
+
+          <line x1="210" y1="140" x2="210" y2="168" stroke="#076876" stroke-width="2" marker-end="url(#m-arrow-teal)"/>
+
+          <!-- Step 2 -->
+          <rect x="16" y="172" width="388" height="132" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="16" y="172" width="388" height="32" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="193" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">2. Event Inbox + 單一活躍 Worker</text>
+          <text x="32" y="226" font-size="13.5" fill="#0A2229">• Handler 依 event_id 去重、落盤並速回 200 OK</text>
+          <text x="32" y="250" font-size="13.5" fill="#0A2229">• 單一 Worker 消滅競態，將連發訊息批次合併</text>
+          <text x="32" y="274" font-size="13.5" fill="#8A5D0F">• 跑一半來新訊：排下輪 / 折入 / 中斷重跑</text>
+
+          <line x1="210" y1="304" x2="210" y2="332" stroke="#076876" stroke-width="2" marker-end="url(#m-arrow-teal)"/>
+
+          <!-- Step 3 -->
+          <rect x="16" y="336" width="388" height="156" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="16" y="336" width="388" height="32" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="357" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">3. 執行核心、子代理與斷點續跑</text>
+          <text x="32" y="390" font-size="13.5" fill="#0A2229">• 主代理 (Run)：固定前綴快取 + fold/dropContext</text>
+          <text x="32" y="414" font-size="13.5" fill="#0A2229">• 子代理分派 (Dispatch)：重活背景跑不阻塞主線</text>
+          <text x="32" y="438" font-size="13.5" fill="#0A2229">• Durable Execution：每步 Checkpoint 當機可重播</text>
+          <text x="32" y="462" font-size="13.5" fill="#395057">• 大腦／沙盒／日誌解耦，憑證僅走外部 Proxy</text>
+
+          <line x1="210" y1="492" x2="210" y2="520" stroke="#076876" stroke-width="2" marker-end="url(#m-arrow-teal)"/>
+
+          <!-- Step 4 -->
+          <rect x="16" y="524" width="388" height="132" rx="8" fill="#FFFFFF" stroke="#B57F1F" stroke-width="1.5"/>
+          <rect x="16" y="524" width="388" height="32" rx="8" fill="#FBF4E4"/>
+          <text x="210" y="545" text-anchor="middle" font-size="14" font-weight="700" fill="#8A5D0F">4. 出口收尾與歸零休眠</text>
+          <text x="32" y="578" font-size="13.5" fill="#0A2229">• 保持沉默 / 呼叫 Send 或 Outbox 節流推播</text>
+          <text x="32" y="602" font-size="13.5" fill="#8A5D0F">• 延遲工具呼叫：存盤放人等審批，核准回灌 Inbox</text>
+          <text x="32" y="626" font-size="13.5" fill="#395057">• Actor (Durable Objects) 瞬間休眠、算力計費歸零</text>
+
+          <line x1="210" y1="656" x2="210" y2="684" stroke="#076876" stroke-width="2" marker-end="url(#m-arrow-teal)"/>
+
+          <!-- Shared Layer -->
+          <rect x="16" y="688" width="388" height="86" rx="8" fill="#EBF5F6" stroke="#076876" stroke-width="1.5"/>
+          <text x="210" y="716" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">跨回合持久化與觀測閉環</text>
+          <text x="210" y="740" text-anchor="middle" font-size="13.5" fill="#395057">檔案式記憶（索引 / 覆寫鏈 / Dreaming）</text>
+          <text x="210" y="762" text-anchor="middle" font-size="13.5" fill="#395057">Traces + Evals + 代理身分與權限稽核</text>
+        </svg>

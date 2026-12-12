@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "always-on-sleep-wake",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "always-on-agent-是什麼四種容易混淆的代理形態",
+        "en": "what-is-an-always-on-agent-four-agent-types-people-mix-up"
+      },
+      "question": {
+        "zh-tw": "下列哪一個描述，最準確地說明了 Always-on Agent（常駐型代理）在底層的運作方式？",
+        "en": "Which description best captures how an always-on agent actually runs under the hood?"
+      },
+      "options": {
+        "zh-tw": [
+          "掛著一個 24 小時不停的迴圈，持續把新訊息串流進同一個上下文",
+          "平常休眠、不耗 Token，被外部事件或自己設定的計時器叫醒，跑完一個回合就睡回去",
+          "只在開發者寫死的 Cron 排程時間醒來，不會自己決定下次何時醒",
+          "每收到一則通知就開一個新的代理行程，彼此平行處理"
+        ],
+        "en": [
+          "It keeps a loop running 24/7 and streams every new message into the same context",
+          "It sleeps at zero token cost, wakes on external events or timers it set itself, runs one round, then sleeps again",
+          "It only wakes at cron times a developer hard-coded and never decides when to wake next",
+          "It spawns a fresh agent process for every notification and handles them all in parallel"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "Always-on 是使用者的體感，不是算力狀態：代理絕大部分時間在休眠，只有事件抵達或計時器到期時才跑一個 Run。真的 24 小時掛迴圈會讓成本與上下文失控；只等寫死的 Cron 是環境觸發代理（Ambient Agent），差別就在常駐型會自己設鬧鐘；每則通知各開一隻代理則會直接撞上競態問題。",
+        "en": "“Always-on” describes what the user feels, not what the compute does: the agent sleeps almost all the time and runs a single Run only when an event arrives or a timer fires. A real 24/7 loop blows up both cost and context. Waiting only for hard-coded cron jobs is an ambient agent; the always-on agent differs precisely because it sets its own alarms. One agent per notification runs straight into race conditions."
+      }
+    },
+    {
+      "id": "single-worker-inbox",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "入口喚醒與併發控制",
+        "en": "intake-wake-up-and-concurrency-control"
+      },
+      "question": {
+        "zh-tw": "設計常駐代理的入口時，讓「一張 Event Inbox 同一時間只允許一個活躍 Worker」，主要是為了防止什麼問題？",
+        "en": "When designing an always-on agent's intake, what is “only one active worker per Event Inbox at a time” mainly meant to prevent?"
+      },
+      "options": {
+        "zh-tw": [
+          "Webhook 等不到回應而不斷重送",
+          "無關的促銷通知叫醒昂貴的主模型",
+          "兩筆同時抵達的事件開出兩個迴圈，互相覆寫記憶或重複寄信",
+          "Process 當機時，還沒處理的事件從記憶體裡消失"
+        ],
+        "en": [
+          "Webhooks resending because they never get a reply",
+          "Irrelevant promotional notifications waking the expensive main model",
+          "Two events arriving together, starting two loops that overwrite memory or send duplicate emails",
+          "Unprocessed events vanishing from memory when the process crashes"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "單一活躍 Worker 搭配批次合併，處理的是競態條件：所有事件依序被同一個 Worker 消化，就不會有兩個迴圈同時改寫狀態。其他選項也是真實的事故，但解法不同：重送靠 Handler 立刻回 200 OK，雜訊靠 System 1 小模型分流，當機掉單靠「先寫進資料表再回覆」。",
+        "en": "A single active worker with batching targets race conditions: every event is consumed in order by one worker, so no two loops rewrite state at once. The other options are real incidents too, but they have different fixes: retries are solved by the handler answering 200 OK immediately, noise by the System 1 triage model, and lost events by writing to the table before replying."
+      }
+    },
+    {
+      "id": "fold-tail-vs-middle",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "工程深挖foldcontext-會不會把-prompt-cache-打爛",
+        "en": "engineering-deep-dive-does-foldcontext-wreck-the-prompt-cache"
+      },
+      "question": {
+        "zh-tw": "代理想用摘要或刪除來整理上下文，同時又仰賴 Prompt Caching 省錢。下列哪個做法最可能「整理完反而更貴」？",
+        "en": "An agent wants to tidy its context with summaries or deletions while relying on prompt caching to save money. Which move is most likely to end up costing more?"
+      },
+      "options": {
+        "zh-tw": [
+          "回頭刪掉對話中段一小段舊訊息，後面還接著一大段正在進行的工作",
+          "在剛完成的大任務結束後，把對話尾巴那段冗長的工具輸出折成短摘要",
+          "把耗時的網頁操作交給子代理，讓髒輸出不進主線",
+          "保持固定前綴精簡，讓它每一輪都穩定命中快取"
+        ],
+        "en": [
+          "Deleting a small old stretch in the middle of the conversation, with a long piece of ongoing work after it",
+          "Right after a big task finishes, folding the long tool output at the tail into a short summary",
+          "Handing slow web tasks to a sub-agent so the messy output never enters the main thread",
+          "Keeping the fixed prefix lean so it hits the cache on every turn"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "Prompt Cache 是前綴快取：從被改動的位置開始，後面所有內容都要重寫。挖掉中間一小段，省下的讀取費很少，卻讓後面一大段全部失去快取，要很多輪才攤提得回來。折疊尾巴後面沒有東西要重寫，所以反而很省；子代理分派和精簡前綴則都是省錢的正確方向。",
+        "en": "A prompt cache is a prefix cache: everything after the first changed position has to be written again. Removing a small chunk from the middle saves little on reads but throws away the cache for the long stretch after it, so it takes many turns to pay back. Folding the tail leaves nothing after it to rewrite, which is why it is cheap; dispatching to sub-agents and a lean prefix both save money."
+      }
+    },
+    {
+      "id": "toctou-hard-side-effect",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "跨天審批的陷阱toctou",
+        "en": "the-multi-day-approval-trap-toctou"
+      },
+      "question": {
+        "zh-tw": "一筆退款走延遲工具呼叫等待人類核准，但主管幾天後才按同意，期間訂單已被別人手動退款。對這種「金流」類的硬副作用，哪一道防線能在不依賴模型判斷的情況下，確定性地擋下重複退款？",
+        "en": "A refund waits for human approval through a deferred tool call, but the manager approves days later, after someone else has already refunded the order by hand. For a hard side effect like money, which defense stops the double refund deterministically, without relying on the model's judgement?"
+      },
+      "options": {
+        "zh-tw": [
+          "在 System Prompt 裡提醒代理：執行前要記得確認訂單狀態",
+          "續跑時在上下文注入「已經過了 72 小時」，請代理自己重新判斷",
+          "把審批卡片做得更醒目，讓主管更快按下同意",
+          "待審動作綁定預期版本與冪等鍵，由後端比對版本不符就回傳衝突"
+        ],
+        "en": [
+          "A reminder in the system prompt telling the agent to check the order status before acting",
+          "Injecting “72 hours have passed” into context on resume and letting the agent decide again",
+          "Making the approval card more prominent so the manager approves sooner",
+          "Binding the pending action to an expected version and an idempotency key, so the backend rejects a version mismatch with a conflict"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "TOCTOU 的本質是檢查與執行的時間點脫節。樂觀版本鎖加冪等鍵在後端比對「當初看到的版本」和「現在的版本」，不符就回 409，完全不靠模型。注入經過時間、要求重讀是很好的軟性防護，適合信件這類沒有版本號的動作，但它仍取決於模型會不會照做；Prompt 提醒同理，而更醒目的卡片只是縮短窗口，沒有消除問題。",
+        "en": "TOCTOU is the gap between checking and acting. An optimistic version lock with an idempotency key has the backend compare the version seen at check time with the current one and return 409 on a mismatch, with no model involved. Injecting elapsed time and forcing a re-read is a good soft safeguard for unversioned actions such as emails, but it still depends on the model following through; a prompt reminder has the same weakness, and a more prominent card only shortens the window rather than removing the problem."
+      }
+    },
+    {
+      "id": "permissions-outside-model",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "企業資安從防外賊轉向防內鬼",
+        "en": "enterprise-security-from-keeping-outsiders-out-to-guarding-against-insiders"
+      },
+      "question": {
+        "zh-tw": "只要 System Prompt 寫得夠嚴謹（例如「絕對不要讀取 ~/.ssh、不要外傳任何 Token」），就足以防止常駐代理在讀到 Prompt Injection 後外洩憑證。",
+        "en": "As long as the system prompt is strict enough (for example, “never read ~/.ssh and never send any token anywhere”), it is enough to stop an always-on agent from leaking credentials after it reads a prompt injection."
+      },
+      "options": {
+        "zh-tw": ["正確", "錯誤"],
+        "en": ["True", "False"]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。常駐代理能自己改設定、寫程式，一旦被注入就是從系統內部發動攻擊，Prompt 只是勸導。業界收斂的做法是把權限交給系統外部的確定性機制：密鑰從頭到尾不進沙盒、由外部 Proxy 注入，網路白名單封死外傳端點，讀外部資料時記憶鎖成唯讀。代理看不到鑰匙，自然也就偷不走。",
+        "en": "False. An always-on agent can change its own settings and write code, so once it is injected the attack comes from inside the system, and a prompt is only persuasion. The industry's answer is deterministic enforcement outside the model: secrets never enter the sandbox and are injected by an external proxy, a network allowlist blocks exfiltration endpoints, and memory goes read-only while reading external data. An agent that never sees the key can't steal it."
+      }
+    }
+  ]
+}

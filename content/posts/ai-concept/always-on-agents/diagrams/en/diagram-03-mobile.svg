@@ -1,0 +1,35 @@
+<svg viewBox="0 0 420 675" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four enterprise security defenses stopping a prompt-injected Repo-Bot">
+          <rect x="16" y="14" width="388" height="82" rx="8" fill="#FDF0EE" stroke="#9B362C" stroke-width="1.5"/>
+          <text x="210" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#9B362C">Scenario: Repo-Bot hit by prompt injection</text>
+          <text x="30" y="62" font-size="13" fill="#0A2229">Edit config, steal SSH/token, delete main, spam PRs</text>
+          <text x="30" y="82" font-size="13" fill="#5F7278">Four defenses stop it, one move each:</text>
+
+          <rect x="16" y="114" width="388" height="114" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="16" y="114" width="388" height="30" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">Defense 1: trust boundary (stops ①)</text>
+          <text x="30" y="166" font-size="13.5" fill="#0A2229">• Trusted Gateway, untrusted Harness: split</text>
+          <text x="30" y="190" font-size="13.5" fill="#0A2229">• Agent writes its workspace, not the rules</text>
+          <text x="30" y="214" font-size="13.5" fill="#5F7278">• Enforced in code, not by asking nicely</text>
+
+          <rect x="16" y="244" width="388" height="138" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="16" y="244" width="388" height="30" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="264" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">Defense 2: sandbox + broker (stops ②)</text>
+          <text x="30" y="296" font-size="13.5" fill="#0A2229">• ~/.ssh denied; GITHUB_TOKEN env cleared</text>
+          <text x="30" y="320" font-size="13.5" fill="#0A2229">• External Proxy injects keys; agent never sees</text>
+          <text x="30" y="344" font-size="13.5" fill="#0A2229">• Allowlist blocks webhook.site, 169.254.169.254</text>
+          <text x="30" y="368" font-size="13.5" fill="#5F7278">• Memory goes read-only on untrusted Issues</text>
+
+          <rect x="16" y="398" width="388" height="118" rx="8" fill="#FFFFFF" stroke="#B57F1F" stroke-width="1.5"/>
+          <rect x="16" y="398" width="388" height="30" rx="8" fill="#FBF4E4"/>
+          <text x="210" y="418" text-anchor="middle" font-size="14" font-weight="700" fill="#8A5D0F">Defense 3: two-model review (stops ③)</text>
+          <text x="30" y="450" font-size="13.5" fill="#0A2229">• Auto-review / Auto mode: 2nd model checks</text>
+          <text x="30" y="474" font-size="13.5" fill="#0A2229">• Blocks force-push/delete; no approval fatigue</text>
+          <text x="30" y="498" font-size="13.5" fill="#5F7278">• Only high-stakes actions go to a human</text>
+
+          <rect x="16" y="532" width="388" height="126" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="16" y="532" width="388" height="30" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="552" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">Defense 4: identity + kill switch (stops ④)</text>
+          <text x="30" y="584" font-size="13.5" fill="#0A2229">• Own Agent Identity + Service Account (WAG/XAA)</text>
+          <text x="30" y="608" font-size="13.5" fill="#0A2229">• Audit logs separate employee vs. their agent</text>
+          <text x="30" y="632" font-size="13.5" fill="#5F7278">• Kill switch revokes creds; employee unaffected</text>
+        </svg>

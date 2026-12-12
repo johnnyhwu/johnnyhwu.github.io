@@ -1,0 +1,102 @@
+<svg viewBox="0 0 920 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="六家整合的常駐與持久型代理核心執行架構圖（桌機橫向版）">
+          <defs>
+            <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#076876"/>
+            </marker>
+            <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#B57F1F"/>
+            </marker>
+          </defs>
+
+          <!-- Background Swimlanes (4 columns) -->
+          <rect x="12" y="14" width="204" height="310" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+          <rect x="234" y="14" width="218" height="310" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+          <rect x="470" y="14" width="218" height="310" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+          <rect x="706" y="14" width="202" height="310" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+
+          <!-- Column Headers -->
+          <rect x="12" y="14" width="204" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="114" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">1. 事件來源與鬧鐘</text>
+
+          <rect x="234" y="14" width="218" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="343" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">2. 序列化入口與喚醒</text>
+
+          <rect x="470" y="14" width="218" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="579" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">3. 執行核心與斷點續跑</text>
+
+          <rect x="706" y="14" width="202" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="807" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">4. 出口與非同步等待</text>
+
+          <!-- Col 1 Nodes -->
+          <rect x="26" y="66" width="176" height="62" rx="6" fill="#FAF8F4" stroke="#CFC6B4" stroke-width="1.2"/>
+          <text x="114" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0A2229">外部事件與人類訊息</text>
+          <text x="114" y="111" text-anchor="middle" font-size="13" fill="#5F7278">Slack / Webhook / Email</text>
+
+          <rect x="26" y="146" width="176" height="66" rx="6" fill="#FBF4E4" stroke="#B57F1F" stroke-width="1.2"/>
+          <text x="114" y="171" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8A5D0F">Timers 與 Heartbeat</text>
+          <text x="114" y="192" text-anchor="middle" font-size="13" fill="#5F7278">Follow-up / Schedule 輪詢</text>
+
+          <rect x="26" y="230" width="176" height="74" rx="6" fill="#FAF8F4" stroke="#CFC6B4" stroke-width="1.2"/>
+          <text x="114" y="254" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0A2229">System 1 小模型分流</text>
+          <text x="114" y="274" text-anchor="middle" font-size="13" fill="#5F7278">Rubric Labs 雜訊過濾</text>
+          <text x="114" y="292" text-anchor="middle" font-size="13" fill="#5F7278">重要即喚醒 / 無關先堆積</text>
+
+          <!-- Col 2 Nodes -->
+          <rect x="248" y="66" width="190" height="74" rx="6" fill="#FAF8F4" stroke="#076876" stroke-width="1.4"/>
+          <text x="343" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">Event Inbox 資料表</text>
+          <text x="343" y="110" text-anchor="middle" font-size="13" fill="#395057">Handler 去重 + 速回 200</text>
+          <text x="343" y="128" text-anchor="middle" font-size="13" fill="#5F7278">唯一真相來源 (Anthropic)</text>
+
+          <rect x="248" y="162" width="190" height="72" rx="6" fill="#FAF8F4" stroke="#076876" stroke-width="1.4"/>
+          <text x="343" y="186" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">單一活躍 Worker</text>
+          <text x="343" y="206" text-anchor="middle" font-size="13" fill="#395057">消滅競態 + 批次合併</text>
+          <text x="343" y="224" text-anchor="middle" font-size="13" fill="#5F7278">路由新／舊 Session</text>
+
+          <rect x="248" y="252" width="190" height="54" rx="6" fill="#FBF4E4" stroke="#B57F1F" stroke-width="1.2"/>
+          <text x="343" y="275" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5D0F">執行中併發策略</text>
+          <text x="343" y="294" text-anchor="middle" font-size="13" fill="#5F7278">排下輪 / 折入 / 中斷重跑</text>
+
+          <!-- Col 3 Nodes -->
+          <rect x="484" y="66" width="190" height="74" rx="6" fill="#EBF5F6" stroke="#076876" stroke-width="1.5"/>
+          <text x="579" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">主代理迴圈 (Run)</text>
+          <text x="579" y="110" text-anchor="middle" font-size="13" fill="#395057">固定前綴 Prompt Cache</text>
+          <text x="579" y="128" text-anchor="middle" font-size="13" fill="#5F7278">自主 fold / dropContext</text>
+
+          <rect x="484" y="158" width="190" height="66" rx="6" fill="#FAF8F4" stroke="#CFC6B4" stroke-width="1.2"/>
+          <text x="579" y="182" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0A2229">子代理分派 + 隔離沙盒</text>
+          <text x="579" y="203" text-anchor="middle" font-size="13" fill="#5F7278">重活背景跑 / 憑證走 Proxy</text>
+
+          <rect x="484" y="242" width="190" height="64" rx="6" fill="#FAF8F4" stroke="#076876" stroke-width="1.2"/>
+          <text x="579" y="266" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">Durable Execution</text>
+          <text x="579" y="287" text-anchor="middle" font-size="13" fill="#5F7278">步驟 Checkpoint + 重播</text>
+
+          <!-- Col 4 Nodes -->
+          <rect x="720" y="66" width="174" height="68" rx="6" fill="#FAF8F4" stroke="#076876" stroke-width="1.2"/>
+          <text x="807" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">Outbox / Send 工具</text>
+          <text x="807" y="110" text-anchor="middle" font-size="13" fill="#5F7278">發訊工具化 / 節流重試</text>
+
+          <rect x="720" y="152" width="174" height="72" rx="6" fill="#FBF4E4" stroke="#B57F1F" stroke-width="1.4"/>
+          <text x="807" y="176" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8A5D0F">延遲工具呼叫</text>
+          <text x="807" y="196" text-anchor="middle" font-size="13" fill="#5F7278">存盤放人等審批</text>
+          <text x="807" y="214" text-anchor="middle" font-size="13" fill="#5F7278">核准後回灌 Inbox</text>
+
+          <rect x="720" y="242" width="174" height="64" rx="6" fill="#FAF8F4" stroke="#CFC6B4" stroke-width="1.2"/>
+          <text x="807" y="266" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0A2229">歸零休眠 (Hibernate)</text>
+          <text x="807" y="287" text-anchor="middle" font-size="13" fill="#5F7278">Actor 零計費待機</text>
+
+          <!-- Bottom Shared Layer: Persistent Memory & Audit -->
+          <rect x="12" y="346" width="896" height="68" rx="8" fill="#EBF5F6" stroke="#076876" stroke-width="1.5"/>
+          <text x="460" y="373" text-anchor="middle" font-size="14.5" font-weight="700" fill="#044C57">跨回合持久化層：檔案式記憶（索引先行 / Supersession / Dreaming）+ 稽核 Trace &amp; Eval 閉環</text>
+          <text x="460" y="396" text-anchor="middle" font-size="13" fill="#395057">審批核准與新設定的跟進計時器均回流至 Event Inbox，形成永動但不空燒 Token 的休眠-喚醒循環</text>
+
+          <!-- Connecting Arrows -->
+          <line x1="202" y1="97" x2="244" y2="97" stroke="#076876" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+          <line x1="202" y1="179" x2="244" y2="122" stroke="#B57F1F" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-gold)"/>
+          <line x1="343" y1="140" x2="343" y2="158" stroke="#076876" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+          <line x1="438" y1="196" x2="480" y2="112" stroke="#076876" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+          <line x1="579" y1="140" x2="579" y2="154" stroke="#076876" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+          <line x1="579" y1="224" x2="579" y2="238" stroke="#076876" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+          <line x1="674" y1="100" x2="716" y2="100" stroke="#076876" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+          <line x1="674" y1="122" x2="716" y2="180" stroke="#B57F1F" stroke-width="1.6" marker-end="url(#arrow-gold)"/>
+          <line x1="674" y1="274" x2="716" y2="274" stroke="#076876" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+        </svg>

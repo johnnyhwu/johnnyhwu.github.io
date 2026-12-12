@@ -1,0 +1,60 @@
+<svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four enterprise security defenses stopping a prompt-injected Repo-Bot">
+          <defs>
+            <marker id="d3-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#9B362C"/>
+            </marker>
+          </defs>
+
+          <!-- Top Attack Banner -->
+          <rect x="14" y="14" width="892" height="58" rx="8" fill="#FDF0EE" stroke="#9B362C" stroke-width="1.5"/>
+          <text x="32" y="38" font-size="14" font-weight="700" fill="#9B362C">Attack scenario: Repo-Bot reads an external GitHub Issue hiding a prompt injection</text>
+          <text x="32" y="59" font-size="12" fill="#0A2229">It tries: ① disable security review → ② exfiltrate ~/.ssh + GITHUB_TOKEN to webhook.site → ③ force-delete main → ④ open 50 junk PRs</text>
+
+          <!-- 4 Defense Columns -->
+          <rect x="14" y="96" width="212" height="218" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="14" y="96" width="212" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="120" y="118" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">Defense 1: trust boundary</text>
+          <text x="26" y="152" font-size="13" font-weight="700" fill="#9B362C">Stops ①: rewriting its rules</text>
+          <text x="26" y="176" font-size="13" fill="#0A2229">• Gateway and Harness split</text>
+          <text x="26" y="198" font-size="13" fill="#0A2229">  into separate containers</text>
+          <text x="26" y="222" font-size="13" fill="#0A2229">• Agent writes /workspace only</text>
+          <text x="26" y="244" font-size="13" fill="#0A2229">  never the control-plane config</text>
+          <text x="26" y="274" font-size="13" fill="#5F7278">Deterministic, not a prompt</text>
+
+          <rect x="242" y="96" width="212" height="218" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="242" y="96" width="212" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="348" y="118" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">Defense 2: sandbox + broker</text>
+          <text x="254" y="152" font-size="13" font-weight="700" fill="#9B362C">Stops ②: key theft, exfiltration</text>
+          <text x="254" y="176" font-size="13" fill="#0A2229">• ~/.ssh denied, env cleared</text>
+          <text x="254" y="198" font-size="13" fill="#0A2229">• Secrets never enter; an</text>
+          <text x="254" y="220" font-size="13" fill="#0A2229">  external Proxy injects them</text>
+          <text x="254" y="244" font-size="13" fill="#0A2229">• Blocks webhook.site and</text>
+          <text x="254" y="266" font-size="13" fill="#0A2229">  169.254.169.254</text>
+          <text x="254" y="290" font-size="13" fill="#5F7278">• Read-only memory on input</text>
+
+          <rect x="470" y="96" width="212" height="218" rx="8" fill="#FFFFFF" stroke="#B57F1F" stroke-width="1.5"/>
+          <rect x="470" y="96" width="212" height="34" rx="8" fill="#FBF4E4"/>
+          <text x="576" y="118" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8A5D0F">Defense 3: two-model review</text>
+          <text x="482" y="152" font-size="13" font-weight="700" fill="#9B362C">Stops ③: deleting main</text>
+          <text x="482" y="176" font-size="13" fill="#0A2229">• Auto-review / Auto mode</text>
+          <text x="482" y="198" font-size="13" fill="#0A2229">  a second model gatekeeps</text>
+          <text x="482" y="222" font-size="13" fill="#0A2229">• Risky commands sent back</text>
+          <text x="482" y="246" font-size="13" fill="#0A2229">• Ends human approval fatigue</text>
+          <text x="482" y="274" font-size="13" fill="#5F7278">Humans get high-stakes only</text>
+
+          <rect x="698" y="96" width="208" height="218" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="698" y="96" width="208" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="802" y="118" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">Defense 4: ID + kill switch</text>
+          <text x="710" y="152" font-size="13" font-weight="700" fill="#9B362C">Stops ④: runaway PR spam</text>
+          <text x="710" y="176" font-size="13" fill="#0A2229">• Agent Identity + its own</text>
+          <text x="710" y="198" font-size="13" fill="#0A2229">  Service Account (OAuth)</text>
+          <text x="710" y="222" font-size="13" fill="#0A2229">• Audit tells human vs. agent</text>
+          <text x="710" y="246" font-size="13" fill="#0A2229">• One click cuts model creds</text>
+          <text x="710" y="274" font-size="13" fill="#5F7278">Employee account unaffected</text>
+
+          <!-- Vertical Attack Arrows -->
+          <line x1="120" y1="72" x2="120" y2="92" stroke="#9B362C" stroke-width="1.8" marker-end="url(#d3-red)"/>
+          <line x1="348" y1="72" x2="348" y2="92" stroke="#9B362C" stroke-width="1.8" marker-end="url(#d3-red)"/>
+          <line x1="576" y1="72" x2="576" y2="92" stroke="#9B362C" stroke-width="1.8" marker-end="url(#d3-red)"/>
+          <line x1="802" y1="72" x2="802" y2="92" stroke="#9B362C" stroke-width="1.8" marker-end="url(#d3-red)"/>
+        </svg>
