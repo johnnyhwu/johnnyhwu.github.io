@@ -13,6 +13,8 @@ featuredImage: "cover.png"
 featuredImagePreview: "cover.png"
 toc: true
 math: true
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/SkillOrchestra-AI--GPT-5-e3tlg6q"
+podcastDuration: "24 min"
 ---
 
 > **論文資訊**：*SkillOrchestra: Learning to Route Agents via Skill Transfer*（[arXiv:2602.19672](https://arxiv.org/abs/2602.19672)）· Jiayu Wang 等人（UW-Madison、Salesforce AI Research）· 2026 年 2 月 · `github.com/jiayuww/SkillOrchestra`
