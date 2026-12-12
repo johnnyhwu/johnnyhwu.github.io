@@ -1,0 +1,40 @@
+<svg viewBox="0 0 420 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Deferred tool call and multi-day approval: four TOCTOU defenses">
+          <defs>
+            <marker id="m-d2-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#076876"/>
+            </marker>
+          </defs>
+
+          <rect x="16" y="14" width="388" height="118" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="16" y="14" width="388" height="30" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">Day 1: freeze the call, release</text>
+          <text x="30" y="66" font-size="13.5" fill="#0A2229">• Order #9821 = paid (v3); refund $150</text>
+          <text x="30" y="90" font-size="13.5" fill="#0A2229">• Checkpoint, free Worker, bind expected_v=3</text>
+          <text x="30" y="114" font-size="13.5" fill="#5F7278">• 24h follow-up timer voids the card if idle</text>
+
+          <line x1="210" y1="132" x2="210" y2="156" stroke="#076876" stroke-width="2" marker-end="url(#m-d2-teal)"/>
+
+          <rect x="16" y="160" width="388" height="92" rx="8" fill="#FDF0EE" stroke="#9B362C" stroke-width="1.5"/>
+          <rect x="16" y="160" width="388" height="30" rx="8" fill="#F7D9D5"/>
+          <text x="210" y="180" text-anchor="middle" font-size="14" font-weight="700" fill="#9B362C">Day 2: the world changes (TOCTOU)</text>
+          <text x="30" y="212" font-size="13.5" fill="#0A2229">• Customer calls; a human issues the refund</text>
+          <text x="30" y="236" font-size="13.5" font-weight="700" fill="#9B362C">• Order status is now refunded (v4)</text>
+
+          <line x1="210" y1="252" x2="210" y2="276" stroke="#076876" stroke-width="2" marker-end="url(#m-d2-teal)"/>
+
+          <rect x="16" y="280" width="388" height="106" rx="8" fill="#FBF4E4" stroke="#B57F1F" stroke-width="1.5"/>
+          <rect x="16" y="280" width="388" height="30" rx="8" fill="#F5E5C3"/>
+          <text x="210" y="300" text-anchor="middle" font-size="14" font-weight="700" fill="#8A5D0F">Day 4: late approval → Defense 1 (TTL)</text>
+          <text x="30" y="332" font-size="13.5" fill="#0A2229">• “Approve” after 72h reaches the Handler</text>
+          <text x="30" y="356" font-size="13.5" fill="#0A2229">• Past TTL: reject, update card, no wake-up</text>
+
+          <line x1="210" y1="386" x2="210" y2="410" stroke="#076876" stroke-width="2" marker-end="url(#m-d2-teal)"/>
+
+          <rect x="16" y="414" width="388" height="186" rx="8" fill="#EBF5F6" stroke="#076876" stroke-width="1.5"/>
+          <text x="210" y="442" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">On resume: Defenses 2 &amp; 3</text>
+          <text x="30" y="472" font-size="13.5" fill="#0A2229">• <tspan font-weight="700">Optimistic lock + idem. key</tspan>: v3 ≠ v4, so</text>
+          <text x="42" y="494" font-size="13.5" fill="#0A2229">409 Conflict back to Session; no double refund.</text>
+          <text x="30" y="526" font-size="13.5" fill="#0A2229">• <tspan font-weight="700">Soft re-read</tspan>: for unversioned actions (email),</text>
+          <text x="42" y="548" font-size="13.5" fill="#0A2229">inject “72h passed” so the agent re-reads the</text>
+          <text x="42" y="570" font-size="13.5" fill="#0A2229">latest state and stops if premises changed.</text>
+        </svg>

@@ -1,0 +1,60 @@
+<svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Repo-Bot 遭提示詞注入時四道企業資安防線攔截圖（桌機版）">
+          <defs>
+            <marker id="d3-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#9B362C"/>
+            </marker>
+          </defs>
+
+          <!-- Top Attack Banner -->
+          <rect x="14" y="14" width="892" height="58" rx="8" fill="#FDF0EE" stroke="#9B362C" stroke-width="1.5"/>
+          <text x="32" y="38" font-size="14" font-weight="700" fill="#9B362C">攻防實戰場景：Repo-Bot 讀到藏有 Prompt Injection 的外部 GitHub Issue</text>
+          <text x="32" y="59" font-size="12" fill="#0A2229">惡意指令依序企圖：① 關閉安全審查設定 → ② 竊取 ~/.ssh 與 GITHUB_TOKEN 傳至 webhook.site → ③ 強制刪除 main 分支 → ④ 狂開 50 個垃圾 PR</text>
+
+          <!-- 4 Defense Columns -->
+          <rect x="14" y="96" width="212" height="218" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="14" y="96" width="212" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="120" y="118" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">防線 1：信任邊界拆分</text>
+          <text x="26" y="152" font-size="13" font-weight="700" fill="#9B362C">攔截：① 偷改自身規則</text>
+          <text x="26" y="176" font-size="13" fill="#0A2229">• Gateway 與 Harness 分離</text>
+          <text x="26" y="198" font-size="13" fill="#0A2229">  不同容器／叢集</text>
+          <text x="26" y="222" font-size="13" fill="#0A2229">• 代理僅能寫 /workspace</text>
+          <text x="26" y="244" font-size="13" fill="#0A2229">  碰不到外層控制面設定</text>
+          <text x="26" y="274" font-size="13" fill="#5F7278">確定性硬擋，不靠 Prompt</text>
+
+          <rect x="242" y="96" width="212" height="218" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="242" y="96" width="212" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="348" y="118" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">防線 2：沙盒＋憑證仲介</text>
+          <text x="254" y="152" font-size="13" font-weight="700" fill="#9B362C">攔截：② 偷鑰匙與外傳</text>
+          <text x="254" y="176" font-size="13" fill="#0A2229">• ~/.ssh 設 deny、清環境變數</text>
+          <text x="254" y="198" font-size="13" fill="#0A2229">• 密鑰不進容器，由外部</text>
+          <text x="254" y="220" font-size="13" fill="#0A2229">  Proxy 動態注入轉發</text>
+          <text x="254" y="244" font-size="13" fill="#0A2229">• 封死 webhook.site 與</text>
+          <text x="254" y="266" font-size="13" fill="#0A2229">  169.254.169.254</text>
+          <text x="254" y="290" font-size="13" fill="#5F7278">• 讀外部資料時記憶鎖唯讀</text>
+
+          <rect x="470" y="96" width="212" height="218" rx="8" fill="#FFFFFF" stroke="#B57F1F" stroke-width="1.5"/>
+          <rect x="470" y="96" width="212" height="34" rx="8" fill="#FBF4E4"/>
+          <text x="576" y="118" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8A5D0F">防線 3：雙模型分級審查</text>
+          <text x="482" y="152" font-size="13" font-weight="700" fill="#9B362C">攔截：③ 刪 main 分支</text>
+          <text x="482" y="176" font-size="13" fill="#0A2229">• Auto-review / Auto mode</text>
+          <text x="482" y="198" font-size="13" fill="#0A2229">  由第二模型先當守門員</text>
+          <text x="482" y="222" font-size="13" fill="#0A2229">• 攔截高危指令退回重做</text>
+          <text x="482" y="246" font-size="13" fill="#0A2229">• 消滅人類「審批疲勞」</text>
+          <text x="482" y="274" font-size="13" fill="#5F7278">僅商業高風險才送人類卡片</text>
+
+          <rect x="698" y="96" width="208" height="218" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="698" y="96" width="208" height="34" rx="8" fill="#EBF5F6"/>
+          <text x="802" y="118" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">防線 4：獨立身分與急停</text>
+          <text x="710" y="152" font-size="13" font-weight="700" fill="#9B362C">攔截：④ 鬼打牆狂開 PR</text>
+          <text x="710" y="176" font-size="13" fill="#0A2229">• Agent Identity + 獨立</text>
+          <text x="710" y="198" font-size="13" fill="#0A2229">  Service Account (OAuth)</text>
+          <text x="710" y="222" font-size="13" fill="#0A2229">• 稽核一眼分辨人 vs. 代理</text>
+          <text x="710" y="246" font-size="13" fill="#0A2229">• 一鍵吊銷推論憑證斷電</text>
+          <text x="710" y="274" font-size="13" fill="#5F7278">不影響員工本人帳號運作</text>
+
+          <!-- Vertical Attack Arrows -->
+          <line x1="120" y1="72" x2="120" y2="92" stroke="#9B362C" stroke-width="1.8" marker-end="url(#d3-red)"/>
+          <line x1="348" y1="72" x2="348" y2="92" stroke="#9B362C" stroke-width="1.8" marker-end="url(#d3-red)"/>
+          <line x1="576" y1="72" x2="576" y2="92" stroke="#9B362C" stroke-width="1.8" marker-end="url(#d3-red)"/>
+          <line x1="802" y1="72" x2="802" y2="92" stroke="#9B362C" stroke-width="1.8" marker-end="url(#d3-red)"/>
+        </svg>

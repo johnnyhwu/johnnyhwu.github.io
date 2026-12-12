@@ -44,6 +44,7 @@
     - paper-intro/pre-act
     - paper-intro/octo-tools
     - paper-intro/is-bash-all-you-need
+    - ai-concept/always-on-agents
 
 - id: agent-self-evolving
   group: frontier

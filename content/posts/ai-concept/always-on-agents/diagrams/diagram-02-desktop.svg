@@ -1,0 +1,59 @@
+<svg viewBox="0 0 920 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="延遲工具呼叫與跨天審批 TOCTOU 四道防線流程圖（桌機版）">
+          <defs>
+            <marker id="d2-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#076876"/>
+            </marker>
+            <marker id="d2-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#9B362C"/>
+            </marker>
+          </defs>
+
+          <!-- Timeline Step 1 -->
+          <rect x="14" y="20" width="212" height="156" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="14" y="20" width="212" height="32" rx="8" fill="#EBF5F6"/>
+          <text x="120" y="41" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">Day 1：檢查與凍結放人</text>
+          <text x="26" y="74" font-size="13" fill="#0A2229">查得訂單 #9821 = paid (v3)</text>
+          <text x="26" y="96" font-size="13" fill="#0A2229">呼叫 issue_refund($150)</text>
+          <text x="26" y="118" font-size="13" fill="#076876" font-weight="700">→ 存盤 Session、釋放 Worker</text>
+          <text x="26" y="140" font-size="13" fill="#5F7278">送審批卡 + 設 24h 跟進計時器</text>
+          <text x="26" y="162" font-size="13" fill="#5F7278">綁定 expected_v=3 與冪等鍵</text>
+
+          <!-- Timeline Step 2 -->
+          <rect x="246" y="20" width="204" height="156" rx="8" fill="#FDF0EE" stroke="#9B362C" stroke-width="1.5"/>
+          <rect x="246" y="20" width="204" height="32" rx="8" fill="#F7D9D5"/>
+          <text x="348" y="41" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9B362C">Day 2：外部狀態變動</text>
+          <text x="258" y="76" font-size="13" fill="#0A2229">客戶直接致電客服專線</text>
+          <text x="258" y="100" font-size="13" fill="#0A2229">真人客服已手動完成退款</text>
+          <text x="258" y="128" font-size="13.5" font-weight="700" fill="#9B362C">訂單變為 refunded (v4)</text>
+          <text x="258" y="154" font-size="13" fill="#5F7278">（TOCTOU 風險已埋下）</text>
+
+          <!-- Timeline Step 3 -->
+          <rect x="470" y="20" width="208" height="156" rx="8" fill="#FBF4E4" stroke="#B57F1F" stroke-width="1.5"/>
+          <rect x="470" y="20" width="208" height="32" rx="8" fill="#F5E5C3"/>
+          <text x="574" y="41" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8A5D0F">Day 4：人類遲來核准</text>
+          <text x="482" y="76" font-size="13" fill="#0A2229">過了 72 小時才點「同意」</text>
+          <text x="482" y="100" font-size="13" fill="#0A2229">請求進入 HTTP Handler</text>
+          <text x="482" y="126" font-size="13" font-weight="700" fill="#8A5D0F">防線 1：先檢查 TTL 時效</text>
+          <text x="482" y="150" font-size="13" fill="#5F7278">若已逾時直接擋回、不入匣</text>
+
+          <!-- Timeline Step 4 -->
+          <rect x="698" y="20" width="208" height="156" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="698" y="20" width="208" height="32" rx="8" fill="#EBF5F6"/>
+          <text x="802" y="41" text-anchor="middle" font-size="13.5" font-weight="700" fill="#044C57">續跑與確定性攔截</text>
+          <text x="710" y="74" font-size="13" font-weight="700" fill="#044C57">防線 2：樂觀版本鎖</text>
+          <text x="710" y="95" font-size="13" fill="#0A2229">v3 ≠ v4 → 回 409 Conflict</text>
+          <text x="710" y="122" font-size="13" font-weight="700" fill="#044C57">防線 3：軟狀態強制重查</text>
+          <text x="710" y="143" font-size="13" fill="#0A2229">注入「已過 72h」要求重讀</text>
+          <text x="710" y="164" font-size="13" fill="#076876">→ 安全煞車、零重複退款</text>
+
+          <!-- Bottom Summary Bar -->
+          <rect x="14" y="200" width="892" height="96" rx="8" fill="#EBF5F6" stroke="#076876" stroke-width="1.2"/>
+          <text x="32" y="228" font-size="14" font-weight="700" fill="#044C57">防線 4（主動清理地雷）：綁定跟進計時器（Follow-up Timer）</text>
+          <text x="32" y="253" font-size="13.5" fill="#395057">送出審批卡時同步掛上 24h 跟進計時器；逾時未按則催辦或主動撤回（Void）舊卡片，不留過期按鈕在聊天室被誤按。</text>
+          <text x="32" y="278" font-size="13.5" fill="#0A2229"><tspan font-weight="700">原則</tspan>：硬副作用（金流／寫入）靠後端 TTL 與版本鎖確定性擋死；軟語境（信件／溝通）靠注入經過時間與喚醒後重查防脫節。</text>
+
+          <!-- Arrows -->
+          <line x1="226" y1="98" x2="242" y2="98" stroke="#9B362C" stroke-width="1.8" marker-end="url(#d2-red)"/>
+          <line x1="450" y1="98" x2="466" y2="98" stroke="#076876" stroke-width="1.8" marker-end="url(#d2-teal)"/>
+          <line x1="678" y1="98" x2="694" y2="98" stroke="#076876" stroke-width="1.8" marker-end="url(#d2-teal)"/>
+        </svg>

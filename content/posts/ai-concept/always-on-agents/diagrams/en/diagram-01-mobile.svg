@@ -1,0 +1,54 @@
+<svg viewBox="0 0 420 790" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Integrated execution architecture of always-on and persistent agents across six engineering teams">
+          <defs>
+            <marker id="m-arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#076876"/>
+            </marker>
+          </defs>
+
+          <!-- Step 1 -->
+          <rect x="16" y="14" width="388" height="126" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+          <rect x="16" y="14" width="388" height="32" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="35" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">1. Event sources, alarms &amp; triage</text>
+          <text x="32" y="68" font-size="13.5" fill="#0A2229">• External events: Slack / Email / Webhook</text>
+          <text x="32" y="92" font-size="13.5" fill="#8A5D0F">• Timers / Heartbeat: follow-ups &amp; schedules</text>
+          <text x="32" y="116" font-size="13.5" fill="#395057">• System 1 filter: wake on signal, queue noise</text>
+
+          <line x1="210" y1="140" x2="210" y2="168" stroke="#076876" stroke-width="2" marker-end="url(#m-arrow-teal)"/>
+
+          <!-- Step 2 -->
+          <rect x="16" y="172" width="388" height="132" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="16" y="172" width="388" height="32" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="193" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">2. Event Inbox + single active Worker</text>
+          <text x="32" y="226" font-size="13.5" fill="#0A2229">• Handler dedups on event_id, persists, 200 OK</text>
+          <text x="32" y="250" font-size="13.5" fill="#0A2229">• One Worker kills races, batches bursts</text>
+          <text x="32" y="274" font-size="13.5" fill="#8A5D0F">• Mid-run message: next run / fold / restart</text>
+
+          <line x1="210" y1="304" x2="210" y2="332" stroke="#076876" stroke-width="2" marker-end="url(#m-arrow-teal)"/>
+
+          <!-- Step 3 -->
+          <rect x="16" y="336" width="388" height="156" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="16" y="336" width="388" height="32" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="357" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">3. Execution core, sub-agents &amp; resume</text>
+          <text x="32" y="390" font-size="13.5" fill="#0A2229">• Main agent (Run): prefix cache + fold/drop</text>
+          <text x="32" y="414" font-size="13.5" fill="#0A2229">• Dispatch: heavy work runs in the background</text>
+          <text x="32" y="438" font-size="13.5" fill="#0A2229">• Durable Execution: per-step checkpoint, replay</text>
+          <text x="32" y="462" font-size="13.5" fill="#395057">• Brain / sandbox / log decoupled; creds via Proxy</text>
+
+          <line x1="210" y1="492" x2="210" y2="520" stroke="#076876" stroke-width="2" marker-end="url(#m-arrow-teal)"/>
+
+          <!-- Step 4 -->
+          <rect x="16" y="524" width="388" height="132" rx="8" fill="#FFFFFF" stroke="#B57F1F" stroke-width="1.5"/>
+          <rect x="16" y="524" width="388" height="32" rx="8" fill="#FBF4E4"/>
+          <text x="210" y="545" text-anchor="middle" font-size="14" font-weight="700" fill="#8A5D0F">4. Egress &amp; hibernate to zero</text>
+          <text x="32" y="578" font-size="13.5" fill="#0A2229">• Stay silent / Send tool or paced Outbox</text>
+          <text x="32" y="602" font-size="13.5" fill="#8A5D0F">• Deferred call: checkpoint, approval to Inbox</text>
+          <text x="32" y="626" font-size="13.5" fill="#395057">• Actor (Durable Objects) sleeps at zero cost</text>
+
+          <line x1="210" y1="656" x2="210" y2="684" stroke="#076876" stroke-width="2" marker-end="url(#m-arrow-teal)"/>
+
+          <!-- Shared Layer -->
+          <rect x="16" y="688" width="388" height="86" rx="8" fill="#EBF5F6" stroke="#076876" stroke-width="1.5"/>
+          <text x="210" y="716" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">Cross-run persistence &amp; observability</text>
+          <text x="210" y="740" text-anchor="middle" font-size="13.5" fill="#395057">File memory (index / supersession / Dreaming)</text>
+          <text x="210" y="762" text-anchor="middle" font-size="13.5" fill="#395057">Traces + Evals + agent identity &amp; audit</text>
+        </svg>

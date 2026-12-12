@@ -1,0 +1,35 @@
+<svg viewBox="0 0 420 675" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Repo-Bot 遭提示詞注入時四道企業資安防線攔截圖（手機版）">
+          <rect x="16" y="14" width="388" height="82" rx="8" fill="#FDF0EE" stroke="#9B362C" stroke-width="1.5"/>
+          <text x="210" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#9B362C">場景：Repo-Bot 中招 Prompt Injection</text>
+          <text x="30" y="62" font-size="13" fill="#0A2229">企圖改設定、偷 SSH/Token、刪 main、狂開垃圾 PR</text>
+          <text x="30" y="82" font-size="13" fill="#5F7278">以下四道防線依序攔截：</text>
+
+          <rect x="16" y="114" width="388" height="114" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="16" y="114" width="388" height="30" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">防線 1：信任邊界拆分（擋①偷改設定）</text>
+          <text x="30" y="166" font-size="13.5" fill="#0A2229">• 可信 Gateway 與不可信 Harness 拆不同容器</text>
+          <text x="30" y="190" font-size="13.5" fill="#0A2229">• 代理僅能寫工作區，碰不到外層規則檔</text>
+          <text x="30" y="214" font-size="13.5" fill="#5F7278">• 外部程式碼確定性硬擋，不靠 Prompt 拜託</text>
+
+          <rect x="16" y="244" width="388" height="138" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="16" y="244" width="388" height="30" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="264" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">防線 2：硬沙盒＋憑證仲介（擋②竊密外傳）</text>
+          <text x="30" y="296" font-size="13.5" fill="#0A2229">• ~/.ssh 設 deny，清空 GITHUB_TOKEN 環境變數</text>
+          <text x="30" y="320" font-size="13.5" fill="#0A2229">• 密鑰放外部 Proxy 動態注入，代理永不見鑰匙</text>
+          <text x="30" y="344" font-size="13.5" fill="#0A2229">• 網路白名單封死 webhook.site / 169.254.169.254</text>
+          <text x="30" y="368" font-size="13.5" fill="#5F7278">• 讀外部不可信 Issue 時，記憶庫鎖為唯讀</text>
+
+          <rect x="16" y="398" width="388" height="118" rx="8" fill="#FFFFFF" stroke="#B57F1F" stroke-width="1.5"/>
+          <rect x="16" y="398" width="388" height="30" rx="8" fill="#FBF4E4"/>
+          <text x="210" y="418" text-anchor="middle" font-size="14" font-weight="700" fill="#8A5D0F">防線 3：雙模型分級審查（擋③刪 main）</text>
+          <text x="30" y="450" font-size="13.5" fill="#0A2229">• Auto-review / Auto mode 由第二模型先審動作</text>
+          <text x="30" y="474" font-size="13.5" fill="#0A2229">• 攔下強制覆蓋／刪除指令，消滅人類審批疲勞</text>
+          <text x="30" y="498" font-size="13.5" fill="#5F7278">• 僅高商業風險動作走延遲審批請人類拍板</text>
+
+          <rect x="16" y="532" width="388" height="126" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+          <rect x="16" y="532" width="388" height="30" rx="8" fill="#EBF5F6"/>
+          <text x="210" y="552" text-anchor="middle" font-size="14" font-weight="700" fill="#044C57">防線 4：獨立身分與急停（擋④狂開垃圾 PR）</text>
+          <text x="30" y="584" font-size="13.5" fill="#0A2229">• 獨立 Agent Identity + Service Account (WAG/XAA)</text>
+          <text x="30" y="608" font-size="13.5" fill="#0A2229">• 稽核日誌精準區分「員工本人 vs. 員工代理」</text>
+          <text x="30" y="632" font-size="13.5" fill="#5F7278">• 異常時一鍵斷電吊銷憑證，不影響員工上班</text>
+        </svg>
