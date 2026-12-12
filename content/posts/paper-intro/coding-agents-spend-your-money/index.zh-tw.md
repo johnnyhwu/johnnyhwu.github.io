@@ -2,7 +2,7 @@
 title: "AI Coding Agent 把錢花在哪？16,000 條 SWE-bench 軌跡的 Token 成本拆解"
 subtitle: "帳單的主角是 cache read 而不是 output，花愈多不代表做愈好，模型也估不準自己要花多少"
 date: 2026-12-06
-lastmod: 2026-12-11
+lastmod: 2026-12-12
 draft: false
 difficulty: 3
 url: "paper-intro/:contentbasename"
@@ -15,7 +15,7 @@ toc: true
 math: true
 youtubeVideos:
   - title: "Coding Agent 的錢花去哪？最貴的不是寫 code"
-    url: "https://youtu.be/5I4C5Tsczdc"
+    url: "https://youtu.be/vsKge-5pRWU"
     duration: "12:46"
 ---
 
