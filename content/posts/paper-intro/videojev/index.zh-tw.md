@@ -15,6 +15,8 @@ categories: ["paper-intro"]
 lightgallery: true
 
 url: "paper-intro/:contentbasename"
+podcastUrl: "https://podcasters.spotify.com/pod/show/datasciocean/episodes/VideoJevAI-e3tlfmh"
+podcastDuration: "19 min"
 ---
 
 <!--more-->
