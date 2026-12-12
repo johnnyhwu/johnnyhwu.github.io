@@ -120,9 +120,11 @@ async function newScenario(browser, base, { width, height, theme, reducedMotion,
   }, theme);
   const events = [];
   const errors = [];
+  const counterWrites = [];
   await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => {
     const u = route.request().url();
     if (/workers\.dev\//.test(u)) {
+      if (/\/(hit|like|metrics)\?/.test(u)) counterWrites.push(`${route.request().method()} ${new URL(u).pathname}`);
       if (/\/event\?/.test(u)) events.push(new URL(u).searchParams.get('event'));
       return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"ok":true,"hits":0,"likes":0}' });
     }
@@ -131,7 +133,7 @@ async function newScenario(browser, base, { width, height, theme, reducedMotion,
   });
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
-  return { context, page, events, errors };
+  return { context, page, events, errors, counterWrites };
 }
 
 async function overflow(page) {
@@ -178,9 +180,17 @@ async function answerQuiz(page, wrong = []) {
 async function mainScenario(browser, base, lang, width, theme) {
   const prefix = lang === 'en' ? '/en' : '';
   const tag = `${lang} ${width}px ${theme}`;
-  const { context, page, events, errors } = await newScenario(browser, base, { width, theme });
+  const { context, page, events, errors, counterWrites } = await newScenario(browser, base, { width, theme });
   await page.goto(`${base}${prefix}/${MAIN_POST}/`, { waitUntil: 'load' });
   await page.waitForTimeout(700);
+
+  // Local preview + automated browser: hits / hearts stay in localStorage and never reach the metrics Worker.
+  const heart = page.locator('[data-heart-btn]').first();
+  if (await heart.count() && await heart.isVisible()) {
+    await heart.click();
+    await page.waitForTimeout(800); // past the 600 ms like-flush debounce
+  }
+  expect(counterWrites.length === 0, tag, `no /hit, /like or /metrics request from 127.0.0.1 / webdriver (${counterWrites.join(', ')})`);
 
   expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === theme, tag, `theme is not ${theme}`);
   await chatOfflineCheck(page, tag);

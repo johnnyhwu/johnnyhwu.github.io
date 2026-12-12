@@ -390,7 +390,19 @@
   // 10. Sparkle Heart + Hit Counter (supports historical GSC base hits + live D1 Worker)
   const metricsSlug = document.body.getAttribute('data-metrics-slug');
   const baseHits = parseInt(document.body.getAttribute('data-base-hits') || '0', 10) || 0;
-  const metricsApi = (window.DSO_CONFIG && window.DSO_CONFIG.metricsEndpoint) || '';
+  // Local previews (hugo server, the E2E static server) and automated browsers (Playwright / WebDriver set
+  // navigator.webdriver) must never write hits / likes into the production D1 counters: they fall back to the
+  // localStorage-only mode below, exactly like a build without a metrics endpoint.
+  const isLocalOrAutomated = (() => {
+    try {
+      const host = String(window.location.hostname || '').toLowerCase();
+      if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1') return true;
+      return navigator.webdriver === true;
+    } catch (e) {
+      return false;
+    }
+  })();
+  const metricsApi = isLocalOrAutomated ? '' : ((window.DSO_CONFIG && window.DSO_CONFIG.metricsEndpoint) || '');
   const heartBtns = Array.from(document.querySelectorAll('[data-heart-btn]'));
   const hitEls = Array.from(document.querySelectorAll('[data-hit-count]'));
 

@@ -80,6 +80,10 @@ site already sends the canonical slug (`layouts/baseof.html` `data-metrics-slug`
 - **CORS**: `ALLOWED_ORIGIN` (comma-separated; the `www.` variant is implied) plus `http://localhost:<port>` /
   `http://127.0.0.1:<port>`, echoed with `Access-Control-Allow-Credentials: true`; methods `GET, POST, PUT, DELETE,
   OPTIONS`. Other origins get the site origin without credentials, and their `POST` / `PUT` get `403`.
+- **Public counters**: `POST /hit` and `POST /like` accept only the production origins (`ALLOWED_ORIGIN` + `www.`);
+  localhost, 127.0.0.1 and requests without `Origin` get `403`, so local previews and tests never write D1 counters
+  (`GET /metrics` stays readable from localhost). The front end (`assets/js/site.js`) also skips the Worker on
+  localhost / 127.0.0.1 / `[::1]` and when `navigator.webdriver` is true, counting in `localStorage` only.
 - **Data minimisation**: `users` keeps provider, provider uid, display name, avatar URL, the provider-verified `email`
   (`''` when none), `newsletter_opt_in`, `tier` and timestamps. No provider token.
 - **Email**: Google scope `openid profile email`, kept only when `email_verified`; GitHub `user:email`, and when `/user`

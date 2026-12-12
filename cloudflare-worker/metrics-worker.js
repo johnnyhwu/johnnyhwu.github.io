@@ -42,6 +42,8 @@
  *
  * CORS: Origin must be in ALLOWED_ORIGIN (comma-separated; www. variant of the apex is implied) or
  * http://localhost:<port> / http://127.0.0.1:<port>; credentialed responses echo that exact origin.
+ * Exception: POST /hit and POST /like accept only the production origins (ALLOWED_ORIGIN + www. variant); localhost,
+ * 127.0.0.1 and requests without an Origin get 403 so local previews / tests never write the public counters.
  */
 
 import { handleAuth, getSessionUser } from './src/auth.js';
@@ -91,7 +93,8 @@ function windowDays(url) {
 
 const LOCAL_ORIGIN_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
 
-export function isAllowedOrigin(origin, allowedOrigin) {
+/** Production site origins only: ALLOWED_ORIGIN entries plus the implied www. variant of an apex (no localhost). */
+export function isProductionOrigin(origin, allowedOrigin) {
   if (!origin) return false;
   const list = String(allowedOrigin || '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);
   for (const allowed of list) {
@@ -99,7 +102,12 @@ export function isAllowedOrigin(origin, allowedOrigin) {
     const apex = allowed.match(/^https:\/\/([^/:]+)$/);
     if (apex && !apex[1].startsWith('www.') && origin === `https://www.${apex[1]}`) return true;
   }
-  return LOCAL_ORIGIN_RE.test(origin);
+  return false;
+}
+
+export function isAllowedOrigin(origin, allowedOrigin) {
+  if (!origin) return false;
+  return isProductionOrigin(origin, allowedOrigin) || LOCAL_ORIGIN_RE.test(origin);
 }
 
 export default {
@@ -266,6 +274,14 @@ async function route(request, env, ctx) {
     } catch (err) {
       return json({ error: 'database error' }, 500, headers);
     }
+  }
+
+  // Public counters are written only by the production site: local previews (localhost / 127.0.0.1), test
+  // browsers and non-browser clients (no Origin) are refused so they never inflate D1 hits / likes.
+  // GET /metrics stays open to localhost for read-only inspection during development.
+  if (request.method === 'POST' && (url.pathname.endsWith('/hit') || url.pathname.endsWith('/like'))
+      && !isProductionOrigin(origin, allowedOrigin)) {
+    return json({ error: 'forbidden origin' }, 403, headers);
   }
 
   // /hit, /like and /metrics all use the language-neutral canonical slug (also used for utm_hits rows).

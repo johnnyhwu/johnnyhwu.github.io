@@ -256,6 +256,19 @@ function makeCtx() {
     expect(r.status === 200 && r.data.by_event.length === 2 && r.data.by_slug.length === 2, tag, `event-summary ${JSON.stringify(r.data)}`);
     r = await call(env, 'POST', '/hit?slug=x', { origin: 'https://evil.example' });
     expect(r.status === 403, tag, 'POST from a foreign origin -> 403');
+    // Public counters: only the production site may write; local previews / tests / no-Origin clients get 403.
+    const before = await call(env, 'GET', '/metrics?slug=paper-intro/mem0', { origin: 'http://localhost:1313' });
+    expect(before.status === 200 && before.res.headers.get('Access-Control-Allow-Origin') === 'http://localhost:1313', tag, 'GET /metrics stays readable from localhost');
+    for (const o of ['http://localhost:1313', 'http://127.0.0.1:8787', 'http://localhost', null]) {
+      for (const p of ['/hit?slug=paper-intro/mem0', '/like?slug=paper-intro/mem0&delta=3']) {
+        r = await call(env, 'POST', p, { origin: o });
+        expect(r.status === 403, tag, `POST ${p.split('?')[0]} from ${o || 'no Origin'} -> 403 (${r.status})`);
+      }
+    }
+    r = await call(env, 'GET', '/metrics?slug=paper-intro/mem0');
+    expect(r.data.hits === before.data.hits && r.data.likes === before.data.likes, tag, 'refused local writes leave D1 counters unchanged');
+    r = await call(env, 'POST', '/hit?slug=paper-intro/mem0', { origin: 'https://www.datasciocean.com' });
+    expect(r.status === 200 && r.data.hits === before.data.hits + 1, tag, 'www production origin may POST /hit');
     r = await call(env, 'GET', '/metrics?slug=x', { origin: null });
     expect(r.status === 200 && r.res.headers.get('Access-Control-Allow-Origin') === SITE && !r.res.headers.get('Access-Control-Allow-Credentials'), tag, 'no-origin GET falls back to the site origin without credentials');
     r = await call(env, 'GET', '/metrics?slug=x', { origin: 'https://evil.example' });
