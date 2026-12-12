@@ -2,7 +2,7 @@
 title: "Coding Agent Token Cost: Where Your Money Goes"
 subtitle: "Cache reads, not output, run the bill; spending more does not buy better fixes; and agents cannot estimate their own cost"
 date: 2026-12-06
-lastmod: 2026-12-11
+lastmod: 2026-12-12
 draft: false
 difficulty: 3
 url: "paper-intro/:contentbasename"
@@ -15,7 +15,7 @@ toc: true
 math: true
 youtubeVideos:
   - title: "Coding Agent 的錢花去哪？最貴的不是寫 code"
-    url: "https://youtu.be/5I4C5Tsczdc"
+    url: "https://youtu.be/vsKge-5pRWU"
     duration: "12:46"
 ---
 
