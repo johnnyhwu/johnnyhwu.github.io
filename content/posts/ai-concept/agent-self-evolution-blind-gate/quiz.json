@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "why-keep-a-test-set",
+      "type": "mc",
+      "sectionAnchor": { "zh-tw": "條件一提案者看不到考題", "en": "condition-1-the-proposer-never-sees-the-exam" },
+      "question": {
+        "zh-tw": "你已經有一份提案者看不到的選擇集，用來決定候選收不收。為什麼對外報成績時，還要另外留一份測試集？",
+        "en": "You already have a selection set the proposer cannot see, used to decide which candidates to accept. Why keep a separate test set for reporting results?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為選擇集通常比訓練集小，題目不夠多",
+          "因為選擇集被反覆用來挑候選，挑出來的冠軍分數天生偏高",
+          "因為提案者最後還是會讀到選擇集的題目內容"
+        ],
+        "en": [
+          "Because the selection set is usually smaller than the training set",
+          "Because the selection set is reused to pick winners, so the champion’s score is inflated by construction",
+          "Because the proposer eventually gets to read the selection-set tasks anyway"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "候選試得越多，越可能挑到剛好在這批題目上走運的那一份，這就是贏家的詛咒。選擇集本身沒有洩漏，問題出在「用它挑」這個動作；所以要在沒參與挑選的測試集上報成績。題數多寡會影響雜訊大小，但不是要多留一份的根本原因。",
+        "en": "The more candidates you try, the more likely you pick one that just got lucky on those tasks: the winner’s curse. The selection set did not leak; the act of selecting on it inflates the winner’s score, so results must be reported on tasks that took no part in selection. Set size affects how big the noise is, but it is not the root reason for a separate test set."
+      }
+    },
+    {
+      "id": "flat-total-hidden-regression",
+      "type": "mc",
+      "sectionAnchor": { "zh-tw": "條件三同條件配對再逐題看翻轉", "en": "condition-3-pair-the-comparison-then-check-flips-task-by-task" },
+      "question": {
+        "zh-tw": "改版前後在 eval 上通過的題數一模一樣，但其中兩題原本通過、改版後失敗，而且是絕對不能錯的流程。這次改版該怎麼判斷？",
+        "en": "Before and after an edit, the same number of eval tasks pass, but two tasks that used to pass now fail, and both are flows that must never break. How should you judge this release?"
+      },
+      "options": {
+        "zh-tw": [
+          "視為退步並擋下，因為關鍵流程從通過翻成失敗",
+          "總分沒變，可以上線，平均數已經說明一切",
+          "多跑一輪就好，只要總分持平就能上線"
+        ],
+        "en": [
+          "Treat it as a regression and block it, because critical flows flipped from pass to fail",
+          "The total is unchanged, so ship it; the average says it all",
+          "Run it once more, and ship as long as the total stays flat"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "總分持平可能藏著互相抵銷的翻轉：有題目變好，也有題目變壞。逐題看翻轉，關鍵流程的退步就該單獨擋下上線。多跑幾次確實重要，因為有些失誤不是每次都出現，但它是用來抓偶發錯誤，不能取代逐題檢查。",
+        "en": "A flat total can hide flips that cancel out: some tasks got better, others worse. Checking flips task by task, a regression on a critical flow should block the release on its own. Repeating runs does matter, since some errors only show up some of the time, but it catches intermittent failures; it does not replace the per-task check."
+      }
+    },
+    {
+      "id": "confounded-credit",
+      "type": "mc",
+      "sectionAnchor": { "zh-tw": "條件四拆不出功勞就標記混淆", "en": "condition-4-if-you-cant-split-the-credit-label-it-confounded" },
+      "question": {
+        "zh-tw": "團隊同時改了 system prompt、加了一支腳本、換了工具說明，分數上升並通過閘門。要寫進團隊知識庫的經驗，哪種做法最穩妥？",
+        "en": "A team changed the system prompt, added a script and rewrote the tool descriptions at once; the score went up and the edit passed the gate. What is the safest thing to write into the team knowledge base?"
+      },
+      "options": {
+        "zh-tw": [
+          "記下「加這支腳本有用」，因為它是最具體的改動",
+          "三項都記成有效的獨立教訓，下次分別套用",
+          "標記為混淆：最多記「三項合在一起有效，個別貢獻不明」"
+        ],
+        "en": [
+          "Record “adding this script helps”, since it is the most concrete change",
+          "Record all three as separate proven lessons to reuse individually",
+          "Label it confounded: at most note “the three together helped; individual contributions unknown”"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "通過閘門只代表整包改動比較好，不代表每一項都有用。同時改了多處又拆不出功勞，就該標成混淆，不寫個別教訓。把某一項寫成「有用」看起來很具體，卻可能是假因果，之後會被當成經驗反覆借用。",
+        "en": "Passing the gate only shows the bundle as a whole is better, not that each part helped. When several parts changed and the credit can’t be split, label it confounded and write no per-item lesson. Calling one item “helpful” feels concrete, but it may be a false cause that later gets reused as if it were experience."
+      }
+    },
+    {
+      "id": "tie-policy",
+      "type": "mc",
+      "sectionAnchor": { "zh-tw": "條件二說清楚贏多少才算贏", "en": "condition-2-say-exactly-how-much-a-win-must-be" },
+      "question": {
+        "zh-tw": "你的技能檔每次被接受的修改都會讓它變長。候選版本在選擇集上與現行版本打成平手，預設該怎麼處理？",
+        "en": "Every accepted edit makes your skill file longer. A candidate ties the current version on the selection set. What should the default be?"
+      },
+      "options": {
+        "zh-tw": [
+          "收下，因為沒有變差，多探索一點總是好事",
+          "預設丟掉；除非有其他理由，例如檔案變短或成本下降",
+          "改看訓練集分數，訓練集比較高就收下"
+        ],
+        "en": [
+          "Accept it: it is not worse, and more exploration never hurts",
+          "Drop it by default, unless there is another reason such as a shorter file or lower cost",
+          "Fall back to the training score and accept it if that is higher"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "持平也收能保留探索空間，但對會越加越長的文字資產，一條沒有幫助的規則仍然佔 context、增加維護負擔，所以預設平手就丟。用訓練集分數來決定，等於讓提案者既當球員又當裁判，正是閘門要避免的事。",
+        "en": "Accepting ties keeps room to explore, but for a text asset that keeps growing, a rule that adds nothing still costs context and maintenance, so drop ties by default. Deciding on the training score makes the proposer both player and referee, which is exactly what the gate exists to prevent."
+      }
+    },
+    {
+      "id": "rollout-order",
+      "type": "mc",
+      "sectionAnchor": { "zh-tw": "落地路線圖先蓋閘門再放-agent-進來改", "en": "rollout-roadmap-build-the-gate-then-let-the-agent-in" },
+      "question": {
+        "zh-tw": "團隊想導入讓 agent 自己改 prompt 的流程，資源有限，只能先做一件事。最該先做哪一件？",
+        "en": "A team wants agents to improve their own prompts, but has the capacity to do only one thing first. Which should it be?"
+      },
+      "options": {
+        "zh-tw": [
+          "先接上最強的前沿模型當優化器，提案品質越好越不需要驗收",
+          "先讓優化器自動讀軌跡、批次提案，之後再補驗收",
+          "先建一套可重跑、提案者看不到的盲測 eval，並輸出逐題翻轉報告"
+        ],
+        "en": [
+          "Plug in the strongest frontier model as the optimizer, since better proposals need less checking",
+          "Let the optimizer read trajectories and propose in batches first, and add acceptance checks later",
+          "Build a re-runnable blind eval the proposer cannot see, with a per-task flip report"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "閘門只能擋掉壞提案、生不出好提案，但沒有閘門時，壞的修補進得來卻出不去。即使提案仍由人手動提出，先有盲測 eval 也能避免大部分改了才發現退步的情況。更強的提案者確實有幫助，卻不能取代驗收。",
+        "en": "A gate can only block bad proposals, not produce good ones, yet without a gate bad patches get in and never leave. Even with edits still proposed by hand, a blind eval avoids most “found the regression after shipping” moments. A stronger proposer does help, but it is no substitute for acceptance."
+      }
+    }
+  ]
+}

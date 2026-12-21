@@ -62,6 +62,7 @@
     - paper-intro/ctx2skill
     - paper-intro/rrsi
     - paper-intro/harness2
+    - ai-concept/agent-self-evolution-blind-gate
 
 - id: agent-eval-reliability
   group: frontier

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 960" role="img" aria-label="自我演化迴圈的通用骨架（手機版）" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif">
+<title>自我演化迴圈的通用骨架（手機版）</title>
+<desc>訓練題軌跡流向診斷與提案，候選進入盲測閘門；通過更新正式版本，被拒寫入紀錄並回灌。驗證題內容不流向提案者，測試題只在定案後評一次。</desc>
+<defs><marker id="evolution-loop-mobile-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#475569"/></marker><marker id="evolution-loop-mobile-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#047857"/></marker><marker id="evolution-loop-mobile-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#be123c"/></marker><marker id="evolution-loop-mobile-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#076876"/></marker></defs>
+<rect width="420" height="960" fill="#ffffff"/>
+<rect x="10" y="10" width="400" height="416" rx="14" fill="#eaf4f5" stroke="#b6d8dc" stroke-width="1.8"/>
+<text x="24" y="38" text-anchor="start" font-size="16" font-weight="800" fill="#076876">提案側：看得到訓練題的軌跡</text>
+<rect x="10" y="466" width="400" height="392" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.8"/>
+<text x="126" y="494" text-anchor="start" font-size="16" font-weight="800" fill="#047857">驗收側：提案者看不到考題</text>
+<line x1="10" y1="446" x2="410" y2="446" stroke="#be123c" stroke-width="3" stroke-dasharray="7 5"/>
+<rect x="28" y="54" width="364" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="210.0" y="84.0" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">訓練題</text><text x="210.0" y="104.0" text-anchor="middle" font-size="14" font-weight="400" fill="#475569">提供失敗與成功案例</text>
+<path d="M210 122V142" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#evolution-loop-mobile-s)"/>
+<rect x="28" y="146" width="364" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="210.0" y="176.0" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">1 執行</text><text x="210.0" y="196.0" text-anchor="middle" font-size="14" font-weight="400" fill="#475569">用目前正式版本跑，留下軌跡</text>
+<path d="M210 214V234" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#evolution-loop-mobile-s)"/>
+<rect x="28" y="238" width="364" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="210.0" y="268.0" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">2 診斷</text><text x="210.0" y="288.0" text-anchor="middle" font-size="14" font-weight="400" fill="#475569">成批比較，再分類歸因</text>
+<path d="M210 306V326" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#evolution-loop-mobile-s)"/>
+<rect x="28" y="330" width="364" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="210.0" y="360.0" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">3 提案</text><text x="210.0" y="380.0" text-anchor="middle" font-size="14" font-weight="400" fill="#475569">小步修改，產生候選版本</text>
+<path d="M112 398V602" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#evolution-loop-mobile-s)"/>
+<text x="126" y="552" text-anchor="start" font-size="14" font-weight="800" fill="#475569">候選版本</text>
+<rect x="214" y="512" width="178" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/><text x="303.0" y="542.0" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">驗證題（選擇集）</text><text x="303.0" y="562.0" text-anchor="middle" font-size="14" font-weight="400" fill="#475569">內容與軌跡只供閘門使用</text>
+<path d="M303 580V602" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#evolution-loop-mobile-s)"/>
+<rect x="28" y="606" width="364" height="88" rx="10" fill="#ffffff" stroke="#047857" stroke-width="1.6"/><text x="210.0" y="636.0" text-anchor="middle" font-size="16" font-weight="800" fill="#047857">4 盲測閘門</text><text x="210.0" y="656.0" text-anchor="middle" font-size="14" font-weight="400" fill="#475569">新舊版本在相同條件下比較</text><text x="210.0" y="676.0" text-anchor="middle" font-size="14" font-weight="400" fill="#475569">除了總分，也逐題看翻轉</text>
+<path d="M116 694V738" fill="none" stroke="#047857" stroke-width="2" marker-end="url(#evolution-loop-mobile-g)"/>
+<path d="M304 694V738" fill="none" stroke="#be123c" stroke-width="2" marker-end="url(#evolution-loop-mobile-r)"/>
+<rect x="28" y="742" width="176" height="100" rx="10" fill="#ffffff" stroke="#047857" stroke-width="1.6"/><text x="116.0" y="778.0" text-anchor="middle" font-size="16" font-weight="800" fill="#047857">贏了</text><text x="116.0" y="798.0" text-anchor="middle" font-size="14" font-weight="400" fill="#475569">候選取代正式版本</text><text x="116.0" y="818.0" text-anchor="middle" font-size="14" font-weight="400" fill="#475569">回到步驟 1</text>
+<rect x="216" y="742" width="176" height="100" rx="10" fill="#ffffff" stroke="#be123c" stroke-width="1.6"/><text x="304.0" y="778.0" text-anchor="middle" font-size="16" font-weight="800" fill="#be123c">沒贏</text><text x="304.0" y="798.0" text-anchor="middle" font-size="14" font-weight="400" fill="#475569">寫入 5 被拒紀錄</text><text x="304.0" y="818.0" text-anchor="middle" font-size="14" font-weight="400" fill="#475569">改法與分數回步驟 3</text>
+<rect x="10" y="874" width="400" height="76" rx="12" fill="#fffbeb" stroke="#fde68a" stroke-width="1.8"/>
+<text x="210" y="905" text-anchor="middle" font-size="16" font-weight="800" fill="#b45309">測試題：定案後才評一次</text>
+<text x="210" y="931" text-anchor="middle" font-size="14" font-weight="400" fill="#475569">只用來報成績，不參與挑選</text>
+</svg>

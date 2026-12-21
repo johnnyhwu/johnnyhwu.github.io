@@ -33,6 +33,7 @@
     - paper-intro/harness2
     - paper-intro/skillorchestra
     - paper-intro/coding-agents-spend-your-money
+    - ai-concept/agent-self-evolution-blind-gate
 
 - id: agent-execution-and-eval
   title_zh: "Agent 執行架構、工具使用與評估"
@@ -55,6 +56,7 @@
     - paper-intro/vision-as-a-tool
     - paper-intro/harness2
     - paper-intro/skillorchestra
+    - ai-concept/agent-self-evolution-blind-gate
     - paper-intro/harness-tax
     - ai-concept/agent-permissions-pre-execution-gate
 

@@ -241,6 +241,7 @@ link-backs below remain optional for high-priority pages during monthly batches.
 
 | From (source post) | To | Listed in |
 |---|---|---|
+| `paper-intro/skillopt` (selection set / strict gate), `paper-intro/procedural-graphs` (ten-round log), `paper-intro/evoontology` (gate ablation) | `ai-concept/agent-self-evolution-blind-gate` | this PR |
 | `paper-intro/jevact` (closing section), `ai-concept/claude-code` (permissions section), `ai-concept/always-on-agents` (security / deferred tool calls) | `ai-concept/agent-permissions-pre-execution-gate` | this PR |
 | `ai-concept/harness-engineering`, `ai-concept/subagent-fold` (subagent cost), `paper-intro/coding-agents-spend-your-money` | `paper-intro/harness-tax` | this PR |
 | `ai-concept/openclaw-intro` (long-running execution), `ai-concept/claude-code` (permissions section), `ai-concept/context-management` (fold / drop) | `ai-concept/always-on-agents` | this PR |

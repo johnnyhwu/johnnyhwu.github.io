@@ -16,6 +16,8 @@ Recurring: `site` baseline monthly, never-crawled pages monthly.
 
 | Due | Kind | Item | How |
 |---|---|---|---|
+| 2026-12-28 | post | `ai-concept/agent-self-evolution-blind-gate` indexed? | `batch_url_inspection` on zh and en; if not indexed, tell the author (only the GSC UI can request indexing) |
+| 2027-01-11 | post | `ai-concept/agent-self-evolution-blind-gate`: impressions, position, CTR | post check; pre-publish GSC checks skipped (no GSC MCP tools in the publishing session; `suggest.py` ran: en demand on 'self evolving agent(s)' + survey/skills/framework/benchmark/harness and 'self improving agent(s)' + loop/harness/skill, so the en title leads with 'Self-Evolving Agents'; zh 「agent 自我演化」 has no demand, 「prompt 優化」 has generic tool intent, so the zh title keeps 'Prompt' and adds 'Self-Evolving Agent'); under about 30 impressions means record it and do not tweak the title |
 | 2026-12-25 | experiment | A6 English-title batch: 56-day readout and decision on the other ~90 titles | same report; `fastapi-race-condition` was rewritten 2026-12-06 and the `mem0` en body was refreshed 2026-12-21 (title and description unchanged), so read the batch with and without them, and end the `mem0` window at 2026-12-20 (first readout: `reports/2026-12-21-followups-and-refresher.md`); a flat result means drop the remaining titles |
 | 2026-12-23 | site | Monthly baseline: last 90 days vs the 90 before, against `reports/2026-11-24-monthly-baseline.md` | site baseline plus movers check; save a new dated report; ask the author the decisions still open in `plan.md` G3 |
 | 2026-12-23 | site | B3 never-crawled posts: last-crawled dates for the 9 URLs not indexed on 2026-11-24 | `batch_url_inspection`; list in `reports/2026-11-24-monthly-baseline.md` |
