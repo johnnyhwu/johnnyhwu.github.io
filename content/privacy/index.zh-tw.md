@@ -1,7 +1,7 @@
 ---
 title: "隱私權政策"
 date: 2026-12-03
-lastmod: 2026-12-11
+lastmod: 2026-12-21
 draft: false
 description: "DataSci Ocean 的隱私權與 Cookie 使用說明，包含選用的 Google / GitHub 登入與學習進度同步、AI 助教、電子報訂閱（Kit）、第三方廣告（Google AdSense）與網站分析政策。"
 ---
@@ -13,6 +13,8 @@ description: "DataSci Ocean 的隱私權與 Cookie 使用說明，包含選用�
 本站為靜態技術部落格，所有文章不需登入即可完整閱讀，也不會要求您提交電話、地址或 Email 等個人資訊（唯一的例外是第 2 節「選用登入」，完全由您自行決定是否使用）。當您瀏覽文章時，系統僅會在本機瀏覽器儲存介面偏好（如深淺色主題、音效開關與文章愛心點擊狀態），並透過無 Cookie、無個人識別資訊（PII）的輕量計數端點統計文章瀏覽數、愛心數，以及匿名來源參數（UTM）彙整計數。
 
 「標記已精讀」、文末隨堂測驗成績與學習地圖進度預設只保存在您本機瀏覽器的 localStorage（`dso-learning-v1`），不會上傳到伺服器；清除瀏覽器網站資料即可刪除。只有在您主動登入後，這些進度才會同步到雲端（見第 2 節）。第一次標記已精讀時出現的登入邀請只會顯示一次，是否已顯示只記在本機的 `dso_login_nudge_seen`，不會上傳。為了改善學習功能，本站會匿名彙整少數互動事件的「每日次數」（例如開始測驗、完成測驗、標記已精讀、點擊分享或登入按鈕），只記錄事件名稱、文章路徑與語系，不記錄 IP、User-Agent、Cookie 或任何可識別個人的資訊。
+
+**網站託管與靜態資源**：本站由 GitHub Pages 託管，字型由 Google Fonts 提供，部分含流程圖的文章會從 jsDelivr 載入繪圖程式。您的瀏覽器連線到這些服務時，它們會收到 IP 位址、User-Agent 等一般連線資訊，並依 [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)、[Google](https://policies.google.com/privacy) 與 [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net) 的隱私權政策處理。統計、登入與 AI 助教的後端則由 [Cloudflare](https://www.cloudflare.com/privacypolicy/) Workers 與 D1 資料庫提供。
 
 ## 2. 選用登入（Google / GitHub）與學習進度同步
 
@@ -40,7 +42,7 @@ description: "DataSci Ocean 的隱私權與 Cookie 使用說明，包含選用�
 - **送出的頁面資訊**：提問時會一併送出目前頁面的網址、標題、正在閱讀的章節標題、選取的標籤或學習路線；未登入時也會送出您在本機標記為已精讀的文章清單，讓 AI 推薦下一篇。這些資訊本身不會被另外儲存；只有 AI 為了回答實際使用到的部分（例如它讀取的章節，或查詢您進度時取得的已精讀清單）會成為上方保存對話的一部分。
 - **額度計數**：為了防止濫用，本站在 Cloudflare D1 記錄每週已使用的額度（依模型用量換算的點數）與提問次數，畫面上只顯示剩餘百分比。登入讀者以帳號識別碼計數；未登入訪客以一個只用於 AI 助教的匿名 Cookie `dso_anon_id`（隨機代碼＋簽章，HttpOnly，只送往 `api.datasciocean.com/api/chat`，7 天後失效，不含任何個人資訊、不用於廣告或追蹤）計數並辨識您的匿名對話，並另以「IP 位址＋當週週次＋密鑰」經 SHA-256 雜湊後的不可逆代碼限制同一網路的總用量，**不保存原始 IP**，雜湊代碼每週更換。計數紀錄於 21 天後自動刪除。
 - **人機驗證**：未登入訪客提問時，本站可能使用 [Cloudflare Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/) 確認不是自動化程式，此驗證不會設定追蹤用 Cookie。
-- **AI 模型服務商**：為了產生回答，您的提問、這段對話先前的內容（或其摘要）與這篇文章的公開內容（以及 AI 在站內檢索到的公開文章段落）會傳送給本站設定的大型語言模型 API 服務商（例如 Google Gemini API 或其他相容 OpenAI 格式的服務）。若啟用語意搜尋，提問文字也會送到 Cloudflare Workers AI 轉成向量以搜尋站內文章（不保存）。為了防止濫用，提問文字（只有提問本身）也會先送到 Groq 的 Prompt Guard 安全分類模型，判斷是否為惡意指令注入（不保存）。AI 助教沒有聯網搜尋能力，只會使用本站公開內容。這些服務商依其各自的條款處理資料，免費方案可能用於改善其服務，因此**請勿在提問中輸入任何個人或敏感資訊**。
+- **AI 模型服務商**：為了產生回答，您的提問、這段對話先前的內容（或其摘要）與這篇文章的公開內容（以及 AI 在站內檢索到的公開文章段落）會傳送給本站設定的大型語言模型 API 服務商（目前為 Cloudflare Workers AI、Groq 與 OpenRouter；OpenRouter 會再轉送給實際執行模型的供應商）。若啟用語意搜尋，提問文字也會送到 Cloudflare Workers AI 轉成向量以搜尋站內文章（不保存）。為了防止濫用，提問文字（只有提問本身）也會先送到 Groq 的 Prompt Guard 安全分類模型，判斷是否為惡意指令注入（不保存）。AI 助教沒有聯網搜尋能力，只會使用本站公開內容。這些服務商依其各自的條款處理資料，免費方案可能用於改善其服務，因此**請勿在提問中輸入任何個人或敏感資訊**。
 - AI 回答可能有錯誤，請以文章原文為準。
 
 ## 4. 電子報訂閱（Kit）
@@ -53,16 +55,27 @@ description: "DataSci Ocean 的隱私權與 Cookie 使用說明，包含選用�
 
 ## 5. Cookie 與 Google AdSense 廣告
 
-本站使用 **Google AdSense** 顯示廣告。Google 等第三方廣告供應商會使用 Cookie，依據您先前造訪本站或其他網站的紀錄放送個人化廣告。
+本站使用 **Google AdSense** 放送廣告，廣告程式碼只會在文章頁與首頁載入。Google 等第三方廣告供應商會使用 Cookie，依據您先前造訪本站或其他網站的紀錄放送廣告。
+
+- Google 使用廣告 Cookie（包含 **DoubleClick** Cookie，來自 `doubleclick.net` 等網域），讓 Google 與其合作夥伴能依據您造訪本站及其他網站的紀錄，向您放送廣告。
+- 第三方供應商也可能使用網站信標（web beacon）、IP 位址或其他識別碼，用來放送廣告、限制重複顯示次數、衡量成效與防止詐欺。
+- 本站不會把您的登入資料、Email、學習進度或 AI 助教對話提供給廣告供應商。
 
 - 您可以前往 [Google 廣告設定](https://adssettings.google.com/) 隨時停用個人化廣告。
-- 您也可以透過 [www.aboutads.info](https://www.aboutads.info/choices/) 停用第三方供應商針對個人化廣告使用的 Cookie。
+- 您也可以透過 [www.aboutads.info](https://www.aboutads.info/choices/) 停用第三方供應商針對個人化廣告使用的 Cookie；歐洲讀者可使用 [www.youronlinechoices.eu](https://www.youronlinechoices.eu/)。
+- 您也可以在瀏覽器設定中封鎖或刪除 Cookie，不影響閱讀文章。
 - 如欲進一步了解 Google 如何使用來自合作網站的資料，請參閱 [Google 隱私權與條款](https://policies.google.com/technologies/partner-sites)。
 
 ## 6. 外部連結
 
 本站文章包含指向論文（如 arXiv）、GitHub、YouTube、Spotify、Apple Podcasts 等外部網站的連結。這些外部網站皆有各自的隱私權政策，本站不對其內容或隱私實務負責。
 
+文末的贊助按鈕會連到 **Buy Me a Coffee**（`buymeacoffee.com`）。贊助與付款都在該網站完成，本站不會取得您的信用卡資料；相關資料依 [Buy Me a Coffee 隱私權政策](https://www.buymeacoffee.com/privacy-policy) 處理。
+
 ## 7. 聯絡方式
 
-若您對本隱私權政策有任何疑問，歡迎透過電子郵件聯絡作者：`hello@datasciocean.com`。
+若您對本隱私權政策有任何疑問，歡迎透過電子郵件聯絡作者：[hello@datasciocean.com](mailto:hello@datasciocean.com)，或參考[聯絡我們](/contact/)。
+
+## 8. 政策更新
+
+本站的服務有變動時會更新本政策，並公布在本頁。網站使用規範請見[使用條款](/terms/)。

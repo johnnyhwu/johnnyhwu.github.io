@@ -26,6 +26,7 @@
         <a class="badge-cat cat-{{ . }}" href="{{ (printf "categories/%s/" (. | urlize)) | relLangURL }}">{{ T (printf "cat_%s" .) | default . }}</a>
         {{- end }}
       {{- end }}
+      <a class="article-byline" rel="author" href="{{ "about/" | relLangURL }}">{{ .Site.Params.author.name }}</a>
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
       <span>· {{ T "readingTime" .ReadingTime }}</span>
       {{- if $showHits }}

@@ -407,7 +407,8 @@ const b64u = (s) => Buffer.from(s).toString('base64').replace(/\+/g, '-').replac
   {
     const tag = 'static';
     const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
-    const SAFE_HTML_OK = new Set(['layouts/_partials/companion-media.html', 'layouts/_shortcodes/diagram.html', 'layouts/_markup/render-codeblock-mermaid.html']);
+    const SAFE_HTML_OK = new Set(['layouts/_partials/companion-media.html', 'layouts/_shortcodes/diagram.html', 'layouts/_markup/render-codeblock-mermaid.html',
+      'layouts/sitemap.xml' /* constant XML declaration and formatted dates only */]);
     const SAFE_URL_OK = new Set(['layouts/_markup/render-image.html']);
     for (const f of walk(path.join(ROOT, 'layouts'))) {
       const rel = path.relative(ROOT, f).split(path.sep).join('/');

@@ -34,7 +34,9 @@
 | 項目 | 實作 |
 |---|---|
 | `/llms.txt`、`/llms-full.txt`（中／英） | `config/_default/{mediaTypes,outputFormats,outputs}.toml`＋`layouts/home.llms*.txt`，依分類直連每篇文章的 `.md` 純文字版（Hugo `MarkDown` 輸出，也是 AI 助教 `fetch_article` 的來源） |
-| `robots.txt` | `layouts/robots.txt` 開放所有 AI 搜尋爬蟲 |
+| `robots.txt` | `layouts/robots.txt` 開放所有 AI 搜尋爬蟲與 AdSense 爬蟲；不可 `Disallow` 任何 `noindex` 頁（爬蟲會讀不到 `noindex`） |
+| 薄內容與 sitemap | `layouts/_partials/is-thin.html`：taxonomy／term／404 與 front matter `noindex: true` 的頁面輸出 `noindex, follow`，並由 `layouts/sitemap.xml` 排除；列表第 2 頁起也是 `noindex`（`layouts/_partials/paginator.html` 是分頁器唯一建立處） |
+| AdSense | `layouts/_partials/adsense.html`：只在文章頁與首頁第 1 頁載入；`static/ads.txt` 的 publisher ID 須與 `params.toml` `[adsense]` 一致 |
 | JSON-LD | `layouts/_partials/seo.html`：首頁 `WebSite`（含 8 個官方頻道 `sameAs`）；文章頁 `BlogPosting`（`sameAs`、`wordCount`、`articleSection`、`keywords`）＋`BreadcrumbList`，並依 front matter 自動輸出 `VideoObject` 與 `PodcastEpisode` |
 | 動態 OG Image | `seo.html` 依序解析 `ogImage` → `og-<lang>.png` → `og.png` → `featuredImage` → `/images/brand-mark.png`，並輸出 `og:image:width`／`height` |
 | 自動 WebP＋防 CLS | `layouts/_markup/render-image.html`、`layouts/_shortcodes/image.html`、`layouts/_partials/post-card.html`（縮圖 `800x` WebP）與 `layouts/posts/single.html`（主圖 `fetchpriority="high"`）全部轉 WebP 並鎖原生 `width`／`height` |

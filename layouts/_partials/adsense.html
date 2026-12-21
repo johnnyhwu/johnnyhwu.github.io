@@ -1,0 +1,12 @@
+{{- /* AdSense boundary (allowlist): the ad script loads only on full articles and on page 1 of the home page.
+     Google forbids ads on screens without publisher content (404, offline, lists, navigation, legal pages),
+     so new page types get no ads unless they are added here. */ -}}
+{{- with .Site.Params.adsense.client -}}
+  {{- $isArticle := and $.IsPage (eq $.Section "posts") (not (partial "is-thin.html" $)) -}}
+  {{- $isHomeFirst := false -}}
+  {{- if $.IsHome -}}{{- $isHomeFirst = eq (partial "paginator.html" $).PageNumber 1 -}}{{- end -}}
+  {{- if or $isArticle $isHomeFirst }}
+  <meta name="google-adsense-account" content="{{ . }}">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ . }}" crossorigin="anonymous"></script>
+  {{- end -}}
+{{- end -}}

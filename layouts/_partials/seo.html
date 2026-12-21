@@ -30,11 +30,21 @@
 {{- if not $ogImg -}}
   {{- $ogImg = "/images/brand-mark.png" | absURL -}}
 {{- end -}}
-{{- $isThin := or (eq .Kind "taxonomy") (eq .Kind "term") (eq .RelPermalink "/offline/") (eq .RelPermalink "/en/offline/") -}}
+{{- /* Page 2+ of a list: noindex, canonical to itself, no hreflang (the other language's page N is not a translation). */ -}}
+{{- $pager := partial "paginator.html" . -}}
+{{- $isPaged := false -}}
+{{- $canonical := .Permalink -}}
+{{- if $pager -}}
+  {{- if gt $pager.PageNumber 1 -}}
+    {{- $isPaged = true -}}
+    {{- $canonical = $pager.URL | absURL -}}
+  {{- end -}}
+{{- end -}}
+{{- $noindex := or $isPaged (partial "is-thin.html" .) -}}
 
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $desc }}">
-{{- if $isThin }}
+{{- if $noindex }}
 <meta name="robots" content="noindex, follow">
 {{- else }}
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -42,9 +52,9 @@
 {{- with .Site.Params.keywords }}
 <meta name="keywords" content="{{ delimit . ", " }}">
 {{- end }}
-<link rel="canonical" href="{{ .Permalink }}">
+<link rel="canonical" href="{{ $canonical }}">
 
-{{- if .IsTranslated }}
+{{- if and .IsTranslated (not $isPaged) }}
   {{- $xDefault := "" -}}
   {{- range .AllTranslations }}
 <link rel="alternate" hreflang="{{ .Language.Locale | default .Language.Lang }}" href="{{ .Permalink }}">
@@ -65,7 +75,7 @@
 <meta property="og:title" content="{{ $title }}">
 <meta property="og:description" content="{{ $desc }}">
 <meta property="og:type" content="{{ cond .IsPage "article" "website" }}">
-<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:url" content="{{ $canonical }}">
 <meta property="og:site_name" content="{{ .Site.Title }}">
 <meta property="og:locale" content="{{ .Site.Language.Params.locale | default .Site.Language.Lang }}">
 <meta property="og:image" content="{{ $ogImg }}">
@@ -87,7 +97,7 @@
 <!-- JSON-LD -->
 {{- $logoObj := dict "@type" "ImageObject" "url" ("/images/brand-mark.png" | absURL) -}}
 {{- $sameAs := .Site.Params.author.sameAs | default (slice) -}}
-{{- $authorObj := dict "@type" "Person" "name" (.Site.Params.author.name | default "Johnny Wu") "url" .Site.Home.Permalink -}}
+{{- $authorObj := dict "@type" "Person" "name" (.Site.Params.author.name | default "Johnny Wu") "url" ("about/" | absLangURL) -}}
 {{- $publisherObj := dict "@type" "Organization" "name" .Site.Title "url" .Site.Home.Permalink "logo" $logoObj -}}
 {{- if gt (len $sameAs) 0 -}}
   {{- $authorObj = merge $authorObj (dict "sameAs" $sameAs) -}}

@@ -629,3 +629,18 @@ other = "已自動開啟「顯示全部專有標籤」"
 other = "{name}，{n} 篇文章"
 [tagGraphPostsOne]
 other = "1 篇文章"
+
+[footerSiteLinks]
+other = "網站資訊"
+
+[footerAbout]
+other = "關於"
+
+[footerContact]
+other = "聯絡我們"
+
+[footerPrivacy]
+other = "隱私權政策"
+
+[footerTerms]
+other = "使用條款"

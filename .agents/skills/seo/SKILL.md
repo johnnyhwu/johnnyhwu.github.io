@@ -161,9 +161,10 @@ Use this workflow for the **30% refresh quota** (dispatched by root `analytics` 
 ## Technical SEO & AdSense Invariants (Custom Theme)
 
 - **Primary domain**: `https://datasciocean.com` (never submit legacy `datasciocean.tech` to GSC or AdSense).
-- **Thin-page protection (`layouts/_partials/seo.html`)**: `taxonomy`, `term` (`/tags/*`, `/categories/*`), and `/offline/` emit `<meta name="robots" content="noindex, follow">` to protect crawl budget and prevent AdSense "Low value content" rejections.
+- **Thin-page protection (`layouts/_partials/is-thin.html`)**: `taxonomy`, `term` (`/tags/*`, `/categories/*`), 404 and pages with `noindex: true` (`/offline/`) emit `noindex, follow` and are left out of `sitemap.xml` (`layouts/sitemap.xml`). Page 2+ of every list is `noindex` too.
+- **AdSense boundary (`layouts/_partials/adsense.html`)**: the ad script loads only on articles and page 1 of the home page.
 - **Internationalization & Structured Data**: Translated pages must emit reciprocal `hreflang` (`zh-TW`, `en`) plus `x-default` (pointing to `zh-TW`), `BlogPosting` with `publisher.logo`, and `BreadcrumbList` JSON-LD.
-- **Robots & Privacy**: `layouts/robots.txt` declares `Sitemap: https://datasciocean.com/sitemap.xml` and disallows `/offline/`; bilingual `/privacy/` pages and `static/ads.txt` (`ca-pub-4670030831550253`) must remain linked from the footer.
+- **Robots & Privacy**: `layouts/robots.txt` declares `Sitemap: https://datasciocean.com/sitemap.xml` and must not disallow `noindex` pages; bilingual About / Contact / Privacy / Terms pages must remain linked from the footer, and `static/ads.txt` must keep the publisher ID `4670030831550253`.
 - **Historical GSC view baseline**: `data/gsc_hits.json` seeds per-post view counters from 16-month GSC page clicks. Once `[metrics].endpoint` (live Cloudflare D1 Worker) is enabled in `config/_default/params.toml`, treat `data/gsc_hits.json` as a frozen pre-launch baseline snapshot so organic clicks aren't double-counted by both GSC and the live Worker.
 
 ## Guardrails

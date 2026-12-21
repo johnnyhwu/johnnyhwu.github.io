@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{- $paginator := .Paginate .Pages 12 -}}
+{{- $paginator := partial "paginator.html" . -}}
 <div class="container">
   <div class="section-bar">
     <h2>{{ T (printf "cat_%s" .Title) | default .Title }}</h2>

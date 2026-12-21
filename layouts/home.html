@@ -2,7 +2,7 @@
 {{- $posts := where .Site.RegularPages "Section" "posts" -}}
 {{- $paperCount := len (where $posts "Params.categories" "intersect" (slice "paper-intro")) -}}
 {{- $clusterCount := len (hugo.Data.clusters | default slice) -}}
-{{- $paginator := .Paginate $posts 10 -}}
+{{- $paginator := partial "paginator.html" . -}}
 
 {{- if eq $paginator.PageNumber 1 }}
 <section class="editorial-hero">
