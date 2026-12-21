@@ -19,7 +19,7 @@ Procedure lives here; state lives in `seo/` (committed). Keep it that way so `AG
 
 1. Check credentials: `test -f "$HOME/.config/gsc/service-account.json" || test -f "$HOME/.config/gsc/client_secrets.json"`;
    if neither exists, you are not on the owner's Mac (for example a cloud VM). **GSC is unavailable.**
-   (Prefer a Google Cloud Service Account JSON over OAuth Testing mode to avoid 7-day token expirations; see `.agents/plugins/gsc/README.md`.)
+   (The MCP config uses the service account; OAuth is only a fallback. See `.agents/plugins/gsc/README.md`.)
 2. Check whether the `gsc` MCP tools (e.g. `get_site_details`) are present in your available toolset; if not, GSC is unavailable.
 3. No browser is needed. Outside-site demand comes from `scripts/suggest.py` (Google autocomplete, no
    key), and internal link/orphan audits come from `scripts/link_graph.py` (offline, stdlib only); a Chrome look at
@@ -171,8 +171,8 @@ Use this workflow for the **30% refresh quota** (dispatched by root `analytics` 
 - Property for analysis `sc-domain:datasciocean.com`; URL Inspection needs `https://datasciocean.com/`.
 - Read-oriented only. Never use `submit_sitemap`, `manage_sitemaps`, `reauthenticate`, `add_site`,
   `delete_site` or `delete_sitemap`; `GSC_ALLOW_DESTRUCTIVE` stays unset.
-- A GSC call that hangs or fails on auth (the OAuth app is in Testing mode, tokens expire about every
-  7 days): stop the call, do not retry in a loop, and ask the user to run `/mcp` and reconnect.
+- A GSC call that hangs or fails on auth: stop the call, do not retry in a loop, and ask the user to run
+  `/mcp` and reconnect. A 403 or an empty property list means the service account is missing from that property's users.
 - Large outputs go to the scratchpad and get analysed with `jq` or `uv run --no-project python -I`,
   not pasted into context.
 - GSC data lags 2 to 3 days and shows only about 40% of impressions at query level. Do not over-read

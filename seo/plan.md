@@ -67,6 +67,8 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
 - Measure: impressions and position for `dpo ppo`, `grpo vs dpo`, `dpo 算法` queries over 28-56 days.
 
 ### A6 (includes A8). Shorten long English titles on well-ranked pages. `doing` (6 pages live: PR #77 and #79 merged 2026-10-23; waiting for the measurement window, "after" starts about 2026-10-30)
+- 2026-12-21 first readout (28 days from 2026-10-30): en CTR 0.60% vs 0.35%, but only 34 clicks and position 10.2 vs 8.8, so
+  no verdict; decide at the 2026-12-25 row (`reports/2026-12-21-followups-and-refresher.md`).
 - One experiment, six pages: `what-is-computer-architecture` (#77) plus `mem0`, `fastapi-race-condition`,
   `claude-code`, `sparse-upcycling`, `mem-rl` (#79). Baseline and how to read the result:
   `reports/2026-10-23-title-batch-baseline.md`. English baseline is only 29 clicks in 28 days across the six,
