@@ -6,7 +6,8 @@
         "mcp-search-console"
       ],
       "env": {
-        "GSC_OAUTH_CLIENT_SECRETS_FILE": "${HOME}/.config/gsc/client_secrets.json"
+        "GSC_CREDENTIALS_PATH": "${HOME}/.config/gsc/service-account.json",
+        "GSC_SKIP_OAUTH": "true"
       }
     }
   }
