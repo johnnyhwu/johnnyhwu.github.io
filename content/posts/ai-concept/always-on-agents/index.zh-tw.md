@@ -2,7 +2,7 @@
 title: "Always-on Agent 是什麼？常駐代理的長休眠短喚醒架構、記憶與資安拆解"
 subtitle: "綜合 Anthropic、LangChain、OpenAI、Cloudflare、Vercel／Inngest 與 Rubric Labs 六篇工程文章，從一個事件的生命週期看懂常駐代理"
 date: 2026-12-12
-lastmod: 2026-12-12
+lastmod: 2026-12-21
 draft: false
 difficulty: 4
 url: "ai-concept/:contentbasename"
@@ -13,6 +13,10 @@ featuredImage: "cover.png"
 featuredImagePreview: "cover.png"
 toc: true
 math: true
+youtubeVideos:
+  - title: "24 小時待命的 AI Agent，其實一直在睡覺？"
+    url: "https://youtu.be/87eIsXwvh4I"
+    duration: "13:49"
 ---
 
 > **來源**：綜合六家工程團隊於 2026 年發表的技術文章（Anthropic、LangChain、OpenAI、Cloudflare、Vercel／Inngest、Rubric Labs），完整清單見〈六篇文章各自補上哪一塊拼圖〉；本文整理於 2026 年 12 月。
