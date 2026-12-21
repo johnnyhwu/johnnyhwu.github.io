@@ -36,12 +36,12 @@
       "id": "arm64-miniconda",
       "type": "tf",
       "sectionAnchor": {
-        "zh-tw": "安裝-miniconda",
-        "en": "installing-miniconda"
+        "zh-tw": "在-apple-silicon-上安裝-pytorch",
+        "en": "installing-pytorch-on-apple-silicon"
       },
       "question": {
-        "zh-tw": "在 M1 Mac 上不小心裝了 x86 版的 Miniconda，只是安裝檔比較大，效能不受影響。",
-        "en": "Accidentally installing the x86 Miniconda on an M1 Mac only means a bigger installer; performance is unaffected."
+        "zh-tw": "在 Apple Silicon Mac 上不小心裝了 x86 版的 Python 或 Miniconda，效能不受影響。",
+        "en": "Accidentally installing an x86 build of Python or Miniconda on an Apple Silicon Mac does not affect performance."
       },
       "options": {
         "zh-tw": [
@@ -63,12 +63,12 @@
       "id": "mps-device",
       "type": "mc",
       "sectionAnchor": {
-        "zh-tw": "在-pytorch-中使用-m1-gpu",
-        "en": "using-the-m1-gpu-in-pytorch"
+        "zh-tw": "在-pytorch-中使用-mps-gpu",
+        "en": "using-the-mps-gpu-in-pytorch"
       },
       "question": {
-        "zh-tw": "把原本用 Nvidia GPU 的 PyTorch 訓練程式搬到 M1 Mac 上，通常需要改什麼？",
-        "en": "What usually needs changing to run a CUDA PyTorch training script on an M1 Mac?"
+        "zh-tw": "把原本用 Nvidia GPU 的 PyTorch 訓練程式搬到 Apple Silicon Mac 上，通常需要改什麼？",
+        "en": "What usually needs changing to run a CUDA PyTorch training script on an Apple Silicon Mac?"
       },
       "options": {
         "zh-tw": [

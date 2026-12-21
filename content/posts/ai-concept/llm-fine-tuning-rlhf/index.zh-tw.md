@@ -1,11 +1,11 @@
 ---
 # weight: 1
-title: "解密 LLM 訓練三部曲：深入解析 SFT 與關鍵的 RLHF 技術"
+title: "SFT 是什麼？SFT、RLHF、DPO、GRPO 差異與 LLM 訓練三階段"
 date: 2024-02-27
-lastmod: 2025-09-05
+lastmod: 2026-12-21
 draft: false
 difficulty: 2
-description: "探索大型語言模型 (LLM) 訓練的三大階段。本文完整解析自主監督預訓練、監督式微調 (SFT)，並深入探討「人類回饋增強學習 (RLHF)」如何讓 AI 模型更貼近人類偏好。"
+description: "SFT（監督式微調）是什麼？和 RLHF、DPO、GRPO、RLAIF 差在哪？本文從 LLM 訓練的三個階段講起，說明 RLHF 的 Reward Model 如何運作，並用一張比較表幫你依手上的資料選擇方法。"
 featuredImage: "featured-image.jpg"
 
 tags: ["Large Language Model", "Fine-Tuning", "LLM Alignment"]
@@ -19,11 +19,13 @@ url: "ai-concept/:contentbasename"
 
 <!--more-->
 
-## 前言
+## SFT 是什麼？
 
-2023 可說是 Generative AI 的元年，尤其是大型語言模型 (Large Language Model, LLM) 更是開始融入大家的日常生活中。本篇文章簡介 LLM 的訓練過程，尤其針對第三階段 Reinforcement Learning from Human Feedback (RLHF) 這個部分。
+**SFT（Supervised Fine-Tuning，監督式微調）是拿「問題＋理想回答」的成對範例，繼續訓練已經預訓練好的大型語言模型（LLM），讓它從只會文字接龍，變成會照著指示回答。** 它是 LLM 訓練的第二階段，接在預訓練之後；後面通常再接 RLHF 或 DPO 這類偏好訓練，教模型在好幾個都說得通的回答裡，選出人類比較喜歡的那一個。
 
-小提醒：本篇文章中會有比較多看起來很專業但其實沒什麼的名詞，因此可能比較適合對於 LLM 有基礎概念的讀者！
+簡單來說，SFT 是直接給模型看正確答案，RLHF 則是告訴模型「你剛剛的回答有多好」。本篇文章會依序介紹 LLM 訓練的三個階段，把重點放在第三階段的 Reinforcement Learning from Human Feedback (RLHF)，最後再把 SFT、RLHF、DPO、GRPO 與 RLAIF 放在一起比較。只想看比較的話，可以直接跳到[比較表](#sft-vs-rlhf-vs-dpo-vs-grpo-vs-rlaif-比較)。
+
+閱讀之前，建議先對 LLM 有基本的概念。
 
 ## LLM 訓練的 3 個階段
 
@@ -58,6 +60,21 @@ MLM 任務其實就是「填空題」，我們會將一段句子中的某些 Tok
 因此，在這個階段的訓練中，我們就是透過很多 [Prompt, Response] 的資料，來告訴 Pre-trained LLM 在這種 Prompt 底下，我們會比較「Prefer」什麼樣的 Response。 
 
 這邊特別強調「Prefer」是因為在這個階段以及下一個階段 (Reinforcement Learning from Human Feedback) 的初衷都比較像是 Preference Learning，訓練 LLM 輸出一個人類 Preferred 的 Response，而不是要讓它學習新的 Knowledge（可以想成 LLM 該有的 Knowledge 在 Pre-training 階段已經學到了）。 經過這個階段訓練過後的 LLM，我們通常稱其為 **SFT LLM**。
+
+SFT 也是最容易動手試的階段。用 Hugging Face 的 [TRL](https://huggingface.co/docs/trl/sft_trainer) 套件，最精簡的寫法如下：
+
+```python
+from datasets import load_dataset
+from trl import SFTTrainer
+
+trainer = SFTTrainer(
+    model="Qwen/Qwen3-0.6B",
+    train_dataset=load_dataset("trl-lib/Capybara", split="train"),
+)
+trainer.train()
+```
+
+它的 Loss 和預訓練一樣，都是預測下一個 Token 的 Cross-Entropy，不同的是資料：從網路上的原始文字，換成整理過的對話。實務上，這些範例夠不夠乾淨、風格一不一致，往往比數量更重要。
 
 ## 第三階段訓練：Reinforcement Learning from Human Feedback
 
@@ -105,16 +122,16 @@ MLM 任務其實就是「填空題」，我們會將一段句子中的某些 Tok
 
 從這個數學式子中，我們可以知道這個最佳化問題是希望找到一組 LLM 的參數 \(\pi_{\theta}\)，給定一個從 Dataset \(D\) 抽樣出來的 Prompt \(x\)，LLM \(\pi_{\theta}\) 會輸出一個 Response \(y\)：
 
-*   第一項：而這組 [Prompt \(x\), Response \(y\)] 能夠讓 Reward Model 的輸出 \((r, (x, y))\) 愈大愈好
-*   第二項：此外，這個 LLM 的參數 \(\pi_{\theta}\) 還要與 Reference LLM \(\pi_{ref}\) 的 KL Divergence 愈小愈好
+*   第一項：而這組 [Prompt \(x\), Response \(y\)] 能夠讓 Reward Model 的輸出 \(r_{\phi}(x, y)\) 愈大愈好
+*   第二項：此外，這個 LLM \(\pi_{\theta}\) 的輸出還要與 Reference LLM \(\pi_{ref}\) 的輸出保持接近，兩者的 KL Divergence 愈小愈好
 
 第一項應該沒什麼問題，就是最大化所獲得的 Reward，然而第二項是什麼意思呢？
 
 實際上，第二項的 KL Divergence 在 RLHF 這個階段扮演很重要的功能！
 
-透過 KL Divergence，計算正在被訓練的 LLM 的參數 \(\pi_{\theta}\) 與 Reference LLM 的參數 \(\pi_{ref}\) 的距離，而在 KL Divergence 前面加上一個負號，就是希望 \(\pi_{\theta}\) 與 \(\pi_{ref}\) 的距離不能差得太遠。所謂的 Reference LLM\(\pi_{ref}\) 其實就是經過第二階段 Supervised Fine-Tuning 後得到的 SFT LLM。
+透過 KL Divergence，計算正在被訓練的 LLM \(\pi_{\theta}\) 與 Reference LLM \(\pi_{ref}\) 兩者輸出機率分佈的差距，而在 KL Divergence 前面加上一個負號，就是希望 \(\pi_{\theta}\) 與 \(\pi_{ref}\) 的距離不能差得太遠。所謂的 Reference LLM\(\pi_{ref}\) 其實就是經過第二階段 Supervised Fine-Tuning 後得到的 SFT LLM。
 
-換句話說，KL Divergence 的引入正是為了避免 LLM\(\pi_{\theta}\) 為了 Maximize Reward 而去學到 Reward Hacking 的技巧 (例如：固定輸出某一種模式的 Response 都可以讓 Reward Model 輸出較大的 Reward，而沒有真的了解 Human Preferred 的 Response 是什麼)，使得參數 \(\pi_{\theta}\) 不斷地被大幅度更新，而和原來的參數 \(\pi_{ref}\) 有了太大的差異。
+換句話說，KL Divergence 的引入正是為了避免 LLM\(\pi_{\theta}\) 為了 Maximize Reward 而去學到 Reward Hacking 的技巧 (例如：固定輸出某一種模式的 Response 都可以讓 Reward Model 輸出較大的 Reward，而沒有真的了解 Human Preferred 的 Response 是什麼)，使得 \(\pi_{\theta}\) 不斷地被大幅度更新，最後和原來的 \(\pi_{ref}\) 有了太大的差異。
 
 ## Reinforcement Learning from Human Feedback 為什麼能夠提升 Supervised Fine-tuned LLM 的表現？
 
@@ -125,7 +142,58 @@ MLM 任務其實就是「填空題」，我們會將一段句子中的某些 Tok
 
 此外，在 RLHF 中，LLM 還會有機會輸出比較差的 Response，然後透過 Reward Model 得到比較差的 Reward，告訴 LLM 這個 Response 有多差。藉此，讓 LLM 有機會去學習什麼樣的 Response 是好的什麼樣是不好的。 最後，再補充說明 RLHF 中的 HF (Human Feedback)，正是用來表示 LLM 所得到的 Feedback 也就是 Reward 其實是來自 Human 的！因為訓練 Reward Model 的 Preference Dataset，正是根據 Human 的 Preference 而建立的。
 
+## SFT vs RLHF vs DPO vs GRPO vs RLAIF 比較
+
+**SFT 從示範答案學習；RLHF 與 DPO 從人類對不同回答的偏好學習；GRPO 則是替模型自己產生的回答打分數，再從分數學習。RLAIF 屬於另一個層次：它把評審從人換成 AI，可以搭配 RLHF，也可以搭配 DPO。** 多數訓練流程都是先做 SFT，再接其中一種。
+
+| | SFT | RLHF（搭配 PPO） | DPO | GRPO | RLAIF |
+|---|---|---|---|---|---|
+| **從什麼資料學** | Prompt＋理想回答 | Reward Model 的分數（用人類偏好資料訓練而來） | Prompt＋一個較好與一個較差的回答 | 同一題取樣多個回答，各自得到分數 | 由 AI 標註的偏好資料 |
+| **需要獨立的 Reward Model** | 不需要 | 需要 | 不需要 | 不一定，常用規則或檢查程式代替 | 看後面接哪種訓練方法 |
+| **訓練時會產生新的回答** | 不會 | 會 | 不會，只用固定資料集 | 會，每題產生一組 | 看後面接哪種訓練方法 |
+| **會用到的模型** | 1 個 | 最多 4 個：Policy、Reference、Reward、Value | 2 個：Policy、Reference | Policy 與獎勵來源，常再加 Reference；不需要 Value | 多一個負責標註的 AI |
+| **主要成本** | 撰寫高品質回答 | 人工標註，加上不好調的 RL 訓練 | 收集偏好資料 | 大量取樣回答 | 確認 AI 評審沒有偏誤 |
+| **擅長** | 格式、語氣、遵循指示 | 開放式問答的品質與安全性 | 低成本調整風格與偏好 | 數學、程式等能驗證對錯的任務 | 快速擴大偏好資料量 |
+
+### DPO：不需要 Reward Model 的偏好訓練
+
+[DPO（Direct Preference Optimization）](../../paper-intro/dpo/)用的偏好資料和 RLHF 同一種，但它直接拿這些資料訓練 LLM，Loss 的形式接近監督式學習。少了 Reward Model 與 RL 訓練，執行起來簡單很多。代價是模型只能從事先收集好的資料學習，沒辦法針對自己現在寫出來的回答得到回饋。Loss 的推導直覺、\(\beta\) 怎麼選，以及 `DPOTrainer` 的實作範例，都整理在 [DPO 論文介紹](../../paper-intro/dpo/)裡。
+
+### GRPO：答案可以驗證時的選擇
+
+GRPO（Group Relative Policy Optimization）出自 [DeepSeekMath 論文](https://arxiv.org/abs/2402.03300)，後來也用在 [DeepSeek-R1](https://arxiv.org/abs/2501.12948) 的訓練上。它會針對同一個 Prompt 取樣一組回答，分別打分數，再讓模型往「高於這組平均」的回答靠近。這個平均值取代了 PPO 需要的 Value Model，因此比較省記憶體。
+
+遇到數學或程式題，分數可以直接由程式判斷：最後的數字對不對？單元測試有沒有通過？這種做法也常被稱為 RLVR（Reinforcement Learning with Verifiable Rewards）。
+
+### RLAIF：換掉的是評審，不是演算法
+
+RLAIF（Reinforcement Learning from AI Feedback）把 RLHF 裡的「HF」換成 AI，由另一個模型判斷哪個回答比較好。[Constitutional AI](https://arxiv.org/abs/2212.08073) 用一份明文寫下的原則實現了這個想法，[後續的比較研究](https://arxiv.org/abs/2309.00267)則發現，在摘要與對話任務上，它的效果和 RLHF 差不多。標註成本因此大幅下降，但評審的盲點也會一併傳給模型，例如偏好比較長的回答。
+
+### 該選哪一種？
+
+1. **手上有品質不錯的示範回答**：先做 SFT。如果效果已經夠用，就不必再往下做。
+2. **模型會照指示回答，但語氣或判斷不對**：收集偏好資料，用 DPO。
+3. **答案可以用程式驗證對錯**：在 SFT 模型上接 GRPO。
+4. **追求開放式問答的品質，也有團隊能維護**：RLHF 搭配 PPO 彈性最大，門檻也最高。
+5. **沒有預算做足夠的人工標註**：用 RLAIF 產生偏好資料，再由人抽查。
+
+## 常見問題（FAQ）
+
+### SFT 就是 Fine-Tuning 嗎？
+
+SFT 是 Fine-Tuning 的其中一種。只要是在預訓練模型上繼續訓練，都可以叫 Fine-Tuning，DPO 與 RLHF 也算在內。不過平常大家說「我微調了一個 LLM」，指的多半就是 SFT。
+
+### SFT 和 LoRA 有什麼不同？
+
+兩者回答的是不同的問題。SFT 說的是「模型從什麼資料學」，LoRA 說的是「更新哪些參數」：只訓練額外加上去的一小部分，而不是整個模型。所以可以用 LoRA 做 SFT，也可以用 LoRA 做 DPO 或 GRPO。
+
+### 可以跳過 SFT，直接做 RLHF 或 DPO 嗎？
+
+技術上可以，但從 Base Model 開始的話通常不建議。RLHF 與 DPO 是在修整模型已經做得到的行為；如果它還不會用正確的格式回答問題，就很難有好的回答可以獎勵。要是你一開始用的就是 Instruct 版模型，SFT 這一步等於別人已經幫你做完了。
+
 ## 參考資料
+
+*   [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155)（InstructGPT 論文）
 
 *   [RLHF: Reinforcement Learning from Human Feedback](https://huyenchip.com/2023/05/02/rlhf.html) （非常推薦閱讀的好文！）
 *   [How RLHF Preference Model Tuning Works (And How Things May Go Wrong)](https://www.assemblyai.com/blog/how-rlhf-preference-model-tuning-works-and-how-things-may-go-wrong/)
