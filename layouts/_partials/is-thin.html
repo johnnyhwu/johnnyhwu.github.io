@@ -1,0 +1,3 @@
+{{- /* Single source of truth for low-value pages: true -> robots noindex (seo.html), no AdSense (adsense.html), not in sitemap.xml.
+     Taxonomy / term pages are link lists; a single page opts in with `noindex: true` in its front matter. */ -}}
+{{- return or (in (slice "taxonomy" "term" "404") .Kind) (eq .Params.noindex true) -}}

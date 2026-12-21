@@ -5,7 +5,7 @@ date: 2025-01-26
 lastmod: 2025-01-26
 draft: false
 difficulty: 3
-description: "LLM Agent for Multi-Table QA Task"
+description: "EHRAgent（EMNLP 2024）論文導讀：如何用程式碼介面設計 LLM Agent，在電子病歷（EHR）的多張資料表上完成複雜的 Few-shot 表格推理與問答。"
 featuredImage: "featured-image.jpg"
 
 tags: ["Large Language Model", "Single-Agent"]

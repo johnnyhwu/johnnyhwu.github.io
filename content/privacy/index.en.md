@@ -1,7 +1,7 @@
 ---
 title: "Privacy Policy"
 date: 2026-12-03
-lastmod: 2026-12-11
+lastmod: 2026-12-21
 draft: false
 description: "Privacy and Cookie policy for DataSci Ocean, including optional Google / GitHub sign-in and progress sync, the AI assistant, Kit newsletter subscriptions and Google AdSense disclosures."
 ---
@@ -13,6 +13,8 @@ This Privacy Policy explains how **DataSci Ocean** (`https://datasciocean.com`) 
 DataSci Ocean is a static technical blog. Every post is fully readable without an account, and we never ask for your phone number, postal address or email address (the only exception is the optional sign-in in Section 2, which is entirely your choice). Local browser storage (`localStorage`) is used only to remember your interface preferences such as light/dark theme, sound toggle, and article likes, alongside a cookie-free, PII-free counter for aggregate article views, likes, and anonymous referral parameter (UTM) counts.
 
 By default, your "Mark as done" status, end-of-article quiz results and learning roadmap progress are stored only in your browser's localStorage (`dso-learning-v1`) and are not uploaded; clearing this site's browser data deletes them. They are synced to the cloud only after you choose to sign in (see Section 2). The sign-in invitation shown after your first "Mark as done" appears only once; that it was shown is remembered only in this browser (`dso_login_nudge_seen`) and never uploaded. To improve the learning features, the site also keeps anonymous daily counts of a few interactions (such as starting or finishing a quiz, marking a post as done, or clicking a share or sign-in button). Only the event name, article path and language are recorded, never your IP address, User-Agent, cookies or anything that identifies you.
+
+**Hosting and static assets:** this site is hosted on GitHub Pages, fonts come from Google Fonts, and some articles with flowcharts load a drawing library from jsDelivr. When your browser connects to these services they receive ordinary connection data such as your IP address and User-Agent, handled under the privacy policies of [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement), [Google](https://policies.google.com/privacy) and [jsDelivr](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net). The backend for counters, sign-in and the AI assistant runs on [Cloudflare](https://www.cloudflare.com/privacypolicy/) Workers with a D1 database.
 
 ## 2. Optional Sign-in (Google / GitHub) and Progress Sync
 
@@ -40,7 +42,7 @@ The "Ask AI" button on every page lets you ask about the page you are on, the po
 - **Page information sent with a question:** the current page's address and title, the section you are reading, and the selected tag or roadmap; when you are not signed in, also the list of posts you marked as done on this device, so the assistant can suggest what to read next. This information itself is not stored; only what the assistant actually used for an answer becomes part of the stored conversation above (for example the section it read, or the list of finished posts when it looked up your progress).
 - **Weekly usage count:** to prevent abuse, the site also keeps this week's usage (credits converted from model usage) and question count in Cloudflare D1, and the page only shows the percentage left. Signed-in readers are counted by their account id; anonymous visitors by an anonymous cookie used only by the AI assistant, `dso_anon_id` (a random id plus a signature, HttpOnly, sent only to `api.datasciocean.com/api/chat`, expires after 7 days, contains no personal data and is not used for ads or tracking; it also identifies your anonymous conversations), and the total for one network is capped with an irreversible SHA-256 hash of "IP address + week + secret". **The raw IP address is never stored**, and the hash changes every week. The counters are deleted after 21 days.
 - **Human check:** anonymous questions may be checked with [Cloudflare Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/) to keep bots out; it does not set tracking cookies.
-- **AI model provider:** to produce an answer, your question, the earlier part of this conversation (or its summary) and the public text of the article (plus the public post excerpts the assistant finds on this site) are sent to the large language model API provider configured by the site (for example the Google Gemini API or another OpenAI-compatible service). If semantic search is enabled, your question is also turned into a vector by Cloudflare Workers AI to search this site's posts (not stored). To prevent abuse, the question itself (and nothing else) is also checked first by Groq's Prompt Guard safety classifier for prompt-injection attempts (not stored). The assistant has no web access and only uses this site's public content. The provider handles that data under its own terms, and free tiers may use it to improve their services, so **please do not include personal or sensitive information in your questions**.
+- **AI model provider:** to produce an answer, your question, the earlier part of this conversation (or its summary) and the public text of the article (plus the public post excerpts the assistant finds on this site) are sent to the large language model API provider configured by the site (currently Cloudflare Workers AI, Groq and OpenRouter; OpenRouter passes the request on to the provider that runs the model). If semantic search is enabled, your question is also turned into a vector by Cloudflare Workers AI to search this site's posts (not stored). To prevent abuse, the question itself (and nothing else) is also checked first by Groq's Prompt Guard safety classifier for prompt-injection attempts (not stored). The assistant has no web access and only uses this site's public content. The provider handles that data under its own terms, and free tiers may use it to improve their services, so **please do not include personal or sensitive information in your questions**.
 - AI answers can be wrong; the article itself is the reference.
 
 ## 4. Newsletter Subscriptions (Kit)
@@ -53,16 +55,27 @@ If you choose to subscribe via the newsletter form and confirm your address (dou
 
 ## 5. Cookies & Google AdSense
 
-This site uses **Google AdSense** to serve advertisements. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this site or other websites.
+This site uses **Google AdSense** to serve advertisements. The ad code loads only on article pages and the home page. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this site or other websites.
+
+- Google's use of advertising cookies (including the **DoubleClick** cookie, set from domains such as `doubleclick.net`) enables it and its partners to serve ads to you based on your visits to this site and other sites on the Internet.
+- Third-party vendors may also use web beacons, IP addresses or other identifiers to deliver ads, limit how often you see them, measure performance and prevent fraud.
+- We never give advertising vendors your sign-in details, email address, learning progress or AI assistant conversations.
 
 - You may opt out of personalized advertising at any time via [Google Ads Settings](https://adssettings.google.com/).
-- You may also opt out of third-party vendor cookies for personalized advertising at [www.aboutads.info](https://www.aboutads.info/choices/).
+- You may also opt out of third-party vendor cookies for personalized advertising at [www.aboutads.info](https://www.aboutads.info/choices/). Readers in Europe can use [www.youronlinechoices.eu](https://www.youronlinechoices.eu/).
+- You can also block or delete cookies in your browser settings; articles stay readable.
 - For more details on how Google uses information from partner sites, see [Google Privacy & Terms](https://policies.google.com/technologies/partner-sites).
 
 ## 6. External Links
 
 Articles on this site link to external resources such as arXiv, GitHub, YouTube, Spotify, and Apple Podcasts. We are not responsible for the privacy practices of those external sites.
 
+The support button at the end of articles links to **Buy Me a Coffee** (`buymeacoffee.com`). Any payment happens on that site and we never receive your card details; the data is handled under the [Buy Me a Coffee Privacy Policy](https://www.buymeacoffee.com/privacy-policy).
+
 ## 7. Contact
 
-If you have questions about this Privacy Policy, please contact `hello@datasciocean.com`.
+If you have questions about this Privacy Policy, please contact [hello@datasciocean.com](mailto:hello@datasciocean.com) or see the [Contact](/en/contact/) page.
+
+## 8. Changes to This Policy
+
+We update this policy when the services on this site change and publish the current version on this page. The rules for using the site are in the [Terms of Use](/en/terms/).

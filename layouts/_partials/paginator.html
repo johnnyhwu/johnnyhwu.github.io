@@ -1,0 +1,11 @@
+{{- /* The one place that creates a list page's paginator. Hugo caches the first .Paginate / .Paginator call of a page, and <head>
+     (seo.html) renders before the list body, so both must go through here. Returns false on pages without pagination. */ -}}
+{{- $p := false -}}
+{{- if .IsHome -}}
+  {{- $p = .Paginate (where .Site.RegularPages "Section" "posts") 10 -}}
+{{- else if eq .Kind "section" -}}
+  {{- $p = .Paginate .RegularPagesRecursive 12 -}}
+{{- else if eq .Kind "term" -}}
+  {{- $p = .Paginate .Pages 12 -}}
+{{- end -}}
+{{- return $p -}}

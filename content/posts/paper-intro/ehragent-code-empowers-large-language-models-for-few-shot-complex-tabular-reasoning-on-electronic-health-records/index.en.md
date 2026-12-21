@@ -5,7 +5,7 @@ date: 2025-01-26
 lastmod: 2025-01-26
 draft: false
 difficulty: 3
-description: "LLM Agent for Multi-Table QA Task"
+description: "A walkthrough of EHRAgent (EMNLP 2024): how an LLM agent with a code interface handles few-shot, multi-table reasoning over electronic health records."
 featuredImage: "featured-image.jpg"
 
 tags: ["Large Language Model", "Single-Agent"]

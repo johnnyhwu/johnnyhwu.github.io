@@ -148,7 +148,7 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
   title problem. Raising it likely needs backlinks and differentiated content.
 - English pages still deliver about a quarter of clicks overall, so do not deindex them.
 
-### C2. Thin tag and pagination pages. `todo` (low confidence)
+### C2. Thin tag and pagination pages. `done` (2026-12-21: all taxonomy and page 2+ URLs are `noindex` and out of the sitemap; see `reports/2026-12-21-adsense-readiness-audit.md`)
 - `/page/N/` and many `/tags/*` pages get impressions with zero clicks at position 10-40.
 - Consider `noindex` for tags with one or two posts. Watch crawl stats first.
 

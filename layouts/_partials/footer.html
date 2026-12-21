@@ -3,6 +3,12 @@
     <div>
       © {{ now.Year }} <strong>{{ .Site.Title }}</strong> · {{ .Site.Params.author.name | default "Johnny Wu" }}
     </div>
+    <nav class="footer-links" aria-label="{{ T "footerSiteLinks" }}">
+      <a href="{{ "about/" | relLangURL }}">{{ T "footerAbout" }}</a>
+      <a href="{{ "contact/" | relLangURL }}">{{ T "footerContact" }}</a>
+      <a href="{{ "privacy/" | relLangURL }}">{{ T "footerPrivacy" }}</a>
+      <a href="{{ "terms/" | relLangURL }}">{{ T "footerTerms" }}</a>
+    </nav>
     <div class="footer-links">
       {{- with .Site.Params.social.Youtubechannel }}
       <a href="https://www.youtube.com/channel/{{ . }}" target="_blank" rel="noopener noreferrer">YouTube</a>
@@ -19,7 +25,6 @@
       {{- with .Site.Params.social.Applepodcast.url }}
       <a href="{{ . }}" target="_blank" rel="noopener noreferrer">Apple Podcast</a>
       {{- end }}
-      <a href="{{ "privacy/" | relLangURL }}">{{ cond (eq .Site.Language.Lang "en") "Privacy" "隱私權政策" }}</a>
       <a href="{{ "index.xml" | relLangURL }}">RSS</a>
     </div>
   </div>

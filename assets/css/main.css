@@ -1181,6 +1181,9 @@ a:hover {
   color: var(--text-secondary);
 }
 
+.article-byline { color: var(--text-heading); font-weight: 700; }
+.article-byline:hover { color: var(--accent); }
+
 .article-title {
   margin: 0 0 14px;
   font-family: var(--font-display);

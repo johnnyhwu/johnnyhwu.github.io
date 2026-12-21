@@ -61,9 +61,7 @@
   <link rel="stylesheet" href="/lib/katex/katex.min.css">
   {{- end }}
 
-  {{- with .Site.Params.adsense.client }}
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ . }}" crossorigin="anonymous"></script>
-  {{- end }}
+  {{- partial "adsense.html" . }}
 
   <script>
     window.DSO_CONFIG = {

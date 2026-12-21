@@ -65,6 +65,8 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 - 分享相關 class／`data-*` 不可含 `share`／`social`（AdBlock）；Threads／X 用 `<button>`＋`window.open`，不用 intent `<a href>`。
 - 登入／助教 API 失敗一律靜默降級，絕不拋錯、不影響閱讀。
 - 首次已精讀登入邀請全站只彈一次（`localStorage['dso_login_nudge_seen']`）；電子報 checkbox 每次開啟預設勾選。
+- AdSense 只在文章頁與首頁第 1 頁載入（`_partials/adsense.html` 允許清單）；薄內容判斷唯一來源是 `_partials/is-thin.html`（robots、廣告、`sitemap.xml` 共用），列表分頁一律經 `_partials/paginator.html`。
+- 頁尾必須保留 About／Contact／Privacy／Terms 中英連結；文章頁保留作者連結。
 
 **Auth／AI 助教安全**
 - `/auth/me` 只回 `{ id, provider, name, avatar }`，絕不回 Email；`users` 不存 token；`returnTo` 只收站內相對路徑。

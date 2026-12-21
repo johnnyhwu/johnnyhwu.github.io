@@ -629,3 +629,18 @@ other = "Niche tags are now shown"
 other = "{name}, {n} posts"
 [tagGraphPostsOne]
 other = "1 post"
+
+[footerSiteLinks]
+other = "Site information"
+
+[footerAbout]
+other = "About"
+
+[footerContact]
+other = "Contact"
+
+[footerPrivacy]
+other = "Privacy"
+
+[footerTerms]
+other = "Terms"
