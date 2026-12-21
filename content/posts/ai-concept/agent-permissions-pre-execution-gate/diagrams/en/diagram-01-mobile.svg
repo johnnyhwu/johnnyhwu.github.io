@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 846" font-family="Helvetica Neue, PingFang TC, Noto Sans TC, sans-serif" role="img" aria-label="Five layers of agent permissions and pre-execution gates: who guards each layer, what it stops and what it misses">
+<defs><marker id="apg-01-mobile-en" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0A2229"/></marker></defs>
+<rect width="420" height="846" rx="10" fill="#FAF8F4"/>
+<rect x="16" y="16" width="388" height="152" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<rect x="16" y="16" width="388" height="36" rx="8" fill="#EBF4F5" stroke="#076876" stroke-width="1.5"/>
+<text x="30" y="41" font-size="17" font-weight="800" fill="#076876" text-anchor="start">L1</text>
+<text x="64" y="40" font-size="16" font-weight="700" fill="#0A2229" text-anchor="start">Hard rules in code</text>
+<text x="30" y="80" font-size="14" font-weight="700" fill="#076876" text-anchor="start">Guard</text>
+<text x="88" y="80" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">Tool code, enforcement outside</text>
+<text x="30" y="114" font-size="14" font-weight="700" fill="#076876" text-anchor="start">Stops</text>
+<text x="88" y="114" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">Calls that break hard rules</text>
+<text x="30" y="148" font-size="14" font-weight="700" fill="#A33B2B" text-anchor="start">Misses</text>
+<text x="88" y="148" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">Cases that need semantic judgement</text>
+<rect x="16" y="180" width="388" height="152" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<rect x="16" y="180" width="388" height="36" rx="8" fill="#EBF4F5" stroke="#076876" stroke-width="1.5"/>
+<text x="30" y="205" font-size="17" font-weight="800" fill="#076876" text-anchor="start">L2</text>
+<text x="64" y="204" font-size="16" font-weight="700" fill="#0A2229" text-anchor="start">Modes and sandbox</text>
+<text x="30" y="244" font-size="14" font-weight="700" fill="#076876" text-anchor="start">Guard</text>
+<text x="88" y="244" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">User-chosen mode, isolated runtime</text>
+<text x="30" y="278" font-size="14" font-weight="700" fill="#076876" text-anchor="start">Stops</text>
+<text x="88" y="278" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">Damage spreading past the workspace</text>
+<text x="30" y="312" font-size="14" font-weight="700" fill="#A33B2B" text-anchor="start">Misses</text>
+<text x="88" y="312" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">Wrong actions inside the scope</text>
+<rect x="16" y="344" width="388" height="152" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<rect x="16" y="344" width="388" height="36" rx="8" fill="#EBF4F5" stroke="#076876" stroke-width="1.5"/>
+<text x="30" y="369" font-size="17" font-weight="800" fill="#076876" text-anchor="start">L3</text>
+<text x="64" y="368" font-size="16" font-weight="700" fill="#0A2229" text-anchor="start">Pre-execution gate</text>
+<text x="30" y="408" font-size="14" font-weight="700" fill="#076876" text-anchor="start">Guard</text>
+<text x="88" y="408" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">Code + decision model + rules</text>
+<text x="30" y="442" font-size="14" font-weight="700" fill="#076876" text-anchor="start">Stops</text>
+<text x="88" y="442" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">Policy-breaking writes, early hand-offs</text>
+<text x="30" y="476" font-size="14" font-weight="700" fill="#A33B2B" text-anchor="start">Misses</text>
+<text x="88" y="476" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">User requests no policy covers</text>
+<rect x="16" y="508" width="388" height="152" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<rect x="16" y="508" width="388" height="36" rx="8" fill="#EBF4F5" stroke="#076876" stroke-width="1.5"/>
+<text x="30" y="533" font-size="17" font-weight="800" fill="#076876" text-anchor="start">L4</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#0A2229" text-anchor="start">Output validation</text>
+<text x="30" y="572" font-size="14" font-weight="700" fill="#076876" text-anchor="start">Guard</text>
+<text x="88" y="572" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">Format validator (schema)</text>
+<text x="30" y="606" font-size="14" font-weight="700" fill="#076876" text-anchor="start">Stops</text>
+<text x="88" y="606" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">JSON syntax, wrong field structure</text>
+<text x="30" y="640" font-size="14" font-weight="700" fill="#A33B2B" text-anchor="start">Misses</text>
+<text x="88" y="640" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">Valid format, wrong content</text>
+<rect x="16" y="672" width="388" height="152" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<rect x="16" y="672" width="388" height="36" rx="8" fill="#EBF4F5" stroke="#076876" stroke-width="1.5"/>
+<text x="30" y="697" font-size="17" font-weight="800" fill="#076876" text-anchor="start">L5</text>
+<text x="64" y="696" font-size="16" font-weight="700" fill="#0A2229" text-anchor="start">Approval re-check</text>
+<text x="30" y="736" font-size="14" font-weight="700" fill="#076876" text-anchor="start">Guard</text>
+<text x="88" y="736" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">Human approval + re-check at run</text>
+<text x="30" y="770" font-size="14" font-weight="700" fill="#076876" text-anchor="start">Stops</text>
+<text x="88" y="770" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">Premises stale by approval time</text>
+<text x="30" y="804" font-size="14" font-weight="700" fill="#A33B2B" text-anchor="start">Misses</text>
+<text x="88" y="804" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">The approver’s own error</text>
+</svg>

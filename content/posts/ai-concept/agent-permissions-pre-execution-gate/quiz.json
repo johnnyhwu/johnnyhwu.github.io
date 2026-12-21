@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "hard-rule-in-tool-code",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "硬規則寫進-tool擋下還要指路",
+        "en": "hard-rules-in-the-tool-block-and-point-the-way"
+      },
+      "question": {
+        "zh-tw": "「退款前一定要先驗證身分」是一條絕對不能違反的規則。哪一種放法最可靠？",
+        "en": "\"Always verify identity before a refund\" is a rule that must never be broken. Where is it most reliable to put it?"
+      },
+      "options": {
+        "zh-tw": [
+          "寫進 system prompt，並在每輪對話重複提醒模型",
+          "交給另一個生成式 LLM 當裁判，逐步審查 Agent 的動作",
+          "寫進 refund 這個 tool 的程式碼，缺少前置條件就擋下並回傳下一步該做什麼",
+          "把 Agent 放進沙盒執行，限制它能碰到的工作目錄"
+        ],
+        "en": [
+          "Write it into the system prompt and remind the model every turn",
+          "Have another generative LLM act as a judge reviewing each agent step",
+          "Put it in the refund tool's code: block when the precondition is missing and return what to do next",
+          "Run the agent in a sandbox that limits which directories it can touch"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "寫在 prompt 裡只是「請」模型遵守，模型忘了就沒了；寫在 tool 程式碼裡，條件不符時是確定性地擋下，而且回傳指路訊息，模型知道下一步要先驗證。裁判模型與沙盒都有價值，但前者是機率性的判斷，後者管的是「錯了最多壞到哪」，一筆經由正式退款工具送出的錯誤退款，不會因為在容器裡就被擋住。",
+        "en": "A rule in the prompt only asks the model to comply, and it is gone the moment the model forgets. A rule in tool code blocks deterministically when the condition fails, and its message tells the model to verify first. Judge models and sandboxes help, but a judge is probabilistic, and a sandbox limits how far damage spreads: a wrong refund sent through the official refund tool is not stopped just because the agent runs in a container."
+      }
+    },
+    {
+      "id": "gate-budget-not-iron-door",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "一次提案的完整旅程",
+        "en": "the-full-journey-of-one-proposal"
+      },
+      "question": {
+        "zh-tw": "像 JevAct 這樣有修正預算的執行前閘門，可以保證違規的寫入動作永遠不會被執行，所以絕對不能違反的規則放在閘門裡就夠了。",
+        "en": "A pre-execution gate with a retry budget, like JevAct, guarantees that a violating write never runs, so rules that must never be broken can live in the gate alone."
+      },
+      "options": {
+        "zh-tw": ["正確", "錯誤"],
+        "en": ["True", "False"]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。修正預算用完之後，下一個提案不再檢查、直接執行，所以這種閘門是「多給一次修正機會」，不是保證攔截的鐵門。它很適合處理需要讀對話的判斷，但鐵則仍然要寫進執行動作的 tool，兩層互補。",
+        "en": "False. Once the retry budget is spent, the next proposal runs without a check, so this kind of gate buys extra chances to fix a call rather than guaranteeing a block. It is great for judgements that need to read the conversation, but hard rules still belong in the tool that performs the action; the two layers complement each other."
+      }
+    },
+    {
+      "id": "not-discussed-is-not-ruled-out",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "轉接前的清單沒談過不算已排除",
+        "en": "the-hand-off-checklist-not-discussed-does-not-mean-ruled-out"
+      },
+      "question": {
+        "zh-tw": "轉接真人前的檢查題寫成「漫遊已開，或使用者沒在國外」。使用者其實在國外，但對話從沒提過。這題會出什麼問題？",
+        "en": "A pre-hand-off check reads \"roaming is on, or the user is not abroad\". The user is actually abroad, but it never came up. What goes wrong?"
+      },
+      "options": {
+        "zh-tw": [
+          "沒人提到國外，看起來像「不在國外」，檢查打勾放行；應改成檢查對話是否已確認、或是否問過",
+          "檢查題太嚴格，所有轉接都會被擋下，應該直接刪掉這一題",
+          "這題需要計算日期，決策模型算不出來，應改由程式計算",
+          "這題只在寫入工具上才有意義，轉接時不需要任何清單"
+        ],
+        "en": [
+          "Nobody mentioned being abroad, so it reads as \"not abroad\" and the check passes; it should require that the conversation confirmed it, or that the user was asked",
+          "The check is too strict and blocks every hand-off, so it should simply be deleted",
+          "The check needs date arithmetic the decision model cannot do, so code should compute it",
+          "The check only makes sense for write tools; hand-offs need no checklist at all"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "「或前提不成立」若允許用「沒談過」來滿足，Agent 只要不問，這格就永遠會過，就像病人沒提過敏就當作沒有過敏。正確寫法是「對話已確認前提不成立」，或多列一步「是否問過」。這不是太嚴格，也不是算術問題，而是題目本身留了逃生口。",
+        "en": "If \"or the condition does not hold\" can be satisfied by silence, an agent that never asks always passes, like treating \"patient never mentioned an allergy\" as \"no allergy\". The fix is \"the conversation confirmed the condition does not hold\", or an extra step checking that the question was asked. The problem is not strictness or arithmetic; the question itself leaves an escape hatch."
+      }
+    },
+    {
+      "id": "placebo-and-code-only-arms",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "增益從哪來先問純程式組和安慰劑組",
+        "en": "where-the-gain-comes-from-ask-for-the-code-only-and-placebo-arms-first"
+      },
+      "question": {
+        "zh-tw": "團隊在 Agent 前面加了「程式檢查＋裁判模型」的閘門，成功率明顯上升。要判斷裁判模型值不值得留，最該先補哪些對照？",
+        "en": "A team adds a gate of code checks plus a judge model in front of its agent, and success rates rise clearly. Which comparisons should come first to decide whether the judge model is worth keeping?"
+      },
+      "options": {
+        "zh-tw": [
+          "換一個更大的裁判模型，看分數會不會再上升",
+          "把裁判模型的門檻調到 0.5，看分數變化",
+          "多跑幾個不同的測試集，確認分數都有上升",
+          "只用程式檢查的一組，以及不看對錯、每次都擋一次的安慰劑組"
+        ],
+        "en": [
+          "Swap in a bigger judge model and see whether the score rises further",
+          "Move the judge's threshold to 0.5 and watch the score",
+          "Run more benchmarks to confirm the score rises everywhere",
+          "A code-checks-only arm, plus a placebo arm that blocks once regardless of correctness"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "增益可能來自便宜的程式檢查，也可能只是「多一次重來的機會」。純程式組量出程式檢查的貢獻，安慰劑組量出重試本身值多少，扣掉兩者，剩下的才是裁判模型的功勞。換更大的模型或多跑測試集，都分不開這幾種來源。",
+        "en": "The gain may come from cheap code checks, or simply from getting one more try. A code-only arm measures what the checks contribute, a placebo arm measures what a retry alone is worth, and only what remains is the judge model's credit. A bigger model or more benchmarks cannot separate these sources."
+      }
+    },
+    {
+      "id": "toctou-version-lock",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "盲點三l5當時核准不等於現在還能執行",
+        "en": "blind-spot-3-l5-approved-then-is-not-safe-to-run-now"
+      },
+      "question": {
+        "zh-tw": "一筆退款送審後，真人客服先手動退了款，一小時後主管才按同意。哪一種做法能直接發現「訂單已經變了」而擋下重複退款？",
+        "en": "A refund goes out for approval, a human agent refunds it manually, and an hour later the manager approves. Which practice directly notices that the order has changed and stops the double refund?"
+      },
+      "options": {
+        "zh-tw": [
+          "核准的 TTL 時效檢查，逾時就擋回",
+          "後端在執行前比對送審時綁定的預期版本與冪等鍵，不符就拒絕",
+          "審批卡片掛上 24 小時的催辦計時器",
+          "請主管核准前多看一次對話紀錄"
+        ],
+        "en": [
+          "A TTL check that rejects approvals once they expire",
+          "The backend compares the expected version and idempotency key bound at submission, and refuses on a mismatch",
+          "A 24-hour follow-up timer on the approval card",
+          "Asking the manager to reread the conversation before approving"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "這是 TOCTOU：檢查時成立的前提，到使用時已經不成立。只看時間的 TTL 和計時器，在一小時內核准時都攔不到；請人多看一眼也可能漏掉。版本鎖直接核對訂單有沒有變過，送審時是 v3、現在是 v4，就回傳衝突，確定性地擋下。",
+        "en": "This is TOCTOU: a premise true at check time no longer holds at use time. Time-based TTLs and timers miss an approval that comes within an hour, and asking a human to look again can still miss it. A version lock checks whether the order itself changed: submitted at v3, now v4, so it returns a conflict and blocks deterministically."
+      }
+    }
+  ]
+}

@@ -241,6 +241,7 @@ link-backs below remain optional for high-priority pages during monthly batches.
 
 | From (source post) | To | Listed in |
 |---|---|---|
+| `paper-intro/jevact` (closing section), `ai-concept/claude-code` (permissions section), `ai-concept/always-on-agents` (security / deferred tool calls) | `ai-concept/agent-permissions-pre-execution-gate` | this PR |
 | `ai-concept/harness-engineering`, `ai-concept/subagent-fold` (subagent cost), `paper-intro/coding-agents-spend-your-money` | `paper-intro/harness-tax` | this PR |
 | `ai-concept/openclaw-intro` (long-running execution), `ai-concept/claude-code` (permissions section), `ai-concept/context-management` (fold / drop) | `ai-concept/always-on-agents` | this PR |
 | `ai-concept/claude-code` (cost / context section), `ai-concept/context-management`, `paper-intro/agentopt` (cost-aware model choice) | `paper-intro/coding-agents-spend-your-money` | PR #126 |
