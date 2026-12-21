@@ -2,7 +2,7 @@
 title: "AI Coding Agent 把錢花在哪？16,000 條 SWE-bench 軌跡的 Token 成本拆解"
 subtitle: "帳單的主角是 cache read 而不是 output，花愈多不代表做愈好，模型也估不準自己要花多少"
 date: 2026-12-06
-lastmod: 2026-12-12
+lastmod: 2026-12-21
 draft: false
 difficulty: 3
 url: "paper-intro/:contentbasename"
@@ -17,6 +17,8 @@ youtubeVideos:
   - title: "Coding Agent 的錢花去哪？最貴的不是寫 code"
     url: "https://youtu.be/vsKge-5pRWU"
     duration: "12:46"
+podcastUrl: "https://podcasts.apple.com/tw/podcast/ai-%E5%AF%AB%E7%A8%8B%E5%BC%8F%E7%9A%84%E5%B8%B3%E5%96%AE-%E9%8C%A2%E5%A4%9A%E5%8D%8A%E8%8A%B1%E5%9C%A8%E9%87%8D%E8%AE%80%E5%B0%8D%E8%A9%B1-%E4%B8%8D%E5%9C%A8%E5%AF%AB-%E5%90%8C%E4%B8%80%E9%A1%8C%E9%87%8D%E8%B7%91%E8%83%BD%E5%B7%AE-30-%E5%80%8D/id6816790612?i=1000808358992"
+podcastDuration: "21 min"
 ---
 
 > **論文資訊**：*How Do AI Agents Spend Your Money? Analyzing and Predicting Token Consumption in Agentic Coding Tasks*（[arXiv:2604.22750](https://arxiv.org/abs/2604.22750)）· Longju Bai、Jiaxin Pei 等人（University of Michigan、Stanford、All Hands AI、Google DeepMind、Microsoft AI、MIT）· 2026 年 4 月
