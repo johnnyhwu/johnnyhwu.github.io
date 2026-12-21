@@ -78,6 +78,7 @@
     - paper-intro/cer
     - paper-intro/clam
     - paper-intro/intent-sim
+    - ai-concept/agent-permissions-pre-execution-gate
 
 - id: rag-architecture
   group: frontier

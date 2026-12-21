@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 740" font-family="Helvetica Neue, PingFang TC, Noto Sans TC, sans-serif" role="img" aria-label="JevAct 執行前決策流程圖">
+<defs><marker id="apg-02-mobile-zh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0A2229"/></marker></defs>
+<rect width="420" height="740" rx="10" fill="#FAF8F4"/>
+<rect x="110" y="16" width="200" height="56" rx="8" fill="#076876" stroke="#076876" stroke-width="1.5"/>
+<text x="210" y="50" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Agent 的 LLM 提出動作</text>
+<rect x="110" y="112" width="200" height="56" rx="8" fill="#FBF5E8" stroke="#B57F1F" stroke-width="2"/>
+<text x="210" y="146" font-size="15" font-weight="700" fill="#875C10" text-anchor="middle">觸發分流：看動作類型</text>
+<path d="M210 72V110" fill="none" stroke="#0A2229" stroke-width="1.8" marker-end="url(#apg-02-mobile-zh)"/>
+<path d="M160 168V228" fill="none" stroke="#0A2229" stroke-width="1.8" marker-end="url(#apg-02-mobile-zh)"/>
+<path d="M260 168V228" fill="none" stroke="#0A2229" stroke-width="1.8" marker-end="url(#apg-02-mobile-zh)"/>
+<text x="152" y="204" font-size="14" font-weight="600" fill="#0A2229" text-anchor="end">寫入型呼叫</text>
+<text x="268" y="204" font-size="14" font-weight="600" fill="#0A2229" text-anchor="start">放棄或轉接</text>
+<rect x="34" y="218" width="352" height="150" rx="10" fill="none" stroke="#4A5F66" stroke-width="1.5" stroke-dasharray="3 4"/>
+<rect x="46" y="230" width="158" height="126" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<text x="125" y="260" font-size="15" font-weight="700" fill="#076876" text-anchor="middle">write gate</text>
+<text x="125" y="286" font-size="14" font-weight="400" fill="#0A2229" text-anchor="middle">計算機＋Kev</text>
+<text x="125" y="308" font-size="14" font-weight="400" fill="#0A2229" text-anchor="middle">＋審核表</text>
+<text x="125" y="338" font-size="14" font-weight="400" fill="#4A5F66" text-anchor="middle">修正預算 2 次</text>
+<rect x="216" y="230" width="158" height="126" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<text x="295" y="260" font-size="15" font-weight="700" fill="#076876" text-anchor="middle">hand-off check</text>
+<text x="295" y="286" font-size="14" font-weight="400" fill="#0A2229" text-anchor="middle">Kev 對照</text>
+<text x="295" y="308" font-size="14" font-weight="400" fill="#0A2229" text-anchor="middle">放棄前清單</text>
+<text x="295" y="338" font-size="14" font-weight="400" fill="#4A5F66" text-anchor="middle">修正預算 1 次</text>
+<path d="M160 356V428" fill="none" stroke="#0A2229" stroke-width="1.8" marker-end="url(#apg-02-mobile-zh)"/>
+<path d="M260 356V428" fill="none" stroke="#0A2229" stroke-width="1.8" marker-end="url(#apg-02-mobile-zh)"/>
+<text x="210" y="398" font-size="14" font-weight="700" fill="#076876" text-anchor="middle">通過</text>
+<rect x="110" y="430" width="200" height="56" rx="8" fill="#076876" stroke="#076876" stroke-width="1.5"/>
+<text x="210" y="464" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">執行動作</text>
+<path d="M34 293H22V44H108" fill="none" stroke="#0A2229" stroke-width="1.8" marker-end="url(#apg-02-mobile-zh)" stroke-dasharray="6 4"/>
+<path d="M310 140H398V458H312" fill="none" stroke="#0A2229" stroke-width="1.8" marker-end="url(#apg-02-mobile-zh)"/>
+<rect x="16" y="512" width="388" height="212" rx="8" fill="#FFFFFF" stroke="#B57F1F" stroke-width="1.5"/>
+<text x="30" y="540" font-size="14" font-weight="700" fill="#A33B2B" text-anchor="start">左側虛線：任一檢查沒通過，附回饋重提</text>
+<text x="30" y="568" font-size="14" font-weight="400" fill="#4A5F66" text-anchor="start">外框代表兩種檢查共用這條退回路徑</text>
+<text x="30" y="598" font-size="14" font-weight="700" fill="#0A2229" text-anchor="start">右側實線：一般回覆與查詢，直接執行</text>
+<text x="30" y="630" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">被擋的提案不執行，也不寫進歷史</text>
+<text x="30" y="656" font-size="14" font-weight="400" fill="#0A2229" text-anchor="start">回饋只在那一次呼叫有效</text>
+<text x="30" y="690" font-size="14" font-weight="700" fill="#A33B2B" text-anchor="start">預算用完後，下一個提案不再檢查，直接執行</text>
+</svg>

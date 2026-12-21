@@ -58,6 +58,7 @@
     - paper-intro/skillorchestra
     - ai-concept/agent-self-evolution-blind-gate
     - paper-intro/harness-tax
+    - ai-concept/agent-permissions-pre-execution-gate
 
 - id: video-and-multimodal
   title_zh: "多模態與影片理解模型（VLM）"
