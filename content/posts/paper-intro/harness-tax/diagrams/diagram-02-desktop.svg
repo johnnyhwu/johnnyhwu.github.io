@@ -1,0 +1,51 @@
+<svg font-family="Helvetica Neue, PingFang TC, Noto Sans TC, sans-serif" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 310" role="img" aria-label="短任務前綴線性成長與長任務累積上下文 O(n²) 滾雪球示意圖">
+            <rect x="0" y="0" width="920" height="310" rx="10" fill="#FAF8F4"/>
+            <text x="24" y="34" font-size="15" font-weight="800" fill="#0A2229">每一通 API 呼叫重送的 Input Token 堆疊（示意範例：n = 4 輪，每輪新增 h = 100 tokens）</text>
+
+            <!-- Column 1 -->
+            <rect x="30" y="210" width="130" height="44" rx="5" fill="#076876"/>
+            <text x="95" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix (p)</text>
+            <text x="95" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#0A2229">第 1 輪</text>
+            <text x="95" y="294" text-anchor="middle" font-size="13" fill="#4A5F66">累積 = 0</text>
+
+            <!-- Column 2 -->
+            <rect x="195" y="210" width="130" height="44" rx="5" fill="#076876"/>
+            <text x="260" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix (p)</text>
+            <rect x="195" y="166" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="260" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">第 1 輪紀錄 (100)</text>
+            <text x="260" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#0A2229">第 2 輪</text>
+            <text x="260" y="294" text-anchor="middle" font-size="13" fill="#4A5F66">累積 = 100</text>
+
+            <!-- Column 3 -->
+            <rect x="360" y="210" width="130" height="44" rx="5" fill="#076876"/>
+            <text x="425" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix (p)</text>
+            <rect x="360" y="166" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="425" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">第 1 輪紀錄 (100)</text>
+            <rect x="360" y="122" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="425" y="147" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">第 2 輪紀錄 (100)</text>
+            <text x="425" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#0A2229">第 3 輪</text>
+            <text x="425" y="294" text-anchor="middle" font-size="13" fill="#4A5F66">累積 = 200</text>
+
+            <!-- Column 4 -->
+            <rect x="525" y="210" width="130" height="44" rx="5" fill="#076876"/>
+            <text x="590" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix (p)</text>
+            <rect x="525" y="166" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="590" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">第 1 輪紀錄 (100)</text>
+            <rect x="525" y="122" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="590" y="147" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">第 2 輪紀錄 (100)</text>
+            <rect x="525" y="78" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="590" y="103" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">第 3 輪紀錄 (100)</text>
+            <text x="590" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#0A2229">第 4 輪</text>
+            <text x="590" y="294" text-anchor="middle" font-size="13" fill="#4A5F66">累積 = 300</text>
+
+            <!-- Summary Callout Box on Right -->
+            <rect x="684" y="70" width="214" height="214" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+            <text x="700" y="98" font-size="14" font-weight="800" fill="#076876">兩段式成長差異</text>
+            <text x="700" y="128" font-size="13" font-weight="700" fill="#076876">• 前綴 Prefix：O(n)</text>
+            <text x="700" y="148" font-size="13" fill="#4A5F66">4 輪總計 = 4 × p</text>
+            <text x="700" y="182" font-size="13" font-weight="700" fill="#875C10">• 累積上下文：O(n²)</text>
+            <text x="700" y="202" font-size="13" fill="#4A5F66">0+100+200+300 = 600</text>
+            <text x="700" y="222" font-size="13" fill="#4A5F66">= h × n(n-1)/2</text>
+            <line x1="700" y1="238" x2="882" y2="238" stroke="#E5DFD3" stroke-width="1"/>
+            <text x="700" y="260" font-size="13" font-weight="700" fill="#A63A2B">輪數 ×10 → 累積約 ×100</text>
+          </svg>
