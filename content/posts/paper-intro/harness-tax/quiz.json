@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "model-vs-harness",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "成功率看模型成本兩邊都有份",
+        "en": "the-model-sets-success-both-set-cost"
+      },
+      "question": {
+        "zh-tw": "團隊已經選定模型，想在不犧牲解題能力的前提下降低 coding agent 帳單。最值得先試的是哪一件事？",
+        "en": "Your team has settled on a model and wants a smaller coding-agent bill without losing capability. What is worth trying first?"
+      },
+      "options": {
+        "zh-tw": [
+          "換成更小的模型，因為成本只由模型決定",
+          "固定模型，拿自己的任務比較不同執行外殼",
+          "加上更多工具，讓模型少走冤枉路",
+          "一律改用模型原廠的外殼，相容性最好"
+        ],
+        "en": [
+          "Move to a smaller model, since only the model sets cost",
+          "Keep the model and compare harnesses on your own tasks",
+          "Add more tools so the model takes fewer detours",
+          "Always use the vendor's harness for best compatibility"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "能力主要由模型決定，成本則是模型和外殼都有份，所以固定模型、換外殼常能省錢又不太影響成功率。換小模型也會變便宜，但通常要拿能力去換；原廠外殼則沒有測出主場優勢。",
+        "en": "Capability mostly comes from the model, while cost comes from both, so changing the harness can often save money with little effect on success. A smaller model is cheaper too, but usually costs capability, and vendor harnesses showed no home advantage."
+      }
+    },
+    {
+      "id": "quadratic-history",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "長任務累積上下文的平方級滾雪球",
+        "en": "long-tasks-accumulated-context-snowballs-quadratically"
+      },
+      "question": {
+        "zh-tw": "長任務沒有壓縮時，輪數變多，為什麼累積上下文的總輸入量會接近平方成長？",
+        "en": "On a long task without compaction, why does total input from accumulated context grow roughly quadratically with turns?"
+      },
+      "options": {
+        "zh-tw": [
+          "工具定義會隨著輪數自動變長",
+          "模型每一輪的輸出都比上一輪長一倍",
+          "快取失效後，單價會隨輪數上升",
+          "API 無狀態，每一輪都要重送先前累積的歷史"
+        ],
+        "en": [
+          "Tool definitions automatically get longer each turn",
+          "The model writes twice as much every turn",
+          "The unit price rises with turns once the cache expires",
+          "The API is stateless, so each turn re-sends all earlier history"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "每輪要重送的歷史線性變長，把每一輪加總起來就是平方級。固定的工具定義只會讓總量線性成長；快取能降低單價，但不會改變重送次數。",
+        "en": "The history each turn re-sends grows linearly, and summing over turns gives quadratic growth. Fixed tool definitions only add linear growth, and caching lowers the unit price without changing how often content is sent."
+      }
+    },
+    {
+      "id": "early-compaction",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "提早壓縮想省錢反而更貴更慢",
+        "en": "compacting-early-meant-to-save-ends-up-slower-and-pricier"
+      },
+      "question": {
+        "zh-tw": "把上下文壓縮的門檻調低，為什麼可能反而讓帳單變貴？",
+        "en": "Why can lowering the compaction threshold make the bill larger?"
+      },
+      "options": {
+        "zh-tw": [
+          "省下的是便宜的快取讀取，卻多付摘要輸出、快取重寫與重做的成本",
+          "壓縮後的上下文更短，所以每個 token 的單價會提高",
+          "壓縮會把所有工具定義重複加進歷史",
+          "提早壓縮會自動啟動更多 subagent"
+        ],
+        "en": [
+          "It saves cheap cache reads but adds summary output, cache rewrites and redone work",
+          "A shorter context raises the price of every token",
+          "Compaction copies all tool definitions into the history again",
+          "Early compaction automatically starts more subagents"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "快取讀取的單價本來就低，能省的有限；摘要要付輸出費，改寫歷史會讓快取失效，遺失的細節還可能要重做。單價並不會因為上下文變短而提高，壓縮比較像逃生閥，不是省錢鈕。",
+        "en": "Cache reads are already cheap, so there is little to save. Summaries are billed as output, rewriting history invalidates the cache, and lost detail may be redone. Unit prices do not rise with a shorter context; treat compaction as an escape valve, not a savings button."
+      }
+    },
+    {
+      "id": "subagent-fit",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "什麼時候才開-subagent預設關閉三個條件都成立再開",
+        "en": "when-to-use-subagents-off-by-default-on-only-when-three-conditions-hold"
+      },
+      "question": {
+        "zh-tw": "下面哪一種工作最適合交給 subagent？",
+        "en": "Which job is the best fit for a subagent?"
+      },
+      "options": {
+        "zh-tw": [
+          "和主代理同時修改同一批程式碼",
+          "把每個小步驟都平行化，縮短總時間",
+          "讀完一份獨立的長文件，只回報幾行結論",
+          "讓它自由再派出更多子代理去探索"
+        ],
+        "en": [
+          "Editing the same code alongside the main agent",
+          "Parallelizing every small step to finish sooner",
+          "Reading a separate long document and reporting a few lines",
+          "Freely spawning more subagents to explore"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "獨立資料加上極短的回報，才能真的替主代理擋掉雜訊，又不會重複探索。改同一批程式碼會讓兩邊重讀相同檔案；放任平行與遞迴派工，則容易讓成本暴增，也不保證更快。",
+        "en": "Separate material and a very short report shield the main agent without duplicate exploration. Editing the same code makes both read the same files, and unlimited parallel or recursive delegation can multiply cost without being faster."
+      }
+    },
+    {
+      "id": "system-guardrails",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "指令卡死一個-lean-驗證耗掉-75-小時",
+        "en": "hung-commands-one-lean-check-burns-75-hours"
+      },
+      "question": {
+        "zh-tw": "為什麼會阻塞的工具，逾時機制應該由外殼負責，而不是只在提示詞裡提醒模型？",
+        "en": "Why should the harness enforce timeouts on tools that can block, instead of only reminding the model in the prompt?"
+      },
+      "options": {
+        "zh-tw": [
+          "模型不知道什麼是逾時，寫不出相關參數",
+          "等待工具回傳時模型沒有機會介入，只有外殼能收回控制權",
+          "提示詞裡的提醒會讓前綴快取永遠失效",
+          "逾時可以保證指令一定執行成功"
+        ],
+        "en": [
+          "Models do not know what a timeout is and cannot set one",
+          "While waiting for a tool the model cannot act; only the harness can take back control",
+          "A reminder in the prompt permanently disables the prefix cache",
+          "A timeout guarantees that the command succeeds"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "模型在等工具結果時不會被呼叫，也就沒辦法反悔。模型確實可以自己設定逾時，但不能賭它每次都記得；逾時也不保證成功，只是把控制權和部分輸出交還給模型。",
+        "en": "The model is not called while a tool is running, so it cannot change its mind. It can set a timeout itself, but you should not bet on it remembering every time. A timeout does not guarantee success; it returns control and partial output."
+      }
+    }
+  ]
+}

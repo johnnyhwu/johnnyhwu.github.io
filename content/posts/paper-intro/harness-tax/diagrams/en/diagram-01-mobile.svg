@@ -1,0 +1,28 @@
+<svg font-family="Helvetica Neue, PingFang TC, Noto Sans TC, sans-serif" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 560" role="img" aria-label="Coding-agent harness architecture: the core loop surrounded by seven system components">
+            <rect x="0" y="0" width="420" height="560" rx="10" fill="#FAF8F4"/>
+            <rect x="16" y="16" width="388" height="104" rx="10" fill="#FFFFFF" stroke="#B57F1F" stroke-width="2.5"/>
+            <rect x="17.25" y="17.25" width="385.5" height="30.75" rx="8.75" fill="#FBF5E8"/>
+            <text x="210" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="#875C10">Core Loop</text>
+            <text x="210" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#076876">Model (CPU) ⇄ Tools (environment)</text>
+            <text x="210" y="96" text-anchor="middle" font-size="13" fill="#4A5F66">Every call re-sends prefix + accumulated context</text>
+
+            <rect x="16" y="136" width="388" height="92" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <text x="30" y="160" font-size="14" font-weight="700" fill="#076876">1. Instructions &amp; 2. Tool set (the prefix)</text>
+            <text x="30" y="185" font-size="13" fill="#0A2229">• Pi: 4 tools (~2.1K); Claude Code: 23 (~32K)</text>
+            <text x="30" y="209" font-size="13" fill="#0A2229">• Codex: 13 (~14.2K); Code Mode on GPT-5.6</text>
+
+            <rect x="16" y="242" width="388" height="92" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <text x="30" y="266" font-size="14" font-weight="700" fill="#076876">3. Tool outputs &amp; 4. Input processing</text>
+            <text x="30" y="291" font-size="13" fill="#0A2229">• Truncate, save, preview (slows O(n²) growth)</text>
+            <text x="30" y="315" font-size="13" fill="#0A2229">• Shrink images (Claude ≤ 0.7 MB; cap 30 MB)</text>
+
+            <rect x="16" y="348" width="388" height="92" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <text x="30" y="372" font-size="14" font-weight="700" fill="#076876">5. State &amp; 7. Resource limits</text>
+            <text x="30" y="397" font-size="13" fill="#0A2229">• History and compaction (an escape valve)</text>
+            <text x="30" y="421" font-size="13" fill="#0A2229">• Context window, 30 MB request cap, turn cap</text>
+
+            <rect x="16" y="454" width="388" height="90" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <text x="30" y="478" font-size="14" font-weight="700" fill="#076876">6. Execution control (OS-style watchdog)</text>
+            <text x="30" y="503" font-size="13" fill="#0A2229">• Timeouts, background processes, retries</text>
+            <text x="30" y="527" font-size="13" fill="#0A2229">• Subagents (Claude / Codex)</text>
+          </svg>

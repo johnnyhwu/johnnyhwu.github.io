@@ -1,0 +1,33 @@
+<svg font-family="Helvetica Neue, PingFang TC, Noto Sans TC, sans-serif" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 380" role="img" aria-label="短任務前綴線性成長與長任務累積上下文 O(n²) 滾雪球示意圖">
+            <rect x="0" y="0" width="420" height="380" rx="10" fill="#FAF8F4"/>
+            <text x="16" y="30" font-size="14" font-weight="800" fill="#0A2229">累積上下文重送（示意：n=4, h=100）</text>
+
+            <text x="16" y="68" font-size="13" font-weight="700" fill="#0A2229">第 1 輪</text>
+            <rect x="78" y="48" width="90" height="30" rx="5" fill="#076876"/>
+            <text x="123" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix</text>
+            <text x="180" y="68" font-size="13" fill="#4A5F66">+ 0</text>
+
+            <text x="16" y="114" font-size="13" font-weight="700" fill="#0A2229">第 2 輪</text>
+            <rect x="78" y="94" width="90" height="30" rx="5" fill="#076876"/>
+            <text x="123" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix</text>
+            <rect x="172" y="94" width="72" height="30" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="208" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">+100</text>
+
+            <text x="16" y="160" font-size="13" font-weight="700" fill="#0A2229">第 3 輪</text>
+            <rect x="78" y="140" width="90" height="30" rx="5" fill="#076876"/>
+            <text x="123" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix</text>
+            <rect x="172" y="140" width="144" height="30" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="244" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">+200 (重送前 2 輪)</text>
+
+            <text x="16" y="206" font-size="13" font-weight="700" fill="#0A2229">第 4 輪</text>
+            <rect x="78" y="186" width="90" height="30" rx="5" fill="#076876"/>
+            <text x="123" y="206" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix</text>
+            <rect x="172" y="186" width="230" height="30" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="287" y="206" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">+300 (重送前 3 輪)</text>
+
+            <rect x="16" y="240" width="388" height="122" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+            <text x="30" y="268" font-size="14" font-weight="800" fill="#076876">等差級數加總（梯形公式）</text>
+            <text x="30" y="294" font-size="13" fill="#0A2229">• 累積輸入 = 0 + 100 + 200 + 300 = 600</text>
+            <text x="30" y="318" font-size="13" fill="#0A2229">• 通式：n × p + h × n(n - 1) / 2</text>
+            <text x="30" y="344" font-size="13" font-weight="700" fill="#A63A2B">• 早期塞入超大 log，後續將被重複收費數十次</text>
+          </svg>

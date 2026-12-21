@@ -118,6 +118,7 @@
   desc_en: "Understand the latency and cost trade-offs: agentic serving, MoE scaling, MCTS and sampling-based reasoning, and where coding agents spend their tokens."
   posts:
     - paper-intro/coding-agents-spend-your-money
+    - paper-intro/harness-tax
     - paper-intro/sparse-upcycling
     - paper-intro/branch-train-mix
     - paper-intro/multi-token

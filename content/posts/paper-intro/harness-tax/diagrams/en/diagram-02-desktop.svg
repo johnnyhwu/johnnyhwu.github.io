@@ -1,0 +1,51 @@
+<svg font-family="Helvetica Neue, PingFang TC, Noto Sans TC, sans-serif" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 310" role="img" aria-label="Prefix input grows linearly while accumulated context grows quadratically with turns">
+            <rect x="0" y="0" width="920" height="310" rx="10" fill="#FAF8F4"/>
+            <text x="24" y="34" font-size="15" font-weight="800" fill="#0A2229">Input tokens re-sent by each API call (illustrative: n = 4 turns, h = 100 new tokens per turn)</text>
+
+            
+            <rect x="30" y="210" width="130" height="44" rx="5" fill="#076876"/>
+            <text x="95" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix (p)</text>
+            <text x="95" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#0A2229">Turn 1</text>
+            <text x="95" y="294" text-anchor="middle" font-size="13" fill="#4A5F66">history = 0</text>
+
+            
+            <rect x="195" y="210" width="130" height="44" rx="5" fill="#076876"/>
+            <text x="260" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix (p)</text>
+            <rect x="195" y="166" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="260" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">Turn 1 log (100)</text>
+            <text x="260" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#0A2229">Turn 2</text>
+            <text x="260" y="294" text-anchor="middle" font-size="13" fill="#4A5F66">history = 100</text>
+
+            
+            <rect x="360" y="210" width="130" height="44" rx="5" fill="#076876"/>
+            <text x="425" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix (p)</text>
+            <rect x="360" y="166" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="425" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">Turn 1 log (100)</text>
+            <rect x="360" y="122" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="425" y="147" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">Turn 2 log (100)</text>
+            <text x="425" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#0A2229">Turn 3</text>
+            <text x="425" y="294" text-anchor="middle" font-size="13" fill="#4A5F66">history = 200</text>
+
+            
+            <rect x="525" y="210" width="130" height="44" rx="5" fill="#076876"/>
+            <text x="590" y="237" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Prefix (p)</text>
+            <rect x="525" y="166" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="590" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">Turn 1 log (100)</text>
+            <rect x="525" y="122" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="590" y="147" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">Turn 2 log (100)</text>
+            <rect x="525" y="78" width="130" height="40" rx="5" fill="#FBF5E8" stroke="#B57F1F" stroke-width="1.5"/>
+            <text x="590" y="103" text-anchor="middle" font-size="13" font-weight="700" fill="#875C10">Turn 3 log (100)</text>
+            <text x="590" y="276" text-anchor="middle" font-size="13" font-weight="700" fill="#0A2229">Turn 4</text>
+            <text x="590" y="294" text-anchor="middle" font-size="13" fill="#4A5F66">history = 300</text>
+
+            
+            <rect x="684" y="70" width="214" height="214" rx="8" fill="#FFFFFF" stroke="#E5DFD3" stroke-width="1.5"/>
+            <text x="700" y="98" font-size="14" font-weight="800" fill="#076876">Two growth rates</text>
+            <text x="700" y="128" font-size="13" font-weight="700" fill="#076876">• Prefix: O(n)</text>
+            <text x="700" y="148" font-size="13" fill="#4A5F66">4-turn total = 4 × p</text>
+            <text x="700" y="182" font-size="13" font-weight="700" fill="#875C10">• Accumulated: O(n²)</text>
+            <text x="700" y="202" font-size="13" fill="#4A5F66">0+100+200+300 = 600</text>
+            <text x="700" y="222" font-size="13" fill="#4A5F66">= h × n(n-1)/2</text>
+            <line x1="700" y1="238" x2="882" y2="238" stroke="#E5DFD3" stroke-width="1"/>
+            <text x="700" y="260" font-size="13" font-weight="700" fill="#A63A2B">Turns ×10 → context ~×100</text>
+          </svg>

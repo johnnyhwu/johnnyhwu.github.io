@@ -1,0 +1,28 @@
+<svg font-family="Helvetica Neue, PingFang TC, Noto Sans TC, sans-serif" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 560" role="img" aria-label="Coding Agent 執行外殼架構圖：核心迴圈與七大系統元件">
+            <rect x="0" y="0" width="420" height="560" rx="10" fill="#FAF8F4"/>
+            <rect x="16" y="16" width="388" height="104" rx="10" fill="#FFFFFF" stroke="#B57F1F" stroke-width="2.5"/>
+            <rect x="17.25" y="17.25" width="385.5" height="30.75" rx="8.75" fill="#FBF5E8"/>
+            <text x="210" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="#875C10">核心迴圈 (Core Loop)</text>
+            <text x="210" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#076876">Model (CPU) ⇄ Tools (環境執行)</text>
+            <text x="210" y="96" text-anchor="middle" font-size="13" fill="#4A5F66">每輪重送 Prefix + 累積上下文直至結束</text>
+
+            <rect x="16" y="136" width="388" height="92" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <text x="30" y="160" font-size="14" font-weight="700" fill="#076876">1. 指令 &amp; 2. 工具集（決定 Prefix 肥瘦）</text>
+            <text x="30" y="185" font-size="13" fill="#0A2229">• Pi 僅 4 工具 (~2.1K)；Claude Code 23 工具 (~32K)</text>
+            <text x="30" y="209" font-size="13" fill="#0A2229">• Codex 13 工具 (~14.2K)；GPT-5.6 走 Code Mode</text>
+
+            <rect x="16" y="242" width="388" height="92" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <text x="30" y="266" font-size="14" font-weight="700" fill="#076876">3. 工具輸出 &amp; 4. 輸入處理（入口防線）</text>
+            <text x="30" y="291" font-size="13" fill="#0A2229">• 輸出截斷、存檔預覽（壓低 O(n²) 滾雪球）</text>
+            <text x="30" y="315" font-size="13" fill="#0A2229">• 圖片強制壓縮 (Claude ≤ 0.7 MB 防 30 MB 當機)</text>
+
+            <rect x="16" y="348" width="388" height="92" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <text x="30" y="372" font-size="14" font-weight="700" fill="#076876">5. 狀態管理 &amp; 7. 資源上限</text>
+            <text x="30" y="397" font-size="13" fill="#0A2229">• 累積歷史管理與 Compaction（逃生閥非省錢鈕）</text>
+            <text x="30" y="421" font-size="13" fill="#0A2229">• Context Window、30 MB 請求上限與 Turn Cap</text>
+
+            <rect x="16" y="454" width="388" height="90" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+            <text x="30" y="478" font-size="14" font-weight="700" fill="#076876">6. 執行控制 (OS 級 Watchdog)</text>
+            <text x="30" y="503" font-size="13" fill="#0A2229">• 指令 Timeout、背景行程生命週期、重試</text>
+            <text x="30" y="527" font-size="13" fill="#0A2229">• Subagent 派工 (Claude / Codex)</text>
+          </svg>
