@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" font-family="Helvetica Neue, PingFang TC, Noto Sans TC, sans-serif" role="img" aria-label="權限與執行前閘門五層防線比較圖">
+<defs><marker id="apg-01-desktop-zh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0A2229"/></marker></defs>
+<rect width="920" height="560" rx="10" fill="#FAF8F4"/>
+<rect x="20" y="18" width="230" height="36" rx="6" fill="#076876" stroke="#076876" stroke-width="0"/>
+<text x="135.0" y="42" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">防線</text>
+<rect x="262" y="18" width="196" height="36" rx="6" fill="#076876" stroke="#076876" stroke-width="0"/>
+<text x="360.0" y="42" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">誰來把關</text>
+<rect x="470" y="18" width="206" height="36" rx="6" fill="#076876" stroke="#076876" stroke-width="0"/>
+<text x="573.0" y="42" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">擋得住</text>
+<rect x="688" y="18" width="212" height="36" rx="6" fill="#A33B2B" stroke="#A33B2B" stroke-width="0"/>
+<text x="794.0" y="42" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">擋不住</text>
+<rect x="20" y="66" width="230" height="84" rx="8" fill="#EBF4F5" stroke="#076876" stroke-width="1.5"/>
+<text x="36" y="115" font-size="20" font-weight="800" fill="#076876" text-anchor="start">L1</text>
+<text x="76" y="114" font-size="16" font-weight="700" fill="#0A2229" text-anchor="start">硬規則下沉</text>
+<rect x="262" y="66" width="196" height="84" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<text x="360.0" y="103" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">Tool 程式碼</text>
+<text x="360.0" y="127" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">系統外部機制</text>
+<rect x="470" y="66" width="206" height="84" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<text x="573.0" y="103" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">違反鐵則的呼叫</text>
+<text x="573.0" y="127" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">（權限、前置條件）</text>
+<rect x="688" y="66" width="212" height="84" rx="8" fill="#FBEDEA" stroke="#A33B2B" stroke-width="1.5"/>
+<text x="794.0" y="103" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">需要讀懂語意</text>
+<text x="794.0" y="127" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">才能判斷的情況</text>
+<rect x="20" y="162" width="230" height="84" rx="8" fill="#EBF4F5" stroke="#076876" stroke-width="1.5"/>
+<text x="36" y="211" font-size="20" font-weight="800" fill="#076876" text-anchor="start">L2</text>
+<text x="76" y="210" font-size="16" font-weight="700" fill="#0A2229" text-anchor="start">權限模式與沙盒</text>
+<rect x="262" y="162" width="196" height="84" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<text x="360.0" y="199" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">使用者選的模式</text>
+<text x="360.0" y="223" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">隔離的執行環境</text>
+<rect x="470" y="162" width="206" height="84" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<text x="573.0" y="199" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">錯誤擴散到</text>
+<text x="573.0" y="223" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">工作範圍之外</text>
+<rect x="688" y="162" width="212" height="84" rx="8" fill="#FBEDEA" stroke="#A33B2B" stroke-width="1.5"/>
+<text x="794.0" y="199" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">範圍之內的</text>
+<text x="794.0" y="223" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">錯誤動作</text>
+<rect x="20" y="258" width="230" height="84" rx="8" fill="#EBF4F5" stroke="#076876" stroke-width="1.5"/>
+<text x="36" y="307" font-size="20" font-weight="800" fill="#076876" text-anchor="start">L3</text>
+<text x="76" y="306" font-size="16" font-weight="700" fill="#0A2229" text-anchor="start">執行前閘門</text>
+<rect x="262" y="258" width="196" height="84" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<text x="360.0" y="295" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">程式＋決策模型</text>
+<text x="360.0" y="319" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">＋布林規則</text>
+<rect x="470" y="258" width="206" height="84" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<text x="573.0" y="295" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">違反政策的寫入</text>
+<text x="573.0" y="319" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">太早放棄或轉接</text>
+<rect x="688" y="258" width="212" height="84" rx="8" fill="#FBEDEA" stroke="#A33B2B" stroke-width="1.5"/>
+<text x="794.0" y="295" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">沒寫進政策的</text>
+<text x="794.0" y="319" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">使用者具體要求</text>
+<rect x="20" y="354" width="230" height="84" rx="8" fill="#EBF4F5" stroke="#076876" stroke-width="1.5"/>
+<text x="36" y="403" font-size="20" font-weight="800" fill="#076876" text-anchor="start">L4</text>
+<text x="76" y="402" font-size="16" font-weight="700" fill="#0A2229" text-anchor="start">結構化輸出驗證</text>
+<rect x="262" y="354" width="196" height="84" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<text x="360.0" y="391" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">格式驗證器</text>
+<text x="360.0" y="415" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">（Schema）</text>
+<rect x="470" y="354" width="206" height="84" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<text x="573.0" y="391" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">JSON 語法錯誤</text>
+<text x="573.0" y="415" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">欄位結構錯誤</text>
+<rect x="688" y="354" width="212" height="84" rx="8" fill="#FBEDEA" stroke="#A33B2B" stroke-width="1.5"/>
+<text x="794.0" y="391" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">格式對、內容錯</text>
+<text x="794.0" y="415" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">（例如誤刪欄位）</text>
+<rect x="20" y="450" width="230" height="84" rx="8" fill="#EBF4F5" stroke="#076876" stroke-width="1.5"/>
+<text x="36" y="499" font-size="20" font-weight="800" fill="#076876" text-anchor="start">L5</text>
+<text x="76" y="498" font-size="16" font-weight="700" fill="#0A2229" text-anchor="start">跨天審批複核</text>
+<rect x="262" y="450" width="196" height="84" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<text x="360.0" y="487" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">人類核准</text>
+<text x="360.0" y="511" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">＋執行前重查</text>
+<rect x="470" y="450" width="206" height="84" rx="8" fill="#FFFFFF" stroke="#076876" stroke-width="1.5"/>
+<text x="573.0" y="487" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">核准抵達時</text>
+<text x="573.0" y="511" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">前提已經過期</text>
+<rect x="688" y="450" width="212" height="84" rx="8" fill="#FBEDEA" stroke="#A33B2B" stroke-width="1.5"/>
+<text x="794.0" y="498" font-size="15" font-weight="400" fill="#0A2229" text-anchor="middle">人類本身的誤判</text>
+</svg>
