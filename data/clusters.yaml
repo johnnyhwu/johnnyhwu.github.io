@@ -55,6 +55,7 @@
     - paper-intro/vision-as-a-tool
     - paper-intro/harness2
     - paper-intro/skillorchestra
+    - paper-intro/harness-tax
 
 - id: video-and-multimodal
   title_zh: "多模態與影片理解模型（VLM）"
@@ -92,6 +93,7 @@
     - paper-intro/cer
     - paper-intro/agentopt
     - paper-intro/coding-agents-spend-your-money
+    - paper-intro/harness-tax
 
 - id: llm-alignment
   title_zh: "LLM 對齊與微調（RLHF / DPO）"
