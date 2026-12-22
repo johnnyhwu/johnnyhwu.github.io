@@ -1,0 +1,54 @@
+<svg role="img" aria-label="How placing the dynamic plan at the tail versus before the history changes prefix-cache hits" viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Option A: Tail Injection -->
+                  <text x="14" y="22" font-size="12" font-weight="700" fill="#0F766E">Option A (our inference): plan at the tail, swapped each turn → only Response_t misses</text>
+
+                  <text x="14" y="54" font-size="11" font-weight="700" fill="#334155">Turn t</text>
+                  <rect x="74" y="34" width="140" height="32" rx="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                  <text x="144" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#0369A1">System + Tools</text>
+
+                  <rect x="220" y="34" width="290" height="32" rx="6" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5" />
+                  <text x="365" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#0F766E">History H_1 ... H_{t-1} (30k–100k tok)</text>
+
+                  <rect x="516" y="34" width="84" height="32" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+                  <text x="558" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">Plan_t</text>
+
+                  <rect x="606" y="34" width="110" height="32" rx="6" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5" />
+                  <text x="661" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Response_t</text>
+
+                  <text x="14" y="102" font-size="11" font-weight="700" fill="#334155">Turn t+1</text>
+                  <rect x="74" y="82" width="140" height="32" rx="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                  <text x="144" y="102" text-anchor="middle" font-size="11" font-weight="600" fill="#0369A1">System + Tools</text>
+
+                  <rect x="220" y="82" width="290" height="32" rx="6" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5" />
+                  <text x="365" y="102" text-anchor="middle" font-size="11" font-weight="600" fill="#0F766E">History H_1 ... H_{t-1} (100% Cache Hit)</text>
+
+                  <!-- Break line -->
+                  <line x1="513" y1="28" x2="513" y2="122" stroke="#E11D48" stroke-width="2" stroke-dasharray="4,3" />
+
+                  <rect x="516" y="82" width="110" height="32" rx="6" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.5" />
+                  <text x="571" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#BE123C">Response_t (Miss)</text>
+
+                  <rect x="632" y="82" width="106" height="32" rx="6" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" />
+                  <text x="685" y="102" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Obs_t (New)</text>
+
+                  <rect x="744" y="82" width="100" height="32" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+                  <text x="794" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">Plan_{t+1}</text>
+
+                  <!-- Divider -->
+                  <line x1="14" y1="142" x2="846" y2="142" stroke="#E2E8F0" stroke-width="1.5" />
+
+                  <!-- Option B: Prefix Injection -->
+                  <text x="14" y="166" font-size="12" font-weight="700" fill="#BE123C">Option B (anti-pattern): plan before the history → every plan update misses the whole history</text>
+
+                  <text x="14" y="206" font-size="11" font-weight="700" fill="#334155">Turn t+1</text>
+                  <rect x="74" y="186" width="140" height="32" rx="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                  <text x="144" y="206" text-anchor="middle" font-size="11" font-weight="600" fill="#0369A1">System + Tools</text>
+
+                  <line x1="217" y1="178" x2="217" y2="226" stroke="#E11D48" stroke-width="2" stroke-dasharray="4,3" />
+
+                  <rect x="220" y="186" width="102" height="32" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+                  <text x="271" y="206" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">Plan_{t+1} changed</text>
+
+                  <rect x="328" y="186" width="516" height="32" rx="6" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.5" />
+                  <text x="586" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#BE123C">History H_1 ... H_{t-1} + Response_t + Obs_t all miss (TTFT and cost spike)</text>
+                </svg>

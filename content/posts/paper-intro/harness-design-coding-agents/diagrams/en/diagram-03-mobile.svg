@@ -1,0 +1,23 @@
+<svg role="img" aria-label="How the effects of planning and the action space flip with model capability" viewBox="0 0 360 400" xmlns="http://www.w3.org/2000/svg">
+                <text x="10" y="22" font-size="13" font-weight="700" fill="#0B2545">1. Planning flips with capability</text>
+                <rect x="10" y="32" width="340" height="58" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+                <text x="22" y="54" font-size="12" font-weight="700" fill="#047857">30B (weak): stops early quits (SWE +11.6pp)</text>
+                <text x="22" y="76" font-size="11.5" fill="#065F46">Median turns 5 → 40; no-edit exits 68.6% → 27.8%</text>
+
+                <rect x="10" y="98" width="340" height="58" rx="8" fill="#EFF6FF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="22" y="120" font-size="12" font-weight="700" fill="#0369A1">550B / Mistral (strong): a cost brake</text>
+                <text x="22" y="142" font-size="11.5" fill="#1E3A8A">Less re-verification; SWE −30–32% · Mistral TB −40%</text>
+
+                <text x="10" y="186" font-size="13" font-weight="700" fill="#0B2545">2. Action space crossover</text>
+                <rect x="10" y="196" width="340" height="54" rx="8" fill="#EFF6FF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="22" y="218" font-size="12" font-weight="700" fill="#0369A1">30B / 120B: predefined tool set wins</text>
+                <text x="22" y="238" font-size="11.5" fill="#1E3A8A">30B bash-only: 66% of TB runs halt on missing tools</text>
+
+                <rect x="10" y="258" width="340" height="58" rx="8" fill="#ECFDF5" stroke="#0D9488" stroke-width="1.5" />
+                <text x="22" y="280" font-size="12" font-weight="700" fill="#0F766E">550B (strong): bash-only wins outright</text>
+                <text x="22" y="302" font-size="11.5" fill="#115E59">SWE +3.6pp, cost −53%; re-patches 4.6 → 1.5</text>
+
+                <rect x="10" y="324" width="340" height="62" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
+                <text x="22" y="346" font-size="12" font-weight="700" fill="#92400E">Mistral-3.5-128B: splits by task type</text>
+                <text x="22" y="368" font-size="11.5" fill="#78350F">SWE wants tools (+23.2pp) · TB wants bash (+6.7pp)</text>
+              </svg>

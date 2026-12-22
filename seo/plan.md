@@ -231,6 +231,7 @@ monthly `site` row asks about the top one.
 | 2026-11-23 | long-horizon agents | autocomplete (en): "long horizon agents", "… meaning", "… benchmark", "long horizon agentic tasks"; site demand only for `plan-and-act`'s title | `paper-intro/skill-state` | `decide` |
 | 2026-11-27 | temporal grounding | autocomplete (tw + en): "temporal grounding meaning", "what is temporal grounding", "temporal grounding video llm", "video temporal grounding benchmark/survey"; site has no explainer page (GSC check skipped) | `paper-intro/videojev` | `decide` |
 | 2026-12-01 | multimodal agent | autocomplete (tw): "multimodal agents meaning", "multimodal agent framework", "multimodal agent benchmark", "multimodal vs multi agent"; site has no explainer page (GSC check skipped) | `paper-intro/vision-as-a-tool` | `decide` |
+| 2026-12-22 | context compaction | autocomplete (en): "context compaction llm", "… techniques", "… threshold", "… for ai agents", "what is context compaction in claude code / codex"; `ai-concept/context-management` covers it in part, but whether it ranks for 'compaction' is unchecked (GSC check skipped) | `paper-intro/harness-design-coding-agents` | `decide` (check GSC first; extend `context-management` or a new explainer) |
 
 ### G2. Link-back queue. `doing` (2026-11-30: bidirectional cluster links automated via `data/clusters.yaml` + `layouts/_partials/related.html`)
 
@@ -241,6 +242,7 @@ link-backs below remain optional for high-priority pages during monthly batches.
 
 | From (source post) | To | Listed in |
 |---|---|---|
+| `paper-intro/is-bash-all-you-need` (bash vs typed tools), `paper-intro/harness-tax` (component studies), `ai-concept/context-management` (compaction) | `paper-intro/harness-design-coding-agents` | this PR |
 | `paper-intro/skillopt` (selection set / strict gate), `paper-intro/procedural-graphs` (ten-round log), `paper-intro/evoontology` (gate ablation) | `ai-concept/agent-self-evolution-blind-gate` | this PR |
 | `paper-intro/jevact` (closing section), `ai-concept/claude-code` (permissions section), `ai-concept/always-on-agents` (security / deferred tool calls) | `ai-concept/agent-permissions-pre-execution-gate` | this PR |
 | `ai-concept/harness-engineering`, `ai-concept/subagent-fold` (subagent cost), `paper-intro/coding-agents-spend-your-money` | `paper-intro/harness-tax` | this PR |

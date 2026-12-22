@@ -1,0 +1,59 @@
+<svg role="img" aria-label="How the effects of planning and the action space flip with model capability" viewBox="0 0 860 270" xmlns="http://www.w3.org/2000/svg">
+                <!-- Headers -->
+                <rect x="10" y="10" width="130" height="36" rx="8" fill="#0B2545" />
+                <text x="75" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Harness component</text>
+
+                <rect x="148" y="10" width="168" height="36" rx="8" fill="#E0F2FE" stroke="#7DD3FC" />
+                <text x="232" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#0369A1">Nemotron-3 30B</text>
+
+                <rect x="324" y="10" width="168" height="36" rx="8" fill="#E0F2FE" stroke="#7DD3FC" />
+                <text x="408" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#0369A1">Nemotron-3 120B</text>
+
+                <rect x="500" y="10" width="168" height="36" rx="8" fill="#CCFBF1" stroke="#5EEAD4" />
+                <text x="584" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">Nemotron-3 550B</text>
+
+                <rect x="676" y="10" width="174" height="36" rx="8" fill="#FEF3C7" stroke="#FCD34D" />
+                <text x="763" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">Mistral-3.5-128B</text>
+
+                <!-- Row 1: Planning -->
+                <rect x="10" y="56" width="130" height="92" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+                <text x="75" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0B2545">Planning</text>
+                <text x="75" y="116" text-anchor="middle" font-size="11" fill="#475569">update_plan</text>
+
+                <rect x="148" y="56" width="168" height="92" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+                <text x="232" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">Accuracy lifeline</text>
+                <text x="232" y="106" text-anchor="middle" font-size="11" fill="#065F46">Stops early quits (5 → 40 turns)</text>
+                <text x="232" y="126" text-anchor="middle" font-size="11" font-weight="600" fill="#047857">SWE +11.6pp · cost ↑</text>
+
+                <rect x="324" y="56" width="168" height="92" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" />
+                <text x="408" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Transition zone</text>
+                <text x="408" y="114" text-anchor="middle" font-size="11" fill="#475569">No significant accuracy change</text>
+                <text x="408" y="132" text-anchor="middle" font-size="10.5" fill="#64748B">SWE cost ↑ / TB ↓26%</text>
+
+                <rect x="500" y="56" width="350" height="92" rx="8" fill="#EFF6FF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="675" y="84" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369A1">Cost brake (cuts over-verification)</text>
+                <text x="675" y="106" text-anchor="middle" font-size="11" fill="#1E3A8A">SWE accuracy −0.4 to −2.0pp</text>
+                <text x="675" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#0284C7">SWE cost ↓30%–32% · Mistral TB cost ↓40%</text>
+
+                <!-- Row 2: Action Space -->
+                <rect x="10" y="158" width="130" height="100" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+                <text x="75" y="202" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0B2545">Action Space</text>
+                <text x="75" y="222" text-anchor="middle" font-size="11" fill="#475569">Tools vs Bash</text>
+
+                <rect x="148" y="158" width="344" height="100" rx="8" fill="#EFF6FF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="320" y="188" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369A1">Predefined tool set wins</text>
+                <text x="320" y="210" text-anchor="middle" font-size="11" fill="#1E3A8A">30B bash-only collapses (66% of TB runs halt on missing tools)</text>
+                <text x="320" y="232" text-anchor="middle" font-size="11" fill="#1E3A8A">120B scores slightly higher with fewer turns</text>
+
+                <rect x="500" y="158" width="168" height="100" rx="8" fill="#ECFDF5" stroke="#0D9488" stroke-width="1.5" />
+                <text x="584" y="186" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">Bash-only wins outright</text>
+                <text x="584" y="208" text-anchor="middle" font-size="11" fill="#115E59">Bigger edits · fewer re-patches</text>
+                <text x="584" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#0D9488">SWE +3.6pp / cost −53%</text>
+                <text x="584" y="246" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0D9488">TB +5.6pp / cost −30%</text>
+
+                <rect x="676" y="158" width="174" height="100" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
+                <text x="763" y="186" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">Splits by task type</text>
+                <text x="763" y="210" text-anchor="middle" font-size="11" font-weight="600" fill="#0369A1">SWE-Bench → full tool set</text>
+                <text x="763" y="230" text-anchor="middle" font-size="11" font-weight="600" fill="#B45309">Terminal-Bench → bash-only</text>
+                <text x="763" y="248" text-anchor="middle" font-size="10" fill="#78350F">(shell reliance 40% vs 72%)</text>
+              </svg>

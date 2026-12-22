@@ -1,0 +1,64 @@
+<svg role="img" aria-label="模組化 Coding Harness 的 ReAct 執行迴圈與 T4 分階段上下文管理流程" viewBox="0 0 380 860" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="m1-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#134074" />
+                </marker>
+                <marker id="m1-amb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706" />
+                </marker>
+              </defs>
+              <rect x="8" y="8" width="364" height="390" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+              <text x="20" y="32" font-size="13" font-weight="700" fill="#134074">ReAct 執行迴圈（上限 300 Steps）</text>
+
+              <rect x="20" y="44" width="340" height="82" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+              <text x="32" y="68" font-size="13" font-weight="700" fill="#0369A1">1. Input Assembly</text>
+              <text x="32" y="90" font-size="12" fill="#334155">System + Task + Action Schemas + Managed H</text>
+              <text x="32" y="112" font-size="12" font-weight="600" fill="#0284C7">+ Current Plan（每回合注入，不入歷史）</text>
+
+              <line x1="190" y1="126" x2="190" y2="152" stroke="#134074" stroke-width="2" marker-end="url(#m1-arr)" />
+
+              <rect x="20" y="158" width="340" height="62" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+              <text x="32" y="182" font-size="13" font-weight="700" fill="#0369A1">2. Coding Model (LLM)</text>
+              <text x="32" y="204" font-size="12" fill="#334155">Temp=0, Top-p=0.95 · Max Output 16k tokens</text>
+
+              <line x1="190" y1="220" x2="190" y2="246" stroke="#134074" stroke-width="2" marker-end="url(#m1-arr)" />
+
+              <rect x="20" y="252" width="340" height="132" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" />
+              <text x="32" y="276" font-size="13" font-weight="700" fill="#0F766E">3. Tool Execution + Fixed Substrate</text>
+              <text x="32" y="298" font-size="12" fill="#115E59">• Safety: Path / Read-Before-Write / Perm</text>
+              <text x="32" y="320" font-size="12" fill="#334155">• 每步最多 8 個唯讀工具平行</text>
+              <text x="32" y="342" font-size="12" fill="#115E59">• Post-edit Diagnostics (ruff / pyflakes)</text>
+              <text x="32" y="364" font-size="12" font-weight="600" fill="#B45309">• Stuck Detection（5 提醒 / 8 連敗終止）</text>
+
+              <line x1="190" y1="384" x2="190" y2="424" stroke="#134074" stroke-width="2" marker-end="url(#m1-arr)" />
+
+              <rect x="8" y="414" width="364" height="438" rx="14" fill="#F8FAFC" stroke="#93C5FD" stroke-width="1.5" />
+              <text x="20" y="438" font-size="13" font-weight="700" fill="#134074">T4 分階段上下文管理流程</text>
+
+              <rect x="20" y="450" width="340" height="74" rx="10" fill="#FFFFFF" stroke="#134074" stroke-width="1.8" />
+              <text x="32" y="474" font-size="13" font-weight="700" fill="#0B2545">History H 三分區</text>
+              <text x="32" y="496" font-size="12" fill="#334155">保留 Preamble 與 Recent (30% · ≥2 回合)</text>
+              <text x="32" y="514" font-size="12" font-weight="700" fill="#0284C7">僅壓縮中段區 Middle Region M</text>
+
+              <line x1="190" y1="524" x2="190" y2="548" stroke="#134074" stroke-width="2" marker-end="url(#m1-arr)" />
+
+              <rect x="34" y="554" width="312" height="46" rx="23" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
+              <text x="190" y="582" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">軟門檻 B1 (0.60) → 觸發 M1 + M2</text>
+
+              <line x1="190" y1="600" x2="190" y2="622" stroke="#D97706" stroke-width="2" marker-end="url(#m1-amb)" />
+
+              <rect x="20" y="628" width="340" height="62" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+              <text x="32" y="652" font-size="13" font-weight="700" fill="#0369A1">M1 Elision + M2 External Store</text>
+              <text x="32" y="674" font-size="12" fill="#334155">舊輸出換短 Stub；原文外存 (recall_event)</text>
+
+              <line x1="190" y1="690" x2="190" y2="712" stroke="#134074" stroke-width="2" marker-end="url(#m1-arr)" />
+
+              <rect x="34" y="718" width="312" height="46" rx="23" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
+              <text x="190" y="746" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">硬門檻 B2 (0.85) → 觸發 M3 摘要</text>
+
+              <line x1="190" y1="764" x2="190" y2="784" stroke="#D97706" stroke-width="2" marker-end="url(#m1-amb)" />
+
+              <rect x="20" y="790" width="340" height="52" rx="10" fill="#FFFFFF" stroke="#0B2545" stroke-width="1.8" />
+              <text x="32" y="814" font-size="13" font-weight="700" fill="#0B2545">M3 Running Summary (7 段結構化)</text>
+              <text x="32" y="834" font-size="11.5" fill="#0D9488" font-weight="600">↻ 完成後注入回 Input Assembly 進入下一回合</text>
+            </svg>

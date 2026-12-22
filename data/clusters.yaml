@@ -17,6 +17,7 @@
     - paper-intro/context-language-models
     - paper-intro/agentic-context-engineering
     - ai-concept/context-management
+    - paper-intro/harness-design-coding-agents
 
 - id: self-evolving-skills
   title_zh: "自演化 Agent 技能與知識結構"
@@ -59,6 +60,7 @@
     - ai-concept/agent-self-evolution-blind-gate
     - paper-intro/harness-tax
     - ai-concept/agent-permissions-pre-execution-gate
+    - paper-intro/harness-design-coding-agents
 
 - id: video-and-multimodal
   title_zh: "多模態與影片理解模型（VLM）"
