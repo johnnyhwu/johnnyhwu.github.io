@@ -1,0 +1,129 @@
+<svg role="img" aria-label="模組化 Coding Harness 的 ReAct 執行迴圈與 T4 分階段上下文管理流程" viewBox="0 0 920 490" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-sky" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0284C7" />
+                </marker>
+                <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0D9488" />
+                </marker>
+                <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706" />
+                </marker>
+                <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#134074" />
+                </marker>
+              </defs>
+
+              <!-- Top Band: ReAct Loop -->
+              <rect x="8" y="8" width="904" height="204" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+              <text x="24" y="30" font-size="12" font-weight="700" fill="#134074">ReAct 執行迴圈（Fixed Execution Loop · 上限 300 Steps）</text>
+
+              <!-- 1. Input Assembly -->
+              <rect x="24" y="44" width="206" height="152" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+              <rect x="24" y="44" width="206" height="28" rx="10" fill="#E0F2FE" />
+              <rect x="24" y="60" width="206" height="12" fill="#E0F2FE" />
+              <text x="36" y="63" font-size="12" font-weight="700" fill="#0369A1">1. Input Assembly</text>
+              <text x="36" y="92" font-size="11" fill="#334155">• System Prompt + Task</text>
+              <text x="36" y="112" font-size="11" fill="#0F766E" font-weight="600">• Action Schemas (Tools/Bash)</text>
+              <text x="36" y="132" font-size="11" fill="#0284C7" font-weight="600">• Current Plan (動態注入)</text>
+              <text x="36" y="152" font-size="11" fill="#134074" font-weight="600">• Managed History H</text>
+              <text x="36" y="180" font-size="10" fill="#64748B">Plan 存於記憶體，不進歷史 H</text>
+
+              <line x1="230" y1="120" x2="264" y2="120" stroke="#0284C7" stroke-width="2" marker-end="url(#arr-sky)" />
+
+              <!-- 2. Coding Model -->
+              <rect x="270" y="64" width="136" height="112" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+              <rect x="270" y="64" width="136" height="28" rx="10" fill="#E0F2FE" />
+              <rect x="270" y="80" width="136" height="12" fill="#E0F2FE" />
+              <text x="338" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#0369A1">2. Coding Model</text>
+              <text x="338" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">LLM 推理 / 動作</text>
+              <text x="338" y="134" text-anchor="middle" font-size="10.5" fill="#475569">Temp=0, Top-p=0.95</text>
+              <text x="338" y="154" text-anchor="middle" font-size="10.5" fill="#475569">Max Out: 16k tok</text>
+
+              <line x1="406" y1="120" x2="444" y2="120" stroke="#0284C7" stroke-width="2" marker-end="url(#arr-sky)" />
+
+              <!-- 3. Execution Substrate -->
+              <rect x="450" y="44" width="256" height="152" rx="10" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" />
+              <rect x="450" y="44" width="256" height="28" rx="10" fill="#CCFBF1" />
+              <rect x="450" y="60" width="256" height="12" fill="#CCFBF1" />
+              <text x="462" y="63" font-size="12" font-weight="700" fill="#0F766E">3. Tool Execution + Fixed Substrate</text>
+              <text x="462" y="92" font-size="11" fill="#115E59" font-weight="600">• Safety: Path / Read-Before-Write / Perm</text>
+              <text x="462" y="114" font-size="11" fill="#334155">• 每步最多 8 個唯讀工具平行</text>
+              <text x="462" y="136" font-size="11" fill="#115E59">• Post-edit Diagnostics (ruff / pyflakes)</text>
+              <text x="462" y="158" font-size="11" fill="#B45309" font-weight="600">• Stuck Detection (5 提醒 / 8 連敗終止)</text>
+              <text x="462" y="180" font-size="10" fill="#64748B">單次輸出硬截斷 24k chars · 錯誤不崩潰</text>
+
+              <line x1="706" y1="120" x2="738" y2="120" stroke="#0D9488" stroke-width="2" marker-end="url(#arr-teal)" />
+
+              <!-- 4. Observation -->
+              <rect x="744" y="64" width="152" height="112" rx="10" fill="#FFFFFF" stroke="#134074" stroke-width="1.8" />
+              <rect x="744" y="64" width="152" height="28" rx="10" fill="#F1F5F9" />
+              <rect x="744" y="80" width="152" height="12" fill="#F1F5F9" />
+              <text x="820" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#0B2545">4. Observation</text>
+              <text x="820" y="114" text-anchor="middle" font-size="11" fill="#334155">結果 / 錯誤回傳</text>
+              <text x="820" y="134" text-anchor="middle" font-size="11" font-weight="600" fill="#134074">Append 至歷史 H</text>
+              <text x="820" y="156" text-anchor="middle" font-size="10" fill="#64748B">↓ 進入上下文管理</text>
+
+              <!-- Vertical Connector Down -->
+              <line x1="820" y1="176" x2="820" y2="262" stroke="#134074" stroke-width="2" marker-end="url(#arr-navy)" />
+
+              <!-- Bottom Band: Context Management T4 -->
+              <rect x="8" y="238" width="904" height="244" rx="14" fill="#F8FAFC" stroke="#93C5FD" stroke-width="1.5" />
+              <text x="24" y="260" font-size="12" font-weight="700" fill="#134074">T4 分階段上下文管理流程（Right → Left · 僅壓縮 Middle Region M）</text>
+
+              <!-- History Partition -->
+              <rect x="744" y="270" width="152" height="148" rx="10" fill="#FFFFFF" stroke="#134074" stroke-width="1.8" />
+              <text x="820" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0B2545">History H 三分區</text>
+              <rect x="754" y="302" width="132" height="28" rx="5" fill="#F1F5F9" stroke="#CBD5E1" />
+              <text x="820" y="320" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Preamble (原文保留)</text>
+              <rect x="754" y="336" width="132" height="32" rx="5" fill="#E0F2FE" stroke="#38BDF8" />
+              <text x="820" y="356" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369A1">Middle M (壓縮區)</text>
+              <rect x="754" y="374" width="132" height="34" rx="5" fill="#F1F5F9" stroke="#CBD5E1" />
+              <text x="820" y="389" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Recent Window</text>
+              <text x="820" y="402" text-anchor="middle" font-size="9.5" fill="#64748B">30% 預算 · ≥ 2 回合</text>
+
+              <line x1="744" y1="344" x2="704" y2="344" stroke="#134074" stroke-width="2" marker-end="url(#arr-navy)" />
+
+              <!-- B1 Soft Threshold -->
+              <polygon points="642,306 698,344 642,382 586,344" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
+              <text x="642" y="340" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">tokens ≥ B1?</text>
+              <text x="642" y="356" text-anchor="middle" font-size="10" font-weight="600" fill="#B45309">Soft = 0.60</text>
+
+              <line x1="586" y1="344" x2="546" y2="344" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)" />
+              <text x="566" y="336" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">Yes</text>
+
+              <!-- M1 + M2 -->
+              <rect x="380" y="298" width="160" height="92" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+              <text x="460" y="320" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369A1">M1 Elision + M2</text>
+              <text x="460" y="340" text-anchor="middle" font-size="10.5" fill="#334155">舊輸出換短 Stub (免費)</text>
+              <text x="460" y="358" text-anchor="middle" font-size="10.5" fill="#475569">M2 外存至檔案系統</text>
+              <text x="460" y="376" text-anchor="middle" font-size="10" font-weight="600" fill="#0284C7">recall_event(id)</text>
+
+              <!-- M2 External Store -->
+              <line x1="460" y1="390" x2="460" y2="418" stroke="#0284C7" stroke-width="1.5" marker-end="url(#arr-sky)" />
+              <rect x="394" y="424" width="132" height="42" rx="8" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5" />
+              <text x="460" y="443" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369A1">External Store (M2)</text>
+              <text x="460" y="458" text-anchor="middle" font-size="9.5" fill="#0284C7">實證極少使用</text>
+
+              <line x1="380" y1="344" x2="342" y2="344" stroke="#134074" stroke-width="2" marker-end="url(#arr-navy)" />
+
+              <!-- B2 Hard Threshold -->
+              <polygon points="280,306 336,344 280,382 224,344" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" />
+              <text x="280" y="340" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">tokens ≥ B2?</text>
+              <text x="280" y="356" text-anchor="middle" font-size="10" font-weight="600" fill="#B45309">Hard = 0.85</text>
+
+              <line x1="224" y1="344" x2="186" y2="344" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)" />
+              <text x="205" y="336" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">Yes</text>
+
+              <!-- M3 Summarization -->
+              <rect x="24" y="298" width="156" height="92" rx="10" fill="#FFFFFF" stroke="#0B2545" stroke-width="1.8" />
+              <text x="102" y="320" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0B2545">M3 Summarization</text>
+              <text x="102" y="340" text-anchor="middle" font-size="10.5" fill="#334155">獨立無工具 LLM 呼叫</text>
+              <text x="102" y="358" text-anchor="middle" font-size="10.5" fill="#334155">7 標題增量結構化摘要</text>
+              <text x="102" y="376" text-anchor="middle" font-size="10" font-weight="600" fill="#0D9488">插回 Preamble 之後</text>
+
+              <!-- Return Arrow Up to Input Assembly -->
+              <path d="M 102 298 L 102 202" stroke="#134074" stroke-width="2" fill="none" marker-end="url(#arr-navy)" />
+              <rect x="34" y="216" width="136" height="20" rx="5" fill="#E0F2FE" stroke="#7DD3FC" />
+              <text x="102" y="230" text-anchor="middle" font-size="10" font-weight="700" fill="#0369A1">注入下一回合 Input</text>
+            </svg>

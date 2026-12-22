@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "context-management-value-source",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "視窗越緊價值越大",
+        "en": "the-tighter-the-window-the-more-it-matters"
+      },
+      "question": {
+        "zh-tw": "同一個 Coding Agent，把上下文視窗從很緊放大到很寬鬆之後，上下文管理帶來的成功率優勢大幅縮小。最合理的解釋是什麼？",
+        "en": "For the same coding agent, the success-rate advantage of context management shrinks sharply as the window grows from tight to roomy. What is the most reasonable explanation?"
+      },
+      "options": {
+        "zh-tw": [
+          "大視窗下模型推理能力變強，不再需要摘要輔助",
+          "壓縮會丟失細節，視窗越大丟失的副作用越明顯",
+          "它的價值主要來自防止爆窗，視窗大時本來就很少爆",
+          "大視窗會讓壓縮門檻失效，管理機制根本沒有觸發"
+        ],
+        "en": [
+          "A larger window makes the model reason better, so summaries stop helping",
+          "Compression loses detail, and that side effect grows with the window",
+          "Its value comes mostly from preventing overflow, which rarely happens with a large window",
+          "A large window disables the thresholds, so the mechanisms never fire"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "上下文管理主要是在保命：沒有管理時，任務一撞到視窗上限就直接終止，管理讓軌跡活得夠久、走得到改檔與驗證。視窗夠大時，沒管理的執行也很少爆窗，兩者自然拉不開差距。它並沒有讓模型變聰明，也沒有改變模型的行為模式，所以「壓縮傷害細節」或「推理變強」都不是主因。",
+        "en": "Context management is mainly about survival: without it, a run ends the moment it hits the window limit, and management keeps trajectories alive long enough to edit and verify. With a large window, unmanaged runs rarely overflow either, so the two converge. It does not make the model smarter or change how it behaves, so neither \"compression hurts detail\" nor \"better reasoning\" is the main story."
+      }
+    },
+    {
+      "id": "staged-compression-cost",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "t4-最省錢先免費省略再花錢摘要",
+        "en": "t4-is-cheapest-elide-for-free-first-pay-for-summaries-later"
+      },
+      "question": {
+        "zh-tw": "「用量到軟門檻先用規則把舊工具輸出換成短佔位符，仍超過硬門檻才呼叫 LLM 摘要」這種分階段策略，為什麼通常比「一律直接摘要」便宜？",
+        "en": "Why is a staged policy (replace old tool outputs with short stubs by rule at a soft threshold, and call an LLM summarizer only if still above a hard threshold) usually cheaper than always summarizing directly?"
+      },
+      "options": {
+        "zh-tw": [
+          "免費的規則省略先擋下大部分膨脹，昂貴的摘要呼叫因此少很多",
+          "規則省略會把舊輸出永久刪除，模型就不會再重讀任何檔案",
+          "分階段策略改用更小的模型做摘要，所以每次摘要都比較便宜",
+          "軟門檻讓模型提早結束任務，整體回合數因此大幅減少"
+        ],
+        "en": [
+          "Free rule-based elision absorbs most of the growth, so far fewer costly summary calls are needed",
+          "Rule-based elision deletes old outputs forever, so the model never re-reads any file",
+          "The staged policy uses a smaller model to summarize, so each summary is cheaper",
+          "The soft threshold makes the model finish early, cutting the number of turns"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "肥大的工具輸出是上下文膨脹的主因，把它們換成一行佔位符不需要任何推論成本。先做這一步，很多執行根本走不到需要摘要的地步，額外的 LLM 呼叫少了，平時的上下文也壓得更低。摘要用的仍是同一個模型，策略本身也不會讓模型提早收工，所以省錢靠的不是換小模型或縮短任務。",
+        "en": "Bulky tool outputs drive most context growth, and swapping them for one-line stubs costs no inference at all. Doing that first means many runs never reach the point where a summary is needed, so there are fewer extra LLM calls and the working context stays lower. The summarizer is still the same model and the policy does not end runs early, so the savings do not come from a smaller model or shorter tasks."
+      }
+    },
+    {
+      "id": "planning-strong-model-effect",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "強模型規劃讓它知道什麼時候該停",
+        "en": "strong-models-planning-tells-them-when-to-stop"
+      },
+      "question": {
+        "zh-tw": "替一個能力很強的 Coding Agent 打開「維護待辦清單」的規劃功能後，成功率幾乎不變，成本卻明顯下降。最可能的行為變化是什麼？",
+        "en": "After enabling a to-do-list planning feature for a very capable coding agent, its success rate barely changes but cost drops noticeably. What behavior change is most likely?"
+      },
+      "options": {
+        "zh-tw": [
+          "它更快找到要修改的檔案，定位階段大幅縮短",
+          "它改用更大段的編輯，一次就把整個檔案重寫",
+          "它開始呼叫外部記憶回溯舊輸出，少讀了很多檔案",
+          "它在改完程式之後少做很多重複驗證，提早收尾"
+        ],
+        "en": [
+          "It finds the file to change faster, so localization shrinks",
+          "It switches to much larger edits and rewrites whole files at once",
+          "It starts recalling old outputs from memory and reads fewer files",
+          "It does far less repeated verification after editing and wraps up sooner"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "強模型本來就會定位、也會改，問題是改完之後反覆驗證停不下來。規劃讓它有一張可以勾完的清單，被削掉的主要是改檔後的驗證回合，所以分數持平、成本下降。對會提早放棄的弱模型，同一個功能的作用剛好相反：它讓軌跡拉長、成本上升，換來成功率。更大段的編輯是換成純 Bash 介面時的現象，不是規劃造成的。",
+        "en": "A strong model can already localize and edit; its problem is that it keeps re-verifying after the edit. Planning gives it a list it can finish, and what gets cut is mainly post-edit verification, so the score holds while cost falls. For a weak model that quits early, the same feature works the other way: longer runs, higher cost, more successes. Bigger edits are what happens with a bash-only interface, not with planning."
+      }
+    },
+    {
+      "id": "bash-only-when",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "實驗三工具集還是純-bash取決於模型與任務",
+        "en": "experiment-3-tool-set-or-bash-only-depends-on-the-model-and-the-task"
+      },
+      "question": {
+        "zh-tw": "你考慮把 Coding Agent 的工具介面從一整組結構化工具精簡成只剩一個 Shell。哪一種情況最可能因此受益？",
+        "en": "You are considering trimming your coding agent's interface from a full structured tool set down to a single shell. Which situation is most likely to benefit?"
+      },
+      "options": {
+        "zh-tw": [
+          "小模型常常找不到該改的檔案，需要更多探索空間",
+          "強模型熟悉複合 Shell 指令，任務也以命令列操作為主",
+          "大型專案需要在幾千個檔案中精準定位一行程式",
+          "模型在訓練時主要學的是呼叫特定名稱的結構化工具"
+        ],
+        "en": [
+          "A small model often cannot find the file to change and needs room to explore",
+          "A strong model fluent in compound shell commands, on command-line-heavy tasks",
+          "A large repository where one line must be located precisely among thousands of files",
+          "A model trained mainly to call specific named structured tools"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "精簡成 Shell 的好處，是讓有能力的模型把好幾個低階操作打包成一條指令或一支腳本，減少來回與重複修補；這需要模型本身夠熟 Shell，任務也偏命令列。反過來，不熟 Shell 的小模型拿掉工具後，常會去呼叫根本不存在的工具而中斷；需要精準定位的大型專案，也仍然仰賴結構化的讀檔、搜尋與編輯。",
+        "en": "A shell lets a capable model bundle several low-level steps into one command or script, cutting back-and-forth and repeated patching; that only pays off if the model is fluent in the shell and the task is command-line oriented. A small model weak at the shell tends to call tools that no longer exist and stall, and large repositories that need precise localization still lean on structured read, search and edit tools."
+      }
+    },
+    {
+      "id": "dynamic-plan-placement-cache",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "任務規劃每回合重新注入的持久計畫",
+        "en": "planning-a-persistent-plan-re-injected-every-turn"
+      },
+      "question": {
+        "zh-tw": "你的 Harness 每回合都會更新一段動態的計畫提醒。若想讓推理服務的前綴快取（Prefix Cache）盡量命中，這段提醒應該放在哪裡？",
+        "en": "Your harness updates a dynamic plan reminder every turn. To get as many prefix-cache hits as possible from the inference server, where should that reminder go?"
+      },
+      "options": {
+        "zh-tw": [
+          "放在 System Prompt 最前面，讓模型第一眼就看到",
+          "放在工具定義與對話歷史之間，方便模型對照工具",
+          "附加在整段輸入的最尾端，每回合只替換這一小塊",
+          "寫進對話歷史裡，每次更新都保留一份舊版本"
+        ],
+        "en": [
+          "At the very start of the system prompt, so the model sees it first",
+          "Between the tool definitions and the history, near the tools it refers to",
+          "Appended at the very end of the input, replacing only that small block each turn",
+          "Inside the conversation history, keeping every old version on each update"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "前綴快取只能重用「從第一個 token 起完全相同」的那一段。動態內容放在尾端，前面的系統指令、工具與長歷史每回合都一字不差，可以整段命中；放在前面或中間，只要計畫一更新，後面整段歷史都得重算。寫進歷史則會讓舊計畫一版版累積、吃掉 token，壓縮時還可能被誤刪。",
+        "en": "A prefix cache can only reuse a span that is identical from the first token. With the dynamic part at the tail, the system prompt, tools and long history stay byte-identical every turn and hit the cache; put it at the front or in the middle and every plan update forces the whole history behind it to be recomputed. Writing it into the history piles up old plan versions that eat tokens and may be deleted by compression."
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+<svg role="img" aria-label="規劃與動作空間的效應如何隨模型能力翻轉" viewBox="0 0 360 400" xmlns="http://www.w3.org/2000/svg">
+                <text x="10" y="22" font-size="13" font-weight="700" fill="#0B2545">1. Planning 效應反轉</text>
+                <rect x="10" y="32" width="340" height="58" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+                <text x="22" y="54" font-size="12" font-weight="700" fill="#047857">30B 弱模型：防早退鷹架（SWE +11.6pp）</text>
+                <text x="22" y="76" font-size="11.5" fill="#065F46">中位回合 5 → 40；未改檔率 68.6% → 27.8%</text>
+
+                <rect x="10" y="98" width="340" height="58" rx="8" fill="#EFF6FF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="22" y="120" font-size="12" font-weight="700" fill="#0369A1">550B / Mistral 強模型：省錢煞車片</text>
+                <text x="22" y="142" font-size="11.5" fill="#1E3A8A">砍冗餘驗證；SWE 省 30–32% · Mistral TB 省 40%</text>
+
+                <text x="10" y="186" font-size="13" font-weight="700" fill="#0B2545">2. Action Space 交叉點</text>
+                <rect x="10" y="196" width="340" height="54" rx="8" fill="#EFF6FF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="22" y="218" font-size="12" font-weight="700" fill="#0369A1">30B / 120B：預定義工具集勝出</text>
+                <text x="22" y="238" font-size="11.5" fill="#1E3A8A">30B 純 Bash：TB 66% 因越界工具呼叫中斷</text>
+
+                <rect x="10" y="258" width="340" height="58" rx="8" fill="#ECFDF5" stroke="#0D9488" stroke-width="1.5" />
+                <text x="22" y="280" font-size="12" font-weight="700" fill="#0F766E">550B 強模型：純 Bash 全面勝出</text>
+                <text x="22" y="302" font-size="11.5" fill="#115E59">SWE +3.6pp 且成本 -53%；re-patch 4.6 → 1.5</text>
+
+                <rect x="10" y="324" width="340" height="62" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
+                <text x="22" y="346" font-size="12" font-weight="700" fill="#92400E">Mistral-3.5-128B：依任務型態分裂</text>
+                <text x="22" y="368" font-size="11.5" fill="#78350F">SWE 要全工具 (+23.2pp) · TB 要純 Bash (+6.7pp)</text>
+              </svg>
