@@ -14,6 +14,11 @@ Latest re-measure (2026-11-24, 90 days to 2026-11-21): clicks 1,853 | impression
 Taiwan clicks 1,145 | Taiwan CTR 2.28% at position 6.3; 25 posts published in that window
 (`reports/2026-11-24-monthly-baseline.md`).
 
+Latest re-measure (2026-12-24, 90 days to 2026-12-21): clicks 1,910 | impressions 219,246 | CTR 0.87% | position 10.0 |
+Taiwan clicks 1,085 | Taiwan CTR 1.84% at position 6.5 (query mix: `google colab` and `machine learning` added 5,213
+zero-click impressions; 2.02% without them); 30 posts published in that window
+(`reports/2026-12-24-monthly-and-followups.md`).
+
 ## Strategy in one line
 
 About two thirds of clicks come from Taiwan at position 6. Protect and grow that. The US/English
@@ -128,7 +133,7 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
 - `aws-ml-service` and `aws-ai-service` compete for the same queries, at position 27-65.
 - Do: pick one canonical post, fold in the other, redirect the loser.
 
-### B3. Ten old posts never crawled. `doing` (2026-11-24: 7 of 16 URLs indexed; the `python-function` series is the stuck part)
+### B3. Ten old posts never crawled. `doing` (2026-12-24: 10 of 16 URLs indexed; the zh Python basics are the stuck part)
 - `python-function` 1-3, `python-loop`, `define-problem`, `face-recognition`,
   `house-price-prediction`, `chateval` (and English twins). "Discovered - currently not indexed".
 - Do: add contextual internal links from indexed pages; consider consolidating the Python series;
@@ -137,6 +142,9 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
 - 2026-11-24: still not indexed are zh `python-function`, zh and en `python-function-2` and `-3`
   (discovered), zh `python-loop`, en `define-problem`, en `house-price-prediction`, en `chateval` (unknown to
   Google, though in the sitemap). Next lever: consolidate the function series; Request indexing for the four unknown.
+- 2026-12-24: newly indexed zh and en `python-function-2`, en `chateval`. Still out: en `python-function-3`, `define-problem`,
+  `house-price-prediction` (discovered); zh `python-function`, `python-function-3`, `python-loop` (unknown to Google, two of
+  them regressed from "discovered"). Request indexing on those three zh URLs is the cheapest next step (owner, GSC UI).
 
 ### B4. Check `fastapi-race-condition` for a direct answer to "is FastAPI single threaded". `doing` (2026-12-06 Blog Refresher Batch 1: added BLUF answer + execution model comparison table & FAQ in zh/en; readout due 2026-12-27 & 2027-01-31)
 - 297 impressions at pos 7.6, 0 clicks. Unverified whether the article answers it up front.
@@ -206,7 +214,7 @@ on 300 pages, alt text, CLS 0, 404/301 behaviour, sitemap in both languages.
 - Find topic clusters from GSC queries that land on several of our posts (no SERP scraping).
 - 17 posts have no inbound contextual link from another post; add them through `links.json`.
 
-### F9. Moved publish dates on `dropout` and `backpropagation`. `decide`
+### F9. Moved publish dates on `dropout` and `backpropagation`. `decide` (asked in G3 on 2026-12-24)
 - Commit 20d5102 moved them into 2026 on purpose. Google treats date changes without content change as
   fake freshness. Option: restore the original `date` and move only `lastmod`.
 
@@ -231,7 +239,7 @@ monthly `site` row asks about the top one.
 | 2026-11-23 | long-horizon agents | autocomplete (en): "long horizon agents", "… meaning", "… benchmark", "long horizon agentic tasks"; site demand only for `plan-and-act`'s title | `paper-intro/skill-state` | `decide` |
 | 2026-11-27 | temporal grounding | autocomplete (tw + en): "temporal grounding meaning", "what is temporal grounding", "temporal grounding video llm", "video temporal grounding benchmark/survey"; site has no explainer page (GSC check skipped) | `paper-intro/videojev` | `decide` |
 | 2026-12-01 | multimodal agent | autocomplete (tw): "multimodal agents meaning", "multimodal agent framework", "multimodal agent benchmark", "multimodal vs multi agent"; site has no explainer page (GSC check skipped) | `paper-intro/vision-as-a-tool` | `decide` |
-| 2026-12-22 | context compaction | autocomplete (en): "context compaction llm", "… techniques", "… threshold", "… for ai agents", "what is context compaction in claude code / codex"; `ai-concept/context-management` covers it in part, but whether it ranks for 'compaction' is unchecked (GSC check skipped) | `paper-intro/harness-design-coding-agents` | `decide` (check GSC first; extend `context-management` or a new explainer) |
+| 2026-12-22 | context compaction | autocomplete (en): "context compaction llm", "… techniques", "… threshold", "… for ai agents", "what is context compaction in claude code / codex"; `ai-concept/context-management` covers it in part, but whether it ranks for 'compaction' is unchecked (GSC check skipped) | `paper-intro/harness-design-coding-agents` | `decide` (GSC checked 2026-12-24: 3 impressions in 90 days for 'compaction', none ranking; extend `context-management` or a new explainer) |
 
 ### G2. Link-back queue. `doing` (2026-11-30: bidirectional cluster links automated via `data/clusters.yaml` + `layouts/_partials/related.html`)
 
@@ -273,6 +281,10 @@ Done: (none yet)
 
 First batch (2026-11-23 row, asked 2026-11-24): A5 (extend DPO, waiting since 2026-10-23; `dpo` now 1,724
 impressions at position 6.0) and the top G1 candidate (recommended: ReAct agent). Answer: no answer yet (asked once).
+
+Second batch (2026-12-23 row, asked 2026-12-24): A5 left the list (done in Refresher Batch 1). Asked: the ReAct agent
+explainer (G1, second time; GSC still zero impressions for `react agent`) and F9 (restore the original `date` on `dropout`
+and `backpropagation`, keep `lastmod`; recommended yes). Answer: no answer yet.
 
 ## D. Needs data GSC does not have
 
