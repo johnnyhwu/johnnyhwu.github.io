@@ -3,6 +3,8 @@
 One line per change made because of `plan.md`. Newest first. Format:
 `YYYY-MM-DD | plan item | what changed | URLs/files | PR`
 
+2026-12-24 | B3, G1, G3 | Monthly re-measure and four due follow-ups (GSC API, service account, read-only); statuses updated in `plan.md` (B3 10 of 16 indexed, G1 `context compaction` GSC-checked, G3 second batch asked, F9 asked). No post changed | `seo/reports/2026-12-24-monthly-and-followups.md`, `seo/plan.md`, `seo/followups.md` | this PR
+
 2026-12-21 | process | GSC MCP switched from OAuth to the service account (`GSC_CREDENTIALS_PATH` + `GSC_SKIP_OAUTH=true`; the README named a variable the server does not read). No post changed | `.agents/plugins/gsc/`, `.agents/skills/seo/SKILL.md` | this PR
 
 2026-12-06 | A5, B4, refresher | Blog Refresher Batch 1 (bilingual): (1) `paper-intro/dpo` added BLUF intro, DPO vs PPO vs GRPO table, TRL `DPOTrainer` + beta tuning guide, FAQ; (2) `ai-concept/dropout` shortened en title (76 -> 50 chars), added tags, BLUF intro, Dropout vs BatchNorm vs Weight Decay table, modern LLM/PyTorch eval guide, FAQ; (3) `other/fastapi-race-condition` added BLUF "Is FastAPI Single-Threaded?" section + execution model table, FAQ, fixed zh code typo. Bumped `lastmod` on all 6 files; URLs unchanged | `content/posts/{paper-intro/dpo,ai-concept/dropout,other/fastapi-race-condition}/index.*.md` | this PR
