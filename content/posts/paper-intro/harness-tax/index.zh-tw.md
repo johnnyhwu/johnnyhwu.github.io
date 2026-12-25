@@ -13,6 +13,10 @@ featuredImage: "cover.png"
 featuredImagePreview: "cover.png"
 toc: true
 math: true
+youtubeVideos:
+  - title: "同一個模型，Claude Code 帳單是極簡版 Pi 的 5.1 倍，成功率卻幾乎一樣"
+    url: "https://youtu.be/EoXT9rOgt2U"
+    duration: "12:02"
 ---
 
 > **論文資訊**：*HarnessTax: How Much Does the Harness Matter for Coding Agents?*（[arXiv:2612.05657](https://arxiv.org/abs/2612.05657)）· Melissa Z. Pan、Shuo Yang、Negar Arabzadeh、Wei-Lin Chiang、Ion Stoica、Matei Zaharia（UC Berkeley、Arena）· 2026 年 12 月
