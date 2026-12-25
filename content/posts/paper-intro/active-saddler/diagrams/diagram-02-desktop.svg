@@ -1,0 +1,91 @@
+<svg viewBox="0 0 1120 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="兩階段失敗模式抽取與沉默退化兩條補位抽檢路徑圖">
+                  <defs>
+                    <marker id="a2-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E11D48" />
+                    </marker>
+                    <marker id="a2-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0D9488" />
+                    </marker>
+                    <marker id="a2-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706" />
+                    </marker>
+                  </defs>
+
+                  <!-- Top Panel: Two-stage Anti-Anchoring Extraction -->
+                  <rect x="14" y="14" width="1092" height="186" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.6" />
+                  <text x="32" y="40" fill="#BE123C" font-size="14" font-weight="700">A. 兩階段防錨定失敗模式抽取流程（Failure-Pattern Extraction Pipeline）</text>
+
+                  <rect x="32" y="56" width="186" height="124" rx="8" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.3" />
+                  <text x="125" y="80" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">輸入：失敗紀錄 Fₜ</text>
+                  <line x1="48" y1="90" x2="202" y2="90" stroke="#FFE4E6" stroke-width="1.2" />
+                  <text x="46" y="112" fill="#475569" font-size="11.5">• 修補前失敗（診斷報告）</text>
+                  <text x="46" y="134" fill="#475569" font-size="11.5">• 修補後仍敗 still_failing</text>
+                  <text x="46" y="156" fill="#475569" font-size="11.5">• 修補後退化 regressed</text>
+
+                  <line x1="218" y1="118" x2="246" y2="118" stroke="#E11D48" stroke-width="2" marker-end="url(#a2-rose)" />
+
+                  <rect x="248" y="56" width="236" height="124" rx="8" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.3" />
+                  <text x="366" y="80" text-anchor="middle" fill="#BE123C" font-size="13" font-weight="700">階段 1：盲抽 symptom-extract</text>
+                  <line x1="262" y1="90" x2="470" y2="90" stroke="#FFE4E6" stroke-width="1.2" />
+                  <text x="262" y="112" fill="#0F172A" font-size="11.8" font-weight="600">嚴禁偷看既有臂清單 Aₜ</text>
+                  <text x="262" y="134" fill="#475569" font-size="11.5">避免錨定偏誤（Anchoring Bias）</text>
+                  <text x="262" y="156" fill="#475569" font-size="11.5">寫入 symptom_candidates.md</text>
+                  <text x="262" y="172" fill="#BE123C" font-size="11">（含抽象症狀標籤 + 具體根因）</text>
+
+                  <line x1="484" y1="118" x2="512" y2="118" stroke="#E11D48" stroke-width="2" marker-end="url(#a2-rose)" />
+
+                  <rect x="514" y="56" width="270" height="124" rx="8" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.3" />
+                  <text x="649" y="80" text-anchor="middle" fill="#BE123C" font-size="13" font-weight="700">階段 2：三路正規化 symptom-normalize</text>
+                  <line x1="528" y1="90" x2="770" y2="90" stroke="#FFE4E6" stroke-width="1.2" />
+                  <text x="528" y="111" fill="#0F172A" font-size="11.5">呼叫 pattern list 對照既有臂：</text>
+                  <text x="528" y="131" fill="#0F172A" font-size="11.5">• (a) Same → 歸入既有原子臂</text>
+                  <text x="528" y="150" fill="#0F172A" font-size="11.5">• (b) Composition → 標記多個舊臂</text>
+                  <text x="528" y="169" fill="#0F172A" font-size="11.5">• (c) New → pattern register 建新臂</text>
+
+                  <line x1="784" y1="118" x2="812" y2="118" stroke="#E11D48" stroke-width="2" marker-end="url(#a2-rose)" />
+
+                  <rect x="814" y="56" width="274" height="124" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" />
+                  <text x="951" y="80" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">Pattern Registry（pattern CLI）</text>
+                  <line x1="828" y1="90" x2="1074" y2="90" stroke="#E2E8F0" stroke-width="1.2" />
+                  <text x="828" y="112" fill="#475569" font-size="11.5">• pattern tag 綁定 (H, trace, scenario)</text>
+                  <text x="828" y="133" fill="#475569" font-size="11.5">• 保存根因證據，建立多對多映射</text>
+                  <text x="828" y="154" fill="#0F766E" font-size="11.5" font-weight="600">• 按需查詢 + Capability Manifest 分權</text>
+
+                  <!-- Bottom Panel: Dual Silent-Regression Guard -->
+                  <rect x="14" y="218" width="1092" height="196" rx="12" fill="#F8FAFC" stroke="#475569" stroke-width="1.6" />
+                  <text x="32" y="244" fill="#0F172A" font-size="14" font-weight="700">B. 沉默退化的兩條補位抽檢路徑（本文歸納，補強優化器自身的回歸檢查）</text>
+
+                  <!-- Left Track: Previously Failed -->
+                  <rect x="32" y="260" width="516" height="138" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
+                  <text x="48" y="284" fill="#B45309" font-size="13" font-weight="700">路徑 1：曾經失敗過、後來已修好的題目</text>
+                  <rect x="48" y="296" width="218" height="86" rx="7" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.2" />
+                  <text x="157" y="318" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">永久保留於臂集合 Aₜ 中</text>
+                  <text x="157" y="339" text-anchor="middle" fill="#475569" font-size="11.5">修好後「不移除」臂，</text>
+                  <text x="157" y="357" text-anchor="middle" fill="#475569" font-size="11.5">分數 φₜ(a) 不硬壓為 0</text>
+                  <text x="157" y="374" text-anchor="middle" fill="#B45309" font-size="11">（例：Iter 51 保留 26.2% 機率）</text>
+
+                  <line x1="266" y1="339" x2="294" y2="339" stroke="#D97706" stroke-width="2" marker-end="url(#a2-amber)" />
+
+                  <rect x="296" y="296" width="236" height="86" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2" />
+                  <text x="414" y="318" text-anchor="middle" fill="#92400E" font-size="12" font-weight="700">PULL 分支 Softmax 尾巴抽檢</text>
+                  <text x="414" y="340" text-anchor="middle" fill="#475569" font-size="11.5">低頻回頭複檢舊弱點，</text>
+                  <text x="414" y="358" text-anchor="middle" fill="#475569" font-size="11.5">一旦新補丁改壞舊功能，</text>
+                  <text x="414" y="375" text-anchor="middle" fill="#92400E" font-size="11.5" font-weight="600">有機會被抽回重新修復</text>
+
+                  <!-- Right Track: Never Failed -->
+                  <rect x="572" y="260" width="516" height="138" rx="10" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5" />
+                  <text x="588" y="284" fill="#0F766E" font-size="13" font-weight="700">路徑 2：首次跑就過關、從未建過臂的題目</text>
+                  <rect x="588" y="296" width="222" height="86" rx="7" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.2" />
+                  <text x="699" y="318" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">觸發退化再發現條件</text>
+                  <text x="699" y="339" text-anchor="middle" fill="#475569" font-size="11.5">當所有訓練題皆已探索（Uₜ=∅）</text>
+                  <text x="699" y="357" text-anchor="middle" fill="#475569" font-size="11.5">且每個既有臂皆已重訪後，</text>
+                  <text x="699" y="374" text-anchor="middle" fill="#0F766E" font-size="11">將這批舊成功題重新放回 Uₜ</text>
+
+                  <line x1="810" y1="339" x2="838" y2="339" stroke="#0D9488" stroke-width="2" marker-end="url(#a2-teal)" />
+
+                  <rect x="840" y="296" width="232" height="86" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.2" />
+                  <text x="956" y="318" text-anchor="middle" fill="#0F766E" font-size="12" font-weight="700">DRAW 分支重新抽檢（新 Epoch）</text>
+                  <text x="956" y="340" text-anchor="middle" fill="#475569" font-size="11.5">若原本會過的題目現已失敗，</text>
+                  <text x="956" y="358" text-anchor="middle" fill="#475569" font-size="11.5">直接送入失敗模式抽取器建臂，</text>
+                  <text x="956" y="375" text-anchor="middle" fill="#0F766E" font-size="11.5" font-weight="600">免去每輪全量重跑成功題</text>
+                </svg>
