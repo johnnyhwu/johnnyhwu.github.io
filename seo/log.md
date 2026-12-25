@@ -3,6 +3,8 @@
 One line per change made because of `plan.md`. Newest first. Format:
 `YYYY-MM-DD | plan item | what changed | URLs/files | PR`
 
+2026-12-25 | A6, A8 | 56-day readout of the six-page English-title batch (Search Console API, service account, read-only; 2026-10-30 to 2026-12-23, with and without `fastapi-race-condition` and `mem0`, plus a 127-post control). Small, not conclusive; the bulk batch of the other ~90 titles dropped, title shortening kept for refreshes and the one-time title rule. No post changed | `seo/reports/2026-12-25-a6-56d-readout.md`, `seo/plan.md`, `seo/followups.md` | this PR
+
 2026-12-24 | B3, G1, G3 | Monthly re-measure and four due follow-ups (GSC API, service account, read-only); statuses updated in `plan.md` (B3 10 of 16 indexed, G1 `context compaction` GSC-checked, G3 second batch asked, F9 asked). No post changed | `seo/reports/2026-12-24-monthly-and-followups.md`, `seo/plan.md`, `seo/followups.md` | this PR
 
 2026-12-21 | process | GSC MCP switched from OAuth to the service account (`GSC_CREDENTIALS_PATH` + `GSC_SKIP_OAUTH=true`; the README named a variable the server does not read). No post changed | `.agents/plugins/gsc/`, `.agents/skills/seo/SKILL.md` | this PR

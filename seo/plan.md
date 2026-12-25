@@ -35,7 +35,7 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
 |---|---|---|
 | Per-post checks at publish time (`seo` skill) | Avoids self-inflicted losses (cut titles, ambiguous names, orphan pages); does not create demand | Standing process, see `followups.md` |
 | A5 extend the DPO article | DPO is the biggest Taiwan query we hold; uplift unknown | Best single bet, needs the author's call |
-| A6 English titles | +3-6% at best | Running; the other ~90 titles wait for the readout |
+| A6 English titles | +3-6% at best; measured at about +2% at most | Done 2026-12-25: small, not conclusive; bulk batch of the other ~90 dropped (`reports/2026-12-25-a6-56d-readout.md`) |
 | B1 agent-memory hub | Unknown | Worth a look after A5 |
 | B3 never-crawled posts | Small, ten posts | Monthly check only |
 | A7, B4, B2, C2-C4 | Low | Candidates to drop; keep unless a readout says otherwise |
@@ -71,7 +71,13 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
   author decides whether it comes from the AI-Research pipeline or a direct edit.
 - Measure: impressions and position for `dpo ppo`, `grpo vs dpo`, `dpo 算法` queries over 28-56 days.
 
-### A6 (includes A8). Shorten long English titles on well-ranked pages. `doing` (6 pages live: PR #77 and #79 merged 2026-10-23; waiting for the measurement window, "after" starts about 2026-10-30)
+### A6 (includes A8). Shorten long English titles on well-ranked pages. `done` (2026-12-25 56-day readout: small, not conclusive; the other ~90 titles `dropped` as a batch)
+- 2026-12-25 56-day readout (2026-10-30 to 2026-12-23, `reports/2026-12-25-a6-56d-readout.md`): en 59 clicks / 12,444 impressions /
+  0.47% / position 12.9 vs 29 / 8,366 / 0.35% / 8.8. With `fastapi` cut at 2026-12-05 and `mem0` at 2026-12-20: 56 clicks, 0.48%;
+  without both: 43 clicks, 0.28% to 0.63%. Mix CTR +0.21 points against +0.01 on 127 other en posts, but clicks per day stayed
+  at about 1.0 and only `what-is-computer-architecture` and `claude-code` gained. Decision: no bulk batch for the other ~90
+  titles (upper-bound gain about 36 clicks per 90 days, about 2%); shorten an over-52 en title only when the post is refreshed
+  or meets the one-time title rule, front-loading a phrase people type. New posts keep the 52-character cap.
 - 2026-12-21 first readout (28 days from 2026-10-30): en CTR 0.60% vs 0.35%, but only 34 clicks and position 10.2 vs 8.8, so
   no verdict; decide at the 2026-12-25 row (`reports/2026-12-21-followups-and-refresher.md`).
 - One experiment, six pages: `what-is-computer-architecture` (#77) plus `mem0`, `fastapi-race-condition`,
@@ -89,7 +95,7 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
   blocks sit above it; the benefit is mainly for the comparison query in A7.
 - Check other English titles for the same truncation before changing only one. (Done: see A8.)
 
-### A8. Shorten the next batch of long English titles on well-ranked pages. `done` (merged into A6; first batch of five in PR #79). The remaining ~90 titles wait for the A6 result.
+### A8. Shorten the next batch of long English titles on well-ranked pages. `done` (merged into A6; first batch of five in PR #79). The remaining ~90 titles: `dropped` 2026-12-25 as a batch (A6 readout: no measurable click gain); handled one by one in refreshes.
 - Original note follows.
 - Evidence: 94 of 135 English pages with impressions have titles above 55 chars and carry 65% of
   their impressions. Best candidates are where position is already good: `fastapi-race-condition` (7.8),
