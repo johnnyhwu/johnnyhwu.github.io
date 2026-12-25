@@ -1,0 +1,53 @@
+<svg viewBox="0 0 420 960" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="兩階段失敗模式抽取與沉默退化兩條補位抽檢路徑垂直圖">
+                  <defs>
+                    <marker id="m2-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#E11D48" />
+                    </marker>
+                  </defs>
+
+                  <!-- Top Panel -->
+                  <rect x="12" y="12" width="396" height="496" rx="12" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.8" />
+                  <text x="28" y="42" fill="#BE123C" font-size="16.5" font-weight="700">A. 兩階段防錨定抽取流程</text>
+
+                  <rect x="28" y="58" width="364" height="92" rx="8" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.3" />
+                  <text x="42" y="84" fill="#0F172A" font-size="15.5" font-weight="700">1. 輸入失敗紀錄 Fₜ</text>
+                  <text x="42" y="109" fill="#475569" font-size="14.5">含修補前失敗，以及修後 still_failing</text>
+                  <text x="42" y="133" fill="#475569" font-size="14.5">或 regressed 的題目與診斷報告</text>
+
+                  <line x1="210" y1="150" x2="210" y2="176" stroke="#E11D48" stroke-width="2" marker-end="url(#m2-rose)" />
+
+                  <rect x="28" y="178" width="364" height="106" rx="8" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.3" />
+                  <text x="42" y="204" fill="#BE123C" font-size="15.5" font-weight="700">2. 盲抽 symptom-extract</text>
+                  <text x="42" y="229" fill="#0F172A" font-size="14.5" font-weight="600">嚴禁偷看既有臂 Aₜ（防錨定偏誤）</text>
+                  <text x="42" y="253" fill="#475569" font-size="14.5">寫入 symptom_candidates.md</text>
+                  <text x="42" y="274" fill="#BE123C" font-size="14">（成對記錄抽象症狀 + 具體根因）</text>
+
+                  <line x1="210" y1="284" x2="210" y2="310" stroke="#E11D48" stroke-width="2" marker-end="url(#m2-rose)" />
+
+                  <rect x="28" y="312" width="364" height="178" rx="8" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.3" />
+                  <text x="42" y="338" fill="#BE123C" font-size="15.5" font-weight="700">3. 三路正規化 &amp; CLI 寫入</text>
+                  <text x="42" y="364" fill="#0F172A" font-size="14.5">• Same：歸入既有原子臂</text>
+                  <text x="42" y="389" fill="#0F172A" font-size="14.5">• Composition：同時標記多個舊臂</text>
+                  <text x="42" y="414" fill="#0F172A" font-size="14.5">• New：pattern register 建立新臂</text>
+                  <line x1="42" y1="430" x2="378" y2="430" stroke="#FFE4E6" stroke-width="1.2" />
+                  <text x="42" y="454" fill="#0F766E" font-size="14.5" font-weight="600">pattern tag 寫入 Pattern Registry</text>
+                  <text x="42" y="476" fill="#475569" font-size="14">CLI 按需查詢 + Capability Manifest 分權</text>
+
+                  <!-- Bottom Panel -->
+                  <rect x="12" y="528" width="396" height="418" rx="12" fill="#F8FAFC" stroke="#475569" stroke-width="1.8" />
+                  <text x="28" y="558" fill="#0F172A" font-size="16.5" font-weight="700">B. 沉默退化的兩條補位抽檢路徑</text>
+
+                  <rect x="28" y="576" width="364" height="166" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6" />
+                  <text x="42" y="604" fill="#B45309" font-size="15.5" font-weight="700">路徑 1：曾失敗、後修好的題目</text>
+                  <text x="42" y="632" fill="#0F172A" font-size="14.5">• 永久保留於 Aₜ，不從臂池移除</text>
+                  <text x="42" y="658" fill="#0F172A" font-size="14.5">• 分數 φₜ(a) 不硬壓為 0</text>
+                  <text x="42" y="684" fill="#92400E" font-size="14.5" font-weight="600">→ 靠 PULL 的 Softmax 尾巴低頻複檢</text>
+                  <text x="42" y="712" fill="#475569" font-size="14">（Iter 51 已修臂仍保留 26.2% 抽樣機率）</text>
+
+                  <rect x="28" y="758" width="364" height="170" rx="10" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.6" />
+                  <text x="42" y="786" fill="#0F766E" font-size="15.5" font-weight="700">路徑 2：首跑過關、未建臂的題目</text>
+                  <text x="42" y="814" fill="#0F172A" font-size="14.5">• 當全題庫已探索且所有臂皆重訪後</text>
+                  <text x="42" y="840" fill="#0F172A" font-size="14.5">• 將這批舊成功題重新倒回 Uₜ</text>
+                  <text x="42" y="866" fill="#0F766E" font-size="14.5" font-weight="600">→ 靠 DRAW 重新抽檢（新 Epoch）</text>
+                  <text x="42" y="894" fill="#475569" font-size="14">若發生退化，立即送入抽取器建臂修補</text>
+                </svg>

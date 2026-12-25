@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "why-fixed-curricula-go-stale",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "固定排程在有限預算下的兩種浪費",
+        "en": "two-kinds-of-waste-under-a-limited-budget"
+      },
+      "question": {
+        "zh-tw": "自動優化 Agent 外殼時，事先用基礎外殼量好每道題的難度、排成「先易後難」的固定課程，效果往往不比隨機順序好。最根本的原因是什麼？",
+        "en": "When a harness is optimized automatically, a fixed easy-to-hard curriculum built by measuring each task's difficulty with the base harness often does no better than a random order. What is the root cause?"
+      },
+      "options": {
+        "zh-tw": [
+          "先易後難會讓優化器過度擬合簡單題，學不會困難題",
+          "外殼每改一輪，每道題還剩多少訓練價值就跟著變，事先排好的順序很快就過時",
+          "量難度需要額外的 rollout，剩下的預算不夠跑完整個課程",
+          "LLM Agent 的執行太隨機，難度根本量不準，排序沒有意義"
+        ],
+        "en": [
+          "Easy-to-hard makes the optimizer overfit to easy tasks and never learn hard ones",
+          "Every patch changes how much training value each task has left, so an order fixed in advance soon goes stale",
+          "Measuring difficulty costs extra rollouts, leaving too little budget to finish the curriculum",
+          "Agent runs are so random that difficulty cannot be measured at all, so ordering is meaningless"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "外殼一直在演化：已經修好的題目幾乎沒有剩餘價值，還沒修好或剛被改壞的題目則需要馬上回頭。事先量好的難度只描述「優化開始那一刻」的外殼，所以很快就過時。量難度確實要花預算，隨機性也確實存在，但它們都不是主因；就算量得很準、不計成本，固定順序依然看不見題目價值隨外殼改變。",
+        "en": "The harness keeps evolving: tasks that are already fixed have little value left, while tasks not yet fixed, or just broken by a patch, need attention right away. Difficulty measured up front describes the harness only at the moment optimization starts, so it goes stale quickly. Measuring does cost budget and runs are noisy, but neither is the main cause: even a perfectly measured, free ordering still cannot see a task's value change as the harness changes."
+      }
+    },
+    {
+      "id": "failure-pattern-arm-granularity",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "臂該切多細類別單題還是失敗模式",
+        "en": "how-fine-should-an-arm-be-category-single-task-or-failure-pattern"
+      },
+      "question": {
+        "zh-tw": "把選題當成 bandit 時，為什麼以「失敗模式」當臂，通常比以「任務類別」或「單一題目」當臂更好？",
+        "en": "When task selection is treated as a bandit, why do failure-pattern arms usually work better than task-category arms or single-task arms?"
+      },
+      "options": {
+        "zh-tw": [
+          "失敗模式的數量在優化開始前就固定，bandit 演算法比較容易收斂並給出穩定排名",
+          "失敗模式臂完全用規則從錯誤訊息產生，不需要 LLM 參與，成本最低也最穩定",
+          "失敗模式臂讓每一輪都只跑最難、最常失敗的題目，能最快把所有弱點找出來",
+          "類別臂把不同弱點混成一個狀態，單題臂把同一個弱點切碎；症狀層級的臂能隔離具體修復機會，又追得動"
+        ],
+        "en": [
+          "The number of failure patterns is fixed before optimization starts, so bandit algorithms converge and rank more stably",
+          "Failure-pattern arms are generated purely by rules from error messages, with no LLM involved, so they are cheapest and most stable",
+          "Failure-pattern arms make every round run only the hardest, most-failed tasks, so all weaknesses are found fastest",
+          "Category arms blur different weaknesses into one state and single-task arms scatter one weakness; symptom-level arms isolate concrete repair opportunities while staying trackable"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "類別臂太粗：同類其他題目過關，就會把整個類別的價值拉低，裡面仍然存在的弱點可能永遠輪不到。單題臂太細：同一個弱點散在許多孤立的臂裡，每個臂被重訪的機會變少，而且不記錄對應哪個弱點或修復。失敗模式臂是從觀察到的失敗長出來的，數量會隨優化成長，並不是固定的，產生時也需要 LLM 抽取與正規化。",
+        "en": "Category arms are too coarse: other tasks in the category passing drags the whole category's value down, so a weakness that still exists may never get its turn. Single-task arms are too fine: one weakness is spread across many isolated arms, each revisited less often, and none records which weakness or fix it relates to. Failure-pattern arms grow out of observed failures, so their number increases during optimization rather than being fixed, and creating them takes LLM extraction and normalization."
+      }
+    },
+    {
+      "id": "blind-extraction-anchoring",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "兩階段抽取先盲抽再正規化",
+        "en": "two-stage-extraction-blind-first-normalize-second"
+      },
+      "question": {
+        "zh-tw": "要用 LLM 把新的錯誤紀錄歸進一份既有的分類表，先讓它在看不到分類表的情況下抽出症狀與根因，再拿去對照分類表。這樣做主要在防什麼？",
+        "en": "To have an LLM file new error records into an existing taxonomy, you first let it extract symptoms and root causes without seeing the taxonomy, then compare against the taxonomy. What does this mainly guard against?"
+      },
+      "options": {
+        "zh-tw": [
+          "錨定偏誤：一看到現成分類，模型容易把新問題硬塞進舊類別",
+          "幻覺：模型看到分類表後會捏造不存在的錯誤",
+          "Context 不夠：分類表太長會把錯誤紀錄擠出視窗",
+          "權限外洩：分類表裡可能含有不該給模型看的資料"
+        ],
+        "en": [
+          "Anchoring bias: shown a ready-made taxonomy, the model tends to squeeze new problems into old categories",
+          "Hallucination: after seeing the taxonomy, the model invents errors that never happened",
+          "Context limits: a long taxonomy pushes the error records out of the window",
+          "Permission leaks: the taxonomy may contain data the model should not see"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "先盲抽讓每筆失敗先得到獨立的抽象標籤與具體根因，再對照既有分類做 Same／Composition／New 判定，真正的新問題才不會被硬塞進舊類別；保留根因也能避免表面相似、根因不同的錯誤被過度合併。Context 長度確實是另一個問題，但那是靠按需查詢的 CLI 處理，不是兩階段抽取的目的。",
+        "en": "Extracting blind first gives each failure its own abstract label and concrete root cause; only then is it matched against existing categories as Same, Composition or New, so genuinely new problems are not forced into old categories, and keeping root causes stops look-alike errors with different causes from being over-merged. Context length is a real but separate concern, handled by the on-demand query CLI, not by the two-stage split."
+      }
+    },
+    {
+      "id": "lucky-pass-keeps-priority",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "兩個對照案例p3-修好就降p8-沒修就留",
+        "en": "two-contrasting-cases-p3-drops-once-fixed-p8-stays-until-fixed"
+      },
+      "question": {
+        "zh-tw": "某個失敗模式的相關題目這次重跑剛好全部過關，但到目前為止從來沒有任何補丁針對它。排序時比較合理的做法是？",
+        "en": "The tasks tied to a failure pattern all happened to pass on this re-run, but no patch has ever targeted that pattern. What is the more reasonable way to rank it?"
+      },
+      "options": {
+        "zh-tw": [
+          "直接把它的優先度壓到 0，預算全部轉去其他弱點",
+          "依指數移動平均慢慢降低優先度，過關越多次降越多",
+          "把這次過關視為弱證據，繼續給它相當高的優先度，等新證據出現",
+          "把它從臂池移除，等下次失敗時再重新建立"
+        ],
+        "en": [
+          "Drop its priority to 0 at once and move the whole budget elsewhere",
+          "Lower its priority gradually with a moving average, more for each pass",
+          "Treat the pass as weak evidence and keep its priority fairly high until new evidence appears",
+          "Remove it from the arm pool and recreate it the next time it fails"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "Agent 的執行本來就有隨機性，沒有對應補丁的過關很可能只是運氣好，弱點還在。只看過關與否的統計方法（例如指數移動平均）分不出「隨機過關」與「真的修好」，正是它在消融裡輸給 LLM 評分的原因。壓成 0 或移出臂池更糟：之後就沒有機會再把它抽回來修。",
+        "en": "Agent runs are stochastic, so a pass with no matching patch may just be luck while the weakness remains. Statistics that only look at pass or fail, such as a moving average, cannot tell a lucky pass from a real fix, which is why they lose to LLM scoring in the ablations. Zeroing it out or removing it is worse still: it never gets drawn back for repair."
+      }
+    },
+    {
+      "id": "when-to-draw",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "修舊傷還是探新雷",
+        "en": "repair-a-known-weakness-or-look-for-a-new-one"
+      },
+      "question": {
+        "zh-tw": "優化進行到一半，已知的失敗模式大多已經修好，剩下的幾個又反覆嘗試都沒進展，而訓練集裡還有不少沒跑過的題目。下一輪比較合理的選擇是？",
+        "en": "Midway through optimization, most known failure patterns are fixed, the few left have stalled after repeated attempts, and many training tasks have never been run. What is the more reasonable next move?"
+      },
+      "options": {
+        "zh-tw": [
+          "繼續修補已知的弱點，因為已知問題的投資報酬率永遠比較高",
+          "去抽沒跑過的題目，尋找還沒被發現的新弱點",
+          "把所有過去成功的題目全部重跑一次，確認沒有退化",
+          "停止優化，因為已知弱點都處理完了，外殼已經收斂"
+        ],
+        "en": [
+          "Keep repairing known weaknesses, since known problems always have the better return",
+          "Sample unseen tasks to look for weaknesses that have not been found yet",
+          "Re-run every task that has ever passed to make sure nothing regressed",
+          "Stop optimizing, since the known weaknesses are handled and the harness has converged"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "手上還有明確、可修的弱點時回頭修最划算；當已知弱點大多解決、剩下的又修不動，對失敗面的了解就變成瓶頸，該去探索新題。永遠只修已知問題會錯過還沒暴露的弱點；全量重跑舊題太貴，ActiveSaddler 是等所有題目探索完、每個臂都重訪後，才讓過去的成功題重新進入抽樣；已知弱點處理完也不代表外殼已經收斂，只代表還沒看到其他問題。",
+        "en": "While clear, fixable weaknesses remain, going back to repair them pays best; once most are resolved and the rest have stalled, knowledge of the failure surface becomes the bottleneck, so it is time to explore. Only ever repairing known problems misses weaknesses not yet exposed; re-running every past success is expensive, which is why ActiveSaddler only makes past passes eligible again after every task has been explored and every arm revisited; and handling the known weaknesses does not mean the harness has converged, only that other problems have not shown up yet."
+      }
+    }
+  ]
+}
