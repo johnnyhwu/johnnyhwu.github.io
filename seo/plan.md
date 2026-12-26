@@ -260,7 +260,7 @@ monthly `site` row asks about the top one.
 | 2026-11-21 | programmatic tool calling | autocomplete (tw): "… claude code", "… mcp", "… anthropic", "… vs mcp"; the site has no page for it | `paper-intro/is-bash-all-you-need` | `decide` |
 | 2026-11-21 | subagent vs skill / vs multi agent | autocomplete (tw): 「subagent 是什麼」, "subagent vs skill", "subagent vs multi agent", "subagent vs agent teams"; `ai-concept/subagent-fold` exists but had no site demand at publish | `ai-concept/subagent-fold` | `decide` (extend `subagent-fold` or a new explainer) |
 | 2026-11-21 | agent memory | autocomplete (tw): "agent memory architecture", "… benchmark", "… management"; same as B1 hub | B1, `jev-mem` | `decide` (folds into B1) |
-| 2026-11-23 | ReAct agent | autocomplete (tw): "react agent loop", "… langchain", "… prompt", "react agent vs langgraph", "… vs chain of thought", "… vs planning agent"; GSC 90 days: zero impressions for "react"; the site has no ReAct page | `paper-intro/skill-state` | `decide` |
+| 2026-11-23 | ReAct agent | autocomplete (tw): "react agent loop", "… langchain", "… prompt", "react agent vs langgraph", "… vs chain of thought", "… vs planning agent"; GSC 90 days: zero impressions for "react"; the site has no ReAct page | `paper-intro/skill-state` | `done` (2026-12-26, author approved: evergreen explainer `ai-concept/react-agent`; re-run `suggest.py` 2026-12-26: en "react agent loop / pattern / framework / architecture / meaning", "what is react agent (in langchain / langgraph)", "react agent vs plan and execute / chain of thought / reflection agent / workflow / langgraph"; tw same vs-forms, no 「是什麼」 suggestions; readout rows in `followups.md`) |
 | 2026-11-23 | long-horizon agents | autocomplete (en): "long horizon agents", "… meaning", "… benchmark", "long horizon agentic tasks"; site demand only for `plan-and-act`'s title | `paper-intro/skill-state` | `decide` |
 | 2026-11-27 | temporal grounding | autocomplete (tw + en): "temporal grounding meaning", "what is temporal grounding", "temporal grounding video llm", "video temporal grounding benchmark/survey"; site has no explainer page (GSC check skipped) | `paper-intro/videojev` | `decide` |
 | 2026-12-01 | multimodal agent | autocomplete (tw): "multimodal agents meaning", "multimodal agent framework", "multimodal agent benchmark", "multimodal vs multi agent"; site has no explainer page (GSC check skipped) | `paper-intro/vision-as-a-tool` | `decide` |
@@ -276,6 +276,7 @@ link-backs below remain optional for high-priority pages during monthly batches.
 
 | From (source post) | To | Listed in |
 |---|---|---|
+| `ai-concept/claude-code` (Agentic Loop section), `ai-concept/context-management` (the ReAct \(O(T^2)\) paragraph), `ai-concept/agent-permissions-pre-execution-gate` ("標準的 Agent 迴圈叫 ReAct") | `ai-concept/react-agent` | this PR (react-agent) |
 | `paper-intro/is-bash-all-you-need` (bash vs typed tools), `paper-intro/harness-tax` (component studies), `ai-concept/context-management` (compaction) | `paper-intro/harness-design-coding-agents` | this PR |
 | `paper-intro/skillopt` (selection set / strict gate), `paper-intro/procedural-graphs` (ten-round log), `paper-intro/evoontology` (gate ablation) | `ai-concept/agent-self-evolution-blind-gate` | this PR |
 | `paper-intro/jevact` (closing section), `ai-concept/claude-code` (permissions section), `ai-concept/always-on-agents` (security / deferred tool calls) | `ai-concept/agent-permissions-pre-execution-gate` | this PR |
@@ -311,7 +312,8 @@ impressions at position 6.0) and the top G1 candidate (recommended: ReAct agent)
 
 Second batch (2026-12-23 row, asked 2026-12-24): A5 left the list (done in Refresher Batch 1). Asked: the ReAct agent
 explainer (G1, second time; GSC still zero impressions for `react agent`) and F9 (restore the original `date` on `dropout`
-and `backpropagation`, keep `lastmod`; recommended yes). Answer: no answer yet.
+and `backpropagation`, keep `lastmod`; recommended yes). Answer: ReAct explainer yes (2026-12-26), published as
+`ai-concept/react-agent`; F9 no answer yet.
 
 Ad hoc (drop investigation, asked 2026-12-26): refresh `en/other/yarn`? Answer: yes (2026-12-26), done as B5.
 

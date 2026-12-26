@@ -17,8 +17,9 @@
  *   - the open drawer never covers the zoom controls, and a node picked at the far right is panned out
  *     from under the drawer
  *   - group filter pills dim every node outside the group; "Show niche tags" reveals all tags
- *   - search always covers 1-post tags: SWE-bench and ONNX are found, picking one turns niche tags on
- *     and opens its post
+ *   - search always covers 1-post tags: ONNX plus one other 1-post tag picked from the data (no hard-coded
+ *     name, so a niche tag gaining a second post, as SWE-bench did, cannot break the check) are found;
+ *     picking one turns niche tags on and opens its post
  *   - drag-to-pan, zoom in / out / reset change and restore the viewport transform
  *   - mobile (< 900px): tag list tab by default (graph hidden), a chip opens its posts inline under its
  *     group, the "Topic graph" tab shows an edge-to-edge canvas; a tapped node opens a compact post card
@@ -140,6 +141,14 @@ function drawerState(page) {
   });
 }
 const waitDrawer = (page) => page.waitForTimeout(450);
+// 1-post tags exercised by the search checks: ONNX (stable) plus the first other 1-post tag by id.
+// Picked from the embedded data so a niche tag that later gains a second post does not fail the suite.
+const nicheTags = (D) => {
+  const ones = D.nodes.filter((n) => n.n === 1).sort((a, b) => a.id.localeCompare(b.id));
+  const onnx = ones.find((n) => n.id === 'onnx');
+  const other = ones.find((n) => n.id !== 'onnx');
+  return [onnx, other].filter(Boolean);
+};
 
 async function desktopScenario(browser, base, lang, theme) {
   const prefix = lang === 'en' ? '/en' : '';
@@ -152,7 +161,8 @@ async function desktopScenario(browser, base, lang, theme) {
   expect(D.posts.length > 100 && D.nodes.length >= 40 && D.edges.length > 0 && D.groups.length === 7, tag, `graph JSON looks incomplete (${D.posts.length} posts, ${D.nodes.length} nodes, ${D.edges.length} edges, ${D.groups.length} groups)`);
   expect(D.nodes.every((n) => n.n === n.p.length && n.p.every((i) => D.posts[i])), tag, 'node post indexes do not match counts');
   expect(D.posts.every((p) => p.lv >= 1 && p.lv <= 5 && /^\d{4}-\d{2}-\d{2}$/.test(p.d) && p.u.startsWith(prefix + '/')), tag, 'post entries need Lv 1-5, a date and a language-prefixed url');
-  for (const t of ['swe-bench', 'onnx']) expect(byId[t] && byId[t].n === 1, tag, `expected niche tag ${t} with 1 post in the data`);
+  const niche = nicheTags(D);
+  expect(niche.length === 2 && niche[0].id === 'onnx', tag, `expected ONNX plus one other 1-post tag in the data (got ${niche.map((n) => n.id).join(', ')})`);
 
   // Layout: full-bleed borderless canvas, toolbar aligned with the hero column, list hidden, drawer closed.
   const lay = await page.evaluate(() => {
@@ -305,11 +315,11 @@ async function desktopScenario(browser, base, lang, theme) {
   expect((await graphStats(page)).ids.length === core.length, tag, 'turning niche tags off should return to the core view');
 
   // Search covers 1-post tags.
-  for (const [q, id] of [['SWE-bench', 'swe-bench'], ['onnx', 'onnx']]) {
+  for (const [q, id] of niche.map((n) => [n.name, n.id])) {
     await page.fill('[data-tg-search]', q);
     const opt = page.locator(`[data-tg-suggest] [data-tg-opt="${id}"]`);
     expect(await opt.count() === 1, tag, `search "${q}" should suggest ${id}`);
-    if (q === 'SWE-bench') await shot(page, `desktop-${lang}-search-${theme}`);
+    if (id === niche[0].id) await shot(page, `desktop-${lang}-search-${theme}`);
     await opt.click();
     await page.waitForTimeout(250);
     const r = await page.evaluate((nid) => ({
@@ -388,8 +398,9 @@ async function mobileScenario(browser, base, lang, theme) {
   await shot(page, `mobile-${lang}-list-${theme}`);
 
   // Search filters the list and suggests niche tags.
-  await page.fill('[data-tg-search]', 'swe');
-  expect(await page.locator('[data-tg-suggest] [data-tg-opt="swe-bench"]').count() === 1, tag, 'mobile search should suggest SWE-bench');
+  const mNiche = nicheTags(D)[1];
+  await page.fill('[data-tg-search]', mNiche.name.toLowerCase());
+  expect(await page.locator(`[data-tg-suggest] [data-tg-opt="${mNiche.id}"]`).count() === 1, tag, `mobile search should suggest the 1-post tag ${mNiche.name}`);
   const shownChips = await page.locator('[data-tg-chip]:visible').count();
   expect(shownChips >= 1 && shownChips < D.nodes.length, tag, `search should filter the tag list (${shownChips} visible)`);
   await page.fill('[data-tg-search]', '');
