@@ -21,7 +21,8 @@
 | `bash scripts/hugo.sh --gc --minify -d public` | 建置（其他網頁驗證的前提） |
 | `python3 scripts/validate_roadmaps.py [--public public]` | `data/roadmaps.yaml` 契約（id 唯一、`group`、雙語 title／desc、每條 5–10 篇且存在非 draft）＋全站雙語 `difficulty` 1–5 且中英一致；`--public` 驗證中英 `/roadmap/` 的 `id`、(difficulty, date) 排序與文章路線膠囊 |
 | `python3 scripts/check_links.py public` | 站內連結 |
-| `python3 scripts/check_post_quality.py <section>/<slug> --public public` | 單篇品質：雙語檔與 `url` 欄位、零單 `$` 行內公式、建置後零未閉合 `**`（Goldmark CJK 粗體陷阱）、英文標題 > 52 警告／> 58 失敗（規格仍是 ≤ 52）、圖說不外洩實作註記、引用的 widget 腳本存在 |
+| `python3 scripts/check_post_quality.py <section>/<slug> --public public` | 單篇品質：雙語檔與 `url` 欄位、零單 `$` 行內公式、建置後零未閉合 `**`（Goldmark CJK 粗體陷阱）、英文標題 > 52 警告／> 58 失敗（規格仍是 ≤ 52）、圖說不外洩實作註記、引用的 widget 腳本存在、閱讀時間合理（見下列） |
+| `python3 scripts/check_post_quality.py --all-reading-time --public public` | 全站中英文章的閱讀時間：不得為 0 分鐘、Hugo 字數與獨立計算的可見內文字數比例須在 0.85–1.6（容許少量固定餘裕）、顯示分鐘數與內文相符、數學式內不得有未跳脫的 `<` |
 | `python3 scripts/validate_quiz.py --post <section>/<slug> [--public public]` | `quiz.json` schema、1–5 題、雙語對齊與非空、單 `$`／未閉合粗體；`--public` 驗證 `sectionAnchor` 真實存在 |
 | `bash scripts/node.sh scripts/check_layout.js <section>/<slug> --root public` | 單篇版面（Playwright，雙語 × 桌機／手機）：水平溢位、KaTeX render error、行內公式超出欄寬 |
 | `bash scripts/node.sh tests/check_fold.js <section>/<slug> --root public` | `fold` shortcode：非 open admonition 的 `.details` 預設收合、點標題展開／再點收合（雙語 × 桌機／手機）。頁面沒有任何 fold 時回報失敗，因此只對用了 `fold` 的文章執行 |

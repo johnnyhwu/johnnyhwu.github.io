@@ -11,12 +11,24 @@ Checks:
   4. English title length <= 55 chars (warns > 52).
   5. No leaked implementation notes in diagram captions (e.g. "桌面橫版／手機豎版自動切換").
   6. Every referenced widget script exists under widgets/<name>.js.
+  7. Reading time (built HTML): shown minutes are >= 1, match an independent count of the visible article text, and
+     Hugo's word count was not truncated; no math formula reaches the page with a raw `<` (it opens a bogus tag).
+
+`--all-reading-time` runs only check 7, on every built post (use it after touching layouts/, markup.toml or shortcodes):
+  python3 scripts/check_post_quality.py --all-reading-time --public public
 """
 from __future__ import annotations
 
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
+
+# Hugo's own reading speeds: 501 units/min with hasCJKLanguage (zh-tw), 213 words/min without (en).
+UNITS_PER_MIN = {"zh-tw": 501, "en": 213}
+# Hugo also counts inline SVG labels and module scripts, so it may run somewhat above the visible text (site max 1.29).
+# Below the visible text it can only be a truncated .Plain.
+MIN_COUNT_RATIO, MAX_COUNT_RATIO = 0.85, 1.6
 
 
 def strip_code_blocks(md: str) -> str:
@@ -25,7 +37,95 @@ def strip_code_blocks(md: str) -> str:
     return md
 
 
+class _VisibleText(HTMLParser):
+    SKIP = {"script", "style", "svg"}
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.SKIP:
+            self.depth += 1
+        elif tag not in {"a", "b", "code", "em", "i", "span", "strong", "sub", "sup"}:
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag in self.SKIP and self.depth:
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if not self.depth:
+            self.parts.append(data)
+
+
+def count_units(text: str, lang: str) -> int:
+    """Same counting rule as Hugo: words, except that zh-tw counts every character of a non-ASCII word."""
+    words = text.split()
+    return len(words) if lang == "en" else sum(1 if w.isascii() else len(w) for w in words)
+
+
+def check_reading_time(html: str, lang: str) -> list[str]:
+    errors: list[str] = []
+    shown = re.search(r"<span>\s*·\s*(?:約\s*)?(\d+)\s*(?:分鐘閱讀|min read)\s*</span>", html)
+    counted = re.search(r'"wordCount":\s*(\d+)', html)
+    article = re.search(
+        r'<div class="?content"?>(.*?)(?:<section class="?article-quiz\b|<footer class="?article-footer-sections\b)', html, re.S)
+    if not (shown and counted and article):
+        return [f"Built HTML ({lang}): reading time, JSON-LD wordCount or article body not found (template changed?)"]
+    minutes, hugo_count, body = int(shown.group(1)), int(counted.group(1)), article.group(1)
+
+    if re.search(r"(?<!\d)0 (?:分鐘閱讀|min read)", html):
+        errors.append(f"Built HTML ({lang}): contains a 0-minute reading time")
+
+    prose = re.sub(r"<(script|style|pre|code|svg)\b[^>]*>.*?</\1>", "", body, flags=re.S | re.I)
+    for m in re.finditer(r"\\\(.*?\\\)|\$\$.*?\$\$", prose, re.S):
+        raw = re.search(r"<[A-Za-z!?/].{0,30}", m.group(0), re.S)
+        if raw:
+            errors.append(f"Built HTML ({lang}): unescaped `<` inside math (`{raw.group(0)}`), "
+                          "see layouts/_markup/render-passthrough.html")
+            break
+
+    parser = _VisibleText()
+    parser.feed(body)
+    parser.close()
+    visible = count_units("".join(parser.parts), lang)
+    low, high = visible * MIN_COUNT_RATIO, visible * MAX_COUNT_RATIO
+    if hugo_count < low or hugo_count > high + 200:
+        errors.append(f"Built HTML ({lang}): Hugo counted {hugo_count} words but the article shows {visible} "
+                      "(truncated or inflated .Plain, usually a raw `<` in the source)")
+    per_min = UNITS_PER_MIN[lang]
+    if minutes < 1 or minutes < int(low / per_min) or minutes > (high + 200) / per_min + 1:
+        errors.append(f"Built HTML ({lang}): shows {minutes} min, but {visible} words read in about "
+                      f"{max(1, -(-visible // per_min))} min")
+    return errors
+
+
+def check_all_reading_times(pub_dir: Path) -> int:
+    checked, failed = 0, 0
+    for src in sorted(Path("content/posts").glob("*/*/index.*.md")):
+        if re.search(r"^draft:\s*true\b", src.read_text(encoding="utf-8"), re.M):
+            continue
+        lang = "en" if src.name == "index.en.md" else "zh-tw"
+        slug = f"{src.parent.parent.name}/{src.parent.name}"
+        page = pub_dir / ("en" if lang == "en" else "") / slug / "index.html"
+        errors = check_reading_time(page.read_text(encoding="utf-8"), lang) if page.exists() else [f"Built HTML not found: {page}"]
+        checked += 1
+        failed += bool(errors)
+        for e in errors:
+            print(f"FAIL: {slug}: {e}", file=sys.stderr)
+    if failed or not checked:
+        print(f"FAIL: reading time wrong on {failed} of {checked} built posts", file=sys.stderr)
+        return 1
+    print(f"OK: reading time is sane on all {checked} built posts")
+    return 0
+
+
 def main() -> int:
+    if "--all-reading-time" in sys.argv:
+        i = sys.argv.index("--public") if "--public" in sys.argv else -1
+        return check_all_reading_times(Path(sys.argv[i + 1]) if 0 < i < len(sys.argv) - 1 else Path(".tools/public"))
     if len(sys.argv) < 2:
         print("Usage: python3 scripts/check_post_quality.py <section>/<slug> [--public .tools/public]", file=sys.stderr)
         return 2
@@ -89,6 +189,7 @@ def main() -> int:
             errors.append(f"Built HTML not found: {html_path} (did you run hugo.sh -d {pub_dir}?)")
             continue
         html = html_path.read_text(encoding="utf-8")
+        errors.extend(check_reading_time(html, label))
         # Extract <div class=content> ... </div> roughly before <footer class=article-footer-sections>
         cm = re.search(r'<div class="?content"?>(.*?)<footer class="?article-footer-sections"?', html, re.S)
         scope = cm.group(1) if cm else html

@@ -768,7 +768,7 @@
         const minEl = nextLink.querySelector('[data-quiz-next-min]');
         if (minEl) {
           const tpl = minEl.getAttribute('data-tpl') || '';
-          minEl.textContent = pick.min && tpl ? tpl.replace('0', String(pick.min)) : '';
+          minEl.textContent = pick.min > 0 && tpl ? tpl.replace('{min}', String(pick.min)) : '';
         }
         nextBox.hidden = false;
         if (allDone) allDone.hidden = true;

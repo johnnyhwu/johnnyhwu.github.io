@@ -313,11 +313,13 @@ async function mainScenario(browser, base, lang, width, theme) {
       retired: document.querySelectorAll('.quiz-result-eyebrow-row, .quiz-result-eyebrow, [data-quiz-eyebrow], .quiz-done-badge, [data-quiz-done-badge], .quiz-next-chip, [data-quiz-next-chip]').length,
       medal: (() => { const m = q('.quiz-medal'), t = q('.quiz-result-text'); if (!m || !t) return null; const a = m.getBoundingClientRect(), b = t.getBoundingClientRect(); return Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)); })(),
       thumb: !!q('[data-quiz-next-thumb] img'),
+      min: (q('[data-quiz-next-min]') || {}).textContent || '',
     };
   });
   expect(card.title.length > 0 && card.retired === 0, tag, `perfect card should show the next-post title and none of the retired eyebrow / done badge / "has quiz" chip (${JSON.stringify(card)})`);
   expect(card.medal !== null && card.medal <= 4, tag, `medal and title block should be vertically centred (offset ${card.medal}px)`);
   expect(card.thumb, tag, 'next-post preview should show the sibling post cover');
+  expect(/^(約 )?[1-9]\d* (分鐘閱讀|min read)$/.test(card.min.trim()), tag, `next-post preview should show a reading time of at least 1 minute (got "${card.min}")`);
   const thumbSrc = await page.locator('[data-quiz-next-thumb] img').getAttribute('src').catch(() => '');
   expect(!thumbSrc || !thumbSrc.includes('/mem0/'), tag, `next-post thumbnail must come from the next post, not this one (${thumbSrc})`);
 

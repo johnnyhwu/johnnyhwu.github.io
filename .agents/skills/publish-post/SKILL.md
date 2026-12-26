@@ -21,7 +21,7 @@ This file is the orchestrator: follow the steps in order. Detailed rules live in
 ## Hard Rules
 
 1. **Clean Markdown body + isolated visual/interactive shortcodes**: Never paste raw Tailwind/HTML study notes into `index.*.md`. Keep headings, paragraphs, tables, and `{{< image ... >}}` in clean Markdown so downstream consumers parse `index.zh-tw.md` cleanly.
-2. **Math delimiters**: Inline math MUST use `\(...\)`, display math `$$...$$`. Never use single `$...$` (disabled in `config/_default/markup.toml` to protect currency strings like `"$50"`).
+2. **Math delimiters**: Inline math MUST use `\(...\)`, display math `$$...$$`. Never use single `$...$` (disabled in `config/_default/markup.toml` to protect currency strings like `"$50"`). A `<` inside math (`\(\mathcal{I}_{<t}\)`) is safe: `layouts/_markup/render-passthrough.html` escapes it. Never remove that hook; without it the formula breaks and the reading time is truncated.
 3. **Avoid unclosed CJK bold `**`**: Never end `**...**` with full-width punctuation (`）`, `」`, `。`) immediately followed by a CJK character. `scripts/check_post_quality.py` checks built HTML for literal `**`.
 4. **Required front matter**:
    - Always include `url: "<section>/:contentbasename"`, `featuredImage: "cover.png"`, `featuredImagePreview: "cover.png"`, `toc: true`, `math: true` (when math is present), and an integer `difficulty: 1`–`5` (same in both languages; rubric in `references/taxonomy-and-roadmap.md`).

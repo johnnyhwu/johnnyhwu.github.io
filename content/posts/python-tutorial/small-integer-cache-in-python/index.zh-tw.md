@@ -120,4 +120,4 @@ struct _longobject {
 - [Python cached integers](https://thepythoncorner.com/posts/2022-06-18-the-sunday-tip-1-python-cached-integer/)
 - [Python WAT!? Integer Cache](https://wsvincent.com/python-wat-integer-cache/)
 - [What's with the integer cache maintained by the interpreter?](https://stackoverflow.com/questions/15171695/whats-with-the-integer-cache-maintained-by-the-interpreter)
-- [Why python integer caches range \[-5, 256\] don't work in similar way on all platform?](https://stackoverflow.com/questions/63188021/why-python-integer-caches-range-5-256-dont-work-in-similar-way-on-all-platf)
+- [Why python integer caches range [-5, 256] don't work in similar way on all platform?](https://stackoverflow.com/questions/63188021/why-python-integer-caches-range-5-256-dont-work-in-similar-way-on-all-platf)

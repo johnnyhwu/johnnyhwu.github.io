@@ -138,6 +138,7 @@ bash scripts/hugo.sh --gc --minify -d public
 python3 scripts/validate_roadmaps.py --public public
 python3 scripts/check_links.py public
 python3 scripts/check_post_quality.py <section>/<slug> --public public
+python3 scripts/check_post_quality.py --all-reading-time --public public   # 全站閱讀時間
 python3 scripts/validate_quiz.py --post <section>/<slug> --public public
 bash scripts/node.sh scripts/check_layout.js <section>/<slug> --root public
 bash scripts/node.sh tests/check_learning_e2e.js --root public
