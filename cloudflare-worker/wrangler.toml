@@ -70,7 +70,7 @@ database_id = "a436af68-5df7-4cbe-a7d0-611f6b1200e4"
 #   (v4.1 switched to @cf/qwen/qwen3-embedding-0.6b, first 512 Matryoshka dims: an older 1024-dim bge-m3 index
 #    cannot take these vectors; delete it and create the 512-dim one, then re-insert)
 #   npx wrangler vectorize create-metadata-index datasciocean-articles --property-name lang --type string
-#   npx wrangler vectorize insert datasciocean-articles --file .search-index/vectorize.ndjson
+#   npx wrangler vectorize upsert datasciocean-articles --file .search-index/vectorize.ndjson
 [ai]
 binding = "AI"
 
