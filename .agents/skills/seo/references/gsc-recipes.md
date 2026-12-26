@@ -52,7 +52,8 @@ totals. Report impressions, clicks, CTR, position, top queries.
 headline numbers. For Taiwan add `filters: [{"dimension":"country","operator":"equals",
 "expression":"twn"}]`. Compare against the baseline in `seo/plan.md`.
 
-## Title experiment readout
+## Experiment readout (`experiment` rows)
 
-Follow `seo/reports/2026-10-23-title-batch-baseline.md`: same six pages, "after" window starting
-2026-10-30, aggregate English CTR against 0.35%, also watch position and the Chinese pages.
+Use the pages, queries, baseline and windows written in the `followups.md` row and its `seo/log.md` entry, with an
+"after" window of the same length. Compare clicks, CTR and position in aggregate, and extend the window instead of
+judging on fewer than about 60 clicks. Record the verdict in `seo/plan.md`.

@@ -205,7 +205,7 @@ on 300 pages, alt text, CLS 0, 404/301 behaviour, sitemap in both languages.
 
 ### F1. Broken internal links. `done` (PR #96)
 - 12 live 404s from `../<slug>/` links across sections (vllm-agentic-serving, aws-ai-service).
-- Prevented by `hugo-publisher/scripts/check_links.py`, run on the built site in Step 4.
+- Prevented by `scripts/check_links.py`, run on the built site before every post PR.
 
 ### F2. Paper-intro posts that do not link their paper. `doing` (PR #96)
 - 25 of 75 had none; 19 linked. Left: clam, erl, intent-sim, mrag, table-rag (no source) and
@@ -237,7 +237,7 @@ on 300 pages, alt text, CLS 0, 404/301 behaviour, sitemap in both languages.
 - Record the SERP's dominant result type in `meta.seo` at P1. (Superseded 2026-11-21: the results page is
   optional now; P1 records autocomplete findings instead, see G.)
 - Find topic clusters from GSC queries that land on several of our posts (no SERP scraping).
-- 17 posts have no inbound contextual link from another post; add them through `links.json`.
+- 17 posts have no inbound contextual link from another post; add them inline in both `index.*.md`.
 
 ### F9. Moved publish dates on `dropout` and `backpropagation`. `decide` (asked in G3 on 2026-12-24)
 - Commit 20d5102 moved them into 2026 on purpose. Google treats date changes without content change as

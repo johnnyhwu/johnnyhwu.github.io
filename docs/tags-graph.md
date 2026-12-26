@@ -1,13 +1,11 @@
 # 標籤規則與 `/tags/` 知識圖譜
 
 > 適用：新增／修改文章 tags、`data/tag_groups.yaml`、圖譜模板／JS／CSS。
-> 必跑：`bash scripts/node.sh tests/check_tags_graph_e2e.js --root public`（見 [testing-and-ops.md](testing-and-ops.md)）。
+> 必跑：`AGENTS.md` §5.3 的 A＋B。
 
-## 1. Tag 硬規則
+## 1. Tag 規則
 
-- 中英 front matter `tags` **完全一致**（英文、同大小寫），每篇至少 1 個。
-- 優先沿用核心詞彙，**不新增近義詞**（如 `LLM Agent`、`Neural Network`）；具辨識度的單篇專有詞（`SWE-bench`、`ONNX`、`OpenHands`…）保留不刪。
-- 詞彙表與原則：`.agents/skills/publish-post/references/taxonomy-and-roadmap.md` §2。
+中英一致、至少 1 個、不新增近義詞、專有詞保留不刪，以及核心詞彙表：全部以 `.agents/skills/publish-post/references/taxonomy-and-roadmap.md` §2 為準。
 
 ## 2. 主題色群（`data/tag_groups.yaml`）
 

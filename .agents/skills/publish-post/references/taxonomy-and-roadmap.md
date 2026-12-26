@@ -58,7 +58,7 @@ tells the reader little).
 
 | File | Job | Every post? |
 |---|---|---|
-| `data/clusters.yaml` | SEO internal links (`layouts/_partials/related.html`, `seo/scripts/link_graph.py`) and the quiz "next" fallback | Yes, register every post in at least one cluster |
+| `data/clusters.yaml` | SEO internal links (`layouts/_partials/related.html`, `.agents/skills/seo/scripts/link_graph.py`) and the quiz "next" fallback | Yes, register every post in at least one cluster |
 | `data/roadmaps.yaml` | Curated learning tracks: `/roadmap/`, the hero track pill, the quiz "next stop" | No, only posts that belong to a coherent track |
 
 ### Decision tree for a new post (step 7)
