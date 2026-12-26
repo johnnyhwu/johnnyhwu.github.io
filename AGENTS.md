@@ -167,5 +167,5 @@ bash scripts/node.sh tests/check_security.js --root public
 ### 5.4 上線
 
 - push 到 `main` 自動部署 GitHub Pages 並通知 IndexNow；只改 `seo/**`、`plans/**`、`.agents/**`、`docs/**`、`AGENTS.md`、`README.md` 不觸發。
-- **Worker 不自動上線**。`wrangler d1 execute --remote`、`vectorize insert`、`secret put`、`deploy` 一律在 PR 合併後、**使用者明確同意**才執行，由被指派的 Repo Agent 在含最新 `origin/main` 的 worktree 執行，步驟見 `cloudflare-worker/README.md` §6。
+- **Worker 不自動上線**。`wrangler d1 execute --remote`、`vectorize upsert`、`secret put`、`deploy` 一律在 PR 合併後、**使用者明確同意**才執行，由被指派的 Repo Agent 在含最新 `origin/main` 的 worktree 執行，步驟見 `cloudflare-worker/README.md` §6。
 - **每次發文合併後**：需重產搜尋索引並更新線上 D1／Vectorize（同樣須同意；`cloudflare-worker/README.md` §6.2），否則 AI 助教搜不到新文。Repo Agent 在 PR 說明與回報中列為待辦。
