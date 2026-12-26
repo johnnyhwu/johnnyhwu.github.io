@@ -9,9 +9,9 @@
  *   POST /hit?slug=<slug>[&utm_*=...]   -> Atomically increment hits by 1 (+ utm_hits when utm_source present)
  *   POST /like?slug=<slug>&delta=<1-16> -> Atomically increment likes by delta (default 1, max 16)
  *   POST /event?event=<name>[&slug=&lang=&label=&value=]
- *                                       -> Count one anonymous learning event (whitelisted names only) in the
- *                                          daily `events` aggregate; no IP / User-Agent / cookie is stored
- *   GET  /event-summary?days=28         -> Read aggregated learning events (by_event, by_slug) for analytics
+ *                                       -> Count one anonymous event (whitelisted names, and labels where they are
+ *                                          fixed) in the daily `events` aggregate; no IP / User-Agent / cookie is stored
+ *   GET  /event-summary?days=28         -> Read aggregated events (totals, by_event, by_slug) for analytics
  *
  * v2 (optional sign-in + progress sync, see src/auth.js and src/progress.js):
  *   GET  /auth/google | /auth/github [?returnTo=/path]   -> OAuth consent redirect (state cookie = CSRF guard)
@@ -42,8 +42,8 @@
  *
  * CORS: Origin must be in ALLOWED_ORIGIN (comma-separated; www. variant of the apex is implied) or
  * http://localhost:<port> / http://127.0.0.1:<port>; credentialed responses echo that exact origin.
- * Exception: POST /hit and POST /like accept only the production origins (ALLOWED_ORIGIN + www. variant); localhost,
- * 127.0.0.1 and requests without an Origin get 403 so local previews / tests never write the public counters.
+ * Exception: POST /hit, POST /like and POST /event accept only the production origins (ALLOWED_ORIGIN + www. variant); localhost,
+ * 127.0.0.1 and requests without an Origin get 403 so local previews / tests never write the public statistics.
  */
 
 import { handleAuth, getSessionUser } from './src/auth.js';
@@ -62,7 +62,24 @@ const EVENT_WHITELIST = new Set([
   'quiz_share_click',
   'done_toggle',
   'login_cta_click',
+  'newsletter_submit',
+  'widget_use',
+  'related_click',
+  'sponsor_click',
+  'return_visit',
 ]);
+
+/**
+ * Events whose label is a closed set: anything else is refused, so a label can neither carry free text (an email, an
+ * exact date) nor multiply rows. widget_use is not listed: its label is the widget name. Keep in sync with
+ * assets/js/metrics.js, assets/js/site.js and the data-dso-label attributes in layouts/.
+ */
+const EVENT_LABELS = {
+  newsletter_submit: new Set(['home', 'post', 'home-native', 'post-native']),
+  related_click: new Set(['cluster', 'tags']),
+  sponsor_click: new Set(['post']),
+  return_visit: new Set(['d1', 'd2-7', 'd8-28', 'd29-up']),
+};
 
 function sanitizeToken(value, maxLen) {
   return (value || '').trim().toLowerCase().replace(/[^a-z0-9._/-]/g, '').slice(0, maxLen);
@@ -215,6 +232,13 @@ async function route(request, env, ctx) {
     }
   }
 
+  // Public statistics are written only by the production site: local previews (localhost / 127.0.0.1), test
+  // browsers and non-browser clients (no Origin) are refused so they never inflate D1 hits / likes / events.
+  // GET /metrics stays open to localhost for read-only inspection during development.
+  if (request.method === 'POST' && /\/(hit|like|event)$/.test(url.pathname) && !isProductionOrigin(origin, allowedOrigin)) {
+    return json({ error: 'forbidden origin' }, 403, headers);
+  }
+
   if (request.method === 'POST' && url.pathname.endsWith('/event')) {
     const event = sanitizeToken(url.searchParams.get('event'), 32);
     if (!EVENT_WHITELIST.has(event)) {
@@ -224,6 +248,9 @@ async function route(request, env, ctx) {
     const rawLang = sanitizeToken(url.searchParams.get('lang'), 8);
     const lang = rawLang === 'en' || rawLang === 'zh-tw' ? rawLang : '';
     const label = sanitizeToken(url.searchParams.get('label'), 32);
+    if (EVENT_LABELS[event] && !EVENT_LABELS[event].has(label)) {
+      return json({ error: 'unknown label' }, 400, headers);
+    }
     const parsedValue = parseInt(url.searchParams.get('value') || '0', 10);
     const value = Number.isFinite(parsedValue) ? Math.min(1000, Math.max(-1000, parsedValue)) : 0;
     try {
@@ -247,14 +274,22 @@ async function route(request, env, ctx) {
     const days = windowDays(url);
     const sinceExpr = `-${days} days`;
     try {
-      const [byEvent, bySlug] = await Promise.all([
+      // totals is bounded by the event whitelist, so it stays exact even when the detail lists hit their LIMIT.
+      const [totals, byEvent, bySlug] = await Promise.all([
+        env.DB.prepare(
+          `SELECT event, SUM(count) AS count, SUM(value_sum) AS value_sum
+           FROM events
+           WHERE day >= date('now', ?1)
+           GROUP BY event
+           ORDER BY count DESC`
+        ).bind(sinceExpr).all(),
         env.DB.prepare(
           `SELECT event, lang, label, SUM(count) AS count, SUM(value_sum) AS value_sum
            FROM events
            WHERE day >= date('now', ?1)
            GROUP BY event, lang, label
            ORDER BY count DESC
-           LIMIT 100`
+           LIMIT 500`
         ).bind(sinceExpr).all(),
         env.DB.prepare(
           `SELECT slug, event, SUM(count) AS count
@@ -262,26 +297,19 @@ async function route(request, env, ctx) {
            WHERE day >= date('now', ?1) AND slug != ''
            GROUP BY slug, event
            ORDER BY count DESC
-           LIMIT 100`
+           LIMIT 500`
         ).bind(sinceExpr).all(),
       ]);
       return json({
         window_days: days,
         generated_at: new Date().toISOString(),
+        totals: totals?.results ?? [],
         by_event: byEvent?.results ?? [],
         by_slug: bySlug?.results ?? [],
       }, 200, headers);
     } catch (err) {
       return json({ error: 'database error' }, 500, headers);
     }
-  }
-
-  // Public counters are written only by the production site: local previews (localhost / 127.0.0.1), test
-  // browsers and non-browser clients (no Origin) are refused so they never inflate D1 hits / likes.
-  // GET /metrics stays open to localhost for read-only inspection during development.
-  if (request.method === 'POST' && (url.pathname.endsWith('/hit') || url.pathname.endsWith('/like'))
-      && !isProductionOrigin(origin, allowedOrigin)) {
-    return json({ error: 'forbidden origin' }, 403, headers);
   }
 
   // /hit, /like and /metrics all use the language-neutral canonical slug (also used for utm_hits rows).

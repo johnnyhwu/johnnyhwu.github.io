@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS utm_hits (
 CREATE INDEX IF NOT EXISTS idx_utm_hits_day ON utm_hits(day);
 CREATE INDEX IF NOT EXISTS idx_utm_hits_source ON utm_hits(utm_source, day);
 
--- Anonymous learning-interaction events (quiz / mark-as-done / roadmap), aggregated per day.
+-- Anonymous interaction events (quiz / mark-as-done / sign-in CTA, and since BLOG-P0-1 newsletter_submit, widget_use,
+-- related_click, sponsor_click, return_visit), aggregated per day. A new event name needs no migration.
 -- Written by POST /event (whitelisted event names only); no IP, User-Agent, cookie or user id is stored.
 CREATE TABLE IF NOT EXISTS events (
   day TEXT NOT NULL,

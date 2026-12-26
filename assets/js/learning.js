@@ -176,24 +176,11 @@
   window.DSOLearning = Store;
 
   /* ------------------------------------------------------------------------
-     2. Anonymous event beacon (POST /event, whitelisted names, no PII)
+     2. Anonymous event beacon (assets/js/metrics.js: POST /event, no PII, author opt-out)
      ------------------------------------------------------------------------ */
   const pageKey = document.body.getAttribute('data-post-key') || '';
 
-  function track(event, opts) {
-    const o = opts || {};
-    const detail = { event, slug: o.slug || pageKey, lang: LANG, label: o.label || '', value: o.value };
-    window.dispatchEvent(new CustomEvent('dso:learning-event', { detail }));
-    const api = (CONFIG.metricsEndpoint || '').replace(/\/$/, '');
-    if (!api) return;
-    const params = new URLSearchParams({ event, lang: LANG });
-    if (detail.slug) params.set('slug', detail.slug);
-    if (detail.label) params.set('label', String(detail.label).slice(0, 32));
-    if (typeof detail.value === 'number' && isFinite(detail.value)) params.set('value', String(Math.round(detail.value)));
-    try {
-      fetch(`${api}/event?${params.toString()}`, { method: 'POST', keepalive: true }).catch(() => {});
-    } catch (e) {}
-  }
+  const track = (window.dsoMetrics && window.dsoMetrics.track) || (() => {});
 
   /* ------------------------------------------------------------------------
      3. Sound (respects the header's dso-sound-toggle) + confetti

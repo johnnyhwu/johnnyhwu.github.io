@@ -21,7 +21,7 @@
   <h2>{{ $heading }}</h2>
   <ul>
     {{- range . }}
-    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+    <li><a href="{{ .RelPermalink }}" data-dso-event="related_click" data-dso-label="cluster">{{ .Title }}</a></li>
     {{- end }}
   </ul>
 </div>
@@ -59,13 +59,13 @@
     <div class="related-item-container">
       {{- if $cover }}
       <div class="related-image">
-        <a href="{{ .RelPermalink }}">
+        <a href="{{ .RelPermalink }}" data-dso-event="related_click" data-dso-label="tags">
           <img src="{{ $cover }}" alt="{{ .Title }}" loading="lazy" decoding="async">
         </a>
       </div>
       {{- end }}
       <h3 class="related-title">
-        <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        <a href="{{ .RelPermalink }}" data-dso-event="related_click" data-dso-label="tags">{{ .Title }}</a>
       </h3>
     </div>
     {{- end }}

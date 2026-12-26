@@ -8,7 +8,7 @@ repo docs: [`docs/ai-assistant.md`](../docs/ai-assistant.md), [`docs/learning-an
 
 One Worker (`datasciocean-metrics`), three jobs:
 
-1. **Metrics** (cookie-free, PII-free): hit / heart counters, UTM attribution, anonymous learning events.
+1. **Metrics** (cookie-free, PII-free): hit / heart counters, UTM attribution, anonymous learning and conversion events.
 2. **Optional sign-in + progress sync**: Google / GitHub SSO, cross-device "Mark as done" / quiz progress, Kit newsletter opt-in.
 3. **Site-wide AI assistant**: a read-only Pi Agent with Hybrid Retrieval, Weekly Credits, multi-route LLM failover and
    D1-stored conversations. Stateless: no Durable Objects, no `nodejs_compat`.
@@ -53,8 +53,23 @@ repo-local Node (`bash scripts/node.sh` / `.tools/node/`), never a global instal
 | `POST /hit?slug=<slug>[&utm_source&utm_medium&utm_campaign&utm_content]` | `hits += 1`; with `utm_source`, also upserts the daily `utm_hits` aggregate |
 | `POST /like?slug=<slug>&delta=<1-16>` | `likes += delta` (clamped to 1..16) |
 | `GET /utm-summary?days=28` | `by_source`, `by_campaign`, `by_slug` over `days` (1..365); read by the root `analytics` skill |
-| `POST /event?event=<name>[&slug&lang=zh-tw\|en&label=<token>&value=<int>]` | daily `events` aggregate (`count`, `value_sum`). Whitelist: `quiz_start`, `quiz_complete`, `quiz_perfect`, `quiz_next_click`, `quiz_share_click`, `done_toggle`, `login_cta_click`; anything else `400`. No IP, UA, cookie or user id stored |
-| `GET /event-summary?days=28` | `by_event`, `by_slug`; read-only for `analytics` |
+| `POST /event?event=<name>[&slug&lang=zh-tw\|en&label=<token>&value=<int>]` | daily `events` aggregate (`count`, `value_sum`). Whitelist: `quiz_start`, `quiz_complete`, `quiz_perfect`, `quiz_next_click`, `quiz_share_click`, `done_toggle`, `login_cta_click`, `newsletter_submit`, `widget_use`, `related_click`, `sponsor_click`, `return_visit`; anything else `400`. The last five, except `widget_use` (label = widget name), accept only the labels in `EVENT_LABELS` (table below), else `400`. The body is never read; no IP, UA, cookie or user id stored |
+| `GET /event-summary?days=28` | `totals` (exact count per event), `by_event` (event × lang × label) and `by_slug` (slug × event), each detail list capped at 500 rows; read-only for `analytics` |
+
+**Conversion events** (sent by `assets/js/metrics.js` / `site.js`; reader-side rules in
+[`docs/learning-and-auth.md`](../docs/learning-and-auth.md) §8):
+
+| Event | Labels |
+|---|---|
+| `newsletter_submit` | `home`, `post` (accepted by Kit); `home-native`, `post-native` (native form fallback, outcome unknown) |
+| `widget_use` | widget name, first interaction per widget and page view |
+| `related_click` | `cluster` (topic cluster list), `tags` (tag-based fallback list) |
+| `sponsor_click` | `post` |
+| `return_visit` | days since the last visit, bucketed in the browser: `d1`, `d2-7`, `d8-28`, `d29-up` |
+
+A new event or label must be added to `EVENT_WHITELIST` / `EVENT_LABELS` and deployed; until then the Worker answers
+`400` and the site ignores it. The `events` table is generic, so new names need **no migration**. There is no
+per-client rate limit on the metrics routes: a forged `Origin` can still inflate counts.
 
 **Shared zh-TW / en counter**: `/metrics`, `/hit` and `/like` normalise `slug` with `canonicalMetricsSlug()` (strips a
 leading `en/` and slashes), so `/paper-intro/mem0/` and `/en/paper-intro/mem0/` share the row `paper-intro/mem0`. The
@@ -80,10 +95,11 @@ site already sends the canonical slug (`layouts/baseof.html` `data-metrics-slug`
 - **CORS**: `ALLOWED_ORIGIN` (comma-separated; the `www.` variant is implied) plus `http://localhost:<port>` /
   `http://127.0.0.1:<port>`, echoed with `Access-Control-Allow-Credentials: true`; methods `GET, POST, PUT, DELETE,
   OPTIONS`. Other origins get the site origin without credentials, and their `POST` / `PUT` get `403`.
-- **Public counters**: `POST /hit` and `POST /like` accept only the production origins (`ALLOWED_ORIGIN` + `www.`);
+- **Public statistics**: `POST /hit`, `POST /like` and `POST /event` accept only the production origins (`ALLOWED_ORIGIN` + `www.`);
   localhost, 127.0.0.1 and requests without `Origin` get `403`, so local previews and tests never write D1 counters
   (`GET /metrics` stays readable from localhost). The front end (`assets/js/site.js`) also skips the Worker on
   localhost / 127.0.0.1 / `[::1]` and when `navigator.webdriver` is true, counting in `localStorage` only.
+  A browser opened once with `?dso_metrics=off` (author opt-out) writes no hit, like or event at all.
 - **Data minimisation**: `users` keeps provider, provider uid, display name, avatar URL, the provider-verified `email`
   (`''` when none), `newsletter_opt_in`, `tier` and timestamps. No provider token.
 - **Email**: Google scope `openid profile email`, kept only when `email_verified`; GitHub `user:email`, and when `/user`
@@ -288,6 +304,7 @@ bash scripts/node.sh tests/check_worker_v42.js     # sessions, owner isolation, 
 bash scripts/node.sh tests/check_guardrail.js      # Input Guardrail: rules, Prompt Guard 2 block / fail-open, tag escapes
 bash scripts/node.sh tests/check_security.js       # security regressions: JWT, redirects, CORS/CSRF, body limits, FTS5, IDOR, headers
 bash scripts/node.sh tests/check_chat_e2e.js --root public   # real Worker + browser (after a Hugo build)
+bash scripts/node.sh tests/check_events_e2e.js --root public # conversion events + author opt-out, real Worker + browser
 bash scripts/node.sh tests/eval_retrieval.js       # retrieval quality (when search.js / the indexer changes)
 (cd cloudflare-worker && npm ci && npx wrangler deploy --dry-run)
 ```

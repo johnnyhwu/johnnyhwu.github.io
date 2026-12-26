@@ -74,20 +74,8 @@
       .finally(() => { if (timer) clearTimeout(timer); });
   }
 
-  // Anonymous event beacon, same contract as learning.js (POST /event, whitelisted names, no PII).
-  function track(event, opts) {
-    const o = opts || {};
-    const detail = { event, slug: o.slug !== undefined ? o.slug : pageKey, lang: LANG, label: o.label || '', value: o.value };
-    window.dispatchEvent(new CustomEvent('dso:learning-event', { detail }));
-    const api = (CONFIG.metricsEndpoint || '').replace(/\/$/, '');
-    if (!api) return;
-    const params = new URLSearchParams({ event, lang: LANG });
-    if (detail.slug) params.set('slug', detail.slug);
-    if (detail.label) params.set('label', String(detail.label).slice(0, 32));
-    try {
-      fetch(`${api}/event?${params.toString()}`, { method: 'POST', keepalive: true }).catch(() => {});
-    } catch (e) {}
-  }
+  // Anonymous event beacon (assets/js/metrics.js: POST /event, whitelisted names, no PII, author opt-out).
+  const track = (window.dsoMetrics && window.dsoMetrics.track) || (() => {});
 
   function publicUser() {
     return currentUser ? { ...currentUser } : null;

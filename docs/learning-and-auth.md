@@ -1,12 +1,13 @@
 # 互動學習層、學習地圖與選用登入
 
-> 適用：Quiz、Mark as Done、文末互動區、`/roadmap/`、路線膠囊、登入／進度同步、電子報 opt-in。
-> 必跑：`AGENTS.md` §5.3 的 A；動 Worker 的 auth／progress 再加 C。API、Cookie、Kit 呼叫與資料表細節以 `cloudflare-worker/README.md` §2.2、§3 為準。
+> 適用：匿名事件量測與作者排除開關（§8）、Quiz、Mark as Done、文末互動區、`/roadmap/`、路線膠囊、登入／進度同步、電子報 opt-in。
+> 必跑：`AGENTS.md` §5.3 的 A；動 `metrics.js`、事件或其標記再加 F；動 Worker 的 auth／progress 再加 C。API、Cookie、Kit 呼叫與資料表細節以 `cloudflare-worker/README.md` §2.2、§3 為準。
 
 ## 1. 模組分工
 
 | 檔案 | 職責 |
 |---|---|
+| `assets/js/metrics.js` | 匿名事件與作者排除開關，公開 `window.dsoMetrics`（`track(event, { slug, label, value })`、`isOff()`）。與 `site.js` 合併成 `js/dso.js` 並最先執行，`site.js`／`auth.js`／`learning.js` 共用同一個 `track` |
 | `assets/js/auth.js` | 選用登入（**早於** `learning.js` 載入）：`GET /auth/me`、`POST /auth/logout`、Header／行動抽屜頭像選單、`#dso-auth-modal`、OAuth 跳轉。公開 `window.dsoAuth`（`getState()`、`openLoginModal({ source, context })`、`startOAuth(provider, { newsletterOptIn })`、`logout()`、`setSyncStatus(status, time)`、`markAnonymous()`），狀態變化派發 `CustomEvent('dso:auth-change', { detail })`；保留舊別名 `window.DSOAuth` |
 | `assets/js/learning.js` | Progress Store（`localStorage['dso-learning-v1']`＋同步 adapter）、Quiz 判分、Mark as Done、首次已精讀登入邀請、學習地圖、`POST /event` 匿名埋點、訂閱 `dso:auth-change` 做雲端同步（merge／PUT）、全對慶祝特效 `window.DSOCelebrate(name?)` |
 | `layouts/_partials/article-quiz.html` | 文末 Quiz |
@@ -48,7 +49,7 @@
 - **UI**：header 登入鈕／頭像選單（< 820px 移到行動版抽屜，避免 header 溢位）＋`#dso-auth-modal`（Google／GitHub）。`chat.js` 經 `dsoAuth.openLoginModal({ source: 'chat' })` 開同一彈窗。
 - **同步流程**：載入時 `GET /auth/me`；登入後每個分頁 session 跑一次 `POST /api/progress/merge`（聯集：`completed`／`quiz_aced` 取 OR、`quiz_best_score`／`quiz_attempts` 取 max），之後 Mark as Done／Quiz 以 `PUT /api/progress`（`keepalive`，只送變更文章）同步。
 - **降級**：API 失敗一律靜默退回純本機模式，**絕不影響閱讀**。
-- **匿名埋點**：`POST /event` 只收白名單事件，不存 IP／UA／Cookie／user id（清單見 `cloudflare-worker/README.md` §2.1）。
+- **匿名埋點**：見 §8。
 
 ### 首次已精讀登入邀請（Aha Moment Nudge）
 
@@ -66,3 +67,31 @@
 ## 7. SSO 安全與隱私
 
 紅線在 `AGENTS.md` §4「Auth／AI 助教安全」，實作規格（state cookie、`returnTo`、JWT、scope、Email 取得規則、migration 0005）在 `cloudflare-worker/README.md` §2.2、§3。改動任一項都要跑 `check_worker_v2.js` 與 `check_security.js`；資料蒐集範圍有變時同步更新 `content/privacy/index.*.md`。
+
+## 8. 匿名事件量測與作者排除開關
+
+`POST /event` 只收白名單事件，D1 只存每日彙整次數，不存 IP／UA／Cookie／user id／Email。白名單與 label 的唯一清單在 `cloudflare-worker/README.md` §2.1。API 失敗一律靜默。
+
+| 轉換事件 | 觸發條件 |
+|---|---|
+| `newsletter_submit` | 電子報卡片送出且 Kit 接受後才計；Kit 拒絕不計；連不上而改走原生表單時 label 加 `-native`（結果未知，計算轉換率時分開看） |
+| `widget_use` | `widget` shortcode 內第一次操作控制項（按鈕、滑桿、可點圖形），每個元件每次瀏覽最多一次；點純文字不計 |
+| `related_click` | 文末延伸閱讀（同主題 `cluster`／同標籤 `tags`），左鍵與中鍵都計；上一篇／下一篇不計 |
+| `sponsor_click` | 文末贊助按鈕 |
+| `return_visit` | 本機 `localStorage['dso_last_visit']` 只存上次來訪的「日」；之後某一日的第一次瀏覽才送出一個區間（`d1`／`d2-7`／`d8-28`／`d29-up`），日期與精確天數不離開瀏覽器。以本地日曆日計算，跨午夜繼續閱讀會算 `d1`；清除瀏覽器資料或換裝置視為首次來訪 |
+
+- **新增連結類事件**：在 `<a>` 加 `data-dso-event`＋`data-dso-label`，`metrics.js` 以事件委派送出；其他情況呼叫 `window.dsoMetrics.track()`。同時更新 Worker 的 `EVENT_WHITELIST`／`EVENT_LABELS` 並部署，否則回 400。
+
+### 作者排除開關
+
+每個瀏覽器（含手機、無痕視窗、每個設定檔）各做一次：
+
+| 動作 | 做法 |
+|---|---|
+| 排除自己 | 開啟 `https://datasciocean.com/?dso_metrics=off`（任何頁面都可以），底部出現「此瀏覽器已排除於站內統計」 |
+| 恢復計入 | 開啟 `https://datasciocean.com/?dso_metrics=on` |
+| 查看狀態 | Console 執行 `dsoMetrics.isOff()`，或看 `localStorage['dso_metrics_off']` 是否為 `'1'` |
+
+- 排除後該瀏覽器**不寫入任何事件、瀏覽數與愛心**（仍可讀取總數）；愛心動畫照常，但只存在本機。
+- 參數套用後會自動從網址移除，避免分享連結時誤關他人的統計。清除網站資料後需重設。
+- 用自動化瀏覽器檢查正式站時，第一個網址也請帶 `?dso_metrics=off`。本機預覽（localhost）不需設定，Worker 會直接拒收。

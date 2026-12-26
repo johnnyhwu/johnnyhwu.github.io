@@ -254,6 +254,7 @@ function makeCtx() {
     expect(r.status === 400, tag, 'unknown event -> 400');
     r = await call(env, 'GET', '/event-summary?days=28');
     expect(r.status === 200 && r.data.by_event.length === 2 && r.data.by_slug.length === 2, tag, `event-summary ${JSON.stringify(r.data)}`);
+    expect(JSON.stringify(r.data.totals.map((t) => [t.event, t.count, t.value_sum]).sort()) === JSON.stringify([['quiz_complete', 1, 4], ['quiz_start', 1, 0]]), tag, `event-summary totals ${JSON.stringify(r.data.totals)}`);
     r = await call(env, 'POST', '/hit?slug=x', { origin: 'https://evil.example' });
     expect(r.status === 403, tag, 'POST from a foreign origin -> 403');
     // Public counters: only the production site may write; local previews / tests / no-Origin clients get 403.
@@ -273,6 +274,63 @@ function makeCtx() {
     expect(r.status === 200 && r.res.headers.get('Access-Control-Allow-Origin') === SITE && !r.res.headers.get('Access-Control-Allow-Credentials'), tag, 'no-origin GET falls back to the site origin without credentials');
     r = await call(env, 'GET', '/metrics?slug=x', { origin: 'https://evil.example' });
     expect(r.res.headers.get('Access-Control-Allow-Origin') === SITE && !r.res.headers.get('Access-Control-Allow-Credentials'), tag, 'foreign origin is never echoed / credentialed');
+  }
+
+  /* 2b. Conversion events (BLOG-P0-1) --------------------------------------- */
+  {
+    const tag = 'conversion-events';
+    const env = makeEnv();
+    const rows = () => env.DB.raw.prepare('SELECT event, slug, lang, label, count FROM events ORDER BY event, lang, label').all().map((x) => ({ ...x }));
+    const accepted = {
+      newsletter_submit: ['home', 'post', 'home-native', 'post-native'],
+      widget_use: ['context-snowball', 'harness-config-explorer'],
+      related_click: ['cluster', 'tags'],
+      sponsor_click: ['post'],
+      return_visit: ['d1', 'd2-7', 'd8-28', 'd29-up'],
+    };
+    let sent = 0;
+    for (const [event, labels] of Object.entries(accepted)) {
+      for (const label of labels) {
+        for (const lang of ['zh-tw', 'en']) {
+          const r = await call(env, 'POST', `/event?event=${event}&slug=paper-intro/mem0&lang=${lang}&label=${label}`);
+          sent++;
+          expect(r.status === 200 && r.data.ok === true, tag, `${event} / ${label} / ${lang} accepted (${r.status})`);
+        }
+      }
+    }
+    expect(rows().length === sent && rows().every((x) => x.count === 1 && x.slug === 'paper-intro/mem0'), tag, `one row per event + label + lang (${rows().length} of ${sent})`);
+    await call(env, 'POST', '/event?event=return_visit&slug=paper-intro/mem0&lang=en&label=d1');
+    expect(rows().find((x) => x.event === 'return_visit' && x.lang === 'en' && x.label === 'd1').count === 2, tag, 'a repeat aggregates into the same daily row');
+
+    let r = await call(env, 'GET', '/event-summary?days=28');
+    const totals = Object.fromEntries(r.data.totals.map((t) => [t.event, t.count]));
+    for (const [event, labels] of Object.entries(accepted)) {
+      expect(totals[event] === labels.length * 2 + (event === 'return_visit' ? 1 : 0), tag, `totals.${event} = ${totals[event]}`);
+    }
+    expect(r.data.by_event.some((x) => x.event === 'return_visit' && x.label === 'd2-7' && x.lang === 'en'), tag, 'by_event keeps the interval buckets');
+
+    // Closed label sets: nothing personal or free-form gets in, and a refused event writes nothing.
+    const before = JSON.stringify(rows());
+    for (const q of ['return_visit&label=2026-12-26', 'return_visit&label=d3', 'return_visit', 'newsletter_submit&label=reader%40example.com', 'related_click&label=x', 'sponsor_click&label=footer', 'sponsor_click']) {
+      r = await call(env, 'POST', `/event?event=${q}`);
+      expect(r.status === 400 && r.data.error === 'unknown label', tag, `${q} -> 400 (${r.status})`);
+    }
+    for (const o of ['http://localhost:1313', 'http://127.0.0.1:8787', 'https://evil.example', null]) {
+      r = await call(env, 'POST', '/event?event=sponsor_click&label=post', { origin: o });
+      expect(r.status === 403, tag, `POST /event from ${o || 'no Origin'} -> 403 (${r.status})`);
+    }
+    expect(JSON.stringify(rows()) === before, tag, 'refused events leave D1 unchanged');
+    const cols = env.DB.raw.prepare('PRAGMA table_info(events)').all().map((x) => x.name);
+    expect(cols.join() === 'day,event,slug,lang,label,count,value_sum,updated_at', tag, `events holds aggregates only (${cols.join()})`);
+
+    // Detail lists are capped, totals are not.
+    const ins = env.DB.raw.prepare("INSERT INTO events (day, event, slug, lang, label, count) VALUES (date('now'), 'widget_use', '', 'en', ?, 1)");
+    for (let i = 0; i < 600; i++) ins.run(`w-${i}`);
+    r = await call(env, 'GET', '/event-summary?days=28');
+    expect(r.data.by_event.length === 500 && r.data.totals.find((t) => t.event === 'widget_use').count === 604, tag, 'totals stay exact when by_event reaches its limit');
+
+    r = await call({ ...env, DB: { prepare() { throw new Error('D1 down'); } } }, 'POST', '/event?event=sponsor_click&label=post');
+    expect(r.status === 500 && r.data.error === 'database error', tag, 'D1 failure -> generic 500');
   }
 
   /* 3. CORS whitelist ------------------------------------------------------ */

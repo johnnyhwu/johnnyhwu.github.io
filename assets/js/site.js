@@ -402,6 +402,10 @@
       return false;
     }
   })();
+  // The author opt-out (?dso_metrics=off, see metrics.js) keeps this browser out of the public counters too: it may
+  // still read the totals, but never writes a hit or a like.
+  const metricsOff = !!(window.dsoMetrics && window.dsoMetrics.isOff());
+  const track = (window.dsoMetrics && window.dsoMetrics.track) || (() => {});
   const metricsApi = isLocalOrAutomated ? '' : ((window.DSO_CONFIG && window.DSO_CONFIG.metricsEndpoint) || '');
   const heartBtns = Array.from(document.querySelectorAll('[data-heart-btn]'));
   const hitEls = Array.from(document.querySelectorAll('[data-hit-count]'));
@@ -473,16 +477,17 @@
         } catch (e) {}
       }
 
-      const hitUrl = alreadyCounted
+      const readOnly = alreadyCounted || metricsOff;
+      const hitUrl = readOnly
         ? `${apiBase}/metrics?slug=${encodeURIComponent(metricsSlug)}`
         : `${apiBase}/hit?${hitParams.toString()}`;
-      const hitOpts = alreadyCounted ? { method: 'GET' } : { method: 'POST' };
+      const hitOpts = readOnly ? { method: 'GET' } : { method: 'POST' };
 
       fetch(hitUrl, hitOpts)
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (!data) return;
-          if (!alreadyCounted) {
+          if (!readOnly) {
             try { sessionStorage.setItem(sessionHitKey, '1'); } catch (e) {}
           }
           if (typeof data.hits === 'number') totalHits = baseHits + data.hits;
@@ -496,7 +501,7 @@
     let likeFlushTimer = null;
 
     const flushLikes = (useKeepalive = false) => {
-      if (!metricsApi || pendingLikes <= 0) return;
+      if (!metricsApi || metricsOff || pendingLikes <= 0) return;
       const delta = pendingLikes;
       pendingLikes = 0;
       if (likeFlushTimer) {
@@ -830,6 +835,7 @@
     const input = form.querySelector('input[type="email"]');
     const statusEl = form.querySelector('[data-newsletter-status]');
     const origLabel = btnSpan?.textContent || '';
+    const place = document.body.getAttribute('data-post-key') ? 'post' : 'home';
 
     form.addEventListener('submit', async (e) => {
       if (!window.fetch || !input || !input.value.trim()) return;
@@ -857,6 +863,7 @@
             statusEl.classList.add('is-success');
             statusEl.hidden = false;
           }
+          track('newsletter_submit', { label: place });
           input.value = '';
           playTone(659.25, 0.08, 'sine');
         } else {
@@ -870,7 +877,8 @@
             statusEl.hidden = false;
           }
         } else {
-          // Network/CORS fallback: submit natively to Kit
+          // Network/CORS fallback: submit natively to Kit (outcome unknown here, hence its own label)
+          track('newsletter_submit', { label: `${place}-native` });
           form.submit();
           return;
         }
