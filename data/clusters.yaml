@@ -41,6 +41,7 @@
   title_zh: "Agent 執行架構、工具使用與評估"
   title_en: "Agent Execution, Tool Use & Evaluation"
   posts:
+    - ai-concept/react-agent
     - ai-concept/claude-code
     - ai-concept/subagent-fold
     - ai-concept/harness-engineering

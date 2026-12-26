@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "observation-written-by-code",
+      "type": "mc",
+      "sectionAnchor": { "zh-tw": "誰寫哪一行observation-必須由程式寫", "en": "who-writes-which-line-code-writes-the-observation" },
+      "question": {
+        "zh-tw": "用文字範本實作 ReAct 時，為什麼要讓模型寫到 Action 就停下、不讓它繼續寫 Observation？",
+        "en": "In a text-template ReAct implementation, why should the model stop after the Action instead of writing the Observation too?"
+      },
+      "options": {
+        "zh-tw": ["為了節省輸出 token，Observation 通常很長", "因為模型看不懂 Observation 的格式，寫了也會出錯", "Observation 必須由程式執行工具後填入真實結果，否則模型會順著格式自己編一段"],
+        "en": ["To save output tokens, since Observations are usually long", "Because the model cannot understand the Observation format and would get it wrong", "The Observation must be the real result filled in by code after running the tool; otherwise the model makes one up"]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "對模型來說 Observation 只是另一段文字，沒有停止點它就會照格式續寫，產生看起來很像真的「幻覺觀察」。停止序列讓程式有機會真的執行工具並貼回結果。省 token 只是附帶效果，不是理由；模型也完全寫得出這種格式，問題正是它寫得太像了。",
+        "en": "To a model, an Observation is just more text; with no stop it keeps following the format and produces a convincing hallucinated observation. The stop sequence lets code actually run the tool and paste back the result. Saving tokens is a side effect, not the reason, and the model can produce the format perfectly well; the problem is that it looks so real."
+      }
+    },
+    {
+      "id": "react-vs-cot-grounding",
+      "type": "mc",
+      "sectionAnchor": { "zh-tw": "react-vs-chain-of-thought差在推理有沒有接地", "en": "react-vs-chain-of-thought-is-the-reasoning-grounded" },
+      "question": {
+        "zh-tw": "ReAct 和 Chain-of-Thought 最核心的差別是什麼？",
+        "en": "What is the core difference between ReAct and chain of thought?"
+      },
+      "options": {
+        "zh-tw": ["CoT 的推理只靠模型記憶；ReAct 的推理可以透過行動取得外部觀察，讓事實有憑據", "ReAct 不寫推理，只連續呼叫工具", "CoT 永遠比 ReAct 準，ReAct 只是比較好除錯"],
+        "en": ["CoT reasons from the model's memory alone; ReAct can act to fetch outside observations, so its facts have a source", "ReAct skips reasoning and only calls tools in a row", "CoT is always more accurate; ReAct is just easier to debug"]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "兩者都會寫出推理，差別在事實從哪來：ReAct 用工具回傳的 Observation 把推理「接地」，所以幻覺大幅減少。只行動不推理是 Act-only 的做法，表現反而比 ReAct 差。CoT 也不是永遠比較準：在需要外部或最新資訊的任務上它容易幻覺，而兩者組合往往最好。",
+        "en": "Both write out reasoning; the difference is where the facts come from. ReAct grounds its reasoning in Observations returned by tools, which sharply cuts hallucination. Acting without reasoning is the Act-only approach, which does worse than ReAct. CoT is not always more accurate either: it hallucinates on tasks that need outside or fresh information, and combining the two often works best."
+      }
+    },
+    {
+      "id": "react-failure-tradeoff",
+      "type": "mc",
+      "sectionAnchor": { "zh-tw": "失敗分析幻覺換成了迴圈", "en": "the-failure-analysis-hallucination-traded-for-loops" },
+      "question": {
+        "zh-tw": "和純 CoT 相比，ReAct Agent 的失敗主要轉移到哪一類問題？",
+        "en": "Compared with pure chain of thought, where do a ReAct agent's failures mostly shift to?"
+      },
+      "options": {
+        "zh-tw": ["更多的事實幻覺，因為工具結果太多", "輸出格式錯誤，程式解析不了答案", "推理卡在重複的步驟裡，或被沒用的工具結果帶偏"],
+        "en": ["More factual hallucination, because there are too many tool results", "Format errors that stop code from parsing the answer", "Reasoning stuck in repeated steps, or derailed by unhelpful tool results"]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "接地之後幻覺幾乎消失，但新的弱點出現了：模型可能一再重複先前的想法與動作而跳不出來，或因為搜尋回傳空白、無關的內容而走偏。事實幻覺正是 ReAct 改善最多的地方，不會變多；格式問題存在，但不是失敗的主因。",
+        "en": "Grounding nearly removes hallucination, but new weaknesses appear: the model may keep repeating earlier thoughts and actions without breaking out, or get led astray when a search returns nothing or nothing relevant. Hallucination is exactly what ReAct improves most, so it does not grow; format issues exist but are not the main cause of failure."
+      }
+    },
+    {
+      "id": "stuck-loop-harness-fix",
+      "type": "mc",
+      "sectionAnchor": { "zh-tw": "卡迴圈重複同一個動作跳不出來", "en": "the-stuck-loop-repeating-the-same-action" },
+      "question": {
+        "zh-tw": "Agent 連續好幾輪都用相同參數呼叫同一個工具，每次都拿到同樣的錯誤。在 Harness 層最合適的處理是？",
+        "en": "An agent keeps calling the same tool with the same arguments and gets the same error every turn. What is the best fix at the harness level?"
+      },
+      "options": {
+        "zh-tw": ["調高步數上限，讓它有更多機會成功", "偵測「同一工具＋同一參數」的重複，注入提醒要它換方法，同時保留步數上限", "第一次出錯就立刻中止整個任務"],
+        "en": ["Raise the step limit so it has more chances to succeed", "Detect “same tool plus same arguments” repeats, inject a reminder to try something else, and keep a step limit", "Abort the whole task on the first error"]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "模型每輪看到的 context 幾乎一樣，最自然的續寫就是再試一次；外殼把「你已經重複好幾次」變成新的觀察，模型才有理由換招，步數上限則是最後一道保險。放寬步數只會燒更多 token；一出錯就中止又太早，錯誤本身就是模型修正方向的線索。",
+        "en": "The context looks almost the same each turn, so the natural continuation is to try again. The harness turns “you have repeated this several times” into a new observation, giving the model a reason to change course, and the step limit is the final safety net. A higher limit just burns more tokens; aborting on the first error is too early, since the error is the model's clue for correcting course."
+      }
+    },
+    {
+      "id": "context-bloat-growth",
+      "type": "mc",
+      "sectionAnchor": { "zh-tw": "上下文膨脹越跑越慢越跑越貴越跑越笨", "en": "context-bloat-slower-pricier-and-dumber-with-every-turn" },
+      "question": {
+        "zh-tw": "ReAct Agent 每一輪都把完整歷史重送給模型。任務步數變成兩倍時，歷史這部分的累計輸入量大約會怎麼變？",
+        "en": "A ReAct agent resends the full history to the model every turn. If the task takes twice as many steps, roughly what happens to the cumulative input from the history?"
+      },
+      "options": {
+        "zh-tw": ["大致不變，因為每一輪新增的內容差不多", "接近四倍，因為每一輪都要重送一段越來越長的歷史", "剛好兩倍，和步數成正比"],
+        "en": ["About the same, since each turn adds a similar amount", "Close to four times, because every turn resends an ever longer history", "Exactly double, in proportion to the steps"]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "第 t 步的 context 長度大約隨 t 線性成長，把每一步加總起來就和步數的平方成正比，所以步數加倍、歷史成本接近四倍。「剛好兩倍」只看到每步新增的量，忽略了每一輪都要重送前面全部內容。這也是截斷工具輸出、壓縮歷史與 Prompt Caching 這麼重要的原因。",
+        "en": "The context at step t grows roughly linearly with t, so summing over all steps scales with the square of the step count: twice the steps, close to four times the history cost. “Exactly double” only counts what each step adds and ignores that every turn resends everything before it. That is why truncating tool output, compacting history and prompt caching matter so much."
+      }
+    }
+  ]
+}
