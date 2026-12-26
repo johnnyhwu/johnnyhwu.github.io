@@ -1,0 +1,11 @@
+{{- /*
+  Math passthrough (\( \), \[ \], $$ $$; see config/_default/markup.toml), rendered in the browser by KaTeX.
+  Goldmark writes passthrough text raw, so `\(a_{<t}\)` reached the page as an opening <t…> tag: the browser and the
+  minifier corrupted the formula, and Hugo's .Plain / .WordCount / .ReadingTime dropped everything up to the next ">".
+  .Inner is a plain string here, so html/template escapes it; KaTeX reads the decoded text node.
+*/ -}}
+{{- if eq .Type "block" -}}
+$${{ .Inner }}$$
+{{- else -}}
+\({{ .Inner }}\)
+{{- end -}}

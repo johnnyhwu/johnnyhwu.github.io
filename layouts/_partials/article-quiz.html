@@ -138,7 +138,7 @@
             <span class="quiz-next-label" data-quiz-next-label>{{ T "quizNextTitle" }}</span>
             <span class="quiz-next-title" data-quiz-next-title></span>
             <span class="quiz-next-meta">
-              <span class="quiz-next-min" data-quiz-next-min data-tpl="{{ T "readingTime" 0 }}"></span>
+              <span class="quiz-next-min" data-quiz-next-min data-tpl="{{ replace (T "readingTime" 999) "999" "{min}" }}"></span>
               <span class="quiz-next-cta">{{ T "quizNextCta" }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
             </span>
           </span>
