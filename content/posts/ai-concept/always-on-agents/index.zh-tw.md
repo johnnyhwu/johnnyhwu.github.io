@@ -17,6 +17,8 @@ youtubeVideos:
   - title: "24 小時待命的 AI Agent，其實一直在睡覺？"
     url: "https://youtu.be/87eIsXwvh4I"
     duration: "13:49"
+podcastUrl: "https://podcasts.apple.com/tw/podcast/%E5%B8%B8%E9%A7%90-ai-%E4%BB%A3%E7%90%86-%E4%BD%A0%E5%8F%AA%E6%8C%89%E4%B8%80%E6%AC%A1%E5%90%8C%E6%84%8F-ai-%E5%8D%BB%E9%80%80%E4%BA%86%E5%85%A9%E6%AC%A1%E6%AC%BE-%E4%BA%A4%E4%BB%A3%E5%AE%8C%E5%B0%B1%E4%B8%8D%E7%94%A8%E7%AE%A1%E7%9A%84-ai-%E8%97%8F%E8%91%97%E5%93%AA%E4%BA%9B%E5%9D%91/id6816790612?i=1000809470286"
+podcastDuration: "26 min"
 ---
 
 > **來源**：綜合六家工程團隊於 2026 年發表的技術文章（Anthropic、LangChain、OpenAI、Cloudflare、Vercel／Inngest、Rubric Labs），完整清單見〈六篇文章各自補上哪一塊拼圖〉；本文整理於 2026 年 12 月。
