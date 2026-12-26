@@ -27,6 +27,13 @@
 | AI 助教資料端點 | `layouts/home.agentgraph.json`、`layouts/home.agentroadmaps.json` 輸出 `/api-data/graph.json`、`/api-data/roadmaps.json`（中英各一份，`outputFormats.toml` 的 `AgentGraph`／`AgentRoadmaps`） |
 | GSC 歷史點擊基準 | `data/gsc_hits.json`：key 為無 `/en` 前綴的 canonical 路徑（中英點擊已加總），由 `scripts/import_gsc_hits.py <Pages.csv>` 產生，`--canonicalize-existing` 可就地重整。線上計數 `[metrics].endpoint` 已啟用，因此這份檔案是**凍結的上線前基準**，不再匯入新點擊，以免重複計算 |
 
+### 獨立工具頁 `/tools/agent-cost/`
+
+- 內容在 `content/tools/agent-cost/`，由 `layouts/_shortcodes/agent-cost.html`＋`assets/js/agent-cost.js` 直接載入文章 bundle 內的 `harness-tax-calculator`、`context-snowball`、`long-run-bill`。**公式與單價只有文章元件一份**；改元件時須同步頁面上的公式與單價表，`tests/check_agent_cost_e2e.js` 會比對。
+- 網址參數：`calc=tax|snowball|compaction`＋該試算器控制項的 `data-k` 名稱、`model`、`preset`、`limit`。改名會讓已分享的連結失效。canonical 不含參數。
+- 可索引、列入 sitemap，但**不載入 AdSense**（不在 `adsense.html` 允許清單）。`/tools/` 列表頁刻意不產生（`content/tools/_index.*.md` 的 `build.render: never`），避免薄內容。
+- 文章的 `widget` shortcode 加 `tool="tax|snowball|compaction"` 會在元件下方顯示連到對應試算器的連結。
+
 ## 3. CI 與部署
 
 - `.github/workflows/hugo.yaml`：push 到 `main` 觸發 Hugo 建置 → GitHub Pages → IndexNow。`HUGO_VERSION` 是 Hugo 版本的唯一來源，`scripts/hugo.sh` 也讀它。

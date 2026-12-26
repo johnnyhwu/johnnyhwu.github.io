@@ -168,7 +168,7 @@ The six representative rounds the paper highlights confirm this. Input-heavy rou
 
 The simulator below uses the same append-only logic and lets you set the number of rounds and how much new content arrives each round. Try moving the rounds from 20 to 40 and watch what happens to cache reads, then turn on Context GC to see the savings.
 
-{{< widget name="context-snowball" title="Interactive: How append-only context snowballs the bill" hint="Drag rounds and per-round content; toggle test-log spikes and Context GC" >}}
+{{< widget name="context-snowball" tool="snowball" title="Interactive: How append-only context snowballs the bill" hint="Drag rounds and per-round content; toggle test-log spikes and Context GC" >}}
 
 ---
 

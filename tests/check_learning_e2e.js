@@ -46,6 +46,9 @@
  *     question chip streams a Markdown + KaTeX answer (HTML and javascript: links neutralised), follow-ups
  *     send the history, 429 AUTH_REQUIRED shows the Google / GitHub card that opens #dso-auth-modal, and a
  *     used-up quota shows the card straight away
+ *   - quizNext path (other/what-is-computer-architecture): next card after any score with quiz_next_click (value 0 / 1),
+ *     missed questions in the local-only review list (saved, shown on return, shrinks, cleared), amber only,
+ *     not done unless perfect; posts without quizNext keep the old completion block
  *   - 0 pageerror and 0 horizontal overflow everywhere
  *
  * Usage (after a build):  scripts/node.sh tests/check_learning_e2e.js --root public [--shots DIR]
@@ -1139,6 +1142,92 @@ async function celebrationScenario(browser, base) {
   console.log(`ok   ${tag}`);
 }
 
+/* A post with a hand-picked path (front matter quizNext): the next card also follows an imperfect score, missed
+   questions are kept in a local-only review list, and the learning-system rules stay as they are. */
+const PATH_POST = 'other/what-is-computer-architecture';
+const PATH_NEXT = ['other/what-is-parallel-programming', 'other/onnx-profile-shape-inference', 'ai-concept/vllm-agentic-serving'];
+async function quizPathScenario(browser, base, lang, width, theme) {
+  const tag = `${PATH_POST} ${lang} ${width}px ${theme} path`;
+  const prefix = lang === 'en' ? '/en' : '';
+  const url = `${base}${prefix}/${PATH_POST}/`;
+  const { context, page, errors } = await newScenario(browser, base, { width, theme });
+  const clicks = [];
+  page.on('request', (r) => { if (/\/event\?/.test(r.url()) && r.url().includes('quiz_next_click')) clicks.push(Object.fromEntries(new URL(r.url()).searchParams)); });
+  const review = () => page.evaluate((k) => (JSON.parse(localStorage.getItem('dso-quiz-review-v1') || '{"posts":{}}').posts[k] || []), PATH_POST);
+  const submit = async (wrong) => {
+    await answerQuiz(page, wrong);
+    await page.locator('[data-quiz-submit]').click();
+    await page.waitForSelector('#dso-quiz.is-graded');
+    await page.waitForTimeout(400);
+  };
+  const nextHref = () => page.locator('[data-quiz-next-link]').getAttribute('href');
+  const returnBox = page.locator('[data-quiz-later="return"]');
+  const resultBox = page.locator('[data-quiz-later="result"]');
+
+  await page.goto(url, { waitUntil: 'load' });
+  expect(await returnBox.isHidden() && await page.locator('[data-quiz-next]').isHidden(), tag, 'first visit shows no reminder and no next card');
+  const ids = await page.evaluate(() => Array.from(document.querySelectorAll('[data-quiz-q]')).map((q) => q.dataset.qid));
+
+  // Imperfect: amber list + next card, not done, no celebration.
+  await submit([0, 2]);
+  expect(await resultBox.isVisible() && await resultBox.locator('li').count() === 2 && /2/.test(await resultBox.locator('[data-quiz-later-title]').textContent()), tag, 'the two missed questions are listed');
+  expect(JSON.stringify(await review()) === JSON.stringify([ids[0], ids[2]]), tag, `missed question ids are stored locally (${JSON.stringify(await review())})`);
+  expect(await page.locator('[data-quiz-next]').isVisible() && await nextHref() === `${prefix}/${PATH_NEXT[0]}/`, tag, `next card after an imperfect score (${await nextHref()})`);
+  const label = await page.locator('[data-quiz-next-label]').textContent();
+  expect((lang === 'en' ? /computer architecture to AI systems/ : /從電腦架構到 AI 系統/).test(label), tag, `card names the path (${label})`);
+  expect(await page.locator('[data-quiz-next-thumb] img').count() === 1, tag, 'next card shows a cover');
+  const calm = await page.evaluate(() => {
+    const color = (v) => { const p = document.createElement('i'); p.style.color = `var(${v})`; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; };
+    const box = document.querySelector('[data-quiz-later="result"]');
+    return { amber: getComputedStyle(box.querySelector('[data-quiz-later-title]')).color === color('--amber'), rose: getComputedStyle(box).borderTopColor === color('--rose'), cross: /[✕✗❌×]/.test(document.querySelector('#dso-quiz').textContent), confetti: document.documentElement.hasAttribute('data-dso-confetti') };
+  });
+  expect(calm.amber && !calm.rose && !calm.cross && !calm.confetti, tag, `soft amber, no red, no cross, no celebration (${JSON.stringify(calm)})`);
+  expect(!((await store(page, PATH_POST)) || {}).done && await page.locator('[data-quiz-perfect]').isHidden(), tag, 'an imperfect score does not mark the post done');
+  expect(!JSON.stringify(await store(page, PATH_POST)).includes(ids[0]), tag, 'the review list stays out of the synced progress store');
+  expect(await overflow(page) <= 1, tag, 'horizontal overflow with the review list');
+  if (SHOTS_DIR) await page.locator('[data-quiz-result]').screenshot({ path: path.join(SHOTS_DIR, `quiz-path-review-${lang}-${width}-${theme}.png`) });
+  const anchor = await page.locator('[data-quiz-q]').nth(0).getAttribute('data-anchor');
+  await resultBox.locator('a').first().click();
+  await page.waitForTimeout(900);
+  expect(await page.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight / 2; }, anchor), tag, 'a listed question jumps to its section');
+
+  // The click is counted and really opens the next post.
+  await Promise.all([page.waitForURL((u) => u.pathname.includes(PATH_NEXT[0])), page.locator('[data-quiz-next-link]').click()]);
+  expect(clicks.length === 1 && clicks[0].slug === PATH_POST && clicks[0].value === '0' && PATH_NEXT[0].startsWith(clicks[0].label), tag, `quiz_next_click after an imperfect score (${JSON.stringify(clicks)})`);
+
+  // Coming back: reminder, then a better attempt shrinks the list, then a perfect one empties it.
+  await page.goto(url, { waitUntil: 'load' });
+  expect(await returnBox.isVisible() && await returnBox.locator('li').count() === 2, tag, 'the reminder is back on the next visit');
+  if (SHOTS_DIR) await page.locator('#dso-quiz').screenshot({ path: path.join(SHOTS_DIR, `quiz-path-return-${lang}-${width}-${theme}.png`) });
+  await submit([2]);
+  expect(JSON.stringify(await review()) === JSON.stringify([ids[2]]) && await returnBox.isHidden(), tag, 'a corrected question leaves the list');
+  await page.locator('[data-quiz-retry]').click();
+  await page.evaluate(([k, next]) => window.DSOLearning.setDone(next, true) || k, [PATH_POST, PATH_NEXT[0]]);
+  await submit([]);
+  expect((await review()).length === 0 && await resultBox.isHidden(), tag, 'a perfect score empties the list');
+  expect(((await store(page, PATH_POST)) || {}).done && await page.locator('[data-quiz-perfect]').isVisible(), tag, 'a perfect score still marks the post done');
+  expect(await nextHref() === `${prefix}/${PATH_NEXT[1]}/`, tag, `the path skips posts already done (${await nextHref()})`);
+  expect(await overflow(page) <= 1, tag, 'horizontal overflow on the perfect card');
+  if (SHOTS_DIR) await page.locator('[data-quiz-result]').screenshot({ path: path.join(SHOTS_DIR, `quiz-path-perfect-${lang}-${width}-${theme}.png`) });
+  await Promise.all([page.waitForURL((u) => u.pathname.includes(PATH_NEXT[1])), page.locator('[data-quiz-next-link]').click()]);
+  expect(clicks.length === 2 && clicks[1].value === '1', tag, `quiz_next_click after a perfect score (${JSON.stringify(clicks)})`);
+
+  // The list can be cleared by hand, and stale ids are ignored.
+  await page.evaluate(([k, id]) => localStorage.setItem('dso-quiz-review-v1', JSON.stringify({ v: 1, posts: { [k]: [id, 'gone'] } })), [PATH_POST, ids[1]]);
+  await page.goto(url, { waitUntil: 'load' });
+  expect(await returnBox.locator('li').count() === 1, tag, 'ids of removed questions are ignored');
+  await page.locator('[data-quiz-later-clear]').click();
+  expect((await review()).length === 0 && await returnBox.isHidden(), tag, 'the list can be cleared');
+
+  // Other posts keep the old completion block.
+  await page.goto(`${base}${prefix}/${MAIN_POST}/`, { waitUntil: 'load' });
+  await submit([0]);
+  expect(await page.locator('[data-quiz-later]').count() === 0 && await page.locator('[data-quiz-next]').isHidden(), tag, 'posts without quizNext are unchanged');
+  expect(errors.length === 0, tag, `pageerror: ${errors.join(' | ')}`);
+  await context.close();
+  console.log(`ok   ${tag}`);
+}
+
 async function reducedMotionScenario(browser, base) {
   const tag = 'zh-tw 1440px light reduced-motion';
   const { context, page, errors } = await newScenario(browser, base, { width: 1440, theme: 'light', reducedMotion: true });
@@ -1242,6 +1331,8 @@ async function runPool(tasks, size) {
     ].map(([lang, width, theme, shot]) => () => nudgeScenario(browser, base, progressLib, lang, width, theme, shotPath(shot))), 4);
     await runPool([['zh-tw', 1440, 'light'], ['en', 1440, 'dark'], ['zh-tw', 390, 'dark'], ['en', 390, 'light']]
       .map(([lang, width, theme]) => () => chatScenario(browser, base, lang, width, theme)), 4);
+    await runPool([['zh-tw', 1440, 'light'], ['en', 390, 'light'], ['zh-tw', 390, 'dark'], ['en', 1440, 'dark']]
+      .map(([lang, width, theme]) => () => quizPathScenario(browser, base, lang, width, theme)), 4);
     await celebrationScenario(browser, base);
     await reducedMotionScenario(browser, base);
     await otherPostsScenario(browser, base);

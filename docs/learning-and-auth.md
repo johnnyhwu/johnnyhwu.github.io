@@ -24,6 +24,11 @@
 - **UX 鐵律**：答錯只用柔和 amber 提示＋解析＋「回到原文段落」（2 秒柔光），**不可出現紅色叉叉**。全對才自動 Mark as Done，隨機播放 confetti／sparkle／bubbles／shimmer 4 種特效之一且不連續重複（`localStorage['dso-celebrate-last']`），尊重 `prefers-reduced-motion` 與 `dso-sound-toggle`。**滑到文末絕不自動標記。**
 - **全對結果卡三層**：慶祝標頭（獎牌＋標題垂直置中）→ 分享 CTA → 下一篇預覽卡（縮圖取該篇 `featuredImagePreview`／`featuredImage`）。「下一篇」優先推薦所屬路線依同一排序的下一站（未讀優先），無路線時 fallback 至 `data/clusters.yaml` 同 cluster。
 
+- **自選銜接路徑（實驗，目前只有 `other/what-is-computer-architecture`）**：front matter `quizNext: { label, posts: [<section>/<slug>, …] }`（中英 `posts` 一致，不存在的文章會讓建置失敗）。啟用後：
+  - 下一篇卡片優先照 `posts` 順序推薦未精讀的文章，**未全對也顯示**；不會因此標記已精讀或播放慶祝特效。
+  - 答錯的題目列在 amber「留待複習」清單（連回原文段落），下次來訪在測驗上方提醒，答對即移除，也可手動清除。清單存在 `localStorage['dso-quiz-review-v1']`，刻意不放進會同步雲端的 `dso-learning-v1`。
+  - 成效看 `quiz_next_click`：`value` 為 1 表示全對後點擊、0 表示未全對後點擊；分母為同文章的 `quiz_complete`。label 沿用既有的 32 字元截斷。
+
 ## 3. Mark as Done 與文末分工
 
 - 桌機（≥ 1080px）：文末 `.reaction-bar` 只放已精讀 checkpoint 卡（含「前往學習地圖」連結，`<a>` 與 `<button>` 並排，**不可巢狀**）＋分享列；愛心與瀏覽數交給左側 `.reaction-card`（閱讀工具卡：愛心列與已精讀列同寬同高同圓角，瀏覽人次以細分隔線收在底部作靜態資訊列）。
@@ -75,7 +80,7 @@
 | 轉換事件 | 觸發條件 |
 |---|---|
 | `newsletter_submit` | 電子報卡片送出且 Kit 接受後才計；Kit 拒絕不計；連不上而改走原生表單時 label 加 `-native`（結果未知，計算轉換率時分開看） |
-| `widget_use` | `widget` shortcode 內第一次操作控制項（按鈕、滑桿、可點圖形），每個元件每次瀏覽最多一次；點純文字不計 |
+| `widget_use` | `widget` shortcode 內第一次操作控制項（按鈕、滑桿、可點圖形），每個元件每次瀏覽最多一次；點純文字不計。文章以外的頁面以 `data-slug` 自報路徑：`/tools/agent-cost/` 送 slug `tools/agent-cost`、label `agent-cost-{tax,snowball,compaction}`；切換分頁與開啟分享連結不計 |
 | `related_click` | 文末延伸閱讀（同主題 `cluster`／同標籤 `tags`），左鍵與中鍵都計；上一篇／下一篇不計 |
 | `sponsor_click` | 文末贊助按鈕 |
 | `return_visit` | 本機 `localStorage['dso_last_visit']` 只存上次來訪的「日」；之後某一日的第一次瀏覽才送出一個區間（`d1`／`d2-7`／`d8-28`／`d29-up`），日期與精確天數不離開瀏覽器。以本地日曆日計算，跨午夜繼續閱讀會算 `d1`；清除瀏覽器資料或換裝置視為首次來訪 |
