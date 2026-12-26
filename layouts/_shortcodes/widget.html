@@ -1,6 +1,7 @@
 {{- /*
   Interactive widget shortcode. Loads a page-bundle JS module from widgets/<name>.js.
   Usage: {{< widget name="harness-layers" title="互動探索：8 種執行外殼元件" hint="點擊元件查看載入時機與成本" >}}
+  Optional tool="tax|snowball|compaction": adds a link to the same calculator on /tools/agent-cost/.
 */ -}}
 {{- $name := .Get "name" | default (.Get 0) -}}
 {{- $title := .Get "title" | default $name -}}
@@ -28,5 +29,8 @@
   </script>
   {{- else }}
   <div class="widget-stage" style="color: var(--rose); font-size: 0.88rem;">Missing widget script: <code>widgets/{{ $name }}.js</code></div>
+  {{- end }}
+  {{- with .Get "tool" }}
+  <p class="widget-foot"><a href="{{ printf "tools/agent-cost/?calc=%s" . | relLangURL }}">{{ T "agentCostOpen" }} →</a></p>
   {{- end }}
 </section>

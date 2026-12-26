@@ -249,6 +249,15 @@
 .widget-title { font-weight: 800; font-size: 0.94rem; color: var(--text-heading); }
 .widget-hint { font-size: 0.78rem; color: var(--text-secondary); }
 .widget-stage { padding: 20px 18px; }
+.widget-foot { margin: 0; padding: 10px 18px; border-top: 1px solid var(--border); font-size: 0.84rem; }
+
+/* /tools/agent-cost/: the articles' own widgets in tabs (layouts/_shortcodes/agent-cost.html, assets/js/agent-cost.js) */
+.agent-cost .widget-stage { padding: 0; min-height: 320px; }
+.agent-cost .agent-cost-source { margin: 16px 0 0; font-size: 0.84rem; color: var(--text-secondary); }
+.agent-cost-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 20px; border-top: 1px solid var(--border); background: var(--bg-subtle); }
+.agent-cost-reset, .agent-cost-status { font-size: 0.84rem; }
+.agent-cost-status { color: var(--text-secondary); }
+@media (max-width: 560px) { .agent-cost .dso-tabpanel { padding: 16px 14px; } .agent-cost-bar { padding: 12px 14px; } }
 
 /* 4. Josh Comeau-Inspired Sparkle Heart + Hit Counter */
 /* Sidebar reader tools (>= 1080px, under the TOC). Two interchangeable action rows — like and mark as done — share

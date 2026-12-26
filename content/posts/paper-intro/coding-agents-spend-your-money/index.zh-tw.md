@@ -170,7 +170,7 @@ Fix 與 Explore 加起來接近三分之二。真正讓人意外的是成本組�
 
 下面這個模擬器用同樣的 append-only 邏輯，讓你自己調回合數與每回合的新內容量。試試把回合數從 20 拉到 40，看 cache read 怎麼變化，再打開 Context GC 看能省多少。
 
-{{< widget name="context-snowball" title="互動模擬：append-only context 怎麼把帳單滾大" hint="拖曳回合數與每回合新內容，切換測試 log 尖峰與 Context GC" >}}
+{{< widget name="context-snowball" tool="snowball" title="互動模擬：append-only context 怎麼把帳單滾大" hint="拖曳回合數與每回合新內容，切換測試 log 尖峰與 Context GC" >}}
 
 ---
 

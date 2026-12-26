@@ -1,0 +1,35 @@
+{{- /*
+  /tools/agent-cost/: the three cost widgets of two articles as one standalone calculator. It loads the articles' own
+  widget modules, so formulas, prices and defaults have a single source (content/posts/.../widgets/*.js).
+  assets/js/agent-cost.js adds the URL parameters and the copy button.
+*/ -}}
+{{- $site := .Page.Site -}}
+{{- $calcs := slice
+  (dict "id" "tax" "label" (T "agentCostTabTax") "post" "paper-intro/harness-tax" "widget" "harness-tax-calculator")
+  (dict "id" "snowball" "label" (T "agentCostTabSnowball") "post" "paper-intro/coding-agents-spend-your-money" "widget" "context-snowball")
+  (dict "id" "compaction" "label" (T "agentCostTabCompaction") "post" "paper-intro/harness-tax" "widget" "long-run-bill")
+-}}
+<div class="dso-tabs agent-cost" data-agent-cost data-lang="{{ $site.Language.Lang }}">
+  <div class="dso-tablist" role="tablist" aria-label="{{ T "agentCostTabsAria" }}">
+    {{- range $i, $c := $calcs }}
+    <button type="button" class="dso-tab-btn" role="tab" id="agent-cost-tab-{{ .id }}" aria-controls="agent-cost-panel-{{ .id }}" aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}" tabindex="{{ if eq $i 0 }}0{{ else }}-1{{ end }}">{{ .label }}</button>
+    {{- end }}
+  </div>
+  {{- range $i, $c := $calcs }}
+  {{- $post := $site.GetPage (printf "posts/%s" .post) -}}
+  {{- $js := $post.Resources.GetMatch (printf "widgets/%s.js" .widget) -}}
+  {{- if not $js }}{{ errorf "agent-cost: widgets/%s.js not found in %s" .widget .post }}{{ end }}
+  <div class="dso-tabpanel" role="tabpanel" id="agent-cost-panel-{{ .id }}" aria-labelledby="agent-cost-tab-{{ .id }}" data-calc="{{ .id }}"{{ if ne $i 0 }} hidden{{ end }}>
+    <div class="widget-stage" data-widget="agent-cost-{{ .id }}" data-slug="tools/agent-cost" data-src="{{ $js.RelPermalink }}"></div>
+    <p class="agent-cost-source">{{ T "agentCostSource" }} <a href="{{ $post.RelPermalink }}">{{ $post.Title }}</a></p>
+  </div>
+  {{- end }}
+  <div class="agent-cost-bar">
+    <button type="button" class="dso-pill-btn" data-agent-cost-copy>{{ T "agentCostCopy" }}</button>
+    <a class="agent-cost-reset" href="{{ .Page.RelPermalink }}">{{ T "agentCostReset" }}</a>
+    <span class="agent-cost-status" role="status" data-agent-cost-status data-copied="{{ T "agentCostCopied" }}" data-failed="{{ T "agentCostCopyFailed" }}" data-error="{{ T "agentCostLoadError" }}"></span>
+  </div>
+  <noscript><p class="agent-cost-bar">{{ T "agentCostNoScript" }}</p></noscript>
+</div>
+{{- $app := resources.Get "js/agent-cost.js" | minify | fingerprint }}
+<script type="module" src="{{ $app.RelPermalink }}"></script>

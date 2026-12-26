@@ -644,3 +644,53 @@ other = "Privacy"
 
 [footerTerms]
 other = "Terms"
+
+# --- Quiz: saved for review (posts with a quizNext path) ---
+[quizLaterTitle]
+other = "Saved for review: {n}"
+
+[quizLaterReturn]
+other = "Saved for review last time: {n}"
+
+[quizLaterNote]
+other = "This list stays in this browser and greets you next time. Answer a question correctly and it drops off."
+
+[quizLaterClear]
+other = "Clear list"
+
+# --- /tools/agent-cost/ ---
+[agentCostOpen]
+other = "Open in the standalone calculator to share your settings as a link"
+
+[agentCostTabsAria]
+other = "Choose which bill to calculate"
+
+[agentCostTabTax]
+other = "Harness tax"
+
+[agentCostTabSnowball]
+other = "Context snowball"
+
+[agentCostTabCompaction]
+other = "Compaction threshold"
+
+[agentCostSource]
+other = "Model and numbers from:"
+
+[agentCostCopy]
+other = "Copy link to these settings"
+
+[agentCostCopied]
+other = "Link copied"
+
+[agentCostCopyFailed]
+other = "Could not copy automatically. Please copy the URL from the address bar."
+
+[agentCostReset]
+other = "Reset to defaults"
+
+[agentCostLoadError]
+other = "The calculator failed to load. Please refresh the page. The full formulas are still below."
+
+[agentCostNoScript]
+other = "The calculator needs JavaScript. The full formulas are still below."

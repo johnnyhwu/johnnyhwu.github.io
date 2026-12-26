@@ -511,6 +511,28 @@
   /* ------------------------------------------------------------------------
      7. End-of-article Quiz
      ------------------------------------------------------------------------ */
+  /* Questions missed on the latest attempt, per post: { v: 1, posts: { '<section>/<slug>': [question id] } }.
+     Kept in its own key so it stays on this device: the Progress Store above is what gets synced to the cloud. */
+  const ReviewList = (function () {
+    const REVIEW_KEY = 'dso-quiz-review-v1';
+    function read() {
+      try {
+        const d = JSON.parse(localStorage.getItem(REVIEW_KEY) || 'null');
+        if (d && d.v === 1 && d.posts && typeof d.posts === 'object') return d;
+      } catch (e) {}
+      return { v: 1, posts: {} };
+    }
+    return {
+      get(key) { const ids = read().posts[key]; return Array.isArray(ids) ? ids : []; },
+      set(key, ids) {
+        const d = read();
+        if (ids.length) d.posts[key] = ids;
+        else delete d.posts[key];
+        try { localStorage.setItem(REVIEW_KEY, JSON.stringify(d)); return true; } catch (e) { return false; }
+      }
+    };
+  })();
+
   function initQuiz(quiz) {
     const key = quiz.getAttribute('data-post-key') || pageKey;
     const items = Array.from(quiz.querySelectorAll('[data-quiz-q]'));
@@ -522,6 +544,8 @@
     const scoreEl = quiz.querySelector('[data-quiz-score]');
     const hintEl = quiz.querySelector('[data-quiz-result-hint]');
     const perfectEl = quiz.querySelector('[data-quiz-perfect]');
+    // Hand-picked path (front matter quizNext): the next card and the review list also show below a perfect score.
+    const pathLabel = quiz.getAttribute('data-quiz-path') || '';
     let started = false;
     let graded = false;
 
@@ -536,6 +560,15 @@
       quiz.classList.toggle('is-ready', n === total && !graded);
     }
 
+    function jumpTo(li, id, e) {
+      const target = id ? document.getElementById(id) : null;
+      if (!target) return;
+      e.preventDefault();
+      scrollToEl(target, 16);
+      glow(target);
+      showBackPill(li);
+    }
+
     items.forEach((li) => {
       li.querySelectorAll('input[type="radio"]').forEach((input) => {
         input.addEventListener('change', () => {
@@ -547,17 +580,32 @@
       });
       const jump = li.querySelector('[data-quiz-jump]');
       if (jump) {
-        jump.addEventListener('click', (e) => {
-          const id = jump.getAttribute('data-quiz-jump');
-          const target = id ? document.getElementById(id) : null;
-          if (!target) return;
-          e.preventDefault();
-          scrollToEl(target, 16);
-          glow(target);
-          showBackPill(li);
-        });
+        jump.addEventListener('click', (e) => jumpTo(li, jump.getAttribute('data-quiz-jump'), e));
       }
     });
+
+    // "Saved for review": the questions missed on the latest attempt, linked to their sections.
+    function renderLater(where, ids) {
+      const box = quiz.querySelector(`[data-quiz-later="${where}"]`);
+      if (!box) return;
+      const missed = items.filter((li) => ids.indexOf(li.getAttribute('data-qid')) >= 0);
+      const title = box.querySelector('[data-quiz-later-title]');
+      const listEl = box.querySelector('[data-quiz-later-list]');
+      title.textContent = (title.getAttribute('data-tpl') || '').replace('{n}', String(missed.length));
+      listEl.textContent = '';
+      missed.forEach((li) => {
+        const id = li.getAttribute('data-anchor');
+        const a = document.createElement('a');
+        a.href = '#' + id;
+        const body = li.querySelector('.quiz-q-body');
+        if (body) a.append(...body.cloneNode(true).childNodes);
+        a.addEventListener('click', (e) => jumpTo(li, id, e));
+        const row = document.createElement('li');
+        row.appendChild(a);
+        listEl.appendChild(row);
+      });
+      box.hidden = missed.length === 0;
+    }
 
     function grade() {
       if (answeredCount() < total) return;
@@ -599,6 +647,15 @@
       if (resultEl) resultEl.hidden = false;
       if (perfectEl) perfectEl.hidden = !perfect;
 
+      if (pathLabel) {
+        const missed = items.filter((li) => li.classList.contains('is-review')).map((li) => li.getAttribute('data-qid'));
+        const saved = ReviewList.set(key, missed);
+        renderLater('return', []);
+        renderLater('result', missed);
+        const note = quiz.querySelector('[data-quiz-later-note]');
+        if (note) note.hidden = !saved; // never claim it was remembered when storage is blocked
+      }
+
       if (perfect) {
         track('quiz_perfect', { slug: key, value: total });
         if (!Store.isDone(key)) Store.setDone(key, true);
@@ -608,6 +665,7 @@
         celebrate();
         chime();
       } else {
+        if (pathLabel) setupNext();
         const firstReview = quiz.querySelector('.quiz-q.is-review');
         if (firstReview) scrollToEl(firstReview, 24);
       }
@@ -676,7 +734,8 @@
       const pending = list.filter((p) => !(posts[p.key] && posts[p.key].done));
       // A post on a learning track (data/roadmaps.yaml) recommends that track's next unread stop first.
       // Otherwise (clusters.yaml siblings) prefer the nearest unread sibling with a quiz, then the nearest unread one.
-      const pick = pending.find((p) => p.rm) || pending.find((p) => p.quiz && list.indexOf(p) < 4) || pending[0] || null;
+      // A hand-picked path (quizNext) comes before both.
+      const pick = pending.find((p) => p.path) || pending.find((p) => p.rm) || pending.find((p) => p.quiz && list.indexOf(p) < 4) || pending[0] || null;
       const nextBox = quiz.querySelector('[data-quiz-next]');
       const nextLink = quiz.querySelector('[data-quiz-next-link]');
       const allDone = quiz.querySelector('[data-quiz-next-done]');
@@ -685,7 +744,7 @@
         const labelEl = nextLink.querySelector('[data-quiz-next-label]');
         if (labelEl) {
           if (!labelEl.dataset.base) labelEl.dataset.base = labelEl.textContent;
-          labelEl.textContent = pick.rm ? (t('quizNextTrack') || labelEl.dataset.base) : labelEl.dataset.base;
+          labelEl.textContent = pick.path ? pathLabel : pick.rm ? (t('quizNextTrack') || labelEl.dataset.base) : labelEl.dataset.base;
         }
         const titleEl = nextLink.querySelector('[data-quiz-next-title]');
         if (titleEl) titleEl.textContent = pick.title;
@@ -715,7 +774,7 @@
         if (allDone) allDone.hidden = true;
         if (!nextLink.dataset.bound) {
           nextLink.dataset.bound = '1';
-          nextLink.addEventListener('click', () => track('quiz_next_click', { slug: key, label: (nextLink.getAttribute('href') || '').replace(/^\/(en\/)?|\/$/g, '').slice(0, 32) }));
+          nextLink.addEventListener('click', () => track('quiz_next_click', { slug: key, value: quiz.classList.contains('is-perfect') ? 1 : 0, label: (nextLink.getAttribute('href') || '').replace(/^\/(en\/)?|\/$/g, '').slice(0, 32) }));
         }
       } else {
         if (nextBox) nextBox.hidden = true;
@@ -725,6 +784,11 @@
 
     if (submitBtn) submitBtn.addEventListener('click', grade);
     if (retryBtn) retryBtn.addEventListener('click', reset);
+    if (pathLabel) {
+      renderLater('return', ReviewList.get(key));
+      const clear = quiz.querySelector('[data-quiz-later-clear]');
+      if (clear) clear.addEventListener('click', () => { ReviewList.set(key, []); renderLater('return', []); });
+    }
     updateProgress();
     quiz.classList.add('is-enhanced');
   }
