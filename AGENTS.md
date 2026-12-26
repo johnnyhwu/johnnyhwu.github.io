@@ -35,6 +35,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | SEO 到期追蹤、GSC 分析 | `.agents/skills/seo/SKILL.md` | 只改 `seo/**` 免跑；改到文章跑 A |
 | SEO 模板、sitemap、廣告、CI | [docs/content-and-seo.md](docs/content-and-seo.md) | A（用最新一篇文章）＋C 的 PATH、`npm ci` 與 `check_security.js --root public` |
 | Quiz、已精讀、`/roadmap/`、登入、Kit | [docs/learning-and-auth.md](docs/learning-and-auth.md) | A；動 Worker 加 C |
+| 匿名事件、作者排除開關 | [docs/learning-and-auth.md](docs/learning-and-auth.md) §8 | A＋C＋F |
 | Tags、`/tags/` 圖譜 | [docs/tags-graph.md](docs/tags-graph.md) | A＋B |
 | AI 助教、檢索、Worker、Input Guardrail | [docs/ai-assistant.md](docs/ai-assistant.md)、`cloudflare-worker/README.md` | C；動助教前端或後端加 D；動檢索加 E |
 | 測試、工具、維運 | [docs/testing-and-ops.md](docs/testing-and-ops.md) | 依改動範圍 |
@@ -49,6 +50,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | `.agents/skills/seo/`、`.agents/plugins/gsc/`、`.agents/hooks.json` | SEO 檢查與追蹤、GSC MCP、SessionStart 到期提示 |
 | `seo/` | SEO 狀態：`followups.md`（到期佇列）、`plan.md`、`log.md`、`reports/`（舊報告不可改） |
 | `layouts/`、`assets/css/` | 自製編輯風主題（無外部 theme）；CSS 依 cascade 順序 `tokens`→`main`→`components`→`learning`→`auth`→`chat`→`tag-graph` 由 `baseof.html` 合併成單一 bundle |
+| `assets/js/metrics.js` | 匿名事件 `track()`、回訪區間、作者排除開關（`window.dsoMetrics`；與 `site.js` 合併成單一檔，最先執行） |
 | `assets/js/site.js` | 全站互動（主題、TOC、搜尋、fold、計數與愛心） |
 | `assets/js/auth.js` | 選用登入（`window.dsoAuth`＋`dso:auth-change`） |
 | `assets/js/learning.js` | 進度、Quiz、已精讀、學習地圖、雲端同步、慶祝特效 |
@@ -74,6 +76,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 **前端**
 - 分享相關 class／`data-*` 不可含 `share`／`social`（AdBlock）；Threads／X 用 `<button>`＋`window.open`，不用 intent `<a href>`。
 - 登入／助教 API 失敗一律靜默降級，絕不拋錯、不影響閱讀。
+- 匿名事件一律走 `window.dsoMetrics.track()`（尊重 `?dso_metrics=off`），不可夾帶 Email、精確來訪日期或任何識別碼；新事件／label 須同步 Worker 白名單。
 - 首次已精讀登入邀請全站只彈一次（`localStorage['dso_login_nudge_seen']`）；電子報 checkbox 每次開啟預設勾選。
 - AdSense 只在文章頁與首頁第 1 頁載入（`_partials/adsense.html` 允許清單）；薄內容判斷唯一來源是 `_partials/is-thin.html`（robots、廣告、`sitemap.xml` 共用），列表分頁一律經 `_partials/paginator.html`。
 - 頁尾必須保留 About／Contact／Privacy／Terms 中英連結；文章頁保留作者連結。
@@ -163,6 +166,8 @@ bash scripts/node.sh tests/check_security.js --root public
 **D. AI 助教 E2E**（先做 C 的 `npm ci`）：`bash scripts/node.sh tests/check_chat_e2e.js --root public`
 
 **E. 檢索評測**（動 `search.js`／`build_search_index.py`）：`bash scripts/node.sh tests/eval_retrieval.js`
+
+**F. 匿名事件 E2E**（先做 C 的 `npm ci`；動 `metrics.js`、`/event` 或事件標記）：`bash scripts/node.sh tests/check_events_e2e.js --root public`
 
 ### 5.4 上線
 

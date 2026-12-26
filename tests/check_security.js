@@ -12,6 +12,7 @@
  *     refuses a foreign Origin (403) and the JSON routes refuse a non-JSON Content-Type (415)
  *   - request bodies: Content-Length over the limit is refused before reading, chunked bodies are cut off while
  *     streaming, /api/progress, /api/chat and /like answer 413 / ignore oversized bodies; per-user progress row cap
+ *   - /event never reads a body and stores no IP, User-Agent, user id or unsanitised text
  *   - avatar / name re-validated when read back from D1 (javascript: / data: never reach /auth/me)
  *   - FTS5 MATCH injection (quotes, *, NEAR, OR, -, column:, SQL) never reaches the query syntax
  *   - agent tools: fetch_article never fetches outside SITE_ORIGIN/<section>/<slug>/index.md (.., %2e%2e, @, ?, #);
@@ -255,6 +256,13 @@ const b64u = (s) => Buffer.from(s).toString('base64').replace(/\+/g, '-').replac
     expect(r.status === 413, tag, `POST /api/chat 50 KB -> 413 (${r.status})`);
     r = await call(env, 'POST', '/like?slug=a/b', { body: endless() });
     expect(r.status === 200 && r.data.likes === 1, tag, `/like ignores an endless JSON body (delta 1) (${r.status} ${JSON.stringify(r.data)})`);
+    // /event takes everything from the query string: a body is never read, stored or echoed.
+    const readBefore = pulls;
+    r = await call(env, 'POST', '/event?event=newsletter_submit&label=post&slug=a/b', { body: endless() });
+    expect(r.status === 200 && pulls - readBefore <= 2, tag, `/event never consumes a body (${r.status}, ${pulls - readBefore} chunks)`);
+    r = await call(env, 'POST', "/event?event=widget_use&label=x'%3BDROP%20TABLE%20events%3B--&slug=%3Cscript%3E", { headers: { 'CF-Connecting-IP': '203.0.113.9', 'User-Agent': 'UA-probe' }, cookie: u.cookie });
+    const evDump = JSON.stringify(env.DB.raw.prepare('SELECT * FROM events').all());
+    expect(r.status === 200 && !/203\.0\.113\.9|UA-probe|[<>']/.test(evDump) && !evDump.includes(u.id), tag, `events rows hold no IP, User-Agent, user id or markup (${evDump})`);
     // Contract kept: a CJK history near the old character limit (more bytes than chars) is still accepted.
     const cjk = Array.from({ length: 8 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: '注'.repeat(2400) }));
     r = await call(env, 'POST', '/api/chat', { body: { lang: 'zh-tw', messages: [...cjk, { role: 'user', content: '什麼是注意力機制？' }] } });

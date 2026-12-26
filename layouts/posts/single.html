@@ -206,7 +206,7 @@
       {{- if and .Site.Params.sponsor.enable .Site.Params.sponsor.link }}
       <div class="sponsor-card">
         <p>{{ .Site.Params.sponsor.bio }}</p>
-        <a class="sponsor-btn" href="{{ .Site.Params.sponsor.link }}" target="_blank" rel="noopener noreferrer">☕ {{ T "sponsorAction" }}</a>
+        <a class="sponsor-btn" data-dso-event="sponsor_click" data-dso-label="post" href="{{ .Site.Params.sponsor.link }}" target="_blank" rel="noopener noreferrer">☕ {{ T "sponsorAction" }}</a>
       </div>
       {{- end }}
 

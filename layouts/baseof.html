@@ -4,7 +4,8 @@
   {{- $cssParts = $cssParts | append (resources.Get (printf "css/%s.css" .)) -}}
 {{- end -}}
 {{- $bundleCSS := $cssParts | resources.Concat "css/dso.css" | minify | fingerprint -}}
-{{- $siteJS := resources.Get "js/site.js" | minify | fingerprint -}}
+{{- /* metrics.js (window.dsoMetrics) must run before site / auth / learning; bundled with site.js, so no extra request. */ -}}
+{{- $siteJS := slice (resources.Get "js/metrics.js") (resources.Get "js/site.js") | resources.Concat "js/dso.js" | minify | fingerprint -}}
 {{- $authJS := resources.Get "js/auth.js" | minify | fingerprint -}}
 {{- $learningJS := resources.Get "js/learning.js" | minify | fingerprint -}}
 {{- /* v4: the AI assistant is site-wide (layouts/_partials/site-chat.html), not only on posts. */ -}}
