@@ -198,7 +198,7 @@ The calculator below connects the formula to the official prices and cache disco
 3. Switch to "Long task". The ratio is back near 2×, but most of the extra money now comes from more turns and more output, not tool definitions.
 4. Turn caching off to see how much the discount was shielding you from.
 
-{{< widget name="harness-tax-calculator" title="Harness tax calculator: prefix, history and output" hint="Pick a scenario, then drag turns and tokens per turn" >}}
+{{< widget name="harness-tax-calculator" tool="tax" title="Harness tax calculator: prefix, history and output" hint="Pick a scenario, then drag turns and tokens per turn" >}}
 
 ### Runaway Subagents: A Model–Harness Interaction
 
@@ -366,7 +366,7 @@ The paper gives the numbers without explaining the cause. A reasonable guess is 
 
 The simulator below works through that reasoning in dollars. First set the turns redone to 0. Even if compaction lost nothing, 100.8K only ties with 167K, because the savings on cache reads are eaten by summaries and rewrites. Move the slider right and early compaction starts losing money. It is also worth switching to Fable 5, whose cache reads cost more, to see how the conclusion shifts.
 
-{{< widget name="long-run-bill" title="Long-run bill simulator: does early compaction save money?" hint="Change the turns redone, then select a threshold to see its curve" >}}
+{{< widget name="long-run-bill" tool="compaction" title="Long-run bill simulator: does early compaction save money?" hint="Change the turns redone, then select a threshold to see its curve" >}}
 
 The simulator models cost only, not success. It also leaves out the effect where runs finish in fewer turns when they never compact, so it overstates the cost of never compacting; in the paper's measurements that setting roughly breaks even.
 

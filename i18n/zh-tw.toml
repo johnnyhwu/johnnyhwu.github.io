@@ -644,3 +644,53 @@ other = "隱私權政策"
 
 [footerTerms]
 other = "使用條款"
+
+# --- Quiz: saved for review (posts with a quizNext path) ---
+[quizLaterTitle]
+other = "{n} 題留待複習"
+
+[quizLaterReturn]
+other = "上次有 {n} 題留待複習"
+
+[quizLaterNote]
+other = "清單只存在這個瀏覽器，下次回來會提醒你；重新作答答對後就會移除。"
+
+[quizLaterClear]
+other = "清除清單"
+
+# --- /tools/agent-cost/ ---
+[agentCostOpen]
+other = "在獨立試算器開啟，可複製連結分享設定"
+
+[agentCostTabsAria]
+other = "選擇要算的帳單"
+
+[agentCostTabTax]
+other = "外殼稅"
+
+[agentCostTabSnowball]
+other = "歷史滾雪球"
+
+[agentCostTabCompaction]
+other = "壓縮門檻"
+
+[agentCostSource]
+other = "模型與數字出自："
+
+[agentCostCopy]
+other = "複製目前設定的連結"
+
+[agentCostCopied]
+other = "已複製連結"
+
+[agentCostCopyFailed]
+other = "無法自動複製，請直接複製網址列的網址。"
+
+[agentCostReset]
+other = "還原預設值"
+
+[agentCostLoadError]
+other = "試算器載入失敗，請重新整理頁面。下方仍可查看完整公式。"
+
+[agentCostNoScript]
+other = "試算器需要 JavaScript。下方仍可查看完整公式。"

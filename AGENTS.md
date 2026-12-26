@@ -36,6 +36,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | SEO 模板、sitemap、廣告、CI | [docs/content-and-seo.md](docs/content-and-seo.md) | A（用最新一篇文章）＋C 的 PATH、`npm ci` 與 `check_security.js --root public` |
 | Quiz、已精讀、`/roadmap/`、登入、Kit | [docs/learning-and-auth.md](docs/learning-and-auth.md) | A；動 Worker 加 C |
 | 匿名事件、作者排除開關 | [docs/learning-and-auth.md](docs/learning-and-auth.md) §8 | A＋C＋F |
+| `/tools/agent-cost/` 試算器，或其來源元件（`harness-tax-calculator`、`context-snowball`、`long-run-bill`） | [docs/content-and-seo.md](docs/content-and-seo.md) §2 | A（用來源文章）＋G；動事件加 C＋F |
 | Tags、`/tags/` 圖譜 | [docs/tags-graph.md](docs/tags-graph.md) | A＋B |
 | AI 助教、檢索、Worker、Input Guardrail | [docs/ai-assistant.md](docs/ai-assistant.md)、`cloudflare-worker/README.md` | C；動助教前端或後端加 D；動檢索加 E |
 | 測試、工具、維運 | [docs/testing-and-ops.md](docs/testing-and-ops.md) | 依改動範圍 |
@@ -54,6 +55,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | `assets/js/site.js` | 全站互動（主題、TOC、搜尋、fold、計數與愛心） |
 | `assets/js/auth.js` | 選用登入（`window.dsoAuth`＋`dso:auth-change`） |
 | `assets/js/learning.js` | 進度、Quiz、已精讀、學習地圖、雲端同步、慶祝特效 |
+| `content/tools/agent-cost/`＋`layouts/_shortcodes/agent-cost.html`＋`assets/js/agent-cost.js` | 獨立試算器：重用文章元件、網址參數還原 |
 | `assets/js/tag-graph.js` | `/tags/` 知識圖譜 |
 | `assets/js/chat.js`＋`layouts/_partials/site-chat.html` | 全站 AI 助教抽屜 |
 | `cloudflare-worker/` | 單一 Worker：計數、OAuth／進度、AI 助教；檔案地圖見 `cloudflare-worker/README.md` §1 |
@@ -169,6 +171,8 @@ bash scripts/node.sh tests/check_security.js --root public
 **E. 檢索評測**（動 `search.js`／`build_search_index.py`）：`bash scripts/node.sh tests/eval_retrieval.js`
 
 **F. 匿名事件 E2E**（先做 C 的 `npm ci`；動 `metrics.js`、`/event` 或事件標記）：`bash scripts/node.sh tests/check_events_e2e.js --root public`
+
+**G. Agent 成本試算器**：`bash scripts/node.sh tests/check_agent_cost_e2e.js --root public`
 
 ### 5.4 上線
 

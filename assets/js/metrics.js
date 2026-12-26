@@ -95,7 +95,8 @@
       // Clicks on plain text do not count; clickable SVG marks have no control element but do show a pointer cursor.
       if (!e.target.closest(CONTROLS) && getComputedStyle(e.target).cursor !== 'pointer') return;
       used = true;
-      track('widget_use', { label: stage.getAttribute('data-widget') });
+      // Pages outside posts (no data-post-key) name themselves, e.g. data-slug="tools/agent-cost".
+      track('widget_use', { slug: stage.getAttribute('data-slug') || undefined, label: stage.getAttribute('data-widget') });
     };
     // Capture phase: widgets re-render on click and may detach the target before the event bubbles up here.
     ['click', 'input', 'change'].forEach((type) => stage.addEventListener(type, onUse, true));

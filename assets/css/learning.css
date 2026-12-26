@@ -383,6 +383,18 @@
 
 .quiz-next { padding: 16px 18px 18px; border-top: 1px solid var(--border); background: var(--bg-page); }
 .quiz-next[hidden], .quiz-next-done[hidden] { display: none; }
+/* Imperfect score on a post with a quizNext path: the card sits inside the plain padded result box */
+.article-quiz:not(.is-perfect) .quiz-next { margin-top: 14px; padding: 14px 0 0; background: none; }
+.article-quiz:not(.is-perfect) .quiz-next-done { margin-top: 14px; padding: 14px 0 0; }
+
+/* Saved for review: same soft amber as a missed answer */
+.quiz-later { margin: 14px 0 0; padding: 12px 16px; border: 1px solid var(--amber-border); border-radius: var(--radius-md); background: var(--amber-bg); font-size: 0.88rem; }
+.quiz-later[hidden], .quiz-later-note[hidden] { display: none; }
+.quiz-head + .quiz-later { margin: 0 0 18px; }
+.quiz-later-title { margin: 0; font-weight: 800; color: var(--amber); }
+.quiz-later-list { margin: 6px 0 0; padding-left: 1.2em; line-height: 1.6; overflow-wrap: anywhere; }
+.quiz-later-note { margin: 8px 0 0; font-size: 0.8rem; color: var(--text-secondary); }
+.quiz-later-clear { margin-top: 8px; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 0.8rem; color: var(--text-secondary); text-decoration: underline; cursor: pointer; }
 .quiz-next-card {
   display: flex;
   align-items: stretch;

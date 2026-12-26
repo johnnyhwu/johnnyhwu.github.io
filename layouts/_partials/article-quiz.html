@@ -14,10 +14,20 @@
 {{- end -}}
 
 {{- /* Next-post candidates, in priority order:
+       0. a hand-picked path in the post's front matter (`quizNext: { label, posts: [<section>/<slug>, ...] }`), marked
+          "path". It also turns on the completion block for imperfect scores: the next card plus the local
+          "saved for review" list (assets/js/learning.js);
        1. the learning track(s) this post sits on (data/roadmaps.yaml), in track order (difficulty ASC, date ASC),
           starting right after this post and wrapping around; marked "rm" so learning.js picks the next unread stop;
        2. same-topic siblings from data/clusters.yaml, starting right after this post and wrapping around. */ -}}
 {{- $cands := slice -}}
+{{- $path := $page.Params.quizNext -}}
+{{- with $path -}}
+  {{- range .posts -}}
+    {{- if not ($page.Site.GetPage (printf "posts/%s" .)) -}}{{- errorf "quizNext: post %q not found (%s)" . $page.File.Path -}}{{- end -}}
+    {{- $cands = $cands | append (dict "key" . "rm" false "path" true) -}}
+  {{- end -}}
+{{- end -}}
 {{- range hugo.Data.roadmaps -}}
   {{- if in .posts $postKey -}}
     {{- $nodes := partialCached "roadmap-nodes.html" (dict "rm" . "site" $page.Site) .id $page.Site.Language.Lang -}}
@@ -42,6 +52,7 @@
 {{- range $cands -}}
   {{- $k := .key -}}
   {{- $rm := .rm -}}
+  {{- $onPath := .path | default false -}}
   {{- if and (ne $k $postKey) (not (isset $seen $k)) -}}
     {{- with $page.Site.GetPage (printf "posts/%s" $k) -}}
       {{- $sib := . -}}
@@ -57,12 +68,12 @@
           {{- end -}}
         {{- end -}}
       {{- end -}}
-      {{- $next = $next | append (dict "key" $k "title" .Title "url" .RelPermalink "quiz" (cond (gt (len (.Resources.Match "quiz.json")) 0) true false) "img" $thumb "ratio" (math.Round (mul $ratio 100)) "min" .ReadingTime "rm" $rm) -}}
+      {{- $next = $next | append (dict "key" $k "title" .Title "url" .RelPermalink "quiz" (cond (gt (len (.Resources.Match "quiz.json")) 0) true false) "img" $thumb "ratio" (math.Round (mul $ratio 100)) "min" .ReadingTime "rm" $rm "path" $onPath) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
 
-<section class="article-quiz" id="dso-quiz" data-quiz data-post-key="{{ $postKey }}" data-total="{{ len $questions }}" data-title="{{ $page.Title }}" data-url="{{ $page.Permalink }}" data-roadmap="{{ "roadmap/" | relLangURL }}" data-next="{{ $next | jsonify }}" aria-labelledby="dso-quiz-title">
+<section class="article-quiz" id="dso-quiz" data-quiz data-post-key="{{ $postKey }}" data-total="{{ len $questions }}" data-title="{{ $page.Title }}" data-url="{{ $page.Permalink }}" data-roadmap="{{ "roadmap/" | relLangURL }}" data-next="{{ $next | jsonify }}"{{ with $path }} data-quiz-path="{{ .label }}"{{ end }} aria-labelledby="dso-quiz-title">
   <header class="quiz-head">
     <span class="quiz-badge">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -71,6 +82,13 @@
     <h2 class="quiz-title" id="dso-quiz-title">{{ T "quizTitle" }}</h2>
     <p class="quiz-intro">{{ T "quizIntro" (len $questions) }}</p>
   </header>
+  {{- if $path }}
+  <div class="quiz-later" data-quiz-later="return" hidden>
+    <p class="quiz-later-title" data-quiz-later-title data-tpl="{{ T "quizLaterReturn" }}"></p>
+    <ul class="quiz-later-list" data-quiz-later-list></ul>
+    <button type="button" class="quiz-later-clear" data-quiz-later-clear>{{ T "quizLaterClear" }}</button>
+  </div>
+  {{- end }}
 
   <ol class="quiz-list">
     {{- range $i, $q := $questions }}
@@ -131,21 +149,28 @@
           <button type="button" class="dso-pill-btn" data-quiz-action="x">X</button>
         </div>
       </div>
-      <div class="quiz-next" data-quiz-next hidden>
-        <a class="quiz-next-card" data-quiz-next-link href="#">
-          <span class="quiz-next-thumb" data-quiz-next-thumb aria-hidden="true"></span>
-          <span class="quiz-next-body">
-            <span class="quiz-next-label" data-quiz-next-label>{{ T "quizNextTitle" }}</span>
-            <span class="quiz-next-title" data-quiz-next-title></span>
-            <span class="quiz-next-meta">
-              <span class="quiz-next-min" data-quiz-next-min data-tpl="{{ replace (T "readingTime" 999) "999" "{min}" }}"></span>
-              <span class="quiz-next-cta">{{ T "quizNextCta" }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
-            </span>
-          </span>
-        </a>
-      </div>
-      <p class="quiz-next-done" data-quiz-next-done hidden>{{ T "quizNextAllDone" }} <a href="{{ "roadmap/" | relLangURL }}">{{ T "quizOpenRoadmap" }} →</a></p>
     </div>
+    {{- if $path }}
+    <div class="quiz-later" data-quiz-later="result" hidden>
+      <p class="quiz-later-title" data-quiz-later-title data-tpl="{{ T "quizLaterTitle" }}"></p>
+      <ul class="quiz-later-list" data-quiz-later-list></ul>
+      <p class="quiz-later-note" data-quiz-later-note>{{ T "quizLaterNote" }}</p>
+    </div>
+    {{- end }}
+    <div class="quiz-next" data-quiz-next hidden>
+      <a class="quiz-next-card" data-quiz-next-link href="#">
+        <span class="quiz-next-thumb" data-quiz-next-thumb aria-hidden="true"></span>
+        <span class="quiz-next-body">
+          <span class="quiz-next-label" data-quiz-next-label>{{ T "quizNextTitle" }}</span>
+          <span class="quiz-next-title" data-quiz-next-title></span>
+          <span class="quiz-next-meta">
+            <span class="quiz-next-min" data-quiz-next-min data-tpl="{{ replace (T "readingTime" 999) "999" "{min}" }}"></span>
+            <span class="quiz-next-cta">{{ T "quizNextCta" }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+          </span>
+        </span>
+      </a>
+    </div>
+    <p class="quiz-next-done" data-quiz-next-done hidden>{{ T "quizNextAllDone" }} <a href="{{ "roadmap/" | relLangURL }}">{{ T "quizOpenRoadmap" }} →</a></p>
   </div>
 </section>
 {{- end -}}

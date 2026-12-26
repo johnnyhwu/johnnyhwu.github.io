@@ -10,6 +10,7 @@
  * zh-TW + en x 1440 + 390 px:
  *   - newsletter_submit: accepted -> 1, refused by Kit -> 0, network failure -> "-native"; the email is never sent
  *   - widget_use: plain text -> 0, first control (form input and clickable SVG mark) -> 1, later ones -> still 1
+ *     (also on /tools/agent-cost/, slug tools/agent-cost)
  *   - related_click (left + middle click; cluster + tags variants) and sponsor_click
  *   - return_visit: first visit 0, same day 0, 1 / 5 / 20 / 90 days -> d1 / d2-7 / d8-28 / d29-up, once a day
  *   - ?dso_metrics=off: parameter leaves the URL, flag persists across pages, no event / hit / like is written
@@ -193,6 +194,12 @@ async function eventsScenario(browser, worker, lang, width) {
   await page.waitForTimeout(150);
   expect(s.count('related_click') === 2, tag, 'previous / next links are not related_click');
   expect(s.rows().every((r) => r.slug === POST && r.lang === lang), tag, `events carry the shared post key and the language (${JSON.stringify(s.rows())})`);
+
+  // The standalone calculator is not a post: it names itself.
+  await s.open('/tools/agent-cost/');
+  await stage(s, 'agent-cost-tax').locator('input[type="checkbox"]').first().click();
+  await settle(s, () => s.count('widget_use', 'agent-cost-tax') >= 1);
+  expect(s.rows().some((r) => r.label === 'agent-cost-tax' && r.slug === 'tools/agent-cost' && r.lang === lang && r.count === 1), tag, 'widget_use from /tools/agent-cost/ reaches the Worker with its slug');
 
   // The click must survive a real navigation (fetch keepalive).
   await s.open(`/${POST}/`);
