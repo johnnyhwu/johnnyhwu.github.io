@@ -155,6 +155,25 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
 ### B4. Check `fastapi-race-condition` for a direct answer to "is FastAPI single threaded". `doing` (2026-12-06 Blog Refresher Batch 1: added BLUF answer + execution model comparison table & FAQ in zh/en; readout due 2026-12-27 & 2027-01-31)
 - 297 impressions at pos 7.6, 0 clicks. Unverified whether the article answers it up front.
 
+### B5. Refresh `other/yarn` for `how to install yarn` (en CTR) and content depth. `doing` (2026-12-26 Blog Refresher, author approved; readout due 2027-01-16 & 2027-02-20)
+- Evidence (`reports/2026-12-26-gsc-monthly-drop-investigation.md` section 6 and recommendation 5; GSC not re-queried in the refresh
+  session): en 28 days 2026-11-13 to 12-10: 10,259 impressions at position 8.7, CTR about 0.03%; 2026-12-11 to 12-24 (x2):
+  20,246 impressions at 9.6, about a quarter of all site impressions; `how to install yarn` 5,474 impressions, 0 clicks.
+  28 days to 2026-12-18: 11 clicks / 12,380 / 0.09% / 9.0 (`reports/2026-12-21-followups-and-refresher.md`). Caveat from that
+  report: part of the December impression jump looks automated (`yarn tutorial for remote workers`), so judge clicks and the
+  `how to install yarn` family, not raw impressions. The en body was 649 words (`reports/2026-12-21-adsense-readiness-audit.md`).
+- Done: en title "A Beginner's Guide to Yarn: The Fast and Secure Alternative to NPM" (66) -> "How to Install Yarn: Corepack,
+  npm, Mac & Windows" (49); zh title -> "Yarn 安裝教學：Corepack／npm 安裝、Yarn vs npm 與 v1 vs Berry 差異". Both bodies rewritten:
+  BLUF install answer, install-method table (Corepack / npm / Homebrew / Yarn 6 preview), Node 25+ Corepack note, Windows
+  and Linux, Yarn 1 Classic vs Berry table, `yarnPath` vs `packageManager` resolution, npm / Yarn 1 / Yarn 4 command table,
+  yarn vs npm vs pnpm, error fixes, FAQ; commands run on Node 22.23.4 + Corepack 0.36.0 (Yarn 4.19.0 / 1.22.22). Tag `Node.js`
+  added; registered in `data/clusters.yaml` (was an orphan); quiz 2 -> 3 questions. URL and `date` unchanged, `lastmod` 2026-12-26.
+- Autocomplete (`suggest.py`, 2026-12-26) used for H2s: en `how to install yarn on windows / mac / ubuntu / with npm / globally`,
+  `yarn vs npm vs pnpm (2026)`, `yarn command not found (mac / nvm / corepack)`, `corepack enable yarn (4 / 1 / not working)`,
+  `yarn berry vs classic`; zh only `npm 安裝 yarn`, `windows 安裝 yarn`, `yarn vs npm / pnpm` (no 是什麼 or 差別 forms).
+- Measure: clicks, CTR, position on `how to install yarn` family and on the page, en and zh, vs the baseline above; one title
+  change only (A6 rule), do not retitle again before the +56d row; do not judge under ~60 cumulative clicks.
+
 ## C. Decisions and lower-priority items
 
 ### C1. Decide whether to invest in the US/English market. `decide`
@@ -293,6 +312,8 @@ impressions at position 6.0) and the top G1 candidate (recommended: ReAct agent)
 Second batch (2026-12-23 row, asked 2026-12-24): A5 left the list (done in Refresher Batch 1). Asked: the ReAct agent
 explainer (G1, second time; GSC still zero impressions for `react agent`) and F9 (restore the original `date` on `dropout`
 and `backpropagation`, keep `lastmod`; recommended yes). Answer: no answer yet.
+
+Ad hoc (drop investigation, asked 2026-12-26): refresh `en/other/yarn`? Answer: yes (2026-12-26), done as B5.
 
 ## D. Needs data GSC does not have
 

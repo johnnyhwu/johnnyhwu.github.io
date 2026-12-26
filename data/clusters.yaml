@@ -118,3 +118,4 @@
     - other/fastapi-race-condition
     - other/onnx-profile-shape-inference
     - other/heroku-vs-aws
+    - other/yarn

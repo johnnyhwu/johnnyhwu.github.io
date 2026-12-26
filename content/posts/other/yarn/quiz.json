@@ -2,42 +2,73 @@
   "version": 1,
   "questions": [
     {
+      "id": "corepack-packagemanager",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "方法一用-corepack-安裝-yarn推薦",
+        "en": "install-yarn-with-corepack-recommended"
+      },
+      "question": {
+        "zh-tw": "用 Corepack 管理 Yarn 時，團隊成員與 CI 為什麼能自動用到同一版 Yarn？",
+        "en": "When Yarn is managed by Corepack, why do teammates and CI automatically get the same Yarn version?"
+      },
+      "options": {
+        "zh-tw": [
+          "Corepack 會把 Yarn 安裝成全域套件，所有專案共用同一版",
+          "`yarn.lock` 裡記錄了 Yarn 本身的版本",
+          "`package.json` 的 `packageManager` 欄位指定了確切版本，Corepack 的 `yarn` shim 會讀它並下載、執行那一版",
+          "Node.js 每個版本都綁定一個固定的 Yarn 版本"
+        ],
+        "en": [
+          "Corepack installs Yarn as a global package shared by every project",
+          "`yarn.lock` records the version of Yarn itself",
+          "The `packageManager` field in `package.json` names an exact version, and Corepack's `yarn` shim reads it, then downloads and runs that version",
+          "Each Node.js release is tied to one fixed Yarn version"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "`corepack use yarn@stable` 會把確切版本寫進 `packageManager`，commit 之後，任何啟用 Corepack 的環境輸入 `yarn` 都會跑那一版。`yarn.lock` 鎖的是相依套件，不是 Yarn 本身；全域安裝則正好做不到「每個專案各自一版」。",
+        "en": "`corepack use yarn@stable` writes the exact version into `packageManager`; once committed, typing `yarn` in any environment with Corepack enabled runs that version. `yarn.lock` pins dependencies, not Yarn itself, and a global install is exactly what cannot give each project its own version."
+      }
+    },
+    {
       "id": "yarnrc",
       "type": "mc",
       "sectionAnchor": {
-        "zh-tw": "global-yarn-vs-local-yarn",
-        "en": "global-yarn-vs-local-yarn"
+        "zh-tw": "global-yarn-vs-local-yarnyarn-怎麼決定用哪個版本",
+        "en": "global-yarn-vs-local-yarn-how-yarn-picks-a-version"
       },
       "question": {
-        "zh-tw": "執行 `yarn` 指令時，Yarn 怎麼決定要用全域版本還是專案的 local 版本？",
-        "en": "When you run a `yarn` command, how does Yarn decide between the global and the project-local version?"
+        "zh-tw": "沒有啟用 Corepack 時，全域的 Yarn 1 怎麼決定要自己執行，還是交給專案裡的 local 版本？",
+        "en": "Without Corepack, how does a global Yarn 1 decide whether to run a command itself or hand it to the project's local version?"
       },
       "options": {
         "zh-tw": [
           "一律使用全域版本",
-          "檢查目前目錄有沒有 `.yarnrc.yml`，有的話就用裡面指定的 local Yarn，沒有才用全域版本",
+          "檢查目前目錄有沒有含 `yarnPath` 的 `.yarnrc.yml`，有的話就交給該路徑的 Yarn，沒有才自己執行",
           "看 `package.json` 裡的 `version` 欄位",
           "由 `yarn.lock` 決定"
         ],
         "en": [
           "It always uses the global version",
-          "It checks the current directory for `.yarnrc.yml`; if present it uses the local Yarn listed there, otherwise the global one",
+          "It checks the current directory for a `.yarnrc.yml` with `yarnPath`; if present it hands over to the Yarn at that path, otherwise it runs the command itself",
           "It reads the `version` field in `package.json`",
           "`yarn.lock` decides"
         ]
       },
       "answer": 1,
       "explanation": {
-        "zh-tw": "`yarn set version berry` 會在專案裡建立 `.yarnrc.yml` 與 `.yarn/releases/`。所以在專案內看到 3.6.0，`cd` 出去又變回全域的 1.22.19。",
-        "en": "`yarn set version berry` creates `.yarnrc.yml` and `.yarn/releases/` in the project. That's why you see 3.6.0 inside the project and 1.22.19 again once you `cd` out."
+        "zh-tw": "沒有 Corepack 時，`yarn set version stable` 會把新版 Yarn 存到 `.yarn/releases/`，並在 `.yarnrc.yml` 寫入 `yarnPath`。所以在專案內看到的是新版，`cd` 出去又變回全域的 Yarn 1。`package.json` 的 `version` 是專案自己的版本，與 Yarn 無關。",
+        "en": "Without Corepack, `yarn set version stable` saves the new Yarn in `.yarn/releases/` and writes `yarnPath` into `.yarnrc.yml`. That is why the new version runs inside the project and the global Yarn 1 runs again once you `cd` out. The `version` field in `package.json` is the project's own version and has nothing to do with Yarn."
       }
     },
     {
       "id": "lockfile-purpose",
       "type": "mc",
       "sectionAnchor": {
-        "zh-tw": "基本-yarn-command",
-        "en": "basic-yarn-commands"
+        "zh-tw": "yarn-vs-npm-指令對照表",
+        "en": "yarn-vs-npm-commands-cheat-sheet"
       },
       "question": {
         "zh-tw": "`yarn.lock`（以及 NPM 的 `package-lock.json`）最主要的用途是什麼？",
@@ -59,8 +90,8 @@
       },
       "answer": 3,
       "explanation": {
-        "zh-tw": "`package.json` 通常只寫版本範圍，同一份設定隔幾個月重裝，可能裝到不同版本。lock 檔把實際解析出的版本鎖死，避免「在我電腦上可以跑」的問題，所以應該一起 commit。套件原始碼放在 `node_modules`，切換 Yarn 版本則是 `.yarnrc.yml` 的工作。",
-        "en": "`package.json` usually lists version ranges, so the same file can install different versions months later. The lock file pins what was actually resolved, preventing \"works on my machine\" bugs, so it belongs in version control. Package code lives in `node_modules`, and switching Yarn versions is `.yarnrc.yml`'s job."
+        "zh-tw": "`package.json` 通常只寫版本範圍，同一份設定隔幾個月重裝，可能裝到不同版本。lock 檔把實際解析出的版本鎖死，避免「在我電腦上可以跑」的問題，所以應該一起 commit；CI 用 `--immutable`（Yarn 4）或 `--frozen-lockfile`（Yarn 1）確保不會偷偷改動它。套件原始碼放在快取或 `node_modules`，切換 Yarn 版本則是 `packageManager` 或 `.yarnrc.yml` 的工作。",
+        "en": "`package.json` usually lists version ranges, so the same file can install different versions months later. The lock file pins what was actually resolved, preventing \"works on my machine\" bugs, so it belongs in version control; CI uses `--immutable` (Yarn 4) or `--frozen-lockfile` (Yarn 1) to make sure it is not silently changed. Package code lives in the cache or `node_modules`, and choosing the Yarn version is the job of `packageManager` or `.yarnrc.yml`."
       }
     }
   ]
