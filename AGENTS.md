@@ -116,7 +116,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 ### 5.2 交付（依序）
 
 1. 跑完 §2 指定的驗證。
-2. 用明確路徑 `git add <path>…` 後 commit，不用 `git add -A`。`git status` 確認沒有加入軟連結（`.tools`／`.venv`）、憑證（`.env`／`.dev.vars`）、`public/` 或未版控大檔；這些目前**不全在** `.gitignore` 內。
+2. 用明確路徑 `git add <path>…` 後 commit，不用 `git add -A`。`git status` 確認沒有加入軟連結（`.tools`／`.venv`）、憑證（`.env`／`.dev.vars`）、`public/` 或未版控大檔。
    - `AI-Research` 指標：文章取自上游主題時一併提交，且只能指向其 `main` 上已存在的 commit；其他任務不提交。
 3. `git fetch origin && git merge origin/main`；合併帶進的改動若影響本任務，重建並重跑驗證。
 4. 清理：`rm -rf public && rm -f .tools`（`.tools` 是軟連結時才刪，結尾不可加 `/`）。

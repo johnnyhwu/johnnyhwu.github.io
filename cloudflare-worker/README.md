@@ -338,7 +338,7 @@ UI, `learning.js` keeps progress in localStorage, `chat.js` shows a soft "unavai
 python3 scripts/build_search_index.py      # -> cloudflare-worker/.search-index/ (--check = stats only)
 $W d1 execute datasciocean-metrics-db --remote --file=cloudflare-worker/.search-index/d1-article-chunks.sql $C
 CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… python3 scripts/build_search_index.py --embed workers-ai
-$W vectorize insert datasciocean-articles --file cloudflare-worker/.search-index/vectorize.ndjson $C
+$W vectorize upsert datasciocean-articles --file cloudflare-worker/.search-index/vectorize.ndjson $C
 ```
 
 Chunks follow H2 / H3 sections (zh ~1 100, en ~2 000 chars, ~4.3k total ≈ 2.19M stored dims, under the 5M Vectorize

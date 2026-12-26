@@ -3,11 +3,17 @@
 __pycache__/
 *.pyc
 
-# uv virtual environment (see pyproject.toml)
-.venv/
+# Secrets: this repo is public, never commit credentials
+.env
+.dev.vars
 
-# project-local tools (Hugo binary + cache, build output) and Hugo's generated resources
-.tools/
+# uv virtual environment (see pyproject.toml); no trailing slash so a symlink is ignored too
+.venv
+
+# project-local tools (Hugo binary + cache; often a symlink in worktrees, hence no trailing slash),
+# Hugo build output and generated resources
+.tools
+public/
 resources/
 
 # SEO workspace (seo/) and the GSC MCP config (.agents/plugins/gsc/mcp_config.json) are committed. Never commit credentials
