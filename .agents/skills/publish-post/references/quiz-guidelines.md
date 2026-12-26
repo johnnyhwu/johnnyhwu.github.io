@@ -25,7 +25,7 @@ Every new post ships a single `quiz.json` in its bundle (`content/posts/<section
 - Distractors should be plausible misreadings (e.g. a neighbouring concept), never trick wording. The explanation is warm and teaches: why the answer is right **and** why the tempting wrong one is wrong.
 - `sectionAnchor` is the **built heading id** of the section that answers the question, per language (zh ids keep CJK, e.g. `mem0-的記憶管理方式`; copy them from `public/<section>/<slug>/index.html` after a build).
 - Same text rules as the article: inline math only as `\\(...\\)` in JSON, no single `$` math, balanced `**` without full-width punctuation before CJK.
-- Run `python3 scripts/validate_quiz.py --post <section>/<slug> --public public` after the build (included in step 8).
+- Run `python3 scripts/validate_quiz.py --post <section>/<slug> --public public` after the build (part of step 8).
 
 ## Quick self-check before running the validator
 

@@ -32,21 +32,19 @@ unauthenticated call waits for a browser and hangs.
 
 ## Before publishing a post (`publish-post` pre-flight)
 
-These checks run **before** the skeleton is written, because their results feed the title, the H2s, the first
-paragraph and the description in the Planner's plan. Record the outcome in `meta.seo` of the plan
-(`queries`, `notes`) and in `plans/<slug>/work/seo.md`; the PR description (Step 4) repeats it.
+These checks run **before** drafting, because their results feed the title, the H2s, the first paragraph and the
+description. Record the outcome in the PR description's "SEO" block (format at the end of this section).
 
 Tool-free, always:
-- Title and description: English title ≤ 52 chars with primary search terms front-loaded; description concise and specific.
-  English title 52 characters or fewer, the searchable name inside those 52; keep caveats on the first screen rather
-  than deflating the title).
+- Title and description: English title ≤ 52 characters with the searchable name front-loaded inside those 52;
+  description concise and specific; keep caveats on the first screen rather than deflating the title.
 - **Asymmetric bilingual strategy**: `zh-tw` plays to rank #1–#3 on Taiwan concept/comparison/paper-explainer
   queries; `en` differentiates from arXiv abstracts by leading with practical breakdown or critical audit angles.
 - **GEO / AI Overview readiness**: under key definitional or comparison H2s (`X 是什麼`, `X vs Y`), open with a
   self-contained 40–60 word direct answer before diving into details.
-- Contextual internal links (`plans/<slug>/links.json`), **Topic Cluster registration** (`data/clusters.yaml` for
+- Contextual internal links (written inline in both `index.*.md`), **Topic Cluster registration** (`data/clusters.yaml` for
   automatic bidirectional links), `scripts/link_graph.py` orphan audit, and descriptive alt text.
-- If the post's `appendix` has `spinoff_candidate: true` for a standalone evergreen concept, add it to `seo/plan.md` G1.
+- If the post depends on a standalone evergreen concept worth its own page, add it to `seo/plan.md` G1.
 
 Always, with no tool but the network (recipe in `references/gsc-recipes.md`):
 
@@ -69,10 +67,9 @@ With GSC (about five minutes, recipes in `references/gsc-recipes.md`):
 2. **Results page** (optional, only when a Chrome tool is already connected; at most two searches):
    who holds the name, AI Overview. If Google shows a CAPTCHA or an unusual-traffic page, stop: never
    solve it. Its absence is not a skipped check; do not mention it in the brief or the follow-up rows.
-3. **Link targets.** From step 1, the existing posts that already earn impressions on the topic. Step 4
-   links the new post to them through `plans/<slug>/links.json`. Links *back* from live posts would edit other posts, which is not this
-   task's scope: list up to three candidates in the PR ("could link here from X, Y") and let the
-   author decide. Also check no existing post already targets the same query; if one does,
+3. **Link targets.** From step 1, the existing posts that already earn impressions on the topic. Link the
+   new post to them inline. Links *back* from live posts would edit other posts, which is not this task's
+   scope: list up to three candidates in the PR ("could link here from X, Y") and let the author decide. Also check no existing post already targets the same query; if one does,
    say so in the PR rather than publishing a competitor. Add the link-back candidates to the
    **Link-back queue** in `seo/plan.md` (G2) in the same PR, so the monthly batch picks them up.
 
@@ -91,7 +88,7 @@ When the hook lists rows as due, mention them to the user in a line. Run them (w
 when the session's task is publishing or SEO, or when the user agrees; do not start unrelated GSC
 work in, say, a typo-fix session. Move each finished row to **Done** with a one-line result. If a post
 PR is open, the `seo/` updates ride in it; otherwise commit them on a `claude/seo-followup-<date>`
-branch and offer the PR rather than opening one. A title change from a check is always its own PR,
+branch and offer the PR rather than opening one (the one exception to `AGENTS.md` §5.2 step 5). A title change from a check is always its own PR,
 opened only when the user asks. Rules:
 
 - Indexed check: if a URL is not indexed after 7 days, say so; only the user can press "Request
@@ -103,7 +100,7 @@ opened only when the user asks. Rules:
 
 ## Site-wide analysis (monthly `site` rows, or when asked)
 
-> Scope boundary: this section maintains single-site `seo/plan.md` queues (G1/G2) and movers checks. Cross-platform funnel reporting (Blog + YouTube + Social + UTM) and 70/30 topic/refresh dispatching are owned by the root `analytics` skill.
+> Scope boundary: this section maintains single-site `seo/plan.md` queues (G1/G2) and movers checks. Cross-platform funnel reporting (Blog + YouTube + Social + UTM) and the split between new topics and refreshes are owned by the root `analytics` skill.
 
 A monthly row is not finished with a report. It ends with **actions**, because measuring without acting
 is what this process did in its first month (`seo/reports/2026-11-21-process-reflection.md`):
@@ -114,9 +111,7 @@ is what this process did in its first month (`seo/reports/2026-11-21-process-ref
    (or "no answer yet") in `plan.md`. An item asked three months running without an answer is
    `dropped` with that reason.
 2. **Link-back batch**: everything in the G2 queue, in one PR (`claude/link-backs-<date>`), opened when
-   the user agrees. A post with a plan gets the link through its `plans/<slug>/links.json` and a
-   re-render. A legacy post (no `plans/<slug>/`) has no generated file to protect, so the batch edits
-   one sentence in both `index.*.md` by hand, the way the A6 title batch did; nothing else in the post
+   the user agrees. The batch edits one sentence in both `index.*.md` by hand; nothing else in the post
    changes. Log the batch in `seo/log.md`; move the rows to G2's done list.
 
 Re-measure with the **same windows** as the baseline in `plan.md` (90 days vs the 90 before), note
@@ -133,7 +128,7 @@ check alone.
 
 ## Blog Refresher (refreshing high-potential existing posts)
 
-Use this workflow for the **30% refresh quota** (dispatched by root `analytics` skill or triggered when a post shows strong impressions with room to climb). Pushing a post from position #10 to #2 often beats writing 5 new posts.
+Use this workflow for a refresh (dispatched by the root `analytics` skill or triggered when a post shows strong impressions with room to climb). Pushing a post from position #10 to #2 often beats writing 5 new posts.
 
 ### 1. Candidate selection & exclusion
 - **Eligible**: last 28–90 days in GSC with **position 5–15** OR (**impressions > 100** and **CTR < 2%**), prioritizing Taiwan (`zh-tw`) high-demand queries first.
@@ -148,24 +143,20 @@ Use this workflow for the **30% refresh quota** (dispatched by root `analytics` 
   - Weak or buried direct answer for definitional queries
 
 ### 3. Targeted structural & CTR upgrade (both `index.zh-tw.md` and `index.en.md`)
-- **Title & description**: front-load the primary search term and distinguishing comparison/benefit; keep English titles ≤ 52 chars (`seo-title-optimization` discipline). Avoid clickbait; keep caveats on the first screen.
+- **Title & description**: front-load the primary search term and distinguishing comparison/benefit; keep English titles ≤ 52 chars. Avoid clickbait; keep caveats on the first screen.
 - **GEO / AI Overview readiness**: under every major definitional or comparison H2, open with a self-contained **40–60 word BLUF direct answer**, and use native HTML/Markdown `<table>` for multi-option comparisons so both Google and AI search engines can extract cleanly.
 - **Internal links & cluster sync**: run `scripts/link_graph.py`, ensure the post is registered in `data/clusters.yaml`, and add contextual links to newer related posts.
 - **Freshness signal**: bump `lastmod` in both `index.zh-tw.md` and `index.en.md` (merging to `main` automatically triggers `scripts/notify_indexnow.py`). Keep URL (`url:`) unchanged to preserve existing backlinks and rankings.
 
 ### 4. Verify, PR & measurement window
-- Run `scripts/check_post_quality.py`, `scripts/check_links.py`, and local Hugo build (`-d public` in worktree) before opening a dedicated PR (`feat/refresh-<slug>`).
+- Run block **A** of `AGENTS.md` §5.3 (plus **B** when tags change) before opening a dedicated PR (`feat/refresh-<slug>`); deliver per `AGENTS.md` §5.2. List the search-index refresh (`AGENTS.md` §5.4) as an after-merge item.
 - Record the exact before/after changes and hypothesis in `seo/log.md`, and add a `+21d` and `+56d` row to `seo/followups.md`.
 - Do not judge the refresh on fewer than ~60 cumulative clicks; extend the measurement window instead.
 
-## Technical SEO & AdSense Invariants (Custom Theme)
+## Technical SEO & AdSense invariants
 
-- **Primary domain**: `https://datasciocean.com` (never submit legacy `datasciocean.tech` to GSC or AdSense).
-- **Thin-page protection (`layouts/_partials/is-thin.html`)**: `taxonomy`, `term` (`/tags/*`, `/categories/*`), 404 and pages with `noindex: true` (`/offline/`) emit `noindex, follow` and are left out of `sitemap.xml` (`layouts/sitemap.xml`). Page 2+ of every list is `noindex` too.
-- **AdSense boundary (`layouts/_partials/adsense.html`)**: the ad script loads only on articles and page 1 of the home page.
-- **Internationalization & Structured Data**: Translated pages must emit reciprocal `hreflang` (`zh-TW`, `en`) plus `x-default` (pointing to `zh-TW`), `BlogPosting` with `publisher.logo`, and `BreadcrumbList` JSON-LD.
-- **Robots & Privacy**: `layouts/robots.txt` declares `Sitemap: https://datasciocean.com/sitemap.xml` and must not disallow `noindex` pages; bilingual About / Contact / Privacy / Terms pages must remain linked from the footer, and `static/ads.txt` must keep the publisher ID `4670030831550253`.
-- **Historical GSC view baseline**: `data/gsc_hits.json` seeds per-post view counters from 16-month GSC page clicks. Once `[metrics].endpoint` (live Cloudflare D1 Worker) is enabled in `config/_default/params.toml`, treat `data/gsc_hits.json` as a frozen pre-launch baseline snapshot so organic clicks aren't double-counted by both GSC and the live Worker.
+The spec (domain, thin pages, sitemap, ads, `hreflang`, JSON-LD, robots, GSC hit baseline) is `docs/content-and-seo.md` §2.
+Read it before touching `layouts/`, `config/` or `static/ads.txt`, or when an audit questions one of those behaviours.
 
 ## Guardrails
 
@@ -178,4 +169,4 @@ Use this workflow for the **30% refresh quota** (dispatched by root `analytics` 
   not pasted into context.
 - GSC data lags 2 to 3 days and shows only about 40% of impressions at query level. Do not over-read
   small numbers.
-- Changes to live posts go through a PR; log each one in `seo/log.md`.
+- Changes to live posts go through a PR (never merged by the agent that opened it); log each one in `seo/log.md`.

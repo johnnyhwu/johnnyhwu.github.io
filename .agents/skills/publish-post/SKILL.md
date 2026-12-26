@@ -5,7 +5,7 @@ description: Unified bilingual Hugo blog publishing workflow for DataSci Ocean (
 
 # Unified Bilingual Blog Publisher (`publish-post`)
 
-This is the **single official publishing skill** for `johnnyhwu.github.io`. Use it for every post published from `AI-Research/done/unpublished/<Topic>/` (or when updating an existing post).
+This is the **single official publishing skill** for `johnnyhwu.github.io`. Use it for every new post, normally from `AI-Research/done/unpublished/<Topic>/`; an author-approved concept page may have no upstream topic. To refresh an existing post, start from the Blog Refresher in the `seo` skill; the Hard Rules below still apply.
 
 - **Paper / visual topics** (with `assets/diagrams/*.svg` or complex mechanisms): include conceptual SVG diagrams + original empirical figures + 1–2 bilingual interactive JS widgets (`widgets/*.js`).
 - **Pure concept, cross-paper synthesis (`synthesis: true`), Python tutorial, or news topics**: conceptual SVGs and interactive JS widgets are **optional** — keep clean visual hierarchy with `kpi-grid`, `compare`, `admonition`, `fold`, and tables where helpful.
@@ -35,31 +35,27 @@ This file is the orchestrator: follow the steps in order. Detailed rules live in
 6. **Never leak layout implementation details in captions**: Never write "(桌面橫版／手機豎版自動切換)" in figure captions.
 7. **Cover & Dynamic OG Image**:
    - Render `cover.png` at `1280×720` (2× DPR) using Playwright with the fixed DataSci Ocean brand palette (`#F4F0E8` / `#0A2229` / `#076876` / `#B57F1F`).
-   - Run `scripts/node.sh scripts/generate_og_images.js --post <section>/<slug>` to generate bilingual `1200×630` share cards (`og-zh-tw.png` & `og-en.png`), which `layouts/_partials/seo.html` automatically prioritizes for `og:image`.
+   - Generate the bilingual `1200×630` share cards (step 6); `layouts/_partials/seo.html` prioritizes them for `og:image`.
    - Visually inspect `cover.png`, `og-zh-tw.png`, `og-en.png`, and widget screenshots (desktop + 390px mobile, light + dark) via a subagent; filter out third-party AdSense `[Report Only]` CSP messages during Playwright checks.
-8. **Worktree & concurrency isolation**:
-   - Always build in a worktree (`repos/johnnyhwu.github.io/.worktrees/<slug>`), symlink `.tools` from the main clone during local builds/tests, build into a **worktree-local output dir** (`-d public`, never the shared `.tools/public`), and **`rm -f .tools` and `rm -rf public` before `git add`**.
-9. **Zero cross-repo edits**:
-   - **Never `cd AI-Research` to create branches or `git mv` inside the submodule**, and never run downstream repo code from here. After opening/merging the blog PR, hand off the `AI-Research` bucket move (`done/unpublished` → `done/published`) to the root Main Agent (`distribute` skill).
+8. **Stay inside this repo and stop at the PR**: roles, worktree isolation, build output dir and delivery steps are in `AGENTS.md` §1 and §5. Never edit inside the `AI-Research` submodule or run downstream repo code from here.
+9. **Faithful to the source**: every number, claim and caveat must be traceable to the upstream `article.md` or a cited source. Label illustrative values as illustrative.
 
 ## Step-by-Step Procedure
 
 ### 1. Pre-Publish SEO & Upstream Check
-- Run `.agents/skills/seo/SKILL.md` pre-publish check (target keyword, slug collision, English title ≤ 52 chars).
-- Pull latest `AI-Research` submodule pointer inside the worktree:
+- Run `.agents/skills/seo/SKILL.md` pre-publish check (outside demand, site vocabulary, slug / query collisions, title); its results feed the title, H2s, first paragraph and description.
+- When the post comes from `AI-Research`, pull the latest submodule pointer inside the worktree (do not edit its files; the pointer bump is committed with the post):
   ```bash
   git submodule update --init --remote AI-Research
   ```
-- Decide the target section (`paper-intro`, `ai-concept`, `python-tutorial`, or `other`). Create `content/posts/<section>/<slug>/`.
+- Decide the target section (`AGENTS.md` §1). Create `content/posts/<section>/<slug>/`.
 
 ### 2. Gather Upstream Assets (When Present)
 - If `AI-Research/done/unpublished/<Topic>/assets/diagrams/*.svg` exists, copy conceptual SVGs into `diagrams/`.
 - If `assets/image-manifest.json` exists, select 4–6 key empirical paper figures and copy their PNGs into the post bundle with readable filenames (`fig1-*.png`, etc.).
 
 ### 3. Design & Render Editorial Cover (`cover.png`)
-Generate a `1280×720` (2× DPR) minimal editorial geometric cover via Playwright matching the DataSci Ocean palette:
-- Background `#F4F0E8`, primary ink `#0A2229`, brand accent `#076876` and `#B57F1F` / `#E5B354`.
-- Visually inspect the rendered `cover.png`.
+Generate a minimal editorial geometric cover to the spec in Hard Rule 7 (background `#F4F0E8`, primary ink `#0A2229`, accents `#076876` and `#B57F1F` / `#E5B354`), then visually inspect the rendered `cover.png`.
 
 ### 4. Build Interactive Widgets (`widgets/*.js`, Optional for Non-Paper Posts)
 For paper/mechanism posts, build 1–2 bilingual interactive JS widgets:
@@ -80,7 +76,7 @@ Set `difficulty` and `tags` per `references/taxonomy-and-roadmap.md` §1–2. Us
 - `{{< fold "Title" "info|warning|abstract" >}}...{{< /fold >}}`
 
 ### 5b. Write the Bilingual End-of-Article Quiz (`quiz.json`, Required)
-Every new post ships one `quiz.json` in its bundle. Read `references/quiz-guidelines.md` first: 1–5 questions sized to the post's core ideas (never padded to 5), anti-overfit red lines (no experiment numbers, no author-local examples or section references, no trivial parameters), and per-language `sectionAnchor` heading ids copied from the built page. Validated in step 8 by `scripts/validate_quiz.py`.
+Every new post ships one `quiz.json` in its bundle. Read `references/quiz-guidelines.md` first: 1–5 questions sized to the post's core ideas (never padded to 5), anti-overfit red lines (no experiment numbers, no author-local examples or section references, no trivial parameters), and per-language `sectionAnchor` heading ids copied from the built page. Validated in step 8.
 
 ### 6. Generate Dynamic OG Images (`og-zh-tw.png` & `og-en.png`)
 ```bash
@@ -90,24 +86,15 @@ Visually verify both generated `1200×630` share cards.
 
 ### 7. Register Cluster, Evaluate Learning Roadmap & SEO Follow-up
 - Add `<section>/<slug>` to the matching cluster(s) in `data/clusters.yaml` (every post; drives SEO internal links).
-- Evaluate `data/roadmaps.yaml` with the decision tree in `references/taxonomy-and-roadmap.md` §3: join an existing track (5–10 posts each), propose a new track once 5+ untracked posts share a theme (ask the user first), or leave standalone notes out.
+- Evaluate `data/roadmaps.yaml` with the decision tree in `references/taxonomy-and-roadmap.md` §3 (a new track needs the user's agreement).
 - Run `.agents/skills/seo/SKILL.md` post-publish registration (`seo/followups.md` + `link_graph.py`).
 
 ### 8. Full Automated Verification (All Must Exit 0)
-```bash
-bash scripts/hugo.sh --gc --minify -d public
-python3 scripts/validate_roadmaps.py --public public
-python3 scripts/check_links.py public
-python3 scripts/check_post_quality.py <section>/<slug> --public public
-python3 scripts/validate_quiz.py --post <section>/<slug> --public public
-bash scripts/node.sh tests/check_fold.js <section>/<slug> --root public
-bash scripts/node.sh scripts/check_layout.js <section>/<slug> --root public
-bash scripts/node.sh tests/check_learning_e2e.js --root public
-```
-`validate_roadmaps.py` proves every published post has a bilingual `difficulty` 1–5 and every roadmap track is valid and rendered in order; `validate_quiz.py` proves the schema and that every `sectionAnchor` is a real heading in both built pages; `check_learning_e2e.js` answers every quiz in the site (zh-TW + en, 1440px + 390px) and must stay green.
+Run block **A** of `AGENTS.md` §5.3 with this post's `<section>/<slug>` (`check_fold.js` only when the post uses `{{< fold >}}`), plus block **B** when the post adds or changes tags. What each check proves: `docs/testing-and-ops.md` §2.
+
 If interactive widgets are present, run a Playwright check clicking through every widget in `zh-tw` + `en` at `1440px` and `390px` (0 JS `pageerror`, 0 horizontal overflow).
 
-### 9. Clean Up & Open PR
-- Remove temporary build output and symlink: `rm -rf public && rm -f .tools`.
-- Merge latest `origin/main` into the branch before pushing; verify `AI-Research` submodule pointer points to a commit on `AI-Research`'s `main`.
-- Commit, push, and open the PR. Notify the root Main Agent to run `distribute` (Flow C) for the `AI-Research` bucket move companion PR.
+### 9. Open the PR & Hand Off
+Follow `AGENTS.md` §5.2 (stage explicit paths and commit, merge `origin/main`, clean up, open the PR, do not merge it). The PR description also carries:
+- the **SEO** block required by the `seo` skill;
+- **Hand-off** items: the search-index refresh after merge (`AGENTS.md` §5.4) and, when the post came from `AI-Research/done/unpublished/<Topic>/`, the bucket move, which the root Main Agent can start once this PR is open (`distribute`, Flow C). Repeat both in the final report.
