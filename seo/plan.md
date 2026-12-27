@@ -61,7 +61,7 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
   sitelinks) look healthy. **Do not rewrite titles for these head queries.**
 - The one concrete copy defect found is A6. The winnable targets are long-tail queries: A5, A7.
 
-### A5. Extend the DPO article to cover what Google's related searches ask. `doing` (2026-12-06 Blog Refresher Batch 1: added DPO vs PPO vs GRPO table, TRL `DPOTrainer` example, FAQ; readout due 2026-12-27 & 2027-01-31)
+### A5. Extend the DPO article to cover what Google's related searches ask. `doing` (2026-12-06 Blog Refresher Batch 1: added DPO vs PPO vs GRPO table, TRL `DPOTrainer` example, FAQ; +21d read 2026-12-27, no verdict; final 2027-01-31)
 - Evidence: we are #2 for `dpo` and `dpo 是什麼` with a short article (~3,800 characters, five sections;
   PPO mentioned once, GRPO and TRL never). Google's related searches: `dpo ppo 區別`, `grpo vs dpo`,
   `dpo 算法`, `dpo rlhf`, `dpo trainer`. Taiwan `dpo` demand is the largest of any query we hold
@@ -70,6 +70,8 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
   Keep it accurate to the paper; this is an article change, so it goes through the usual PR and the
   author decides whether it comes from the AI-Research pipeline or a direct edit.
 - Measure: impressions and position for `dpo ppo`, `grpo vs dpo`, `dpo 算法` queries over 28-56 days.
+- 2026-12-27 +21d (`reports/2026-12-27-refresher-batch1-21d-and-coding-agents.md`): zh 13 clicks / 819 impressions / 1.59% / 11.2 vs 13 / 1,050 /
+  1.24% / 11.4 in the 19 days before; `dpo` + `ppo` and `grpo` queries 1 impression each. No verdict yet.
 
 ### A6 (includes A8). Shorten long English titles on well-ranked pages. `done` (2026-12-25 56-day readout: small, not conclusive; the other ~90 titles `dropped` as a batch)
 - 2026-12-25 56-day readout (2026-10-30 to 2026-12-23, `reports/2026-12-25-a6-56d-readout.md`): en 59 clicks / 12,444 impressions /
@@ -152,8 +154,10 @@ at most about +3-6% of clicks even if it works; clicks are concentrated (top 10 
   `house-price-prediction` (discovered); zh `python-function`, `python-function-3`, `python-loop` (unknown to Google, two of
   them regressed from "discovered"). Request indexing on those three zh URLs is the cheapest next step (owner, GSC UI).
 
-### B4. Check `fastapi-race-condition` for a direct answer to "is FastAPI single threaded". `doing` (2026-12-06 Blog Refresher Batch 1: added BLUF answer + execution model comparison table & FAQ in zh/en; readout due 2026-12-27 & 2027-01-31)
+### B4. Check `fastapi-race-condition` for a direct answer to "is FastAPI single threaded". `doing` (2026-12-06 Blog Refresher Batch 1: added BLUF answer + execution model comparison table & FAQ in zh/en; +21d read 2026-12-27, no verdict; final 2027-01-31)
 - 297 impressions at pos 7.6, 0 clicks. Unverified whether the article answers it up front.
+- 2026-12-27 +21d (same report as A5): `single threaded` queries 0 clicks / 7 impressions at 3.0 (was 9 at 7.1); en page 4 / 588 / 0.68% / 9.6.
+  zh not re-crawled since the refresh (last crawl 2026-12-03). No verdict yet.
 
 ### B5. Refresh `other/yarn` for `how to install yarn` (en CTR) and content depth. `doing` (2026-12-26 Blog Refresher, author approved; readout due 2027-01-16 & 2027-02-20)
 - Evidence (`reports/2026-12-26-gsc-monthly-drop-investigation.md` section 6 and recommendation 5; GSC not re-queried in the refresh
