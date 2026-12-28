@@ -97,6 +97,7 @@
 | 恢復計入 | 開啟 `https://datasciocean.com/?dso_metrics=on` |
 | 查看狀態 | Console 執行 `dsoMetrics.isOff()`，或看 `localStorage['dso_metrics_off']` 是否為 `'1'` |
 
+- **作者目前的選擇（2026-12-28）**：自己的電腦與手機瀏覽器都保留計入統計，日常不開啟 `?dso_metrics=off`；日後有需要再依上表手動開關。
 - 排除後該瀏覽器**不寫入任何事件、瀏覽數與愛心**（仍可讀取總數）；愛心動畫照常，但只存在本機。
 - 參數套用後會自動從網址移除，避免分享連結時誤關他人的統計。清除網站資料後需重設。
 - 用自動化瀏覽器檢查正式站時，第一個網址也請帶 `?dso_metrics=off`。本機預覽（localhost）不需設定，Worker 會直接拒收。
