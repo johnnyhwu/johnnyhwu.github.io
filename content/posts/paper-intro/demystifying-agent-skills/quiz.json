@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "why-skills-work",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "skill-為什麼有效它固定步驟不是補知識",
+        "en": "why-skills-work-they-fix-the-steps-not-the-knowledge"
+      },
+      "question": {
+        "zh-tw": "在終端機操作、除錯這類任務上，一份好的 skill 主要是怎麼幫到 agent 的？",
+        "en": "On terminal and debugging tasks, how does a good skill mainly help an agent?"
+      },
+      "options": {
+        "zh-tw": [
+          "補上模型訓練時沒看過的領域知識",
+          "把該做的步驟、順序與檢查點固定下來",
+          "縮短上下文，讓模型有更多空間推理",
+          "讓模型在每一步都多想幾次再行動"
+        ],
+        "en": [
+          "It supplies domain knowledge the model never saw in training",
+          "It fixes which steps to take, in what order, and what to check",
+          "It shortens the context so the model has more room to reason",
+          "It makes the model think several more times before each action"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "這類任務需要的知識多半是公開的，agent 通常「知道」卻做不穩，skill 的作用是把它本來就會的事固定成可靠的程序。補知識聽起來很合理，但只有在任務真的缺知識時才是主角，例如企業內部規則。",
+        "en": "The knowledge these tasks need is mostly public. The agent usually knows it but performs it unreliably, and the skill turns that into a dependable routine. Supplying knowledge sounds plausible, but it only takes the lead when the task really lacks it, as with internal company rules."
+      }
+    },
+    {
+      "id": "what-skills-cannot-fix",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "skill-治得好粗心治不好判斷力",
+        "en": "skills-fix-slips-not-judgment"
+      },
+      "question": {
+        "zh-tw": "你的 agent 有下列四種常見失敗。哪一種最不可能靠「多寫一份 skill」解決？",
+        "en": "Your agent has the four recurring failures below. Which one is least likely to be solved by writing another skill?"
+      },
+      "options": {
+        "zh-tw": [
+          "常忘記先安裝某個相依套件",
+          "輸出檔案的欄位名稱常和規格不符",
+          "背景服務啟動後沒有正確關閉",
+          "選錯演算法，邏輯本身就不成立"
+        ],
+        "en": [
+          "It often forgets to install a dependency first",
+          "Its output fields often do not match the spec",
+          "It starts background services and does not stop them properly",
+          "It picks the wrong algorithm, so the logic itself does not hold"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "前三種都是「知道怎麼做但容易漏」，寫成固定步驟就能大幅減少。演算法選錯是當下的推理與判斷出了問題，步驟再清楚也不會讓錯的邏輯變對，要靠更強的模型、重新拆解問題，或會明確失敗的測試來攔。",
+        "en": "The first three are slips: the agent can do them but misses them, so fixed steps help a lot. A wrong algorithm is a failure of judgment in the moment, and clear steps do not make wrong logic right. That calls for a stronger model, reframing the problem, or a test that clearly fails."
+      }
+    },
+    {
+      "id": "choosing-source-traces",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "該拿成功還是失敗案例來寫-skill",
+        "en": "should-you-write-skills-from-successes-or-failures"
+      },
+      "question": {
+        "zh-tw": "你想從過去的執行紀錄蒸餾出一份 skill，哪一種做法最穩？",
+        "en": "You want to distill a skill from past execution traces. Which approach is safest?"
+      },
+      "options": {
+        "zh-tw": [
+          "以成功紀錄為主，混入的失敗紀錄要清楚標明",
+          "只用失敗紀錄，因為教訓比示範更有價值",
+          "成敗都放但不標示，讓模型自己中立判斷",
+          "不看紀錄，直接從任務說明寫出步驟"
+        ],
+        "en": [
+          "Use mostly successful traces and clearly label any failures you include",
+          "Use only failed traces, since lessons are worth more than demonstrations",
+          "Include both without labels, so the model can judge neutrally",
+          "Skip the traces and write the steps from the task description"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "成功紀錄提供一條走得通的路，失敗紀錄在標明之後能補上該避開的坑。只有失敗紀錄時，知道哪些路不通也拼不出正解；不標成敗則可能把錯誤做法寫成步驟；只憑任務說明寫的計畫，則缺了真實執行才會發現的細節。",
+        "en": "Successful traces provide a route that works, and labeled failures add the traps to avoid. With failures alone, knowing the dead ends does not give you a way through. Without labels, a mistake may be written down as a step. And a plan written from the description alone lacks the details that only show up in real execution."
+      }
+    },
+    {
+      "id": "precision-vs-success",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "skill-庫越來越大agent-還找得到嗎",
+        "en": "can-the-agent-still-find-the-right-skill-in-a-big-library"
+      },
+      "question": {
+        "zh-tw": "Skill 庫擴大後，你發現 agent「實際打開的 skill 裡，正解所佔的比例」大幅下降，但任務成功率持平。最合理的解讀是？",
+        "en": "After your skill library grows, the share of correct skills among those the agent opens drops sharply, yet task success stays flat. What is the most reasonable reading?"
+      },
+      "options": {
+        "zh-tw": [
+          "成功率的量測一定有錯，兩者應該同步下降",
+          "agent 已經完全不靠 skill，可以把整個庫刪掉",
+          "正解多半仍有被碰到，只是旁邊多了許多不相關的",
+          "應該先投入所有資源，把排名第一的命中率做到完美"
+        ],
+        "en": [
+          "The success metric must be wrong, since both should fall together",
+          "The agent no longer relies on skills, so the library can be deleted",
+          "The right skill is mostly still reached, just among many irrelevant ones",
+          "All effort should go into perfecting the top-ranked hit rate first"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "比例下降可能只是分母變大：agent 碰了更多不相關的 skill，但該碰的還是碰到了，所以任務照樣做得完。「選得準」和「做得成」是兩個不同的問題，先確認哪個指標和最終結果有關，再決定要優化什麼。也不能因此推論 skill 沒有用，那需要另外和沒有 skill 的情況比較。",
+        "en": "The share can fall simply because the denominator grows: the agent touches more irrelevant skills but still reaches the one it needs, so the task gets done. Choosing accurately and finishing the job are different questions, so find out which metric tracks the outcome before optimizing it. Nor does this show skills are useless; that needs a comparison against having none."
+      }
+    },
+    {
+      "id": "reading-a-confidence-interval",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "skill-真的贏過什麼都不給嗎",
+        "en": "do-skills-really-beat-having-nothing"
+      },
+      "question": {
+        "zh-tw": "某項評測說：加了 skill 之後成功率平均高了幾個百分點，但差距的 95% 信賴區間包含 0。你該怎麼向團隊說明？",
+        "en": "An evaluation reports that adding a skill raises success by a few points on average, but the 95% confidence interval of the gap includes 0. What should you tell your team?"
+      },
+      "options": {
+        "zh-tw": [
+          "Skill 已證實有效，平均值是正的就夠了",
+          "這次的資料還不足以確定有提升，需要更多次執行",
+          "Skill 已證實無效，應該停止使用",
+          "區間包含 0 代表評測程式寫錯了，結果作廢"
+        ],
+        "en": [
+          "The skill is proven to work, since the average is positive",
+          "This data is not enough to confirm a gain; more runs are needed",
+          "The skill is proven useless and should be dropped",
+          "An interval containing 0 means the evaluation is broken and void"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "區間包含 0，表示這個差距有可能只是運氣，所以不能宣稱已證實有效。但「沒有證實有效」不等於「證實無效」，樣本太少或把不同品質的 skill 混在一起平均，都可能蓋掉真實的效果。",
+        "en": "If the interval includes 0, the gap could be luck, so you cannot claim a proven gain. But 'not shown to work' is not 'shown not to work': too few runs, or averaging good and bad skills together, can hide a real effect."
+      }
+    }
+  ]
+}

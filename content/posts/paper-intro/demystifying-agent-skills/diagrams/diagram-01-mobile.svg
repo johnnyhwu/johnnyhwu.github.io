@@ -1,0 +1,31 @@
+<svg viewBox="0 0 420 650" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同一批執行紀錄的三種處理方式：Raw 什麼都不給、Workflow memory 直接附上清理過的紀錄、Skill 蒸餾成 SKILL.md，最後在同一批任務上比較">
+<defs><marker id="dsk1m-zh" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#51626A"/></marker></defs>
+<rect x="60" y="12" width="300" height="96" rx="10" fill="#F4F0E8" stroke="#0A2229" stroke-width="1.6"/>
+<text x="76" y="42" text-anchor="start" fill="#0A2229" font-size="16" font-weight="700">同一批執行紀錄</text>
+<text x="76" y="65" text-anchor="start" fill="#0A2229" font-size="15" font-weight="400">每題 5 筆</text>
+<text x="76" y="88" text-anchor="start" fill="#51626A" font-size="14" font-weight="400">成功與失敗按比例混合</text>
+<rect x="40" y="160" width="340" height="96" rx="10" fill="#FDF7EA" stroke="#B57F1F" stroke-width="1.6"/>
+<text x="56" y="190" text-anchor="start" fill="#B57F1F" font-size="16" font-weight="700">Workflow memory</text>
+<text x="56" y="213" text-anchor="start" fill="#0A2229" font-size="15" font-weight="400">清理過的執行紀錄，直接附進指令</text>
+<text x="56" y="236" text-anchor="start" fill="#51626A" font-size="14" font-weight="400">保留探索、死路與除錯過程</text>
+<rect x="40" y="282" width="340" height="96" rx="10" fill="#EAF5F6" stroke="#076876" stroke-width="1.6"/>
+<text x="56" y="312" text-anchor="start" fill="#076876" font-size="16" font-weight="700">Skill</text>
+<text x="56" y="335" text-anchor="start" fill="#0A2229" font-size="15" font-weight="400">同一批紀錄蒸餾成 SKILL.md</text>
+<text x="56" y="358" text-anchor="start" fill="#51626A" font-size="14" font-weight="400">步驟、常見失敗、驗證方式</text>
+<rect x="40" y="404" width="340" height="96" rx="10" fill="#FFFFFF" stroke="#51626A" stroke-width="1.6"/>
+<text x="56" y="434" text-anchor="start" fill="#51626A" font-size="16" font-weight="700">Raw</text>
+<text x="56" y="457" text-anchor="start" fill="#0A2229" font-size="15" font-weight="400">什麼先驗經驗都不給</text>
+<text x="56" y="480" text-anchor="start" fill="#51626A" font-size="14" font-weight="400">對照組</text>
+<path d="M 210 108 L 210 156" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk1m-zh)"/>
+<text x="222" y="137" text-anchor="start" fill="#B57F1F" font-size="13.5" font-weight="600">只清理</text>
+<path d="M 60 60 L 18 60 L 18 330 L 36 330" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk1m-zh)"/>
+<text x="28" y="137" text-anchor="start" fill="#076876" font-size="13.5" font-weight="600">蒸餾</text>
+<path d="M 380 208 L 402 208" stroke="#51626A" stroke-width="1.8"/>
+<path d="M 380 330 L 402 330" stroke="#51626A" stroke-width="1.8"/>
+<path d="M 380 452 L 402 452" stroke="#51626A" stroke-width="1.8"/>
+<path d="M 402 208 L 402 588 L 364 588" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk1m-zh)"/>
+<rect x="60" y="540" width="300" height="96" rx="10" fill="#F4F0E8" stroke="#0A2229" stroke-width="1.6"/>
+<text x="76" y="570" text-anchor="start" fill="#0A2229" font-size="16" font-weight="700">同一批任務</text>
+<text x="76" y="593" text-anchor="start" fill="#0A2229" font-size="15" font-weight="400">由 verifier 判定</text>
+<text x="76" y="616" text-anchor="start" fill="#0A2229" font-size="15" font-weight="400">成功或失敗</text>
+</svg>

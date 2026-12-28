@@ -1,0 +1,30 @@
+<svg viewBox="0 0 960 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Deciding where knowledge belongs: procedures become skill steps, a few stable facts go into the skill body, large or changing facts go to retrieval">
+<defs><marker id="dsk2d-en" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#51626A"/></marker></defs>
+<rect x="320" y="14" width="320" height="54" rx="10" fill="#F4F0E8" stroke="#0A2229" stroke-width="1.6"/>
+<text x="480" y="46" text-anchor="middle" fill="#0A2229" font-size="16" font-weight="700">What kind of knowledge is it?</text>
+<path d="M 480 68 L 480 92 L 164 92 L 164 116" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk2d-en)"/>
+<rect x="16" y="120" width="296" height="78" rx="10" fill="#FFFFFF" stroke="#076876" stroke-width="1.6"/>
+<text x="164" y="152.5" text-anchor="middle" fill="#076876" font-size="16" font-weight="700">How to do something</text>
+<text x="164" y="175.5" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">steps, order, known traps</text>
+<path d="M 164 198 L 164 232" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk2d-en)"/>
+<rect x="16" y="236" width="296" height="98" rx="10" fill="#EAF5F6" stroke="#076876" stroke-width="1.6"/>
+<text x="164" y="278.5" text-anchor="middle" fill="#076876" font-size="16" font-weight="700">Write it as skill steps</text>
+<text x="164" y="301.5" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">a procedural anchor</text>
+<path d="M 480 68 L 480 92 L 480 92 L 480 116" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk2d-en)"/>
+<rect x="332" y="120" width="296" height="78" rx="10" fill="#FFFFFF" stroke="#B57F1F" stroke-width="1.6"/>
+<text x="480" y="152.5" text-anchor="middle" fill="#B57F1F" font-size="16" font-weight="700">A few stable facts</text>
+<text x="480" y="175.5" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">fixed thresholds, internal terms</text>
+<path d="M 480 198 L 480 232" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk2d-en)"/>
+<rect x="332" y="236" width="296" height="98" rx="10" fill="#FDF7EA" stroke="#B57F1F" stroke-width="1.6"/>
+<text x="480" y="278.5" text-anchor="middle" fill="#B57F1F" font-size="16" font-weight="700">State it in the skill body</text>
+<text x="480" y="301.5" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">what the model cannot know</text>
+<path d="M 480 68 L 480 92 L 796 92 L 796 116" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk2d-en)"/>
+<rect x="648" y="120" width="296" height="78" rx="10" fill="#FFFFFF" stroke="#0A2229" stroke-width="1.6"/>
+<text x="796" y="152.5" text-anchor="middle" fill="#0A2229" font-size="16" font-weight="700">Many or changing facts</text>
+<text x="796" y="175.5" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">cases, rule bases, live data</text>
+<path d="M 796 198 L 796 232" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk2d-en)"/>
+<rect x="648" y="236" width="296" height="98" rx="10" fill="#EEF1F2" stroke="#0A2229" stroke-width="1.6"/>
+<text x="796" y="267" text-anchor="middle" fill="#0A2229" font-size="16" font-weight="700">Leave it to retrieval (RAG)</text>
+<text x="796" y="290" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">the skill only says when to</text>
+<text x="796" y="313" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">look, where, and what to do next</text>
+</svg>

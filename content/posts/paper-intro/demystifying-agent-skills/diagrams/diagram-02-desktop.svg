@@ -1,0 +1,30 @@
+<svg viewBox="0 0 960 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="新知識該放哪裡的判斷流程：程序放進 skill 步驟，少量穩定的事實寫進 skill 本文，大量或常變動的事實交給檢索">
+<defs><marker id="dsk2d-zh" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#51626A"/></marker></defs>
+<rect x="320" y="14" width="320" height="54" rx="10" fill="#F4F0E8" stroke="#0A2229" stroke-width="1.6"/>
+<text x="480" y="46" text-anchor="middle" fill="#0A2229" font-size="16" font-weight="700">這份知識是什麼性質？</text>
+<path d="M 480 68 L 480 92 L 164 92 L 164 116" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk2d-zh)"/>
+<rect x="16" y="120" width="296" height="78" rx="10" fill="#FFFFFF" stroke="#076876" stroke-width="1.6"/>
+<text x="164" y="152.5" text-anchor="middle" fill="#076876" font-size="16" font-weight="700">怎麼做</text>
+<text x="164" y="175.5" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">步驟、順序、常見陷阱</text>
+<path d="M 164 198 L 164 232" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk2d-zh)"/>
+<rect x="16" y="236" width="296" height="98" rx="10" fill="#EAF5F6" stroke="#076876" stroke-width="1.6"/>
+<text x="164" y="278.5" text-anchor="middle" fill="#076876" font-size="16" font-weight="700">寫成 skill 的步驟</text>
+<text x="164" y="301.5" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">程序錨點</text>
+<path d="M 480 68 L 480 92 L 480 92 L 480 116" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk2d-zh)"/>
+<rect x="332" y="120" width="296" height="78" rx="10" fill="#FFFFFF" stroke="#B57F1F" stroke-width="1.6"/>
+<text x="480" y="152.5" text-anchor="middle" fill="#B57F1F" font-size="16" font-weight="700">少量且穩定的事實</text>
+<text x="480" y="175.5" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">固定門檻、內部術語</text>
+<path d="M 480 198 L 480 232" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk2d-zh)"/>
+<rect x="332" y="236" width="296" height="98" rx="10" fill="#FDF7EA" stroke="#B57F1F" stroke-width="1.6"/>
+<text x="480" y="278.5" text-anchor="middle" fill="#B57F1F" font-size="16" font-weight="700">明寫在 skill 本文</text>
+<text x="480" y="301.5" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">補上模型不知道的事</text>
+<path d="M 480 68 L 480 92 L 796 92 L 796 116" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk2d-zh)"/>
+<rect x="648" y="120" width="296" height="78" rx="10" fill="#FFFFFF" stroke="#0A2229" stroke-width="1.6"/>
+<text x="796" y="152.5" text-anchor="middle" fill="#0A2229" font-size="16" font-weight="700">大量或常變動的事實</text>
+<text x="796" y="175.5" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">案例、規則庫、即時資料</text>
+<path d="M 796 198 L 796 232" fill="none" stroke="#51626A" stroke-width="1.8" marker-end="url(#dsk2d-zh)"/>
+<rect x="648" y="236" width="296" height="98" rx="10" fill="#EEF1F2" stroke="#0A2229" stroke-width="1.6"/>
+<text x="796" y="267" text-anchor="middle" fill="#0A2229" font-size="16" font-weight="700">交給檢索（RAG）</text>
+<text x="796" y="290" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">skill 只教何時查、</text>
+<text x="796" y="313" text-anchor="middle" fill="#0A2229" font-size="15" font-weight="400">去哪查、查完怎麼用</text>
+</svg>

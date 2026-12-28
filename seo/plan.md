@@ -270,6 +270,7 @@ monthly `site` row asks about the top one.
 | 2026-12-01 | multimodal agent | autocomplete (tw): "multimodal agents meaning", "multimodal agent framework", "multimodal agent benchmark", "multimodal vs multi agent"; site has no explainer page (GSC check skipped) | `paper-intro/vision-as-a-tool` | `decide` |
 | 2026-12-22 | context compaction | autocomplete (en): "context compaction llm", "… techniques", "… threshold", "… for ai agents", "what is context compaction in claude code / codex"; `ai-concept/context-management` covers it in part, but whether it ranks for 'compaction' is unchecked (GSC check skipped) | `paper-intro/harness-design-coding-agents` | `decide` (GSC checked 2026-12-24: 3 impressions in 90 days for 'compaction', none ranking; extend `context-management` or a new explainer) |
 | 2026-12-26 | agent harness optimization (AHO) | autocomplete (en): "harness optimization github / paper / huggingface", "agent harness optimization", "meta harness optimization", "retrospective harness optimization", "ai harness optimization"; (tw) "agent harness 是什麼", "agent harness 中文". The site has paper posts on single methods (`harness2`, `active-saddler`) but no explainer comparing search-based vs learning-based AHO (Meta-Harness, GEPA, AutoSaddler, ActiveSaddler); GSC check skipped | `paper-intro/active-saddler` | `decide` |
+| 2026-12-28 | agent skill / SKILL.md (what it is, how to write one) | autocomplete (tw): 「agent skill 是什麼」, 「agent skill 教學 / 範例」, 「skill.md 怎麼寫 / 格式 / 範例」, "agent skill vs mcp / rag / tool / workflow", "claude skill vs subagent / plugin / command"; (en) "what is agent skills vs tools", "how do agent skills work", "agent skills vs mcp". The site has many skill papers but no evergreen explainer (GSC check skipped) | `paper-intro/demystifying-agent-skills` | `decide` |
 
 ### G2. Link-back queue. `doing` (2026-11-30: bidirectional cluster links automated via `data/clusters.yaml` + `layouts/_partials/related.html`)
 
@@ -280,6 +281,7 @@ link-backs below remain optional for high-priority pages during monthly batches.
 
 | From (source post) | To | Listed in |
 |---|---|---|
+| `ai-concept/claude-code` (Skills section), `paper-intro/wikiskill` (compiling traces into skills), `paper-intro/skillopt` (why skill documents matter) | `paper-intro/demystifying-agent-skills` | this PR (demystifying-agent-skills) |
 | `ai-concept/claude-code` (Agentic Loop section), `ai-concept/context-management` (the ReAct \(O(T^2)\) paragraph), `ai-concept/agent-permissions-pre-execution-gate` ("標準的 Agent 迴圈叫 ReAct") | `ai-concept/react-agent` | this PR (react-agent) |
 | `paper-intro/is-bash-all-you-need` (bash vs typed tools), `paper-intro/harness-tax` (component studies), `ai-concept/context-management` (compaction) | `paper-intro/harness-design-coding-agents` | this PR |
 | `paper-intro/skillopt` (selection set / strict gate), `paper-intro/procedural-graphs` (ten-round log), `paper-intro/evoontology` (gate ablation) | `ai-concept/agent-self-evolution-blind-gate` | this PR |
