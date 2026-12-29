@@ -318,7 +318,8 @@
   }
   window.addEventListener('resize', () => scrollHintSyncs.forEach((sync) => sync()), { passive: true });
   bindScrollHints();
-  window.addEventListener('dso:mathrendered', bindScrollHints);
+  // Formula widths change once the KaTeX fonts arrive.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => scrollHintSyncs.forEach((sync) => sync()));
 
   // 9. Native Dialog Lightbox (Images + Pure-Vector SVG Diagrams + 1x/1.8x Zoom)
   const lightbox = document.getElementById('dso-lightbox');

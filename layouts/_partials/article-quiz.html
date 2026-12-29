@@ -68,7 +68,7 @@
           {{- end -}}
         {{- end -}}
       {{- end -}}
-      {{- $next = $next | append (dict "key" $k "title" .Title "url" .RelPermalink "quiz" (cond (gt (len (.Resources.Match "quiz.json")) 0) true false) "img" $thumb "ratio" (math.Round (mul $ratio 100)) "min" .ReadingTime "rm" $rm "path" $onPath) -}}
+      {{- $next = $next | append (dict "key" $k "title" .Title "url" .RelPermalink "quiz" (cond (gt (len (.Resources.Match "quiz.json")) 0) true false) "img" $thumb "ratio" (math.Round (mul $ratio 100)) "min" (partialCached "page-text.html" . .RelPermalink).minutes "rm" $rm "path" $onPath) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

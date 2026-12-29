@@ -28,7 +28,7 @@
       {{- end }}
       <a class="article-byline" rel="author" href="{{ "about/" | relLangURL }}">{{ .Site.Params.author.name }}</a>
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
-      <span>· {{ T "readingTime" .ReadingTime }}</span>
+      <span>· {{ T "readingTime" (partialCached "page-text.html" . .RelPermalink).minutes }}</span>
       {{- if $showHits }}
       <span class="metric-pill">· <span data-hit-count>{{ $baseHits }}</span> {{ T "hitsLabel" }}</span>
       {{- end }}
@@ -133,7 +133,7 @@
     {{- if $hasToc }}
     <div class="toc-card">
       <div class="toc-title">{{ T "toc" }}</div>
-      {{ .TableOfContents }}
+      {{ partialCached "toc.html" . .RelPermalink }}
     </div>
     {{- end }}
     {{- /* Reader tools: two identical full-width action rows (like, mark as done) + a static views row under a hairline. */ -}}
@@ -154,7 +154,7 @@
     {{- if $hasToc }}
     <details class="toc-mobile">
       <summary>{{ T "toc" }}</summary>
-      {{ .TableOfContents }}
+      {{ partialCached "toc.html" . .RelPermalink }}
     </details>
     {{- end }}
 
@@ -244,7 +244,7 @@
     <button type="button" class="icon-btn" onclick="document.getElementById('dso-toc-sheet').close()" aria-label="Close">✕</button>
   </div>
   <div class="toc-sheet-body">
-    {{ .TableOfContents }}
+    {{ partialCached "toc.html" . .RelPermalink }}
   </div>
 </dialog>
 {{- end }}

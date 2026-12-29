@@ -65,6 +65,14 @@ binding = "DB"
 database_name = "datasciocean-metrics-db"
 database_id = "a436af68-5df7-4cbe-a7d0-611f6b1200e4"
 
+# Edge rate limit of POST /hit, /like and /event (src/rate-limit.js): requests per client and route per 60 s, counted
+# per Cloudflare location. One reader sends a handful per page; 60 leaves room for shared networks while a single
+# client stays under D1's 100,000 free row writes a day. namespace_id must be unique within the Cloudflare account.
+[[ratelimits]]
+name = "METRICS_RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 60, period = 60 }
+
 # v4 Hybrid Retrieval, Dense half (optional, Free plan friendly). Create once, then uncomment:
 #   npx wrangler vectorize create datasciocean-articles --dimensions 512 --metric cosine
 #   (v4.1 switched to @cf/qwen/qwen3-embedding-0.6b, first 512 Matryoshka dims: an older 1024-dim bge-m3 index

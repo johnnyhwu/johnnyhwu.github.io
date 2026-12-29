@@ -83,9 +83,11 @@
     {{- $feat := index $paginator.Pages 0 -}}
     {{- $gridPages = after 1 $paginator.Pages -}}
     {{- $featCover := "" -}}
+    {{- $featRes := false -}}
     {{- with $feat.Params.featuredImagePreview | default $feat.Params.featuredImage -}}
       {{- with $feat.Resources.GetMatch . -}}
         {{- $featCover = .RelPermalink -}}
+        {{- $featRes = . -}}
       {{- else -}}
         {{- if or (strings.HasPrefix . "/") (strings.HasPrefix . "http") -}}
           {{- $featCover = . -}}
@@ -94,8 +96,17 @@
     {{- end -}}
     <article class="featured-post-card">
       <a class="featured-post-media" href="{{ $feat.RelPermalink }}">
-        {{- if $featCover }}
-          <img src="{{ $featCover }}" alt="{{ $feat.Title }}" decoding="async">
+        {{- /* Largest above-the-fold image: WebP at native size (same derivative as the post page), width / height reserve its space. */ -}}
+        {{- if and $featRes (in (slice "png" "jpeg" "jpg") $featRes.MediaType.SubType) }}
+          {{- $featWebp := $featRes.Process "webp q85" }}
+          <picture>
+            <source srcset="{{ $featWebp.RelPermalink }}" type="image/webp">
+            <img src="{{ $featCover }}" alt="{{ $feat.Title }}" width="{{ $featRes.Width }}" height="{{ $featRes.Height }}" fetchpriority="high" decoding="async">
+          </picture>
+        {{- else if and $featRes (in (slice "webp" "gif") $featRes.MediaType.SubType) }}
+          <img src="{{ $featCover }}" alt="{{ $feat.Title }}" width="{{ $featRes.Width }}" height="{{ $featRes.Height }}" fetchpriority="high" decoding="async">
+        {{- else if $featCover }}
+          <img src="{{ $featCover }}" alt="{{ $feat.Title }}" fetchpriority="high" decoding="async">
         {{- else }}
           <div class="post-card-cover-placeholder">{{ $feat.Title }}</div>
         {{- end }}
@@ -108,7 +119,7 @@
             <a class="badge-cat cat-{{ $cat }}" href="{{ (printf "categories/%s/" ($cat | urlize)) | relLangURL }}">{{ T (printf "cat_%s" $cat) | default $cat }}</a>
           {{- end }}
           <time datetime="{{ $feat.Date.Format "2006-01-02" }}">{{ $feat.Date.Format "2006-01-02" }}</time>
-          <span>· {{ T "readingTime" $feat.ReadingTime }}</span>
+          <span>· {{ T "readingTime" (partialCached "page-text.html" $feat $feat.RelPermalink).minutes }}</span>
         </div>
         <h2 class="featured-post-title">
           <a href="{{ $feat.RelPermalink }}">{{ $feat.Title }}</a>

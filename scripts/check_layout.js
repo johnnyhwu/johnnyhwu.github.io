@@ -2,7 +2,7 @@
 /*
  * Render a built post in a real browser and fail on layout breakage that
  * verify_post.py and `hugo build` cannot see, because it only happens
- * client-side (KaTeX auto-render runs in the browser, after Hugo is done).
+ * client-side (fonts, widgets and wrapping; formulas themselves are pre-rendered by Hugo).
  *
  * What it checks, for BOTH languages at a desktop and a phone width:
  *   - the page scrolls horizontally (documentElement.scrollWidth > viewport)

@@ -1,0 +1,22 @@
+name: Build site
+description: Installs the Hugo version of hugo.yaml (checksum verified) and builds the site into ./public
+runs:
+  using: composite
+  steps:
+    - name: Install Hugo CLI
+      shell: bash
+      run: |
+        HUGO_VERSION="$(sed -n 's/^ *HUGO_VERSION: *//p' .github/workflows/hugo.yaml | head -1)"
+        cd "$RUNNER_TEMP"
+        DEB="hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+        BASE="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"
+        wget -q -O "$DEB" "$BASE/$DEB"
+        wget -q -O hugo_checksums.txt "$BASE/hugo_${HUGO_VERSION}_checksums.txt"
+        grep " ${DEB}\$" hugo_checksums.txt | sha256sum --check --strict -
+        sudo dpkg -i "$DEB"
+    - name: Build
+      shell: bash
+      env:
+        HUGO_ENVIRONMENT: production
+        TZ: Asia/Taipei
+      run: hugo --gc --minify -d public

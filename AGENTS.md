@@ -60,6 +60,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | `assets/js/chat.js`＋`layouts/_partials/site-chat.html` | 全站 AI 助教抽屜 |
 | `cloudflare-worker/` | 單一 Worker：計數、OAuth／進度、AI 助教；檔案地圖見 `cloudflare-worker/README.md` §1 |
 | `data/` | `roadmaps.yaml`（精選路線）、`clusters.yaml`（主題群聚）、`tag_groups.yaml`（色群）、`gsc_hits.json`（GSC 基準） |
+| `.github/workflows/` | `ci.yaml`（PR 檢查）、`hugo.yaml`（部署）；共用建置步驟在 `.github/actions/build-site/` |
 | `scripts/` | 工具啟動（`hugo.sh`、`node.sh`）、上線前驗證、OG 圖、搜尋索引、IndexNow、價目表比對 |
 | `tests/` | 瀏覽器 E2E、Worker 單元測試、安全回歸、檢索評測 |
 | `docs/` | 專題文件（§2） |
@@ -70,7 +71,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 **內容**
 - 中英同 bundle；front matter 必備 `url: "<section>/:contentbasename"`、`featuredImage: "cover.png"`、英文標題 ≤ 52 字元、`difficulty` 1–5（中英一致）、`tags`（中英完全一致、≥ 1）；綜述文加 `synthesis: true`。
 - 忠於來源：數字、結論與限制必須能在上游 `article.md` 或引用來源找到，不可杜撰。
-- 數學只用 `\(...\)`／`$$...$$`（單 `$` 停用）；CJK 粗體避免 `**` 緊接全形標點後接中文。
+- 數學只用 `\(...\)`／`$$...$$`（單 `$` 停用），建置時渲染、語法錯誤即建置失敗，頁面不可再載入 KaTeX JS；CJK 粗體避免 `**` 緊接全形標點後接中文。
 - 新文必附雙語 `quiz.json`（1–5 題，寧缺勿濫、反 Overfit：不考數字、段落編號、小參數）；必登記 `data/clusters.yaml`。
 - 答錯只用柔和 amber 提示，不可出現紅色叉叉；全對才自動標記已精讀，滑到文末絕不自動標記。
 - 首頁／列表卡片不顯示任何進度徽章；個人進度只在文章內頁與 `/roadmap/`。
@@ -94,8 +95,9 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 - Agent 工具只能唯讀（無 bash／web／寫入）；`LLM_PROVIDER=fake` 絕不部署。
 - Input Guardrail（`src/guardrail.js`）被擋回 `400 INPUT_BLOCKED｜INPUT_REJECTED`，不扣點、不呼叫主 LLM、不寫 D1；**絕不可誤殺討論 prompt injection／jailbreak／system prompt 的技術提問**；Layer 2（外部安全分類模型）必須 Fail-Open。
 - 對話只在完整回答後以單一 batch 寫入（Atomic Turn Commit）；動 session／工具邏輯時隔離測試必須全綠。
+- 公開寫入端點（`/hit`、`/like`、`/event`）必經 `src/rate-limit.js` 限流（超量 429）；讀取絕不限流，限流器故障一律 Fail-Open。
 - 讀 request body 一律走 `src/util.js` `readBodyText()`（Content-Length 先擋＋串流位元組上限），不可直接 `request.text()`／`json()`；所有回應帶 `X-Content-Type-Options: nosniff`（`SECURITY_HEADERS`）。
-- 前端動態 HTML 一律先 escape；Hugo 模板 `safeJS` 只能接在 `jsonify` 後，新增 `safeHTML`／`safeURL` 須更新 `tests/check_security.js` 白名單；CI job 權限最小化、checkout `persist-credentials: false`。
+- 前端動態 HTML 一律先 escape；Hugo 模板 `safeJS` 只能接在 `jsonify` 後，新增 `safeHTML`／`safeURL` 須更新 `tests/check_security.js` 白名單；GitHub Actions 一律鎖 40 碼 commit SHA（附版本註解）；CI job 權限最小化、checkout `persist-credentials: false`。
 
 **外部服務**（變更時同步更新 `content/privacy/index.*.md`）
 
@@ -137,6 +139,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 bash scripts/hugo.sh --gc --minify -d public
 python3 scripts/validate_roadmaps.py --public public
 python3 scripts/check_links.py public
+python3 scripts/check_math.py public
 python3 scripts/check_post_quality.py <section>/<slug> --public public
 python3 scripts/check_post_quality.py --all-reading-time --public public   # 全站閱讀時間
 python3 scripts/validate_quiz.py --post <section>/<slug> --public public
@@ -162,6 +165,7 @@ bash scripts/node.sh tests/check_worker_v3.js
 bash scripts/node.sh tests/check_worker_v42.js
 bash scripts/node.sh tests/check_metrics_unify.js
 bash scripts/node.sh tests/check_guardrail.js
+bash scripts/node.sh tests/check_rate_limit.js
 bash scripts/node.sh tests/check_security.js --root public
 (cd cloudflare-worker && npx --cache ../.tools/npm-cache wrangler deploy --dry-run)
 ```
@@ -176,6 +180,7 @@ bash scripts/node.sh tests/check_security.js --root public
 
 ### 5.4 上線
 
+- 每個 PR 自動執行 `.github/workflows/ci.yaml`（A、C、D、F、G 與 B 的全站部分）；紅燈不可合併。本機仍須先跑 §2 指定的驗證。
 - push 到 `main` 自動部署 GitHub Pages 並通知 IndexNow；只改 `seo/**`、`plans/**`、`.agents/**`、`docs/**`、`AGENTS.md`、`README.md` 不觸發。
 - **Worker 不自動上線**。`wrangler d1 execute --remote`、`vectorize upsert`、`secret put`、`deploy` 一律在 PR 合併後、**使用者明確同意**才執行，由被指派的 Repo Agent 在含最新 `origin/main` 的 worktree 執行，步驟見 `cloudflare-worker/README.md` §6。
 - **每次發文合併後**：需重產搜尋索引並更新線上 D1／Vectorize（同樣須同意；`cloudflare-worker/README.md` §6.2），否則 AI 助教搜不到新文。Repo Agent 在 PR 說明與回報中列為待辦。
