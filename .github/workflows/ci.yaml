@@ -1,0 +1,116 @@
+# Checks every pull request before it can reach main (hugo.yaml deploys main). Read-only: nothing is deployed, no secret
+# is used, so it is safe for any PR. Same commands as AGENTS.md §5.3.
+name: PR checks
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  worker:
+    name: Worker tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Install Worker dependencies
+        run: npm ci --prefix cloudflare-worker
+      - name: Unit tests
+        run: |
+          failed=0
+          for t in worker_v2 worker_v3 worker_v42 metrics_unify guardrail rate_limit; do
+            echo "::group::check_$t"
+            node "tests/check_$t.js" || { failed=1; echo "::error::tests/check_$t.js failed"; }
+            echo "::endgroup::"
+          done
+          exit $failed
+      - name: Bundle (dry run, no deploy)
+        working-directory: cloudflare-worker
+        run: npx --yes wrangler@4.177.0 deploy --dry-run
+
+  site:
+    name: Site build and content
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Build site
+        uses: ./.github/actions/build-site
+      - name: Whole-site checks
+        run: |
+          python3 scripts/check_math.py public
+          python3 scripts/check_links.py public
+          python3 scripts/validate_roadmaps.py --public public
+          python3 scripts/validate_quiz.py --all --public public
+          python3 scripts/check_post_quality.py --all-reading-time --public public
+      - name: Security regressions
+        run: |
+          npm ci --prefix cloudflare-worker
+          node tests/check_security.js --root public
+      - name: Changed posts (quality and layout)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git config core.quotepath false
+          failed=0
+          while IFS= read -r post; do
+            [ -d "content/posts/$post" ] || continue   # deleted in this PR
+            echo "::group::$post"
+            python3 scripts/check_post_quality.py "$post" --public public --base "origin/$BASE_REF" || failed=1
+            bash scripts/node.sh scripts/check_layout.js "$post" --root public || failed=1
+            echo "::endgroup::"
+          done < <(git diff --name-only "origin/$BASE_REF...HEAD" -- content/posts | awk -F/ 'NF > 4 { print $3 "/" $4 }' | sort -u)
+          exit $failed
+
+  e2e:
+    name: Browser (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [learning, tags_graph, events, chat, agent_cost]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Build site
+        uses: ./.github/actions/build-site
+      - name: Install Worker dependencies
+        run: npm ci --prefix cloudflare-worker
+      - name: Run
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: bash scripts/node.sh "tests/check_${SUITE}_e2e.js" --root public

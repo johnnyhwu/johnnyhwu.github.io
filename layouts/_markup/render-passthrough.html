@@ -1,11 +1,16 @@
 {{- /*
-  Math passthrough (\( \), \[ \], $$ $$; see config/_default/markup.toml), rendered in the browser by KaTeX.
-  Goldmark writes passthrough text raw, so `\(a_{<t}\)` reached the page as an opening <t…> tag: the browser and the
-  minifier corrupted the formula, and Hugo's .Plain / .WordCount / .ReadingTime dropped everything up to the next ">".
-  .Inner is a plain string here, so html/template escapes it; KaTeX reads the decoded text node.
+  Math passthrough (\( \), \[ \], $$ $$; see config/_default/markup.toml), rendered at build time by Hugo's embedded
+  KaTeX (transform.ToMath). Pages ship HTML + MathML and need only katex.min.css + fonts, no KaTeX JavaScript.
+  static/lib/katex must stay on the KaTeX version embedded in Hugo (scripts/check_math.py pins the pair).
+  An invalid formula fails the build with its position.
+  The <!--tex--> markers let _partials/page-text.html swap the rendered formula back to its TeX source, so word
+  counts, reading time and the search index don't count the MathML copy; --minify strips them from the pages.
 */ -}}
-{{- if eq .Type "block" -}}
-$${{ .Inner }}$$
-{{- else -}}
-\({{ .Inner }}\)
+{{- $opts := dict "displayMode" (eq .Type "block") "output" "htmlAndMathml" "throwOnError" true "strict" "ignore" -}}
+{{- with try (transform.ToMath .Inner $opts) -}}
+  {{- with .Err -}}
+    {{- errorf "invalid math formula: %s: %s" . $.Position -}}
+  {{- else -}}
+    {{- "<!--tex-->" | safeHTML }}{{ .Value }}{{ "<!--/tex-->" | safeHTML -}}
+  {{- end -}}
 {{- end -}}

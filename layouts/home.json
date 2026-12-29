@@ -16,7 +16,7 @@
     "categories" (.Params.categories | default slice)
     "category" $cat
     "categoryLabel" $catLabel
-    "content" (.Plain | truncate 3000)
+    "content" ((partialCached "page-text.html" . .RelPermalink).plain | truncate 3000)
   ) -}}
 {{- end -}}
 {{- $items | jsonify -}}

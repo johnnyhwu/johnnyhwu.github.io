@@ -24,7 +24,9 @@
  *     placeholder forgery cannot break out of an attribute
  * Templates, CI and secrets (static)
  *   - every safeJS is fed by jsonify; safeHTML / safeURL only where reviewed
- *   - hugo.yaml: least-privilege job permissions, persist-credentials: false, Hugo .deb checksum verified
+ *   - hugo.yaml: least-privilege job permissions, Hugo .deb checksum verified
+ *   - every workflow: actions pinned to a full commit SHA, persist-credentials: false, no pull_request_target;
+ *     only hugo.yaml may hold a write permission
  *   - no API key / token / private key pattern in tracked files
  *   - with --root public: every <script type="application/(ld+)json"> block parses and holds no raw '<'
  *
@@ -415,7 +417,8 @@ const b64u = (s) => Buffer.from(s).toString('base64').replace(/\+/g, '-').replac
   {
     const tag = 'static';
     const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
-    const SAFE_HTML_OK = new Set(['layouts/_partials/companion-media.html', 'layouts/_shortcodes/diagram.html', 'layouts/_markup/render-codeblock-mermaid.html',
+    const SAFE_HTML_OK = new Set(['layouts/_markup/render-passthrough.html' /* constant comment markers */, 'layouts/_partials/toc.html' /* Hugo TOC + ToMath output */,
+      'layouts/_partials/companion-media.html', 'layouts/_shortcodes/diagram.html', 'layouts/_markup/render-codeblock-mermaid.html',
       'layouts/sitemap.xml' /* constant XML declaration and formatted dates only */]);
     const SAFE_URL_OK = new Set(['layouts/_markup/render-image.html']);
     for (const f of walk(path.join(ROOT, 'layouts'))) {
@@ -435,8 +438,16 @@ const b64u = (s) => Buffer.from(s).toString('base64').replace(/\+/g, '-').replac
     jobBlocks.forEach((jb) => expect(/\n    permissions:\n/.test(jb), tag, `job ${jb.split(':')[0]} declares its own permissions`));
     expect((jobBlocks.find((j) => j.startsWith('deploy:')) || '').includes('pages: write'), tag, 'only deploy writes to Pages');
     jobBlocks.filter((j) => !j.startsWith('deploy:')).forEach((j) => expect(!/pages:\s*write|id-token:\s*write/.test(j), tag, `${j.split(':')[0]} holds no write token`));
-    const checkouts = wf.split('uses: actions/checkout@').length - 1;
-    expect(checkouts > 0 && (wf.match(/persist-credentials: false/g) || []).length === checkouts, tag, 'every checkout has persist-credentials: false');
+    const WF_DIR = path.join(ROOT, '.github', 'workflows');
+    for (const name of fs.readdirSync(WF_DIR).filter((f) => /\.ya?ml$/.test(f))) {
+      const text = fs.readFileSync(path.join(WF_DIR, name), 'utf8');
+      const uses = text.split('\n').filter((l) => /^\s*(- )?uses:/.test(l));
+      uses.forEach((l) => expect(/uses: (\.\/\S+|[\w.-]+\/[\w./-]+@[0-9a-f]{40} # v\d+(\.\d+)*)$/.test(l), tag, `${name}: action pinned to a full commit SHA with a version comment (${l.trim()})`));
+      const checkouts = uses.filter((l) => l.includes('actions/checkout@')).length;
+      expect(checkouts > 0 && (text.match(/persist-credentials: false/g) || []).length === checkouts, tag, `${name}: every checkout has persist-credentials: false`);
+      expect(!/pull_request_target/.test(text), tag, `${name}: PR code never runs with a privileged token`);
+      if (name !== 'hugo.yaml') expect(!/:\s*write\b/.test(text), tag, `${name}: read-only token`);
+    }
     expect(/sha256sum --check/.test(wf) && /checksums\.txt/.test(wf), tag, 'Hugo .deb verified against the release SHA-256 list');
 
     const files = execFileSync('git', ['-C', ROOT, 'ls-files'], { encoding: 'utf8' }).split('\n')

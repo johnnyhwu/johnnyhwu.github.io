@@ -20,6 +20,7 @@ Served on `https://api.datasciocean.com` (custom domain, shares cookies with `da
 cloudflare-worker/
 ├── metrics-worker.js        # entry: CORS + metrics routes; dispatches /auth/* and /api/*
 ├── src/auth.js              # OAuth (signed state cookie, returnTo guard, newsletter flag), verified email, Kit v4, JWT session, dso_anon_id
+├── src/rate-limit.js        # per-client limit of POST /hit, /like, /event (429)
 ├── src/progress.js          # GET / PUT /api/progress, POST /api/progress/merge
 ├── src/chat.js              # GET /api/chat/quota, POST /api/chat: checks, Turnstile, agent loop, SSE
 ├── src/guardrail.js         # Input Guardrail: Layer 1 rules (spam, unambiguous injection) + Layer 2 Groq Prompt Guard 2 (fail-open)
@@ -68,8 +69,13 @@ repo-local Node (`bash scripts/node.sh` / `.tools/node/`), never a global instal
 | `return_visit` | days since the last visit, bucketed in the browser: `d1`, `d2-7`, `d8-28`, `d29-up` |
 
 A new event or label must be added to `EVENT_WHITELIST` / `EVENT_LABELS` and deployed; until then the Worker answers
-`400` and the site ignores it. The `events` table is generic, so new names need **no migration**. There is no
-per-client rate limit on the metrics routes: a forged `Origin` can still inflate counts.
+`400` and the site ignores it. The `events` table is generic, so new names need **no migration**.
+
+**Edge rate limit** (`src/rate-limit.js`, binding `METRICS_RATE_LIMITER`): `POST /hit`, `/like` and `/event` allow 60
+requests per 60 s for each client and route; beyond that `429 { error: "rate limited" }` with `Retry-After: 60`, before
+any D1 write. The site ignores the 429, and reads (`GET /metrics`, the summaries) are never limited. The key is a salted
+hash of the client IP (IPv6: its /64), never stored in D1. Counters are per Cloudflare location and approximate, and it
+fails open when the binding is missing or errors: it stops floods from one client, not a distributed forger of `Origin`.
 
 **Shared zh-TW / en counter**: `/metrics`, `/hit` and `/like` normalise `slug` with `canonicalMetricsSlug()` (strips a
 leading `en/` and slashes), so `/paper-intro/mem0/` and `/en/paper-intro/mem0/` share the row `paper-intro/mem0`. The
@@ -279,7 +285,8 @@ without 0007 every signed-in reader counts as `free`; without 0008 conversations
 | `LLM_ROUTES_JSON` | **production routes, enabled**: Workers AI (`@cf/qwen/qwen3.8-27b`, `@cf/zai-org/glm-4.7-flash`, 24K input) → Groq (`qwen/qwen3.8-27b`, `openai/gpt-oss-120b`, 6.5K) → OpenRouter free models (60K) |
 | optional | `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL` (single-route fallback), `LLM_TEMPERATURE`, `CHAT_ENABLED`, `LLM_GATEWAY_HEADERS`, `SEARCH_STRONG_SIMILARITY`, `SEARCH_AGREE_SIMILARITY`, `EMBED_MODEL`, `CHAT_COMPACT_THRESHOLD`, `CHAT_PRUNE_AFTER_ITERATIONS`, `CHAT_PRUNE_MIN_TOKENS`, `FAKE_LLM_DELAY_MS` (fake only) |
 
-**Bindings**: `[[d1_databases]] DB`, `[ai] AI` and `[[vectorize]] VECTORIZE` (`datasciocean-articles`), all enabled.
+**Bindings**: `[[d1_databases]] DB`, `[ai] AI`, `[[vectorize]] VECTORIZE` (`datasciocean-articles`) and `[[ratelimits]]
+METRICS_RATE_LIMITER` (60 / 60 s; `namespace_id` must be unique in the account; needs wrangler ≥ 4.36), all enabled.
 
 **Secrets** (`wrangler secret put <NAME>`, never in a file):
 
@@ -301,6 +308,7 @@ bash scripts/node.sh tests/check_worker_v2.js      # auth, Kit, progress, CORS
 bash scripts/node.sh tests/check_metrics_unify.js  # shared zh / en slug + migration 0004
 bash scripts/node.sh tests/check_worker_v3.js      # credits, Turnstile, tools, routing, reader isolation
 bash scripts/node.sh tests/check_worker_v42.js     # sessions, owner isolation, atomic commit, pruning, compaction
+bash scripts/node.sh tests/check_rate_limit.js     # 429 on /hit, /like, /event floods; reads unaffected; fail open
 bash scripts/node.sh tests/check_guardrail.js      # Input Guardrail: rules, Prompt Guard 2 block / fail-open, tag escapes
 bash scripts/node.sh tests/check_security.js       # security regressions: JWT, redirects, CORS/CSRF, body limits, FTS5, IDOR, headers
 bash scripts/node.sh tests/check_chat_e2e.js --root public   # real Worker + browser (after a Hugo build)

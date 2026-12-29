@@ -44,11 +44,13 @@
  * http://localhost:<port> / http://127.0.0.1:<port>; credentialed responses echo that exact origin.
  * Exception: POST /hit, POST /like and POST /event accept only the production origins (ALLOWED_ORIGIN + www. variant); localhost,
  * 127.0.0.1 and requests without an Origin get 403 so local previews / tests never write the public statistics.
+ * The same three routes are rate limited per client and route (429 + Retry-After, src/rate-limit.js); reads never are.
  */
 
 import { handleAuth, getSessionUser } from './src/auth.js';
 import { handleProgress } from './src/progress.js';
 import { handleChat } from './src/chat.js';
+import { limitPublicWrite } from './src/rate-limit.js';
 import { json, readBodyText, SECURITY_HEADERS } from './src/util.js';
 
 const MAX_LIKE_DELTA = 16;
@@ -235,8 +237,11 @@ async function route(request, env, ctx) {
   // Public statistics are written only by the production site: local previews (localhost / 127.0.0.1), test
   // browsers and non-browser clients (no Origin) are refused so they never inflate D1 hits / likes / events.
   // GET /metrics stays open to localhost for read-only inspection during development.
-  if (request.method === 'POST' && /\/(hit|like|event)$/.test(url.pathname) && !isProductionOrigin(origin, allowedOrigin)) {
-    return json({ error: 'forbidden origin' }, 403, headers);
+  const publicWrite = request.method === 'POST' && url.pathname.match(/\/(hit|like|event)$/);
+  if (publicWrite) {
+    if (!isProductionOrigin(origin, allowedOrigin)) return json({ error: 'forbidden origin' }, 403, headers);
+    const limited = await limitPublicWrite(request, env, publicWrite[1], headers);
+    if (limited) return limited;
   }
 
   if (request.method === 'POST' && url.pathname.endsWith('/event')) {

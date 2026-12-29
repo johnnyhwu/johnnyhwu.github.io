@@ -21,8 +21,9 @@
 | `bash scripts/hugo.sh --gc --minify -d public` | 建置（其他網頁驗證的前提） |
 | `python3 scripts/validate_roadmaps.py [--public public]` | `data/roadmaps.yaml` 契約（id 唯一、`group`、雙語 title／desc、每條 5–10 篇且存在非 draft）＋全站雙語 `difficulty` 1–5 且中英一致；`--public` 驗證中英 `/roadmap/` 的 `id`、(difficulty, date) 排序與文章路線膠囊 |
 | `python3 scripts/check_links.py public` | 站內連結 |
-| `python3 scripts/check_post_quality.py <section>/<slug> --public public` | 單篇品質：雙語檔與 `url` 欄位、零單 `$` 行內公式、建置後零未閉合 `**`（Goldmark CJK 粗體陷阱）、英文標題 > 52 警告／> 58 失敗（規格仍是 ≤ 52）、圖說不外洩實作註記、引用的 widget 腳本存在、閱讀時間合理（見下列） |
-| `python3 scripts/check_post_quality.py --all-reading-time --public public` | 全站中英文章的閱讀時間：不得為 0 分鐘、Hugo 字數與獨立計算的可見內文字數比例須在 0.85–1.6（容許少量固定餘裕）、顯示分鐘數與內文相符、數學式內不得有未跳脫的 `<` |
+| `python3 scripts/check_math.py public` | 全站建置期公式：無殘留 `\(`／`$$`（含目錄）、無 `katex-error`、頁面不載入 KaTeX JS、CSS 與字型齊全、`static/lib/katex` 版本與 Hugo 內嵌的 KaTeX 相同 |
+| `python3 scripts/check_post_quality.py <section>/<slug> --public public` | 單篇品質：雙語檔與 `url` 欄位、零單 `$` 行內公式、建置後零未閉合 `**`（Goldmark CJK 粗體陷阱）、英文標題 > 52 警告／> 58 失敗（規格仍是 ≤ 52；`--base <ref>` 時，該 ref 上已存在的過長舊標題只警告）、圖說不外洩實作註記、引用的 widget 腳本存在、閱讀時間合理（見下列） |
+| `python3 scripts/check_post_quality.py --all-reading-time --public public` | 全站中英文章的閱讀時間：不得為 0 分鐘、Hugo 字數與獨立計算的可見內文字數比例須在 0.85–1.6（容許少量固定餘裕）、顯示分鐘數與內文相符；公式只以 TeX 原始碼計一次 |
 | `python3 scripts/validate_quiz.py --post <section>/<slug> [--public public]` | `quiz.json` schema、1–5 題、雙語對齊與非空、單 `$`／未閉合粗體；`--public` 驗證 `sectionAnchor` 真實存在 |
 | `bash scripts/node.sh scripts/check_layout.js <section>/<slug> --root public` | 單篇版面（Playwright，雙語 × 桌機／手機）：水平溢位、KaTeX render error、行內公式超出欄寬 |
 | `bash scripts/node.sh tests/check_fold.js <section>/<slug> --root public` | `fold` shortcode：非 open admonition 的 `.details` 預設收合、點標題展開／再點收合（雙語 × 桌機／手機）。頁面沒有任何 fold 時回報失敗，因此只對用了 `fold` 的文章執行 |
@@ -46,9 +47,10 @@
 | `tests/check_metrics_unify.js` | `canonicalMetricsSlug()` 剝除 `en/`、中英寫入同一列；`0004` 三情境（中英皆有／僅 en／僅 zh）加總無遺失、`utm_hits` 合併、重跑 idempotent |
 | `tests/check_worker_v3.js` | Weekly Credits（250／500／3000、匿名每日 5 題、`dso_anon_id` 發放與偽造、IP 群組 1250、只回 `percent_remaining`、失敗退還、無 `tier` 欄位退回 free）、Turnstile、600 字／4 輪、`0003`／`0006`／`0007`；8 個工具（兩段式 `fetch_article`、`grep_article` 無 ReDoS、Top-5 Post Fusion、512d MRL＋L2）、10 輪 × 5 次、按呼叫計點、路由跳過／故障轉移／Gateway 標頭、SSE、**跨讀者隔離**、無聯網誠實回答、gemini／openai-compatible tool calling |
 | `tests/check_worker_v42.js` | `0008` 欄位與 idempotent、未套用降級、Atomic Turn Commit（同一 `turn_id`、`committed = 1`、7／30 天 `expires_at`）、錯誤／斷線／batch 失敗 0 筆、跨 Turn 記憶與偽造歷史不入庫、**跨用戶隔離＋Mutation test**、Sanitizer、Pruning、32K Compaction、Lazy TTL、sessions REST（CORS DELETE、405） |
+| `tests/check_rate_limit.js` | `/hit`、`/like`、`/event` 邊緣限流：上限內全過、超量 429＋`Retry-After`＋CORS 且 0 筆 D1 寫入、超量時 `GET /metrics` 與彙整照常、依路由與用戶分開計數、IPv6 以 /64 計、key 不含原始 IP、403 不耗額度、無 binding／出錯 Fail-Open、`wrangler.toml` binding 設定 |
 | `tests/check_guardrail.js` | Input Guardrail：Layer 1 ≥ 10 個正常技術／AI 安全提問（中英、討論 prompt injection／jailbreak／system prompt）0 誤殺、≥ 10 個 Injection／系統提示竊取／標籤逃逸／洗版全擋（400＋`private, no-store`、不扣點、不呼叫主 LLM 與 Layer 2、D1 無紀錄）；Layer 2 安全分類模型 stub：0.95 攔截、0.03 放行、門檻邊界與覆寫、逾時／429／5xx／非數字／壞 JSON／網路錯誤 Fail-Open、`GUARDRAIL_ENABLED="false"`／無 `GROQ_API_KEY`／`fake` 跳過、Turnstile 未過不呼叫；`page_context` 閉合標籤逃逸；第 6 區塊偏題規則 |
 | `tests/eval_retrieval.js [--diag] [--json out.json] [--model qwen\|e5]` | Hybrid Retrieval 58 題評測，門檻 Recall@5 ≥ 0.80、MRR ≥ 0.75、Hybrid 不輸單一模式、離題 10/10 回 0 筆（細節見 [ai-assistant.md](ai-assistant.md) §4） |
-| `tests/check_security.js [--root public]` | 安全回歸：JWT `alg` none／HS512／竄改／過期、`returnTo` open redirect 矩陣與實際 302、Cookie 屬性、look-alike Origin 無 credentialed CORS、所有寫入路由外來／缺 Origin 403、非 JSON 415、Body 上限（Content-Length 先擋、chunked 串流截斷、CJK 契約不變）、`/event` 不讀 body 且不存 IP／UA／user id、每帳號進度列上限、avatar／name 讀出時重驗、FTS5 MATCH 注入、`fetch_article` 路徑穿越／SSRF、`get_reader_progress` 忽略模型參數、Sessions IDOR 與壞 `%` 編碼 404、全回應 `nosniff`、未預期例外→通用 500；`chat.js` Markdown XSS（標籤／屬性白名單、NUL 佔位偽造）；模板 `safe*` 白名單、CI 最小權限＋`persist-credentials: false`＋Hugo checksum、tracked 檔案無 secret；加 `--root` 時檢查建置後所有內嵌 JSON 區塊可解析且無 `<` |
+| `tests/check_security.js [--root public]` | 安全回歸：JWT `alg` none／HS512／竄改／過期、`returnTo` open redirect 矩陣與實際 302、Cookie 屬性、look-alike Origin 無 credentialed CORS、所有寫入路由外來／缺 Origin 403、非 JSON 415、Body 上限（Content-Length 先擋、chunked 串流截斷、CJK 契約不變）、`/event` 不讀 body 且不存 IP／UA／user id、每帳號進度列上限、avatar／name 讀出時重驗、FTS5 MATCH 注入、`fetch_article` 路徑穿越／SSRF、`get_reader_progress` 忽略模型參數、Sessions IDOR 與壞 `%` 編碼 404、全回應 `nosniff`、未預期例外→通用 500；`chat.js` Markdown XSS（標籤／屬性白名單、NUL 佔位偽造）；模板 `safe*` 白名單、CI 最小權限＋所有 action 鎖 40 碼 SHA＋`persist-credentials: false`＋Hugo checksum、tracked 檔案無 secret；加 `--root` 時檢查建置後所有內嵌 JSON 區塊可解析且無 `<` |
 | `cd cloudflare-worker && npx wrangler deploy --dry-run` | Worker bundle 檢查 |
 
 ## 3. 日常維運

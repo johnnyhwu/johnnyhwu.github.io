@@ -117,7 +117,7 @@
   "datePublished" $pubDateISO
   "dateModified" $modDateISO
   "inLanguage" $inLang
-  "wordCount" .WordCount
+  "wordCount" (partialCached "page-text.html" . .RelPermalink).words
   "author" $authorObj
   "publisher" $publisherObj
   "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)

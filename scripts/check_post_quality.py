@@ -8,11 +8,12 @@ Checks:
   1. Both index.zh-tw.md and index.en.md exist and include `url: "<section>/:contentbasename"`.
   2. Zero single-dollar inline math ($...$); inline math must use \\(...\\) per markup.toml.
   3. Zero unclosed literal `**` in built HTML article bodies (catches Goldmark CJK bold bug).
-  4. English title length <= 55 chars (warns > 52).
+  4. English title length <= 58 chars (warns > 52). With `--base <git ref>` (CI) a long title that is already on that ref
+     only warns: retitling an old post is a separate PR.
   5. No leaked implementation notes in diagram captions (e.g. "桌面橫版／手機豎版自動切換").
   6. Every referenced widget script exists under widgets/<name>.js.
   7. Reading time (built HTML): shown minutes are >= 1, match an independent count of the visible article text, and
-     Hugo's word count was not truncated; no math formula reaches the page with a raw `<` (it opens a bogus tag).
+     the word count was not truncated or inflated (formulas count once; their rendering is checked by check_math.py).
 
 `--all-reading-time` runs only check 7, on every built post (use it after touching layouts/, markup.toml or shortcodes):
   python3 scripts/check_post_quality.py --all-reading-time --public public
@@ -20,6 +21,7 @@ Checks:
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -38,25 +40,41 @@ def strip_code_blocks(md: str) -> str:
 
 
 class _VisibleText(HTMLParser):
+    """Visible text; a rendered KaTeX formula counts once, as its TeX source (like layouts/_partials/page-text.html)."""
     SKIP = {"script", "style", "svg"}
+    VOID = {"br", "hr", "img", "input", "source", "wbr", "col", "area", "embed", "link", "meta", "track"}
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
         self.depth = 0
+        self.formula: list[str] = []  # open tags inside <span class="katex">, empty outside a formula
 
     def handle_starttag(self, tag, attrs):
-        if tag in self.SKIP:
+        if self.formula or (tag == "span" and dict(attrs).get("class") == "katex"):
+            if tag not in self.VOID:
+                self.formula.append(tag)
+        elif tag in self.SKIP:
             self.depth += 1
         elif tag not in {"a", "b", "code", "em", "i", "span", "strong", "sub", "sup"}:
             self.parts.append(" ")
 
+    def handle_startendtag(self, tag, attrs):
+        if not self.formula:
+            super().handle_startendtag(tag, attrs)
+
     def handle_endtag(self, tag):
-        if tag in self.SKIP and self.depth:
+        if self.formula:
+            while self.formula and self.formula.pop() != tag:
+                pass  # the minifier may omit optional end tags
+        elif tag in self.SKIP and self.depth:
             self.depth -= 1
 
     def handle_data(self, data):
-        if not self.depth:
+        if self.formula:
+            if self.formula[-1] == "annotation":
+                self.parts.append(f"\\({data}\\)")
+        elif not self.depth:
             self.parts.append(data)
 
 
@@ -79,14 +97,6 @@ def check_reading_time(html: str, lang: str) -> list[str]:
     if re.search(r"(?<!\d)0 (?:分鐘閱讀|min read)", html):
         errors.append(f"Built HTML ({lang}): contains a 0-minute reading time")
 
-    prose = re.sub(r"<(script|style|pre|code|svg)\b[^>]*>.*?</\1>", "", body, flags=re.S | re.I)
-    for m in re.finditer(r"\\\(.*?\\\)|\$\$.*?\$\$", prose, re.S):
-        raw = re.search(r"<[A-Za-z!?/].{0,30}", m.group(0), re.S)
-        if raw:
-            errors.append(f"Built HTML ({lang}): unescaped `<` inside math (`{raw.group(0)}`), "
-                          "see layouts/_markup/render-passthrough.html")
-            break
-
     parser = _VisibleText()
     parser.feed(body)
     parser.close()
@@ -100,6 +110,16 @@ def check_reading_time(html: str, lang: str) -> list[str]:
         errors.append(f"Built HTML ({lang}): shows {minutes} min, but {visible} words read in about "
                       f"{max(1, -(-visible // per_min))} min")
     return errors
+
+
+def title_on_base(path: Path) -> str | None:
+    """English title of the post on the --base ref, None without --base or for a new post."""
+    if "--base" not in sys.argv[:-1]:
+        return None
+    ref = sys.argv[sys.argv.index("--base") + 1]
+    old = subprocess.run(["git", "show", f"{ref}:{path.as_posix()}"], capture_output=True, text=True, encoding="utf-8")
+    m = re.search(r'^title:\s*"([^"]+)"', old.stdout, re.M) if old.returncode == 0 else None
+    return m.group(1) if m else None
 
 
 def check_all_reading_times(pub_dir: Path) -> int:
@@ -164,7 +184,9 @@ def main() -> int:
             tm = re.search(r'^title:\s*"([^"]+)"', raw, re.M)
             if tm:
                 en_title = tm.group(1)
-                if len(en_title) > 58:
+                if len(en_title) > 58 and en_title == title_on_base(p):
+                    warnings.append(f"index.en.md: existing English title is too long ({len(en_title)} chars > 58): {en_title}")
+                elif len(en_title) > 58:
                     errors.append(f"index.en.md: English title too long ({len(en_title)} chars > 58): {en_title}")
                 elif len(en_title) > 52:
                     warnings.append(f"index.en.md: English title slightly over 52 chars ({len(en_title)}): {en_title}")

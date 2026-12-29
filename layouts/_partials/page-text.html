@@ -1,0 +1,21 @@
+{{- /*
+  Plain text and reading stats of a page: dict "plain" "words" "minutes".
+  .Plain / .WordCount / .ReadingTime count every formula three times (MathML, its TeX annotation and the visual HTML),
+  so rendered math goes back to \(TeX\) first. Same rules as Hugo: with hasCJKLanguage (zh-TW) a non-ASCII word counts
+  per character at 501 / min, otherwise words at 213 / min. Call: partialCached "page-text.html" $page $page.RelPermalink
+*/ -}}
+{{- $plain := .Plain -}}
+{{- $words := .WordCount -}}
+{{- $minutes := .ReadingTime -}}
+{{- $content := string .Content -}}
+{{- if in $content "<!--tex-->" -}}
+  {{- $plain = $content | replaceRE `(?s)<!--tex-->.*?<annotation[^>]*>(.*?)</annotation>.*?<!--/tex-->` `\($1\)` | plainify -}}
+  {{- if eq .Site.Language.Lang "en" -}}
+    {{- $words = len (findRE `\S+` $plain) -}}
+    {{- $minutes = div (add $words 212) 213 -}}
+  {{- else -}}
+    {{- $words = countwords $plain -}}
+    {{- $minutes = div (add $words 500) 501 -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "plain" $plain "words" $words "minutes" $minutes) -}}

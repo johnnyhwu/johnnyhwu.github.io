@@ -1,0 +1,7 @@
+{{- /* .TableOfContents with the math of headings rendered: Hugo leaves it as \(TeX\) there (render hooks don't run). */ -}}
+{{- $toc := string .TableOfContents -}}
+{{- range findRESubmatch `\\\((.+?)\\\)|\$\$(.+?)\$\$` $toc -}}
+  {{- $tex := index . 1 | default (index . 2) | htmlUnescape -}}
+  {{- $toc = replace $toc (index . 0) (string (transform.ToMath $tex (dict "strict" "ignore"))) -}}
+{{- end -}}
+{{- $toc | safeHTML -}}
