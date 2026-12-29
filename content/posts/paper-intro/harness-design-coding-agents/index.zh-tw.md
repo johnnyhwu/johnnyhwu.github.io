@@ -13,6 +13,10 @@ featuredImage: "cover.png"
 featuredImagePreview: "cover.png"
 toc: true
 math: true
+youtubeVideos:
+  - title: "只留一個 Bash：大模型更準又省一半，小模型崩到 10.2%"
+    url: "https://youtu.be/OW1DicePsw4"
+    duration: "10:24"
 ---
 
 > **論文資訊**：*An Empirical Study of Harness Design for Coding Agents*（[arXiv:2609.20804](https://arxiv.org/abs/2609.20804)）· Run-Ze Fan、Zihao Zhang、Simin Ma、Yebowen Hu、Shouju Wang、Kaiqiang Song、Fei Liu、Hamed Zamani、Xiaoyang Wang（UMass Amherst、Zoom、Emory University、UNC Charlotte）· 2026 年 9 月
