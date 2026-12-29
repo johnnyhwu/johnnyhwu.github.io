@@ -47,7 +47,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | 路徑 | 職責 |
 |---|---|
 | `content/posts/<section>/<slug>/` | 雙語 bundle（`index.{zh-tw,en}.md`、`quiz.json`、`cover.png`、`og-<lang>.png`） |
-| `.agents/skills/publish-post/` | 唯一發文 skill；`references/` 放 Quiz 規範與 difficulty／tag／路線決策 |
+| `.agents/skills/publish-post/` | 唯一發文 skill；`references/` 放答案塊規範、Quiz 規範與 difficulty／tag／路線決策 |
 | `.agents/skills/seo/`、`.agents/plugins/gsc/`、`.agents/hooks.json` | SEO 檢查與追蹤、GSC MCP、SessionStart 到期提示 |
 | `seo/` | SEO 狀態：`followups.md`（到期佇列）、`plan.md`、`log.md`、`reports/`（舊報告不可改） |
 | `layouts/`、`assets/css/` | 自製編輯風主題（無外部 theme）；CSS 依 cascade 順序 `tokens`→`main`→`components`→`learning`→`auth`→`chat`→`tag-graph` 由 `baseof.html` 合併成單一 bundle |
@@ -71,7 +71,8 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 **內容**
 - 中英同 bundle；front matter 必備 `url: "<section>/:contentbasename"`、`featuredImage: "cover.png"`、英文標題 ≤ 52 字元、`difficulty` 1–5（中英一致）、`tags`（中英完全一致、≥ 1）；綜述文加 `synthesis: true`。
 - 忠於來源：數字、結論與限制必須能在上游 `article.md` 或引用來源找到，不可杜撰。
-- 數學只用 `\(...\)`／`$$...$$`（單 `$` 停用），建置時渲染、語法錯誤即建置失敗，頁面不可再載入 KaTeX JS；CJK 粗體避免 `**` 緊接全形標點後接中文。
+- 新文中英皆須在文首與關鍵 H2 下附可獨立引用的答案塊（英文 40–60 words／中文約 60–90 字，含具體數字與限定條件）；規格唯一來源：`.agents/skills/publish-post/references/answer-blocks.md`。
+- 數學只用 `\(...\)`／`$$...$$`（單 `$` 停用），建置時渲染、語法錯誤即建置失敗，頁面不可再載入 KaTeX JS；CJK 粗體避免 `**` 緊接全形標點後接中文，收尾 `**` 前不可有空白。
 - 新文必附雙語 `quiz.json`（1–5 題，寧缺勿濫、反 Overfit：不考數字、段落編號、小參數）；必登記 `data/clusters.yaml`。
 - 答錯只用柔和 amber 提示，不可出現紅色叉叉；全對才自動標記已精讀，滑到文末絕不自動標記。
 - 首頁／列表卡片不顯示任何進度徽章；個人進度只在文章內頁與 `/roadmap/`。

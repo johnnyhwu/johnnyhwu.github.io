@@ -40,8 +40,8 @@ Tool-free, always:
   description concise and specific; keep caveats on the first screen rather than deflating the title.
 - **Asymmetric bilingual strategy**: `zh-tw` plays to rank #1–#3 on Taiwan concept/comparison/paper-explainer
   queries; `en` differentiates from arXiv abstracts by leading with practical breakdown or critical audit angles.
-- **GEO / AI Overview readiness**: under key definitional or comparison H2s (`X 是什麼`, `X vs Y`), open with a
-  self-contained 40–60 word direct answer before diving into details.
+- **GEO / AI Overview readiness**: answer blocks at the top of the post and under key H2s, per
+  `.agents/skills/publish-post/references/answer-blocks.md` (the only spec: position, length, content).
 - Contextual internal links (written inline in both `index.*.md`), **Topic Cluster registration** (`data/clusters.yaml` for
   automatic bidirectional links), `scripts/link_graph.py` orphan audit, and descriptive alt text.
 - If the post depends on a standalone evergreen concept worth its own page, add it to `seo/plan.md` G1.
@@ -144,7 +144,7 @@ Use this workflow for a refresh (dispatched by the root `analytics` skill or tri
 
 ### 3. Targeted structural & CTR upgrade (both `index.zh-tw.md` and `index.en.md`)
 - **Title & description**: front-load the primary search term and distinguishing comparison/benefit; keep English titles ≤ 52 chars. Avoid clickbait; keep caveats on the first screen.
-- **GEO / AI Overview readiness**: under every major definitional or comparison H2, open with a self-contained **40–60 word BLUF direct answer**, and use native HTML/Markdown `<table>` for multi-option comparisons so both Google and AI search engines can extract cleanly.
+- **GEO / AI Overview readiness**: add answer blocks at the top and under key H2s per `.agents/skills/publish-post/references/answer-blocks.md` (`check_post_quality.py` does not check older posts for them), and use native HTML/Markdown `<table>` for multi-option comparisons so both Google and AI search engines can extract cleanly.
 - **Internal links & cluster sync**: run `scripts/link_graph.py`, ensure the post is registered in `data/clusters.yaml`, and add contextual links to newer related posts.
 - **Freshness signal**: bump `lastmod` in both `index.zh-tw.md` and `index.en.md` (merging to `main` automatically triggers `scripts/notify_indexnow.py`). Keep URL (`url:`) unchanged to preserve existing backlinks and rankings.
 

@@ -15,6 +15,7 @@ This file is the orchestrator: follow the steps in order. Detailed rules live in
 | Reference | Read at | Covers |
 |---|---|---|
 | `references/taxonomy-and-roadmap.md` | steps 5 and 7 | `difficulty` 1–5 rubric, tag rules, `data/roadmaps.yaml` vs `data/clusters.yaml` and the add / new track / leave out decision |
+| `references/answer-blocks.md` | steps 5 and 8 | 40–60 word (zh about 60–90 characters) answer blocks: where, how, example, what is checked |
 | `references/quiz-guidelines.md` | step 5b | `quiz.json` contract, 1–5 questions, anti-overfit red lines, anchors |
 | `.agents/skills/seo/SKILL.md` | steps 1 and 7 | keyword / slug checks, `seo/followups.md`, `link_graph.py` |
 
@@ -22,13 +23,13 @@ This file is the orchestrator: follow the steps in order. Detailed rules live in
 
 1. **Clean Markdown body + isolated visual/interactive shortcodes**: Never paste raw Tailwind/HTML study notes into `index.*.md`. Keep headings, paragraphs, tables, and `{{< image ... >}}` in clean Markdown so downstream consumers parse `index.zh-tw.md` cleanly.
 2. **Math delimiters**: Inline math MUST use `\(...\)`, display math `$$...$$`. Never use single `$...$` (disabled in `config/_default/markup.toml` to protect currency strings like `"$50"`). A `<` inside math (`\(\mathcal{I}_{<t}\)`) is safe: `layouts/_markup/render-passthrough.html` escapes it. Never remove that hook; without it the formula breaks and the reading time is truncated.
-3. **Avoid unclosed CJK bold `**`**: Never end `**...**` with full-width punctuation (`）`, `」`, `。`) immediately followed by a CJK character. `scripts/check_post_quality.py` checks built HTML for literal `**`.
+3. **Avoid unclosed CJK bold `**`**: Never end `**...**` with full-width punctuation (`）`, `」`, `。`) immediately followed by a CJK character, and never put a space before the closing `**` (`**標題: **`). `scripts/check_post_quality.py` checks built HTML for literal `**`.
 4. **Required front matter**:
    - Always include `url: "<section>/:contentbasename"`, `featuredImage: "cover.png"`, `featuredImagePreview: "cover.png"`, `toc: true`, `math: true` (when math is present), and an integer `difficulty: 1`–`5` (same in both languages; rubric in `references/taxonomy-and-roadmap.md`).
    - Keep English `title` **≤ 52 characters** with key search terms front-loaded.
    - For cross-paper synthesis posts (source `article.md` line 1 has `<!-- SYNTHESIS-ARTICLE: ... -->`), place under `ai-concept` and set **`synthesis: true`** in both `index.zh-tw.md` and `index.en.md`.
 5. **Human Taiwanese engineer voice — never thin or AI-sounding**:
-   - Open with a concrete, relatable engineering scenario hook.
+   - Right after the opening answer block (Hard Rule 10), continue with a concrete, relatable engineering scenario hook.
    - Keep full explanatory depth (intuition before math, concrete numerical walkthroughs, honest caveats). Avoid AI clichés (「本文將深入探討」、「總而言之」、「值得關注的是」、「賦能」).
    - Main prose must remain self-contained even if a reader skips clicking interactive widgets.
    - Keep `zh-TW` and `en` information density balanced (both native, never a thin summary for English).
@@ -39,6 +40,7 @@ This file is the orchestrator: follow the steps in order. Detailed rules live in
    - Visually inspect `cover.png`, `og-zh-tw.png`, `og-en.png`, and widget screenshots (desktop + 390px mobile, light + dark) via a subagent; filter out third-party AdSense `[Report Only]` CSP messages during Playwright checks.
 8. **Stay inside this repo and stop at the PR**: roles, worktree isolation, build output dir and delivery steps are in `AGENTS.md` §1 and §5. Never edit inside the `AI-Research` submodule or run downstream repo code from here.
 9. **Faithful to the source**: every number, claim and caveat must be traceable to the upstream `article.md` or a cited source. Label illustrative values as illustrative.
+10. **Answer blocks (GEO)**: every new post, in both languages, opens with a self-contained answer block and has one directly under each key H2 (question, definition, comparison, main result): 40–60 English words / about 60–90 Chinese characters, answer first, with concrete numbers and their conditions, no warm-up. Spec and example: `references/answer-blocks.md`.
 
 ## Step-by-Step Procedure
 
@@ -66,7 +68,23 @@ For paper/mechanism posts, build 1–2 bilingual interactive JS widgets:
 - Support both `lang === 'en'` and `zh-tw`, style strictly with site CSS tokens (`var(--bg-page)`, `var(--bg-surface)`, `var(--border)`, `var(--accent)`, `var(--text-heading)`, `var(--text-primary)`, `var(--emerald)`, `var(--amber)`, `var(--rose)`), and escape `<` / `>` in `innerHTML`.
 
 ### 5. Write Bilingual `index.zh-tw.md` and `index.en.md`
-Set `difficulty` and `tags` per `references/taxonomy-and-roadmap.md` §1–2. Use the theme's visual shortcodes naturally:
+Set `difficulty` and `tags` per `references/taxonomy-and-roadmap.md` §1–2. Write the answer blocks per `references/answer-blocks.md`. Skeleton of each language file:
+
+```markdown
+> **論文資訊**：… (paper posts only)
+
+<opening answer block: what it is + main finding + number + condition>
+
+<scenario hook, then kpi-grid or other visuals>
+
+## <question / definition / comparison H2>
+
+<answer block>
+
+<explanation, figures, tables>
+```
+
+Use the theme's visual shortcodes naturally:
 - `{{< kpi-grid cols="4" >}}` + `{{< kpi label="..." value="..." tone="blue|emerald|amber|rose" >}}...{{< /kpi >}}`
 - `{{< widget name="<widget-name>" title="..." hint="..." >}}`
 - `{{< diagram desktop="diagrams/...-desktop.svg" mobile="diagrams/...-mobile.svg" caption="..." >}}`
@@ -90,7 +108,7 @@ Visually verify both generated `1200×630` share cards.
 - Run `.agents/skills/seo/SKILL.md` post-publish registration (`seo/followups.md` + `link_graph.py`).
 
 ### 8. Full Automated Verification (All Must Exit 0)
-Run block **A** of `AGENTS.md` §5.3 with this post's `<section>/<slug>` (`check_fold.js` only when the post uses `{{< fold >}}`), plus block **B** when the post adds or changes tags. What each check proves: `docs/testing-and-ops.md` §2.
+Run block **A** of `AGENTS.md` §5.3 with this post's `<section>/<slug>` (`check_fold.js` only when the post uses `{{< fold >}}`), plus block **B** when the post adds or changes tags. Resolve answer-block `WARN` lines from `check_post_quality.py`, or explain them in the PR. What each check proves: `docs/testing-and-ops.md` §2.
 
 If interactive widgets are present, run a Playwright check clicking through every widget in `zh-tw` + `en` at `1440px` and `390px` (0 JS `pageerror`, 0 horizontal overflow).
 

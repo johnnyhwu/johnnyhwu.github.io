@@ -3,6 +3,8 @@
 One line per change made because of `plan.md`. Newest first. Format:
 `YYYY-MM-DD | plan item | what changed | URLs/files | PR`
 
+2026-12-29 | GEO, fix | Answer-block spec for new posts (opening + key H2s, en 40–60 words / zh about 60–90 characters) with warning-only checks; fixed 9 bold labels showing literal `**` in the zh page of `paper-intro/web-researcher` (rendering only: text, title and `lastmod` unchanged) | `.agents/skills/publish-post/`, `scripts/check_post_quality.py`, `content/posts/paper-intro/web-researcher/index.zh-tw.md` | this PR
+
 2026-12-28 | followup | +7 day indexed check of `ai-concept/agent-permissions-pre-execution-gate`, `ai-concept/agent-self-evolution-blind-gate` and `paper-intro/harness-tax`: all six URLs (zh and en) indexed; early numbers recorded, no verdict. GSC MCP server from `.agents/plugins/gsc/` run over stdio, read-only. No post changed | `seo/reports/2026-12-28-three-posts-indexed-check.md`, `seo/followups.md` | this PR
 
 2026-12-27 | A5, B4, refresher | +21d readout of Refresher Batch 1 (no verdict: 33 clicks in 19 days, direction positive against the control) and the 3-week check of `paper-intro/coding-agents-spend-your-money` (en qualifies for its one title change, recommended against). GSC MCP server from `.agents/plugins/gsc/` run over stdio, read-only. No post changed | `seo/reports/2026-12-27-refresher-batch1-21d-and-coding-agents.md`, `seo/plan.md`, `seo/followups.md` | this PR

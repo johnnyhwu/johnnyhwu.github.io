@@ -22,7 +22,7 @@
 | `python3 scripts/validate_roadmaps.py [--public public]` | `data/roadmaps.yaml` 契約（id 唯一、`group`、雙語 title／desc、每條 5–10 篇且存在非 draft）＋全站雙語 `difficulty` 1–5 且中英一致；`--public` 驗證中英 `/roadmap/` 的 `id`、(difficulty, date) 排序與文章路線膠囊 |
 | `python3 scripts/check_links.py public` | 站內連結 |
 | `python3 scripts/check_math.py public` | 全站建置期公式：無殘留 `\(`／`$$`（含目錄）、無 `katex-error`、頁面不載入 KaTeX JS、CSS 與字型齊全、`static/lib/katex` 版本與 Hugo 內嵌的 KaTeX 相同 |
-| `python3 scripts/check_post_quality.py <section>/<slug> --public public` | 單篇品質：雙語檔與 `url` 欄位、零單 `$` 行內公式、建置後零未閉合 `**`（Goldmark CJK 粗體陷阱）、英文標題 > 52 警告／> 58 失敗（規格仍是 ≤ 52；`--base <ref>` 時，該 ref 上已存在的過長舊標題只警告）、圖說不外洩實作註記、引用的 widget 腳本存在、閱讀時間合理（見下列） |
+| `python3 scripts/check_post_quality.py <section>/<slug> --public public` | 單篇品質：雙語檔與 `url` 欄位、零單 `$` 行內公式、建置後零未閉合 `**`（Goldmark CJK 粗體陷阱）、英文標題 > 52 警告／> 58 失敗（規格仍是 ≤ 52；`--base <ref>` 時，該 ref 上已存在的過長舊標題只警告）、圖說不外洩實作註記、引用的 widget 腳本存在、閱讀時間合理（見下列）；`date` 為 2026-12-29 起的新文另檢查文首與關鍵 H2 的答案塊（只警告、不失敗，舊文不檢查；規格見 `.agents/skills/publish-post/references/answer-blocks.md`） |
 | `python3 scripts/check_post_quality.py --all-reading-time --public public` | 全站中英文章的閱讀時間：不得為 0 分鐘、Hugo 字數與獨立計算的可見內文字數比例須在 0.85–1.6（容許少量固定餘裕）、顯示分鐘數與內文相符；公式只以 TeX 原始碼計一次 |
 | `python3 scripts/validate_quiz.py --post <section>/<slug> [--public public]` | `quiz.json` schema、1–5 題、雙語對齊與非空、單 `$`／未閉合粗體；`--public` 驗證 `sectionAnchor` 真實存在 |
 | `bash scripts/node.sh scripts/check_layout.js <section>/<slug> --root public` | 單篇版面（Playwright，雙語 × 桌機／手機）：水平溢位、KaTeX render error、行內公式超出欄寬 |
