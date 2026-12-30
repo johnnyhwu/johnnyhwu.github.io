@@ -47,6 +47,18 @@ jobs:
         working-directory: cloudflare-worker
         run: npx --yes wrangler@4.177.0 deploy --dry-run
 
+  scripts:
+    name: Script tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Syndication (HTTP mocked)
+        run: python3 tests/test_syndicate_en.py
+
   site:
     name: Site build and content
     runs-on: ubuntu-latest

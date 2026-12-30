@@ -37,7 +37,7 @@
 
 ## 3. CI 與部署
 
-- `.github/workflows/ci.yaml`：每個 PR 跑三組檢查（Worker 單元測試＋dry-run、建置與全站內容檢查＋改動文章的品質／版面、5 組瀏覽器 E2E），唯讀、不部署、不使用 secret。要真正擋下合併，須在 GitHub 的 branch protection 將這些 job 設為必要檢查。
+- `.github/workflows/ci.yaml`：每個 PR 跑四組檢查（Worker 單元測試＋dry-run、外站同步單元測試、建置與全站內容檢查＋改動文章的品質／版面、5 組瀏覽器 E2E），唯讀、不部署、不使用 secret。要真正擋下合併，須在 GitHub 的 branch protection 將這些 job 設為必要檢查。
 - 所有 action 一律鎖 40 碼 commit SHA 並註解版本（`tests/check_security.js` 會檢查）；升級時同時改 SHA 與註解。
 - `.github/workflows/hugo.yaml`：push 到 `main` 觸發 Hugo 建置 → GitHub Pages → IndexNow。`HUGO_VERSION` 是 Hugo 版本的唯一來源，`scripts/hugo.sh` 也讀它。
 - 不觸發部署的路徑寫在該檔 `paths-ignore`；同一次 push 只要有一個檔案不在清單內就照常部署。

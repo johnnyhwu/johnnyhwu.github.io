@@ -23,6 +23,7 @@ The procedure is in the `seo` skill (`.agents/skills/seo/`); this directory hold
 | `plan.md` | The live action list: evidence, status, how to tell if it worked. |
 | `reports/YYYY-MM-DD-<topic>.md` | Dated, immutable analysis snapshots. Never edit an old report; write a new one. |
 | `log.md` | One line per change made *because of* this plan. Needed to attribute later movement. |
+| `syndication_log.json` | Where English posts were cross-posted. Written by `scripts/syndicate_en.py` to prevent double posting. |
 | `raw/` | Bulk exports. Gitignored: large and regenerable. |
 
 ## Rules for whoever edits this directory

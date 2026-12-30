@@ -462,7 +462,7 @@ const b64u = (s) => Buffer.from(s).toString('base64').replace(/\+/g, '-').replac
       SECRET_RES.forEach((re) => { if (re.test(text)) hits.push(`${f} ~ ${re.source.slice(0, 16)}`); });
     }
     expect(!hits.length, tag, `no hard-coded secrets in tracked files (${hits.join('; ')})`);
-    expect(!files.some((f) => /(^|\/)(\.env(\..*)?|\.dev\.vars|client_secrets[^/]*\.json|token\.json|[^/]*\.pem)$/.test(f) || /(^|\/)secrets\//.test(f)), tag, 'no .env / secrets/ / key files tracked');
+    expect(!files.some((f) => /(^|\/)(\.env(?!\.example$)(\..*)?|\.dev\.vars|client_secrets[^/]*\.json|token\.json|[^/]*\.pem)$/.test(f) || /(^|\/)secrets\//.test(f)), tag, 'no .env / secrets/ / key files tracked');
   }
 
   /* 11. Built site: inline JSON blocks (optional) -------------------------- */
