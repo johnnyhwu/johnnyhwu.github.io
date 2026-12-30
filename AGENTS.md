@@ -186,18 +186,18 @@ bash scripts/node.sh tests/check_security.js --root public
 
 - 每個 PR 自動執行 `.github/workflows/ci.yaml`（A、C、D、F、G、H 與 B 的全站部分）；紅燈不可合併。本機仍須先跑 §2 指定的驗證。
 - push 到 `main` 自動部署 GitHub Pages 並通知 IndexNow；只改 `seo/**`、`plans/**`、`.agents/**`、`docs/**`、`AGENTS.md`、`README.md` 不觸發。
-- **Worker 不自動上線**。`wrangler d1 execute --remote`、`vectorize upsert`、`secret put`、`deploy` 一律在 PR 合併後、**使用者明確同意**才執行，由被指派的 Repo Agent 在含最新 `origin/main` 的 worktree 執行，步驟見 `cloudflare-worker/README.md` §6。
-- **每次發文合併後**：需重產搜尋索引並更新線上 D1／Vectorize（同樣須同意；`cloudflare-worker/README.md` §6.2），否則 AI 助教搜不到新文。Repo Agent 在 PR 說明與回報中列為待辦。
+- **Worker 不自動上線**。`wrangler secret put` 與 `wrangler deploy` 一律在 PR 合併後、**使用者明確同意**才執行，由被指派的 Repo Agent 在含最新 `origin/main` 的 worktree 執行，步驟見 `cloudflare-worker/README.md` §6。
+- **每次新文合併後（已獲常態授權，免另行詢問）**：自動載入 `.env`（若含 `CLOUDFLARE_ACCOUNT_ID`／`CLOUDFLARE_API_TOKEN`）重產搜尋索引並更新線上 D1 FTS5（`wrangler d1 execute --remote`）與 Vectorize（`--embed workers-ai` ＋ `wrangler vectorize upsert`，見 `cloudflare-worker/README.md` §6.2），確保 AI 助教立即可搜到新文。
 
 ### 5.5 英文外站同步（Dev.to）
 
 ```bash
-python3 scripts/syndicate_en.py <section>/<slug>                     # 預設 dry-run：不連網、不寫紀錄（--show-body 看轉換結果）
-python3 scripts/syndicate_en.py <section>/<slug> --draft --confirm   # 建立草稿
-python3 scripts/syndicate_en.py <section>/<slug> --confirm           # 正式發布
+python3 scripts/syndicate_en.py <section>/<slug>                                         # 預設 dry-run：不連網、不寫紀錄（--show-body 看轉換結果）
+python3 scripts/syndicate_en.py <section>/<slug> --draft --ai-disclosure some_ai --confirm  # 建立草稿
+python3 scripts/syndicate_en.py <section>/<slug> --ai-disclosure some_ai --confirm          # 正式發布
 ```
 
-- 工具頁用 `tools/<slug>`。
-- `--confirm` 屬對外發布：須**使用者明確同意**，且文章已在 `datasciocean.com` 上線（canonical 與圖片都指向線上網址）。
+- 工具頁用 `tools/<slug>`；建議固定加 `--ai-disclosure some_ai` 以免 Dev.to API 提示警告。
+- `--confirm` 屬對外發布：須**使用者明確同意**，且文章已在 `datasciocean.com` **完成 GitHub Pages 部署**（確保 `hugo.yaml` 旁路生成的 `*-desktop.png` 2× 流程圖已上線；Dev.to 圖片代理不支援 `.svg`，原本主站 HTML 仍維持載入響應式 `.svg`）。
 - 已在 `seo/syndication_log.json` 的項目（含草稿）會跳過，`--force` 才重發；發送後走 PR 提交該檔。
 - 新增 shortcode 時須同步在腳本加上轉換，否則該文章會停止轉換（測試會擋）。
