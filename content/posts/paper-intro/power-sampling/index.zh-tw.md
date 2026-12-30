@@ -153,7 +153,7 @@ $$Z = \sum_{all \ possible \ traces} p(x)^\alpha$$
 
 問題來了我們根本算不出 \(Z\)，因為有 \(V^T\) 種可能的推理路徑。但是我們可以很容易地算出**分子** \(p(x)^\alpha\)。因為 \(p(x)\) 就是 Base Model 對這個推理路徑的 Likelihood，這是模型 Forward Pass 一次就能計算出來的 Joint Probability。
 
-這裡正是為什麼需要使用 Markov Chain Monte Carlo 的關鍵，Markov Chain Monte Carlo 這類算法最強大的地方在於：**它不需要知道 \(Z\)，只需要知道「兩個樣本之間的相對強弱」，就能從目標機率分布中採樣。**換句話說，透過 Markov Chain Monte Carlo，我們不需要真的計算所有可能推理路徑的機率再進行 Sharpening 然後再採樣；我們只要可以計算出任意兩個推理路徑的 \(\frac{p(x_{new})^\alpha}{p(x_{old})^\alpha}\)，Markov Chain Monte Carlo 就能運作。
+這裡正是為什麼需要使用 Markov Chain Monte Carlo 的關鍵，Markov Chain Monte Carlo 這類算法最強大的地方在於：**它不需要知道 \(Z\)，只需要知道「兩個樣本之間的相對強弱」，就能從目標機率分布中採樣。** 換句話說，透過 Markov Chain Monte Carlo，我們不需要真的計算所有可能推理路徑的機率再進行 Sharpening 然後再採樣；我們只要可以計算出任意兩個推理路徑的 \(\frac{p(x_{new})^\alpha}{p(x_{old})^\alpha}\)，Markov Chain Monte Carlo 就能運作。
 
 ### 什麼是 Markov Chain Monte Carlo
 
@@ -414,7 +414,7 @@ Base Model 就像是一個讀過萬卷書但缺乏自信的學生，正確答案
 *   **System 1 (快思考)：** Base Model 的直接輸出，依靠直覺，速度快但容易出錯
 *   **System 2 (慢思考)：** 本文提出的 MCMC Sampling，依靠反覆推敲、回溯與修正，速度慢但邏輯嚴密
 
-雖然 Markov Chain Monte Carlo 需要花費比平常更多的 Inference 時間與算力 (因為要不斷 Propose 和 Reject)，但這也意味著我們可以透過**「用時間換取智能」(Trading Time for Intelligence)**。在不需要重新訓練龐大模型的情況下，僅僅透過改變採樣策略就能解鎖強大的推理能力，這對於資源有限的研究者或企業來說，無疑是一條極具吸引力的道路。
+雖然 Markov Chain Monte Carlo 需要花費比平常更多的 Inference 時間與算力 (因為要不斷 Propose 和 Reject)，但這也意味著我們可以透過 **「用時間換取智能」(Trading Time for Intelligence)**。在不需要重新訓練龐大模型的情況下，僅僅透過改變採樣策略就能解鎖強大的推理能力，這對於資源有限的研究者或企業來說，無疑是一條極具吸引力的道路。
 
 ### 未來的展望：RL 與 Sampling 的共舞
 

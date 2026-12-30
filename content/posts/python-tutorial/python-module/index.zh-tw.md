@@ -56,7 +56,7 @@ def sum_mul(a, b, c):
 
 ## 引入 Module 並使用 Module 中的 Function
 
-接著，我們要開始在我們目前的 Colab 檔案 (`main.ipynb`) 中撰寫程式，並使用 tool Module 裡面 Function。 然而，在 `main.ipynb` 中並不知道 tool Module 的存在，更不用說去使用 tool Module 中的 Function。因此，我們要透過 Python 中的**「import」** 關鍵字將 tool Module 引入到 `main.ipynb` 中：
+接著，我們要開始在我們目前的 Colab 檔案 (`main.ipynb`) 中撰寫程式，並使用 tool Module 裡面 Function。 然而，在 `main.ipynb` 中並不知道 tool Module 的存在，更不用說去使用 tool Module 中的 Function。因此，我們要透過 Python 中的 **「import」** 關鍵字將 tool Module 引入到 `main.ipynb` 中：
 
 ```python
 import tool

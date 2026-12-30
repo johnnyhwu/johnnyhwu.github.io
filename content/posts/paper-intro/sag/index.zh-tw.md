@@ -23,7 +23,7 @@ url: "paper-intro/:contentbasename"
 
 多步推論（multi-hop）一直是 RAG 系統最難落地的一塊。純向量檢索只看語意相似度，推理走到一半常常斷鏈；GraphRAG 這類做法能建立關聯，但要在線下把文本拆成三元組、做實體對齊、算全域分數，建置成本高，資料一直進來的時候更是難維護。
 
-**SAG（SQL-Retrieval Augmented Generation）**這篇論文提出的折衷方案很直接：**線下不建圖，只把每個 chunk 轉成一個保留完整語意的「事件」加上一組實體標籤，寫進標準 SQL 資料庫；線上查詢時再用 SQL JOIN 把共用實體的事件動態串起來。** 圖只在查詢的那一瞬間存在，查完就丟。
+**SAG（SQL-Retrieval Augmented Generation）** 這篇論文提出的折衷方案很直接：**線下不建圖，只把每個 chunk 轉成一個保留完整語意的「事件」加上一組實體標籤，寫進標準 SQL 資料庫；線上查詢時再用 SQL JOIN 把共用實體的事件動態串起來。** 圖只在查詢的那一瞬間存在，查完就丟。
 
 - [論文原文（arXiv）](https://arxiv.org/abs/2606.15971v1)
 

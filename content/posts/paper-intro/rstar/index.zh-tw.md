@@ -561,6 +561,6 @@ rStar 方法與 Self-Concsistency 方法選擇的總結:
 
 最後總結本篇論文三個最重要的核心觀念:
 
-1.  **Inference Scaling Laws:** 這篇論文證明了，除了在訓練端 (Pre-training/Fine-tuning) 堆算力，我們也可以在**推理端(Inference-time)**堆算力 (透過 Search 和 Verification) 來大幅提升模型能力。這是不需要重訓模型就能變強的路徑。
+1.  **Inference Scaling Laws:** 這篇論文證明了，除了在訓練端 (Pre-training/Fine-tuning) 堆算力，我們也可以在**推理端(Inference-time)** 堆算力 (透過 Search 和 Verification) 來大幅提升模型能力。這是不需要重訓模型就能變強的路徑。
 2.  **Mutual Reasoning:** 「自我驗證」很難，但「互助驗證」(填空題測試) 很有效。這種透過**一致性 (Consistency)** 而非直接評分 (Scoring) 的驗證方法，是解決 Reward Model 難訓練的一個巧妙解法。
 3.  **MCTS as a Prompting Driver:** 傳統 MCTS 用於下棋，rStar 把它變成了 Prompt 的調度器。這展示了將**經典算法 (Classic Algo)** 與 **LLM** 結合的強大潛力。
