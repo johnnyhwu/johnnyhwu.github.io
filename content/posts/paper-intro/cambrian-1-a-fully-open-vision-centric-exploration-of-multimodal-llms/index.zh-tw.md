@@ -180,7 +180,7 @@ Language-Supervised Model 更擅長理解圖像中的文字，在 OCR-Related �
 
 此外，Figure 8（左圖）中也有 `N` 個 Visual Encoder，每一個 Visual Encoder 都會輸出一個 `J x J` 的 Visual Tokens。 如同前文所述，為了要讓 Query 可以從不同的 Visual Encoder 上取得圖像的特徵資訊，我們需要讓 Query 與 Visual Token（代表 Key 和 Value）進行 Cross-Attention。
 
-但是有趣的是，作者在進行 Cross-Attention 時，**希望保留原來圖像特徵在空間****上（Spatial）的相對關係，因此一個 Query Token 只會和特定的一些 Key/Value Tokens 進行 Cross-Attention**。
+但是有趣的是，作者在進行 Cross-Attention 時，**希望保留原來圖像特徵在空間上（Spatial）的相對關係，因此一個 Query Token 只會和特定的一些 Key/Value Tokens 進行 Cross-Attention**。
 
 舉例來說，`X` 中的藍色框框（其中一個 Query Token），就只會和 `F` 中的紅色框框（Key、Value Token）進行 Cross-Attention。紅色框框的位置算法也很簡單，就是看那一個 Visual Encoder 的 Output Sequence 是 Query Sequence 的幾倍大就可以知道。
 

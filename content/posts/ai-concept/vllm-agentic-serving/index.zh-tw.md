@@ -292,7 +292,7 @@ DCP 帶來兩個好處(原文 Figure 6 顯示 DCP8 相較 TP8，decode 延遲更
 
 ### 下：DeepSeek V4 的挑戰與 PCP/DEP 方案
 
-DeepSeek V4 同樣是 MLA-style KV cache，TP 一樣會複製而不分攤。更麻煩的是，它的**壓縮稀疏注意力(compressed sparse attention)**讓 TP 照頭切這件事更不划算，原文列出三個原因。
+DeepSeek V4 同樣是 MLA-style KV cache，TP 一樣會複製而不分攤。更麻煩的是，它的**壓縮稀疏注意力(compressed sparse attention)** 讓 TP 照頭切這件事更不划算，原文列出三個原因。
 
 #### 背景：什麼是稀疏注意力
 

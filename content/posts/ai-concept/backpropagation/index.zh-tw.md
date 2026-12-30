@@ -48,7 +48,7 @@ Backpropagation 演算法早在 1970 年代就已經出現，但一直到 David 
 
 老實說，Backpropagation 的觀念不算好啃，第一次讀的人很容易迷失在一大堆數學符號與下標裡。看一次不懂沒關係，這是很正常的事，多消化幾次就會慢慢清晰。
 
-在被符號淹沒之前，先記住一個大原則：**Backpropagation 就是一種能夠快速計算 Gradient 的演算法，也就是如何快速的算出 \( \partial C / \partial w \) 與 \( \partial C / \partial b \)。**有了 \( \partial C / \partial w \) 與 \( \partial C / \partial b \)，我們就能夠知道當 Weight (w) 與 Bias (b) 變化時，Cost Function 的數值會增加還是減少，以及增加或減少多少。整篇文章的推導，最後都是為了回答這件事。
+在被符號淹沒之前，先記住一個大原則：**Backpropagation 就是一種能夠快速計算 Gradient 的演算法，也就是如何快速的算出 \( \partial C / \partial w \) 與 \( \partial C / \partial b \)。** 有了 \( \partial C / \partial w \) 與 \( \partial C / \partial b \)，我們就能夠知道當 Weight (w) 與 Bias (b) 變化時，Cost Function 的數值會增加還是減少，以及增加或減少多少。整篇文章的推導，最後都是為了回答這件事。
 
 ## 計算 Neural Network 的輸出
 
@@ -136,7 +136,7 @@ BP(1) 是用來計算 Neural Network 中最後一個 Layer（Output Layer）中 
 
 上圖呈現的是 Output Layer 中的第一個（也是唯一一個）Neuron 的 Weighted Input (z) 與 Activation (a) 的計算方式。因為這是 Output Layer 的 Neuron，它的輸出可以直接與正確答案比對，算出目前的 Cost。
 
-我們已經知道 **\( \delta \)（BP(1) 的左式）**就是 **\( \partial C / \partial z \)**。問題是，在計算 C 的式子裡並沒有出現 z（因為 z 被包在 a 裡面），沒辦法直接對 z 做偏微分。這時候就輪到微積分的 [Chain Rule](https://zh.wikipedia.org/zh-tw/%E9%93%BE%E5%BC%8F%E6%B3%95%E5%88%99) 上場：「C 對 z 的偏微分」等於「C 對 a 的偏微分」乘以「a 對 z 的偏微分」。
+我們已經知道 **\( \delta \)（BP(1) 的左式）** 就是 **\( \partial C / \partial z \)**。問題是，在計算 C 的式子裡並沒有出現 z（因為 z 被包在 a 裡面），沒辦法直接對 z 做偏微分。這時候就輪到微積分的 [Chain Rule](https://zh.wikipedia.org/zh-tw/%E9%93%BE%E5%BC%8F%E6%B3%95%E5%88%99) 上場：「C 對 z 的偏微分」等於「C 對 a 的偏微分」乘以「a 對 z 的偏微分」。
 
 {{< image src="explain-backpropagation-formula-1.png" alt="以 Chain Rule 展開 ∂C/∂z 為 ∂C/∂a 乘以 ∂a/∂z 的推導算式" caption="透過 Chain Rule 計算 C 對 z 的偏微分" >}}
 
