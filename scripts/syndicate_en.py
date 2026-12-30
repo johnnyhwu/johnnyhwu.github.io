@@ -298,8 +298,11 @@ class Converter:
                              self._arg(named, positional, "caption", 2))
 
     def _sc_diagram(self, named, _positional, _inner):
-        return self._picture(self.page.asset_url(named.get("desktop") or named.get("src") or ""), "",
-                             named.get("caption", ""))
+        url = self.page.asset_url(named.get("desktop") or named.get("src") or "")
+        # Dev.to's image proxy blocks external .svg; hugo.yaml publishes a sidecar 2x .png alongside each *-desktop.svg.
+        if url.lower().endswith(".svg"):
+            url = url[:-4] + ".png"
+        return self._picture(url, "", named.get("caption", ""))
 
     def _sc_kpi_grid(self, _named, _positional, inner):
         return re.sub(r"\n\s*\n(?=- \*\*)", "\n", inner)
@@ -342,8 +345,9 @@ class Converter:
 
     def _cta(self, title: str, hint: str, links: list) -> str:
         title = re.sub(r"^Interactive:\s*", "", title)
-        hint = hint.rstrip(".") + ". " if hint else ""
-        return self._quote(f"**▶ Interactive: {title}**\n\n{hint}" + ", ".join(f"[{t}]({u})" for t, u in links) + ".")
+        hint_line = f"> {hint.rstrip('.')}.\n>\n" if hint else ""
+        action = " · ".join(f"**[{t}]({u})**" for t, u in links)
+        return f"---\n\n### Interactive: {title}\n\n{hint_line}> {action}\n\n---"
 
     @staticmethod
     def _quote(text: str) -> str:

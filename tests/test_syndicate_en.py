@@ -147,13 +147,14 @@ class MarkdownTest(Base):
         with self.assertRaisesRegex(s.SyndicationError, "gone.png"):
             self.md('{{< image src="gone.png" >}}')
 
-    def test_diagram_uses_desktop_svg(self):
+    def test_diagram_uses_desktop_png(self):
         self.assertEqual(self.md('{{< diagram desktop="diagrams/a.svg" mobile="diagrams/b.svg" caption="Flow" >}}'),
-                         f"![Flow]({ASSETS}diagrams/a.svg)\n\n*Flow*")
+                         f"![Flow]({ASSETS}diagrams/a.png)\n\n*Flow*")
 
     def test_widget_becomes_call_to_action(self):
         out = self.md('{{< widget name="calc" tool="tax" title="Interactive: Try it" hint="Drag it" >}}')
-        self.assertTrue(out.startswith("> **▶ Interactive: Try it**\n>\n> Drag it. "))
+        self.assertIn("### Interactive: Try it", out)
+        self.assertIn("> Drag it.", out)
         self.assertIn(f"]({URL})", out)
         self.assertIn("/en/tools/agent-cost/?calc=tax)", out)
 
