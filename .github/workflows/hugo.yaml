@@ -84,6 +84,16 @@ jobs:
             --minify \
             --baseURL "${{ steps.pages.outputs.base_url }}/" \
             --cacheDir "${{ runner.temp }}/hugo_cache"
+      - name: Render diagram SVGs to PNG for Dev.to syndication
+        # Sidecar 2x PNG copies in public/ only (never committed to git; site HTML still serves responsive SVGs).
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin fonts-noto-core fonts-noto-cjk >/dev/null
+          count=0
+          while IFS= read -r -d '' svg; do
+            rsvg-convert -z 2 "$svg" -o "${svg%.svg}.png"
+            count=$((count + 1))
+          done < <(find public -path '*/diagrams/*' -name '*-desktop.svg' -print0)
+          echo "Rendered $count diagram SVG(s) to 2x PNG."
       - name: Cache Save
         id: cache-save
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
