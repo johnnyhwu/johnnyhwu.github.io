@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-post an English post or tool page to Dev.to and Hashnode, always pointing back to the canonical URL.
+"""Cross-post an English post or tool page to Dev.to, always pointing back to the canonical URL.
 
   python3 scripts/syndicate_en.py paper-intro/harness-tax                     # dry run: no network, no log
   python3 scripts/syndicate_en.py paper-intro/harness-tax --draft --confirm   # create drafts
@@ -29,16 +29,12 @@ SITE_NAME = "DataSci Ocean"
 LOG_PATH = ROOT / "seo" / "syndication_log.json"
 
 DEVTO_API = "https://dev.to/api/articles"
-# gql.hashnode.com was retired in 2026 (it redirects to an announcement page); this is the documented endpoint.
-HASHNODE_API = "https://gql-beta.hashnode.com/"
 USER_AGENT = "syndicate-en/1.0"
 
 DEVTO_KEYS = ("DEVTO_API_KEY",)
-HASHNODE_KEYS = ("HASHNODE_API_KEY", "HASHNODE_PUBLICATION_ID")
-ENV_KEYS = DEVTO_KEYS + HASHNODE_KEYS
+ENV_KEYS = DEVTO_KEYS
 
 DEVTO_TITLE_MAX = 128
-HASHNODE_REQUEST_MAX = 100 * 1024
 
 # Established Dev.to tags for our longest or most common ones; anything else is lowercased and stripped to a-z0-9.
 DEVTO_TAG_ALIASES = {
@@ -150,14 +146,10 @@ PAIRED = {"kpi-grid", "kpi", "fold", "admonition", "compare", "compare-item", "t
 
 
 class Converter:
-    """Turn a page body into standard Markdown. `target` only decides how math and literal braces are written:
-    devto (KaTeX Liquid tags) or hashnode ($$ and \\\\( \\\\))."""
+    """Turn a page body into Dev.to Markdown (with KaTeX Liquid tags and escaped literal braces)."""
 
-    def __init__(self, page: Page, target: str):
-        if target not in ("devto", "hashnode"):
-            raise ValueError(target)
+    def __init__(self, page: Page):
         self.page = page
-        self.target = target
         self.stash: list[str] = []
 
     def convert(self) -> str:
@@ -168,8 +160,8 @@ class Converter:
         text = self._links(text)
         text = re.sub(r"^(#{1,6} .*?)[ \t]*\{#[\w-]+\}[ \t]*$", r"\1", text, flags=re.M)
         text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
-        if self.target == "devto":  # literal {{ or {% would be run as Liquid
-            text = re.sub(r"\{\{|\{%", lambda m: m.group().replace("{", "&#123;"), text)
+        # literal {{ or {% would be run as Liquid on Dev.to
+        text = re.sub(r"\{\{|\{%", lambda m: m.group().replace("{", "&#123;"), text)
         text = re.sub(r"\n{3,}", "\n\n", self._tidy(text)).strip()
         text = re.sub(r"\A(?:-{3,}\s*\n+)+", "", text)  # a leading --- would be read as front matter
         text = self._restore(text)
@@ -218,10 +210,8 @@ class Converter:
 
     def _math(self, tex: str, block: bool) -> str:
         lines = [ln.strip() for ln in tex.strip().split("\n") if ln.strip()]
-        if self.target == "devto":
-            safe = "\n".join(lines).replace("{{", "{ {").replace("{%", "{ %")
-            return f"{{% katex %}}\n{safe}\n{{% endkatex %}}" if block else f"{{% katex inline %}} {' '.join(safe.split())} {{% endkatex %}}"
-        return "$$\n" + "\n".join(lines) + "\n$$" if block else rf"\\({' '.join(lines)}\\)"
+        safe = "\n".join(lines).replace("{{", "{ {").replace("{%", "{ %")
+        return f"{{% katex %}}\n{safe}\n{{% endkatex %}}" if block else f"{{% katex inline %}} {' '.join(safe.split())} {{% endkatex %}}"
 
     def _restore(self, text: str) -> str:
         """Put code and math back, repeating the line's indent or `> ` prefix on every line of a block."""
@@ -376,8 +366,8 @@ class Converter:
         return re.sub(r'(!?)\[((?:\\.|[^\[\]\\])*)\]\(([^()\s]+)(\s+"[^"]*")?\)', fix, text)
 
 
-def to_markdown(page: Page, target: str) -> str:
-    return Converter(page, target).convert()
+def to_markdown(page: Page) -> str:
+    return Converter(page).convert()
 
 
 # --- Tags and payloads -------------------------------------------------------------------------------------------
@@ -393,19 +383,10 @@ def devto_tags(tags: list) -> list:
     return out[:4]
 
 
-def hashnode_tags(tags: list) -> list:
-    out: dict[str, str] = {}
-    for tag in tags or DEFAULT_TAGS:
-        slug = re.sub(r"[^a-z0-9]+", "-", tag.lower()).strip("-")
-        if slug:
-            out.setdefault(slug, tag.strip())
-    return [{"slug": s, "name": n} for s, n in list(out.items())[:15]]
-
-
 def devto_payload(page: Page, draft: bool, tags: list | None = None, ai_disclosure: str | None = None) -> dict:
     article = {
         "title": page.title[:DEVTO_TITLE_MAX],
-        "body_markdown": to_markdown(page, "devto"),
+        "body_markdown": to_markdown(page),
         "published": not draft,
         "canonical_url": page.canonical_url,
         "description": page.description,
@@ -416,32 +397,6 @@ def devto_payload(page: Page, draft: bool, tags: list | None = None, ai_disclosu
     if ai_disclosure:
         article["ai_disclosure_level"] = ai_disclosure
     return {"article": article}
-
-
-HASHNODE_PUBLISH = "mutation PublishPost($input: PublishPostInput!) { publishPost(input: $input) { post { id url } } }"
-HASHNODE_DRAFT = "mutation CreateDraft($input: CreateDraftInput!) { createDraft(input: $input) { draft { id } } }"
-
-
-def hashnode_payload(page: Page, publication_id: str, draft: bool, tags: list | None = None) -> dict:
-    """The two mutations name the cover and SEO fields differently."""
-    data: dict = {
-        "publicationId": publication_id,
-        "title": page.title,
-        "contentMarkdown": to_markdown(page, "hashnode"),
-        "originalArticleURL": page.canonical_url,
-        "tags": hashnode_tags(tags or page.tags),
-    }
-    if page.meta.get("subtitle"):
-        data["subtitle"] = str(page.meta["subtitle"])
-    if draft:
-        data["metaTags"] = {"description": page.description}
-        if page.cover_url:
-            data["coverImageOptions"] = {"coverImageURL": page.cover_url}
-    else:
-        data["metaDescription"] = page.description
-        if page.cover_url:
-            data["coverImage"] = page.cover_url
-    return {"query": HASHNODE_DRAFT if draft else HASHNODE_PUBLISH, "variables": {"input": data}}
 
 
 # --- Credentials and HTTP ----------------------------------------------------------------------------------------
@@ -510,27 +465,6 @@ def send_devto(page: Page, env: dict, draft: bool, tags: list | None, ai_disclos
     return result["url"]
 
 
-def send_hashnode(page: Page, env: dict, draft: bool, tags: list | None, _ai_disclosure: str | None) -> str:
-    body = json.dumps(hashnode_payload(page, env["HASHNODE_PUBLICATION_ID"], draft, tags), ensure_ascii=False).encode()
-    if len(body) > HASHNODE_REQUEST_MAX:
-        raise SyndicationError(f"Hashnode accepts at most 100 KB per request; this post needs {len(body) // 1024} KB")
-    result = http_json(HASHNODE_API, body, {"Content-Type": "application/json",
-                                            "Authorization": f"Bearer {env['HASHNODE_API_KEY']}"}, env)
-    if result.get("errors"):
-        messages = "; ".join(str(e.get("message")) for e in result["errors"])
-        hint = " (the Hashnode API needs a Pro publication: https://hashnode.com/pro)" if "Pro plan" in messages else ""
-        raise SyndicationError(f"Hashnode: {redact(messages, env)[:400]}{hint}")
-    data = result.get("data") or {}
-    if draft:
-        draft_id = ((data.get("createDraft") or {}).get("draft") or {}).get("id")
-        url = f"https://hashnode.com/draft/{draft_id}" if draft_id else ""
-    else:
-        url = ((data.get("publishPost") or {}).get("post") or {}).get("url")
-    if not url:
-        raise SyndicationError("Hashnode returned no post. Check the site before trying again.")
-    return url
-
-
 # --- Log ---------------------------------------------------------------------------------------------------------
 
 
@@ -580,60 +514,48 @@ def already_sent(path: Path, slug: str, platform: str, force: bool) -> bool:
 
 # --- Command line ----------------------------------------------------------------------------------------------------
 
-PLATFORMS = {"devto": (DEVTO_KEYS, send_devto), "hashnode": (HASHNODE_KEYS, send_hashnode)}
+PLATFORMS = {"devto": (DEVTO_KEYS, send_devto)}
 
 
 def run(args) -> int:
     page = Page(args.slug)
     env = load_env(args.env_file)
     tags = [t for t in (args.tags or "").split(",") if t.strip()] or None
-    chosen = list(PLATFORMS) if args.platform == "all" else [args.platform]
     mode = "draft" if args.draft else "publish"
     print(f"{page.title}\n  canonical: {page.canonical_url}\n  mode: {mode}{'' if args.confirm else ' (dry run: nothing is sent or logged)'}")
-    failed = sent = skipped = 0
-    for name in chosen:
-        keys, send = PLATFORMS[name]
-        if already_sent(args.log, page.slug, name, args.force):
-            skipped += 1
-            continue
-        missing = [k for k in keys if k not in env]
-        if not args.confirm:
-            payload = (devto_payload(page, args.draft, tags, args.ai_disclosure) if name == "devto"
-                       else hashnode_payload(page, "<HASHNODE_PUBLICATION_ID>", args.draft, tags))
-            size = len(json.dumps(payload, ensure_ascii=False).encode())
-            shown = devto_tags(tags or page.tags) if name == "devto" else [t["slug"] for t in hashnode_tags(tags or page.tags)]
-            print(f"{name}: would {mode} {size // 1024} KB, tags {', '.join(shown)}, cover {page.cover_url or 'none'}"
-                  + (f"; still missing {', '.join(missing)}" if missing else ""))
-            if name == "hashnode" and size > HASHNODE_REQUEST_MAX:
-                print("  warning: over Hashnode's 100 KB request limit, so it would be rejected")
-            if args.show_body:
-                print("\n" + to_markdown(page, name))
-            continue
-        if missing:
-            print(f"{name}: not sent, missing {', '.join(missing)} (see .env.example)")
-            failed += args.platform != "all"
-            continue
-        try:
-            url = send(page, env, args.draft, tags, args.ai_disclosure)
-            sent += 1
-            print(f"{name}: {'draft created' if args.draft else 'published'} at {url}")
-            record(args.log, page.slug, name, url, args.draft)
-        except SyndicationError as e:
-            print(f"{name}: FAILED. {e}", file=sys.stderr)
-            failed += 1
+    name = "devto"
+    keys, send = PLATFORMS[name]
+    if already_sent(args.log, page.slug, name, args.force):
+        return 0
+    missing = [k for k in keys if k not in env]
     if not args.confirm:
+        payload = devto_payload(page, args.draft, tags, args.ai_disclosure)
+        size = len(json.dumps(payload, ensure_ascii=False).encode())
+        shown = devto_tags(tags or page.tags)
+        print(f"{name}: would {mode} {size // 1024} KB, tags {', '.join(shown)}, cover {page.cover_url or 'none'}"
+              + (f"; still missing {', '.join(missing)}" if missing else ""))
+        if args.show_body:
+            print("\n" + to_markdown(page))
         print("Add --confirm to send.")
         return 0
-    if sent:
-        print(f"Commit {args.log.name} so that other sessions do not post this again.")
-    return 1 if failed or not (sent or skipped) else 0
+    if missing:
+        print(f"{name}: not sent, missing {', '.join(missing)} (see .env.example)")
+        return 1
+    try:
+        url = send(page, env, args.draft, tags, args.ai_disclosure)
+        print(f"{name}: {'draft created' if args.draft else 'published'} at {url}")
+        record(args.log, page.slug, name, url, args.draft)
+    except SyndicationError as e:
+        print(f"{name}: FAILED. {e}", file=sys.stderr)
+        return 1
+    print(f"Commit {args.log.name} so that other sessions do not post this again.")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("slug", help="e.g. paper-intro/harness-tax or tools/agent-cost")
-    parser.add_argument("--platform", choices=["all", *PLATFORMS], default="all")
-    parser.add_argument("--draft", action="store_true", help="create drafts instead of public posts")
+    parser.add_argument("--draft", action="store_true", help="create a draft instead of a public post")
     parser.add_argument("--confirm", action="store_true", help="really send; without it everything is a dry run")
     parser.add_argument("--force", action="store_true", help="send again even if the log has it")
     parser.add_argument("--tags", help="comma-separated tags to use instead of the page's own")

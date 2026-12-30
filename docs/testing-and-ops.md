@@ -57,7 +57,7 @@
 
 | 指令 | 覆蓋重點 |
 |---|---|
-| `python3 tests/test_syndicate_en.py` | 英文外站同步（HTTP 全 mock，僅轉址測試連 localhost）：shortcode／公式／連結／程式碼轉換、全站英文文章可轉換、canonical 與圖片網址、tag 正規化、Dev.to／Hashnode payload、dry-run 零請求零寫入、防重紀錄（草稿、`--force`、紀錄檔損壞即停）、缺 key、錯誤訊息遮蔽 key、轉址不轉送憑證 |
+| `python3 tests/test_syndicate_en.py` | 英文外站同步（HTTP 全 mock，僅轉址測試連 localhost）：shortcode／公式／連結／程式碼轉換、全站英文文章可轉換、canonical 與圖片網址、tag 正規化、Dev.to payload、dry-run 零請求零寫入、防重紀錄（草稿、`--force`、紀錄檔損壞即停）、缺 key、錯誤訊息遮蔽 key、轉址不轉送憑證 |
 
 ## 3. 日常維運
 
@@ -67,7 +67,7 @@
 |---|---|---|
 | 更新搜尋索引（D1＋Vectorize） | 每次發文合併後 | `cloudflare-worker/README.md` §6.2。不做的話新文章在 AI 助教中搜不到，網站本身不受影響 |
 | Worker 變更上線（含 migration） | Worker PR 合併後 | `cloudflare-worker/README.md` §6.3；migration 的順序與冪等性見 §3 |
-| 英文外站同步（Dev.to＋Hashnode） | 文章上線後，使用者同意時 | 指令見 `AGENTS.md` §5.5。key 放 `.env`（範本 `.env.example`）；Hashnode API 需要該 publication 訂閱 Pro，端點為 `gql-beta.hashnode.com`（舊的 `gql.hashnode.com` 已停用）。腳本不自動重試：逾時或回應異常時，先到平台確認有沒有發出，再決定是否重跑 |
+| 英文外站同步（Dev.to） | 文章上線後，使用者同意時 | 指令見 `AGENTS.md` §5.5。key 放 `.env`（範本 `.env.example`）。腳本不自動重試：逾時或回應異常時，先到平台確認有沒有發出，再決定是否重跑 |
 | 價目表比對 | 定期 | `python3 scripts/sync_model_pricing.py` 與 OpenRouter 公開價目比對（`--tolerance`、`--json`、離線 `--models-file`）。**只報告不改檔**；有差異（exit 1）時人工修改 `cloudflare-worker/src/pricing.js` 並開 PR |
 | 本機開發 AI 助教 | 需要看 UI 時 | `cloudflare-worker/README.md` §5（Fake LLM；**絕不部署**） |
 | 刪除讀者資料 | 讀者要求 | `cloudflare-worker/README.md` §6.4 |

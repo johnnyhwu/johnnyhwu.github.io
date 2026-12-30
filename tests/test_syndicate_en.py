@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import syndicate_en as s  # noqa: E402
 
-DEVTO_KEY, HASH_KEY, PUB_ID = "devto-key-value", "hashnode-key-value", "pub123"
+DEVTO_KEY = "devto-key-value"
 URL = "https://datasciocean.com/en/paper-intro/demo/"
 ASSETS = "https://datasciocean.com/paper-intro/demo/"
 FRONT = '''---
@@ -69,13 +69,13 @@ class Base(unittest.TestCase):
     def page(self, slug="paper-intro/demo"):
         return s.Page(slug, self.root)
 
-    def md(self, body, target="devto"):
+    def md(self, body):
         self.write(body)
-        text = s.to_markdown(self.page(), target)
+        text = s.to_markdown(self.page())
         return text[:text.rindex("\n\n---\n")]
 
     def keys(self, *names):
-        values = {"DEVTO_API_KEY": DEVTO_KEY, "HASHNODE_API_KEY": HASH_KEY, "HASHNODE_PUBLICATION_ID": PUB_ID}
+        values = {"DEVTO_API_KEY": DEVTO_KEY}
         self.env.write_text("".join(f"{k}={values[k]}\n" for k in names or values))
 
     def cli(self, *args):
@@ -84,8 +84,7 @@ class Base(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out), \
                 mock.patch.object(s, "Page", lambda slug: real_page(slug, self.root)):
             code = s.main(["paper-intro/demo", "--env-file", str(self.env), "--log", str(self.log), *args])
-        for secret in (DEVTO_KEY, HASH_KEY):
-            self.assertNotIn(secret, out.getvalue())
+        self.assertNotIn(DEVTO_KEY, out.getvalue())
         return code, out.getvalue()
 
     def entries(self):
@@ -118,7 +117,7 @@ class PageTest(Base):
         (folder / "index.en.md").write_text('---\ntitle: "Calc"\n---\n{{< agent-cost >}}\n')
         p = self.page("tools/calc")
         self.assertEqual((p.canonical_url, p.cover_url), ("https://datasciocean.com/en/tools/calc/", ""))
-        self.assertIn("[Open the calculator](https://datasciocean.com/en/tools/calc/)", s.to_markdown(p, "devto"))
+        self.assertIn("[Open the calculator](https://datasciocean.com/en/tools/calc/)", s.to_markdown(p))
         article = s.devto_payload(p, True)["article"]
         self.assertNotIn("main_image", article)
         self.assertEqual(article["tags"], ["ai", "programming"])
@@ -187,16 +186,14 @@ class MarkdownTest(Base):
         body = "Let \\(a_b\\).\n\n$$x^2$$\n\n\\[ y \\]"
         self.assertEqual(self.md(body), "Let {% katex inline %} a_b {% endkatex %}.\n\n{% katex %}\nx^2\n{% endkatex %}"
                                         "\n\n{% katex %}\ny\n{% endkatex %}")
-        self.assertEqual(self.md(body, "hashnode"), "Let \\\\(a_b\\\\).\n\n$$\nx^2\n$$\n\n$$\ny\n$$")
         self.assertIn("![value a_b here]", self.md('{{< image src="fig2.png" alt="value \\(a_b\\) here" >}}'))
 
     def test_literal_braces_do_not_run_as_liquid(self):
         self.assertEqual(self.md("Use {{ name }} now"), "Use &#123;&#123; name }} now")
-        self.assertEqual(self.md("Use {{ name }} now", "hashnode"), "Use {{ name }} now")
 
     def test_leading_rule_removed_and_footer_added(self):
         self.write("---\n\nHello")
-        self.assertEqual(s.to_markdown(self.page(), "devto"),
+        self.assertEqual(s.to_markdown(self.page()),
                          f"Hello\n\n---\n\n*Originally published at [DataSci Ocean]({URL}).*\n")
 
     def test_every_real_post_converts(self):
@@ -207,8 +204,7 @@ class MarkdownTest(Base):
                 continue
             page = s.Page("/".join(source.parts[-3:-1]), real)
             with self.subTest(page.slug):
-                for target in ("devto", "hashnode"):
-                    self.assertNotIn("\x00", s.to_markdown(page, target))
+                self.assertNotIn("\x00", s.to_markdown(page))
                 self.assertTrue(1 <= len(s.devto_tags(page.tags)) <= 4)
                 done += 1
         self.assertGreater(done, 100)
@@ -218,8 +214,6 @@ class PayloadTest(Base):
     def test_tags(self):
         self.assertEqual(s.devto_tags(self.page().tags), ["llm", "agentharness", "texttosql", "agents"])
         self.assertEqual(s.devto_tags(["C++", "日本", "x" * 31, "C"]), ["c"])
-        self.assertEqual(s.hashnode_tags(["Text-to-SQL", "text to sql", "AI"]),
-                         [{"slug": "text-to-sql", "name": "Text-to-SQL"}, {"slug": "ai", "name": "AI"}])
 
     def test_devto(self):
         a = s.devto_payload(self.page(), False)["article"]
@@ -228,18 +222,6 @@ class PayloadTest(Base):
         self.assertNotIn("ai_disclosure_level", a)
         a = s.devto_payload(self.page(), True, ["One"], "some_ai")["article"]
         self.assertEqual((a["published"], a["tags"], a["ai_disclosure_level"]), (False, ["one"], "some_ai"))
-
-    def test_hashnode(self):
-        p = s.hashnode_payload(self.page(), PUB_ID, False)
-        i = p["variables"]["input"]
-        self.assertIn("publishPost", p["query"])
-        self.assertEqual((i["publicationId"], i["originalArticleURL"], i["coverImage"], i["subtitle"]),
-                         (PUB_ID, URL, ASSETS + "cover.png", "A subtitle"))
-        p = s.hashnode_payload(self.page(), PUB_ID, True)
-        i = p["variables"]["input"]
-        self.assertIn("createDraft", p["query"])
-        self.assertEqual(i["coverImageOptions"], {"coverImageURL": ASSETS + "cover.png"})
-        self.assertFalse({"coverImage", "metaDescription"} & set(i))  # not fields of CreateDraftInput
 
 
 class PublishTest(Base):
@@ -251,71 +233,55 @@ class PublishTest(Base):
             self.assertIn("dry run", out)
         self.assertEqual((self.requests, self.log.exists()), ([], False))
 
-    def test_publish_both_then_skip_then_force(self):
+    def test_publish_then_skip_then_force(self):
         self.keys()
-        dev, hashn = {"url": "https://dev.to/u/demo"}, {"data": {"publishPost": {"post": {"id": "1", "url": "https://h.dev/demo"}}}}
-        self.answers = [dev, hashn]
+        dev = {"url": "https://dev.to/u/demo"}
+        self.answers = [dev]
         self.assertEqual(self.cli("--confirm")[0], 0)
-        first, second = self.requests
+        first = self.requests[0]
         self.assertEqual((first.full_url, first.get_method(), first.get_header("Api-key")), (s.DEVTO_API, "POST", DEVTO_KEY))
         self.assertTrue(json.loads(first.data)["article"]["published"])
-        self.assertEqual((second.full_url, second.get_header("Authorization")), (s.HASHNODE_API, f"Bearer {HASH_KEY}"))
         self.assertEqual([(e["slug"], e["platform"], e["status"], e["url"]) for e in self.entries()],
-                         [("paper-intro/demo", "devto", "published", dev["url"]),
-                          ("paper-intro/demo", "hashnode", "published", "https://h.dev/demo")])
+                         [("paper-intro/demo", "devto", "published", dev["url"])])
         self.assertRegex(self.entries()[0]["published_at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
 
         code, out = self.cli("--confirm")
-        self.assertEqual((code, len(self.requests), out.count("already posted")), (0, 2, 2))
+        self.assertEqual((code, len(self.requests), out.count("already posted")), (0, 1, 1))
         self.answers = [dev]
-        self.assertEqual(self.cli("--confirm", "--force", "--platform", "devto")[0], 0)
-        self.assertEqual(len(self.entries()), 3)
+        self.assertEqual(self.cli("--confirm", "--force")[0], 0)
+        self.assertEqual(len(self.entries()), 2)
 
     def test_drafts(self):
         self.keys()
-        self.answers = [{"url": "https://dev.to/u/tmp"}, {"data": {"createDraft": {"draft": {"id": "d1"}}}}]
+        self.answers = [{"url": "https://dev.to/u/tmp"}]
         self.assertEqual(self.cli("--draft", "--confirm")[0], 0)
         self.assertFalse(json.loads(self.requests[0].data)["article"]["published"])
-        self.assertEqual([(e["status"], e["published_at"]) for e in self.entries()], [("draft", None)] * 2)
-        self.assertEqual(self.entries()[1]["url"], "https://hashnode.com/draft/d1")
+        self.assertEqual([(e["status"], e["published_at"]) for e in self.entries()], [("draft", None)])
         self.assertIn("a draft exists", self.cli("--confirm")[1])  # publishing now would duplicate it
-        self.assertEqual(len(self.requests), 2)
+        self.assertEqual(len(self.requests), 1)
 
     def test_missing_keys(self):
         code, out = self.cli("--confirm")
         self.assertEqual((code, self.requests), (1, []))
         self.assertIn("missing DEVTO_API_KEY", out)
-        self.keys("DEVTO_API_KEY")
-        self.answers = [{"url": "https://dev.to/u/demo"}]
-        self.assertEqual(self.cli("--confirm")[0], 0)  # Hashnode is optional
-        self.assertEqual(self.cli("--confirm", "--platform", "hashnode")[0], 1)
 
-    def test_one_failure_does_not_stop_or_log_the_other(self):
+    def test_http_error_redacts_key_and_does_not_log(self):
         self.keys()
         body = io.BytesIO(f"bad key {DEVTO_KEY}".encode())
-        self.answers = [urllib.error.HTTPError(s.DEVTO_API, 401, "no", {}, body),
-                        {"data": {"publishPost": {"post": {"url": "https://h.dev/demo"}}}}]
+        self.answers = [urllib.error.HTTPError(s.DEVTO_API, 401, "no", {}, body)]
         code, out = self.cli("--confirm")
-        self.assertEqual((code, [e["platform"] for e in self.entries()]), (1, ["hashnode"]))
+        self.assertEqual((code, self.entries()), (1, []))
         self.assertIn("HTTP 401: bad key ***", out)
 
     def test_bad_answers_are_failures(self):
         self.keys()
-        pro = {"errors": [{"message": "Publication does not have an active Pro plan."}], "data": None}
-        for platform, answer, text in (("hashnode", pro, "hashnode.com/pro"), ("hashnode", {"data": None}, "no post"),
-                                       ("devto", b"<html>", "unexpected answer"), ("devto", {}, "no URL"),
-                                       ("devto", TimeoutError("timed out"), "may still have gone through")):
+        for answer, text in ((b"<html>", "unexpected answer"), ({}, "no URL"),
+                             (TimeoutError("timed out"), "may still have gone through")):
             with self.subTest(text):
                 self.answers = [answer]
-                code, out = self.cli("--confirm", "--platform", platform)
+                code, out = self.cli("--confirm")
                 self.assertEqual((code, self.entries()), (1, []))
                 self.assertIn(text, out)
-
-    def test_hashnode_size_limit(self):
-        self.keys()
-        self.write("x" * s.HASHNODE_REQUEST_MAX)
-        self.assertIn("100 KB", self.cli("--confirm", "--platform", "hashnode")[1])
-        self.assertEqual(self.requests, [])
 
     def test_broken_log_blocks_sending(self):
         self.keys()
@@ -327,16 +293,15 @@ class PublishTest(Base):
         self.keys()
         self.answers = [{"url": "https://dev.to/u/demo"}]
         with mock.patch.object(s, "add_entry", side_effect=OSError("disk full")):
-            code, out = self.cli("--confirm", "--platform", "devto")
+            code, out = self.cli("--confirm")
         self.assertEqual(code, 1)
         self.assertIn("NOT logged", out)
 
 
 class EnvAndHttpTest(Base):
     def test_env_file(self):
-        self.env.write_text("# c\nexport DEVTO_API_KEY='a#b' # note\nHASHNODE_API_KEY=plain # note\n"
-                            "HASHNODE_PUBLICATION_ID=\nOTHER_SECRET=zzz\n")
-        self.assertEqual(s.load_env(self.env), {"DEVTO_API_KEY": "a#b", "HASHNODE_API_KEY": "plain"})
+        self.env.write_text("# c\nexport DEVTO_API_KEY='a#b' # note\nOTHER_SECRET=zzz\n")
+        self.assertEqual(s.load_env(self.env), {"DEVTO_API_KEY": "a#b"})
         with mock.patch.dict(os.environ, {"DEVTO_API_KEY": "from-shell"}):
             self.assertEqual(s.load_env(self.env)["DEVTO_API_KEY"], "from-shell")
         self.assertEqual(s.load_env(self.root / "none"), {})

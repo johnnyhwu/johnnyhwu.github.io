@@ -39,7 +39,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | `/tools/agent-cost/` 試算器，或其來源元件（`harness-tax-calculator`、`context-snowball`、`long-run-bill`） | [docs/content-and-seo.md](docs/content-and-seo.md) §2 | A（用來源文章）＋G；動事件加 C＋F |
 | Tags、`/tags/` 圖譜 | [docs/tags-graph.md](docs/tags-graph.md) | A＋B |
 | AI 助教、檢索、Worker、Input Guardrail | [docs/ai-assistant.md](docs/ai-assistant.md)、`cloudflare-worker/README.md` | C；動助教前端或後端加 D；動檢索加 E |
-| 英文文章／工具頁同步到 Dev.to、Hashnode（`scripts/syndicate_en.py`） | §5.5、[docs/testing-and-ops.md](docs/testing-and-ops.md) §3 | 改腳本跑 H；只發文免跑 |
+| 英文文章／工具頁同步到 Dev.to（`scripts/syndicate_en.py`） | §5.5、[docs/testing-and-ops.md](docs/testing-and-ops.md) §3 | 改腳本跑 H；只發文免跑 |
 | 測試、工具、維運 | [docs/testing-and-ops.md](docs/testing-and-ops.md) | 依改動範圍 |
 | 只改 `AGENTS.md`、`docs/`、skill 文字 | 被改的檔案 | 確認提到的路徑、腳本、指令都存在 |
 
@@ -189,7 +189,7 @@ bash scripts/node.sh tests/check_security.js --root public
 - **Worker 不自動上線**。`wrangler d1 execute --remote`、`vectorize upsert`、`secret put`、`deploy` 一律在 PR 合併後、**使用者明確同意**才執行，由被指派的 Repo Agent 在含最新 `origin/main` 的 worktree 執行，步驟見 `cloudflare-worker/README.md` §6。
 - **每次發文合併後**：需重產搜尋索引並更新線上 D1／Vectorize（同樣須同意；`cloudflare-worker/README.md` §6.2），否則 AI 助教搜不到新文。Repo Agent 在 PR 說明與回報中列為待辦。
 
-### 5.5 英文外站同步（Dev.to＋Hashnode）
+### 5.5 英文外站同步（Dev.to）
 
 ```bash
 python3 scripts/syndicate_en.py <section>/<slug>                     # 預設 dry-run：不連網、不寫紀錄（--show-body 看轉換結果）
@@ -197,7 +197,7 @@ python3 scripts/syndicate_en.py <section>/<slug> --draft --confirm   # 建立草
 python3 scripts/syndicate_en.py <section>/<slug> --confirm           # 正式發布
 ```
 
-- 工具頁用 `tools/<slug>`；`--platform devto|hashnode` 只發單一平台，沒設 key 的平台會略過。
+- 工具頁用 `tools/<slug>`。
 - `--confirm` 屬對外發布：須**使用者明確同意**，且文章已在 `datasciocean.com` 上線（canonical 與圖片都指向線上網址）。
 - 已在 `seo/syndication_log.json` 的項目（含草稿）會跳過，`--force` 才重發；發送後走 PR 提交該檔。
 - 新增 shortcode 時須同步在腳本加上轉換，否則該文章會停止轉換（測試會擋）。
