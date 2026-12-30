@@ -39,6 +39,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | `/tools/agent-cost/` 試算器，或其來源元件（`harness-tax-calculator`、`context-snowball`、`long-run-bill`） | [docs/content-and-seo.md](docs/content-and-seo.md) §2 | A（用來源文章）＋G；動事件加 C＋F |
 | Tags、`/tags/` 圖譜 | [docs/tags-graph.md](docs/tags-graph.md) | A＋B |
 | AI 助教、檢索、Worker、Input Guardrail | [docs/ai-assistant.md](docs/ai-assistant.md)、`cloudflare-worker/README.md` | C；動助教前端或後端加 D；動檢索加 E |
+| 英文文章／工具頁同步到 Dev.to、Hashnode（`scripts/syndicate_en.py`） | §5.5、[docs/testing-and-ops.md](docs/testing-and-ops.md) §3 | 改腳本跑 H；只發文免跑 |
 | 測試、工具、維運 | [docs/testing-and-ops.md](docs/testing-and-ops.md) | 依改動範圍 |
 | 只改 `AGENTS.md`、`docs/`、skill 文字 | 被改的檔案 | 確認提到的路徑、腳本、指令都存在 |
 
@@ -49,7 +50,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | `content/posts/<section>/<slug>/` | 雙語 bundle（`index.{zh-tw,en}.md`、`quiz.json`、`cover.png`、`og-<lang>.png`） |
 | `.agents/skills/publish-post/` | 唯一發文 skill；`references/` 放答案塊規範、Quiz 規範與 difficulty／tag／路線決策 |
 | `.agents/skills/seo/`、`.agents/plugins/gsc/`、`.agents/hooks.json` | SEO 檢查與追蹤、GSC MCP、SessionStart 到期提示 |
-| `seo/` | SEO 狀態：`followups.md`（到期佇列）、`plan.md`、`log.md`、`reports/`（舊報告不可改） |
+| `seo/` | SEO 狀態：`followups.md`（到期佇列）、`plan.md`、`log.md`、`reports/`（舊報告不可改）；`syndication_log.json` 為外站同步防重紀錄（腳本寫入） |
 | `layouts/`、`assets/css/` | 自製編輯風主題（無外部 theme）；CSS 依 cascade 順序 `tokens`→`main`→`components`→`learning`→`auth`→`chat`→`tag-graph` 由 `baseof.html` 合併成單一 bundle |
 | `assets/js/metrics.js` | 匿名事件 `track()`、回訪區間、作者排除開關（`window.dsoMetrics`；與 `site.js` 合併成單一檔，最先執行） |
 | `assets/js/site.js` | 全站互動（主題、TOC、搜尋、fold、計數與愛心） |
@@ -61,8 +62,8 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 | `cloudflare-worker/` | 單一 Worker：計數、OAuth／進度、AI 助教；檔案地圖見 `cloudflare-worker/README.md` §1 |
 | `data/` | `roadmaps.yaml`（精選路線）、`clusters.yaml`（主題群聚）、`tag_groups.yaml`（色群）、`gsc_hits.json`（GSC 基準） |
 | `.github/workflows/` | `ci.yaml`（PR 檢查）、`hugo.yaml`（部署）；共用建置步驟在 `.github/actions/build-site/` |
-| `scripts/` | 工具啟動（`hugo.sh`、`node.sh`）、上線前驗證、OG 圖、搜尋索引、IndexNow、價目表比對 |
-| `tests/` | 瀏覽器 E2E、Worker 單元測試、安全回歸、檢索評測 |
+| `scripts/` | 工具啟動（`hugo.sh`、`node.sh`）、上線前驗證、OG 圖、搜尋索引、IndexNow、價目表比對、英文外站同步（`syndicate_en.py`） |
+| `tests/` | 瀏覽器 E2E、Worker 與外站同步單元測試、安全回歸、檢索評測 |
 | `docs/` | 專題文件（§2） |
 | `plans/` | 已退役發文管線的歷史存檔：不讀、不改、不新增 |
 
@@ -86,7 +87,7 @@ DataSci Ocean 的雙語 Hugo 部落格（`https://datasciocean.com`，`zh-TW`＋
 - 頁尾必須保留 About／Contact／Privacy／Terms 中英連結；文章頁保留作者連結。
 
 **憑證**
-- `.env`、API key、OAuth token、service account 不可印出、不可 commit。Worker secrets 只用 `wrangler secret put`；GSC 憑證只放 `~/.config/gsc/`。本 repo 公開，任何個資與憑證都不得入庫。
+- `.env`、API key、OAuth token、service account 不可印出、不可 commit。Worker secrets 只用 `wrangler secret put`；GSC 憑證只放 `~/.config/gsc/`；外站同步的 key 只放 `.env`（變數名稱見 `.env.example`）。本 repo 公開，任何個資與憑證都不得入庫。
 
 **Auth／AI 助教安全**
 - `/auth/me` 只回 `{ id, provider, name, avatar }`，絕不回 Email；`users` 不存 token；`returnTo` 只收站內相對路徑。
@@ -179,9 +180,24 @@ bash scripts/node.sh tests/check_security.js --root public
 
 **G. Agent 成本試算器**：`bash scripts/node.sh tests/check_agent_cost_e2e.js --root public`
 
+**H. 英文外站同步**（免建置、不連外網）：`python3 tests/test_syndicate_en.py`
+
 ### 5.4 上線
 
-- 每個 PR 自動執行 `.github/workflows/ci.yaml`（A、C、D、F、G 與 B 的全站部分）；紅燈不可合併。本機仍須先跑 §2 指定的驗證。
+- 每個 PR 自動執行 `.github/workflows/ci.yaml`（A、C、D、F、G、H 與 B 的全站部分）；紅燈不可合併。本機仍須先跑 §2 指定的驗證。
 - push 到 `main` 自動部署 GitHub Pages 並通知 IndexNow；只改 `seo/**`、`plans/**`、`.agents/**`、`docs/**`、`AGENTS.md`、`README.md` 不觸發。
 - **Worker 不自動上線**。`wrangler d1 execute --remote`、`vectorize upsert`、`secret put`、`deploy` 一律在 PR 合併後、**使用者明確同意**才執行，由被指派的 Repo Agent 在含最新 `origin/main` 的 worktree 執行，步驟見 `cloudflare-worker/README.md` §6。
 - **每次發文合併後**：需重產搜尋索引並更新線上 D1／Vectorize（同樣須同意；`cloudflare-worker/README.md` §6.2），否則 AI 助教搜不到新文。Repo Agent 在 PR 說明與回報中列為待辦。
+
+### 5.5 英文外站同步（Dev.to＋Hashnode）
+
+```bash
+python3 scripts/syndicate_en.py <section>/<slug>                     # 預設 dry-run：不連網、不寫紀錄（--show-body 看轉換結果）
+python3 scripts/syndicate_en.py <section>/<slug> --draft --confirm   # 建立草稿
+python3 scripts/syndicate_en.py <section>/<slug> --confirm           # 正式發布
+```
+
+- 工具頁用 `tools/<slug>`；`--platform devto|hashnode` 只發單一平台，沒設 key 的平台會略過。
+- `--confirm` 屬對外發布：須**使用者明確同意**，且文章已在 `datasciocean.com` 上線（canonical 與圖片都指向線上網址）。
+- 已在 `seo/syndication_log.json` 的項目（含草稿）會跳過，`--force` 才重發；發送後走 PR 提交該檔。
+- 新增 shortcode 時須同步在腳本加上轉換，否則該文章會停止轉換（測試會擋）。
