@@ -66,6 +66,7 @@
     - paper-intro/harness-design-coding-agents
     - paper-intro/active-saddler
     - paper-intro/demystifying-agent-skills
+    - paper-intro/bitter-lesson-tool-calling
 
 - id: video-and-multimodal
   title_zh: "多模態與影片理解模型（VLM）"

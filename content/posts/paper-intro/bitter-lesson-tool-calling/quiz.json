@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "stop-middleware-purpose",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "c-stop-middleware比較兩個系統前先鎖死隱性資源",
+        "en": "c-stop-middleware-lock-confounding-resources-before-comparing-paradigms"
+      },
+      "question": {
+        "zh-tw": "比較「單次腳本呼叫（PTC）」與「多輪 JSON 呼叫」時，為什麼實驗需要加入 stop middleware 攔截後續模型呼叫？",
+        "en": "When comparing single-script programmatic tool calling (PTC) against multi-turn JSON tool calling, why does the experiment insert a stop middleware?"
+      },
+      "options": {
+        "zh-tw": [
+          "避免 subprocess 執行時間過長而觸發 API 逾時",
+          "防止 PTC 在看到執行輸出後多獲得一次修正機會，確保推論資源與混淆變因對齊",
+          "限制模型每輪只能匯入一個 Python stub 模組"
+        ],
+        "en": [
+          "To prevent slow subprocess execution from triggering API timeouts",
+          "To stop PTC from getting a free extra self-correction turn after seeing stdout, keeping inference budgets controlled",
+          "To restrict the model to importing only one Python stub module per turn"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "正確答案是控制推論回合數與修正機會。若不攔截，PTC 在執行完腳本後多跑一輪就能看到真實輸出再修正，準確率提升會混入「多花一次推論」的混淆變因，無法乾淨歸因於範式本身；逾時與匯入限制都不是它的設計目的。",
+        "en": "Stop middleware locks the turn budget so PTC cannot take a free extra self-correction turn after observing subprocess stdout. Without it, accuracy gains could come from extra inference rather than the interface itself. Timeouts and import limits are unrelated."
+      }
+    },
+    {
+      "id": "echo-return-chaining",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "b-echo-return-stub-讓連鎖呼叫其實在考模型心算",
+        "en": "b-echo-return-stubs-quietly-turn-chaining-into-mental-math"
+      },
+      "question": {
+        "zh-tw": "在連鎖工具呼叫評測裡，若底層工具採用「只把傳入參數原樣包回」的 echo-return stub，會造成什麼評測盲點？",
+        "en": "In a chained tool-calling benchmark, what blind spot appears when the underlying tools use echo-return stubs that simply mirror back the input arguments?"
+      },
+      "options": {
+        "zh-tw": [
+          "模型被迫靠自身參數知識與心算推出中繼值，評測從「串接工具結果」悄悄變質成「心算與簽名填充」",
+          "模型無法輸出合法的 JSON schema，導致所有連鎖題目一律零分",
+          "系統提示詞會因為回傳值過大而在第一輪就發生上下文溢位"
+        ],
+        "en": [
+          "The model must compute intermediate values in its head, turning a tool-chaining test into a mental-math and signature-matching test",
+          "The model can no longer emit valid JSON schemas, causing every chained task to score zero",
+          "The system prompt immediately overflows the context window on the first turn"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確答案是評測會悄悄變質成「心算與簽名填充」。因為前一個工具根本沒回傳真實計算結果，模型只能靠自己算完再填進下一個工具；這並不會讓 JSON 語法失效或直接導致溢位。",
+        "en": "Because the first tool never returns a real computed value, the only way to pass the next call is for the model to calculate the intermediate value itself. Echo-return stubs neither break JSON validity nor cause immediate context overflow."
+      }
+    },
+    {
+      "id": "enumeration-vs-aggregation",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "d-enumeration-accuracy-vs-aggregation-accuracy",
+        "en": "d-separate-enumeration-accuracy-from-aggregation-accuracy"
+      },
+      "question": {
+        "zh-tw": "在高扇出查詢任務中，為什麼評測需要將「是否真的發出全部工具呼叫（enumeration accuracy）」與「最終答案是否正確（aggregation accuracy）」分開看？",
+        "en": "In high fan-out lookup tasks, why should an evaluation separate whether all required tool calls actually fired (enumeration accuracy) from whether the final answer is right (aggregation accuracy)?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為聚合指標無法計算 95% Wilson 信賴區間",
+          "因為部分模型會跳過工具呼叫、直接靠內部記憶猜出最終答案，只看結果會系統性高估真實工具使用率",
+          "因為程式碼介面無法印出最終聚合結果，只能檢查函式名稱"
+        ],
+        "en": [
+          "Because aggregation accuracy cannot be paired with 95% Wilson confidence intervals",
+          "Because models can skip calling tools and guess from parametric memory, so grading only the final answer systematically overstates real tool use",
+          "Because code interfaces cannot print aggregated outputs and only log function names"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "正確答案是防止模型靠內部記憶偷跑。凡是模型能繞過工具直接回答的場景，都必須把「行為合規」與「結果碰巧正確」拆成兩個獨立指標；Wilson 信賴區間與列印輸出能力都不是拆分的原因。",
+        "en": "Whenever a model can answer from parametric memory without invoking tools, grading only the final answer rewards silent non-compliance. Separating behavioral compliance from final-answer correctness avoids overstating tool reliability; confidence intervals and stdout printing are unrelated."
+      }
+    },
+    {
+      "id": "interface-selection-rule",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "e-程式碼介面的武斷性與可遷移的選型規則",
+        "en": "e-code-interfaces-force-premature-crispness-a-practical-selection-matrix"
+      },
+      "question": {
+        "zh-tw": "在規劃 Agent 工具介面時，哪一種任務情境最不適合採用「單次寫完腳本就結束」的一次性 PTC？",
+        "en": "When choosing an agent tool interface, which workload is the poorest fit for single-turn, commit-all-at-once programmatic tool calling (PTC)?"
+      },
+      "options": {
+        "zh-tw": [
+          "需要對大量獨立項目執行相同確定性查詢的高扇出批次任務",
+          "封閉且有明確規則的結構化資料轉換與確定性 API 串接",
+          "開放式、必須依據真實中繼結果權衡模糊標準並調整策略的任務"
+        ],
+        "en": [
+          "High fan-out batch lookups running the same deterministic query across many independent items",
+          "Closed, rule-based structured data transformations and deterministic API chains",
+          "Open-ended tasks that must weigh fuzzy criteria and adapt strategy after seeing real intermediate outputs"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "正確答案是開放式、需依中繼結果做模糊權衡的任務。一次性 PTC 強迫模型在看到真實輸出前把邏輯寫死成 if/else 與布林條件，容易過度武斷；相對地，確定性串接與高扇出批次查詢反而是程式碼介面的主場。",
+        "en": "Single-turn PTC forces the model to hard-code branching logic into brittle if/else thresholds before seeing real tool outputs. Deterministic chains and high fan-out batch queries, by contrast, are where code interfaces shine."
+      }
+    }
+  ]
+}
