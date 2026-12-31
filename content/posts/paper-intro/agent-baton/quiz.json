@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "handoff-direction-and-transfer",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "強--省-vs-省--強怎麼交棒才划算",
+        "en": "capable--efficient-vs-efficient--capable-which-direction-works"
+      },
+      "question": {
+        "zh-tw": "在長任務軟體工程 Agent 中，為什麼「強模型先跑、便宜模型收尾」比「便宜模型先跑、強模型救火」划算得多？",
+        "en": "In long-horizon coding agents, why does handing off from a capable model to an efficient model work much better than starting cheap and escalating to a strong model?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為便宜模型無法存取共用工作區裡的檔案，只能從零開始寫程式",
+          "因為前段需要理解 repo 與定位問題，若讓便宜模型先做太久反而會留下殘局，強模型接手後仍得花錢重讀歷史與善後",
+          "因為強模型不支援把對話歷史寫成日誌檔，所以只能擺在第一棒執行",
+          "因為便宜模型只適合在對話剛開始時讀系統提示詞，無法處理較長的上下文"
+        ],
+        "en": [
+          "Because efficient models cannot inherit files from a shared workspace and must start from scratch",
+          "Because early turns require repo exploration and fault localization; letting a cheap model run first leaves tangled mistakes the strong model must pay to re-read and undo",
+          "Because capable models cannot export execution history into inspectable logfiles and must therefore run first",
+          "Because efficient models only handle short system prompts and fail whenever a task has prior turns"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "正確答案是第二項。長任務通常是「前難後易」：強模型先完成探索、建立原型並把問題收斂，便宜模型接手就能穩定修補。反過來若讓便宜模型先跑，跑太短省不到錢，跑太久又會累積錯誤假設，強模型接手後每輪還得付費重讀冗長歷史、成本甚至可能比從頭自己跑更高。第一、三、四項都不是限制原因——兩者都能繼承工作區，也能搭配日誌檔或整段對話傳遞。",
+        "en": "The second option is right. Long-horizon coding tasks are front-loaded in difficulty: once the capable model explores the repo and narrows the problem, the efficient model can finish reliably. Starting cheap either hands off too early (saving almost nothing) or lets errors pile up so the strong model pays to clean them up—sometimes costing more than running solo. Both directions inherit the shared workspace and can use logfile or in-context transfer."
+      }
+    },
+    {
+      "id": "readiness-signals-broken-code",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "什麼時候可以交棒決定成敗的三個就緒徵兆",
+        "en": "when-is-a-task-ready-to-hand-off-three-readiness-signals"
+      },
+      "question": {
+        "zh-tw": "依照三個交棒就緒徵兆，當強模型剛寫完初版實作並跑了測試，但測試目前「仍然失敗」時，這時能不能安全交棒給便宜模型？",
+        "en": "Under the three handoff readiness signals, if the strong model has built a working prototype and run tests—but the tests are still failing—can it safely hand off to the efficient model?"
+      },
+      "options": {
+        "zh-tw": [
+          "不行，必須等到所有單元測試與整合測試全部通過，才能交給便宜模型整理輸出",
+          "可以，只要已經跑過固定比例的輪數，無論測試結果或錯誤範圍為何都能交棒",
+          "可以，前提是失敗回饋已經把錯誤縮小到明確的局部位置，且剩餘工作收斂為局部修補與驗證",
+          "不行，只要回饋訊息包含任何錯誤輸出，便宜模型接手後就會被錯誤訊息誤導而失敗"
+        ],
+        "en": [
+          "No—every unit and integration test must pass before the efficient model takes over for final formatting",
+          "Yes—as long as a fixed share of turns has elapsed, the test outcome and remaining scope do not matter",
+          "Yes—provided the failing feedback has localized the fault and the remaining work is narrowed to scoped patching and verification",
+          "No—any failing tool output misleads the receiving model and causes handoff failure"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "正確答案是第三項。就緒徵兆要的是「有實質產出物、有真實回饋、剩餘工作已收斂」，回饋不必是測試全綠。就算交出去的程式還是壞的，只要測試失敗已經精準指出壞在哪一塊（把「調查型」變成「實作型」），便宜模型就接得住。第一項把門檻設得太晚會喪失省錢空間；第二項靠固定輪數則無法因應每題不同的進展速度。",
+        "en": "The third option is right. Readiness requires a substantive artifact, grounded feedback, and a scoped remainder—not green tests. Even if the code is still broken, a failure that pins down the exact fault converts an open-ended investigation into a bounded repair job an efficient model can execute. Waiting for all tests to pass wastes capable-model budget, while fixed turn counts ignore per-task state."
+      }
+    },
+    {
+      "id": "external-detector-vs-self-prompt",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "agentbaton-如何線上偵測交棒時機",
+        "en": "how-does-agentbaton-detect-handoff-timing-online"
+      },
+      "question": {
+        "zh-tw": "為什麼要訓練一個獨立的外部輕量偵測器來喊交棒，而不是直接把交棒條件寫進強模型的 system prompt 讓它自己決定？",
+        "en": "Why use a separate lightweight external detector to trigger handoffs instead of putting the handoff criteria into the strong model's system prompt?"
+      },
+      "options": {
+        "zh-tw": [
+          "執行者的目標是完成任務而非控管成本，自行交棒的判斷往往極端未校準，且額外指令可能干擾主任務表現",
+          "因為強模型無法輸出 JSON 格式的判斷結果，只有微調過的小模型才能輸出結構化欄位",
+          "因為把交棒條件寫進 prompt 會違反模型 API 的系統提示長度限制，導致對話無法啟動",
+          "因為外部偵測器看得到未來的總輪數，可以直接套用固定進度百分比來切分任務"
+        ],
+        "en": [
+          "The executor optimizes for task completion rather than cost control, so self-handoff prompts produce uncalibrated extremes and risk interfering with the primary task",
+          "Because capable models cannot emit binary JSON verdicts, whereas only fine-tuned small models support structured output",
+          "Because adding handoff rules to the system prompt exceeds API prompt-length limits and prevents sessions from starting",
+          "Because an external detector knows the total future turn count in advance and can split at a fixed progress percentage"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "正確答案是第一項。這也是可遷移到整個 Agent 工程的核心原則：不要讓執行者決定自己何時退場（就像服務本身不該決定自己要不要被 health check 或 circuit breaker 拔掉）。把退場判斷拆給只讀執行紀錄的外部元件，既不干擾第一棒原本的 prompt，也能獨立評估與替換。第四項是常見誤解——線上偵測器同樣看不到未來總輪數，它只看至今的動作與工具輸出。",
+        "en": "The first option is right, and it generalizes beyond handoffs: never let the executor decide when to step down (just as backend services never run their own health checks or circuit breakers). Separating the decision into an external trace observer leaves leg 1's prompt untouched and makes the gate independently testable. The fourth option is a common misconception—the online detector cannot see future turns either."
+      }
+    },
+    {
+      "id": "evaluation-caveats-local-compute",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "限制缺口與可遷移的工程原則",
+        "en": "caveats-and-the-transferable-engineering-principle"
+      },
+      "question": {
+        "zh-tw": "團隊想把「強模型交棒給自架小模型」導入生產環境，在審視這類基準測試的「成本降幅」與「交棒後準確率微升」時，最應該先補做哪一項檢驗？",
+        "en": "Before adopting a strong-to-local-small-model handoff pipeline in production, what should a team verify first when reading benchmark claims of lower API cost and slight accuracy gains?"
+      },
+      "options": {
+        "zh-tw": [
+          "把所有歷史記錄改成整段對話傳遞，確保小模型一定看得到強模型的內部推理過程",
+          "先將偵測器換成參數量更大的推理模型，因為偵測器越大一定越準",
+          "只看省錢模型與強模型的平均交棒進度百分比，直接把該百分比寫死進正式環境",
+          "把自架小模型與每輪偵測器的本地 GPU 推論成本計入總帳單，並透過多次重複執行確認準確率變化是否超出隨機雜訊"
+        ],
+        "en": [
+          "Force in-context transfer for every model pair so the small model always sees the strong model's internal reasoning",
+          "Replace the lightweight detector with a much larger reasoning model, since larger detectors always improve handoff accuracy",
+          "Hard-code the benchmark's mean handoff progress percentage directly into production routing",
+          "Include self-hosted GPU inference costs for both the cheap model and per-turn detector in the total bill, and run repeated trials to separate true gains from single-run noise"
+        ]
+      },
+      "answer": 3,
+      "explanation": {
+        "zh-tw": "正確答案是第四項。API 帳單記為 0 美元不等於本地 GPU 免費，加上每輪執行偵測器也需要推論資源；此外單次跑分在百題等級的 benchmark 上有數個百分點的二項隨機波動，小幅上升不能直接解讀成「交棒會變準」。第一項忽略了部分強模型不公開推理或雜訊過多的情況；第三項在線上無法得知未來總輪數，根本不能寫死。",
+        "en": "The fourth option is right. Recording $0 API cost for a local model ignores real GPU hosting and per-turn detector compute, and single-trial results on ~100-task benchmarks carry several percentage points of binomial noise—so small accuracy bumps should not be read as magic gains. Forcing in-context transfer ignores models that hide reasoning traces, and progress percentages cannot be hard-coded online because total turns are unknown."
+      }
+    }
+  ]
+}
