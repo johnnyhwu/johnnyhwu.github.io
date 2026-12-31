@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "platform": "devto",
+  "collected_at": "2026-12-31T05:16:02Z",
+  "date": "2026-12-31",
+  "totals": {
+    "articles": 2,
+    "page_views": 0,
+    "reactions": 0,
+    "comments": 0
+  },
+  "articles": [
+    {
+      "id": 5421048,
+      "title": "JSON vs Code Tool Calling: 14-Model Audit",
+      "url": "https://dev.to/datasciocean/json-vs-code-tool-calling-14-model-audit-b2n",
+      "canonical_url": "https://datasciocean.com/en/paper-intro/bitter-lesson-tool-calling/",
+      "published_at": "2026-12-31T05:16:00.181Z",
+      "page_views_count": 0,
+      "public_reactions_count": 0,
+      "comments_count": 0,
+      "reading_time_minutes": 10,
+      "tag_list": [
+        "agentharness",
+        "evaluation",
+        "benchmark",
+        "agents"
+      ]
+    },
+    {
+      "id": 5416123,
+      "title": "Harness Tax: Claude Code vs Codex vs Pi Cost",
+      "url": "https://dev.to/datasciocean/harness-tax-claude-code-vs-codex-vs-pi-cost-1l7l",
+      "canonical_url": "https://datasciocean.com/en/paper-intro/harness-tax/",
+      "published_at": "2026-12-30T15:49:02.495Z",
+      "page_views_count": 0,
+      "public_reactions_count": 0,
+      "comments_count": 0,
+      "reading_time_minutes": 31,
+      "tag_list": [
+        "agentharness",
+        "agents",
+        "tokencost",
+        "promptcaching"
+      ]
+    }
+  ]
+}
