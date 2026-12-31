@@ -18,6 +18,7 @@
     - paper-intro/agentic-context-engineering
     - ai-concept/context-management
     - paper-intro/harness-design-coding-agents
+    - paper-intro/no-need-long-context
 
 - id: self-evolving-skills
   title_zh: "自演化 Agent 技能與知識結構"

@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "handoff-vs-summary",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "交接單怎麼寫才不會漏掉關鍵資訊",
+        "en": "how-should-a-handoff-brief-be-written-vs-a-summary"
+      },
+      "question": {
+        "zh-tw": "在對話壓縮（Compaction）丟棄舊歷史後，為什麼要寫「結構化工作交接單」而不是請模型做「時間順序摘要」？",
+        "en": "When context compaction discards prior turns, why is a structured handoff brief preferred over a chronological summary?"
+      },
+      "options": {
+        "zh-tw": [
+          "工作交接單能自動把舊對話的 KV cache 保留到下一段對話中重複使用",
+          "一般摘要容易被重複出現的步驟帶偏，而交接單能明確保留死路、已驗證事實與重撈指令，避免下一班重蹈覆轍",
+          "模型在生成摘要時無法呼叫任何工具，只有交接單格式允許模型繼續執行 bash 指令",
+          "時間順序摘要一定比交接單更長，因此必定會觸發視窗上限而中止對話"
+        ],
+        "en": [
+          "A handoff brief automatically preserves the old conversation's KV cache for reuse in the next conversation",
+          "Generic summaries get skewed by repeated steps, whereas a work brief preserves dead ends, verified facts, and retrieval commands so the next shift avoids repeating mistakes",
+          "Models cannot invoke tools after generating a summary, while a handoff format keeps bash execution enabled",
+          "Chronological summaries are always longer than work briefs and therefore always hit the hard window cap"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "舊對話一旦丟棄就無法回查，一般摘要會平均分配篇幅並被反覆跑測試等重複片段拉偏；結構化交接單聚焦於「下一班需要知道什麼」，特別是記錄試過的死路與截斷輸出的重撈指令。交接並不會跨對話保留 KV cache，也不是因為摘要必定超長。",
+        "en": "Once old turns are dropped, anything omitted is lost. Generic summaries weight events evenly and get hijacked by repetitive loops, whereas a work brief focuses on what the next shift needs—especially failed dead ends and retrieval commands. Compaction starts a fresh conversation rather than carrying over KV cache, and summaries are not inherently over the cap."
+      }
+    },
+    {
+      "id": "selective-reading-tradeoff",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "挑著讀真的比整份塞進-context-更好嗎",
+        "en": "does-selective-file-reading-beat-pasting-full-documents"
+      },
+      "question": {
+        "zh-tw": "把長文件存成檔案、讓 Agent 用搜尋加小窗口「挑著讀」，在哪種情境下反而可能比直接把整份文件貼進 Context 更不划算？",
+        "en": "When can storing a document on disk for selective reading (search plus bounded slices) end up costing more context than pasting the whole document directly?"
+      },
+      "options": {
+        "zh-tw": [
+          "文件本身篇幅適中不算太長時，來回搜尋與多次讀取累積的對話長度可能超過直接貼入原文",
+          "文件超級長且只需要查單一關鍵詞時，搜尋工具會把整份文件強制倒進對話裡",
+          "只有在模型完全沒有檔案系統權限、無法建立暫存資料夾時才會更不划算",
+          "當文件是純文字格式而非 PDF 時，直接貼入永遠比挑著讀更省 token"
+        ],
+        "en": [
+          "When the document is modest in length, back-and-forth searching and multiple reads can accumulate more tokens than pasting it outright",
+          "When the document is huge and only one keyword is needed, search tools automatically dump the entire file into chat",
+          "Only when the agent lacks filesystem permissions to create temporary directories",
+          "Whenever the file is plain text rather than PDF, pasting directly always uses fewer tokens"
+        ]
+      },
+      "answer": 0,
+      "explanation": {
+        "zh-tw": "挑著讀的價值在於面對超長文件時只把極小比例的段落帶進對話；但若文件本來就不算太長，多次工具呼叫與反覆讀取累積起來的總對話反而可能高於原文件長度。至於超長文件查單一關鍵詞，配合工具硬上限反而是挑著讀最省的場景。",
+        "en": "Selective reading shines on very large documents where only a tiny fraction enters context. On modest-sized documents, multi-turn search and read overhead can exceed the raw file length. Conversely, finding a specific term in a huge file with a bounded read tool is the exact scenario where selective reading saves the most."
+      }
+    },
+    {
+      "id": "cost-discount-assumption",
+      "type": "mc",
+      "sectionAnchor": {
+        "zh-tw": "省-4-到-8-倍是真的嗎現行-api-帳單與前綴快取實算",
+        "en": "are-the-claimed-48-cost-savings-real-on-current-apis"
+      },
+      "question": {
+        "zh-tw": "為什麼短視窗壓縮在自架 GPU 機房能帶來顯著吞吐紅利，但在現行商業 API 上往往省得不多，甚至可能變貴？",
+        "en": "Why does short-window compaction yield clear throughput gains on self-hosted GPUs, yet often save far less—or even cost more—on current commercial APIs?"
+      },
+      "options": {
+        "zh-tw": [
+          "因為商業 API 禁止在對話中切換新 session，所以無法實作交接單壓縮",
+          "因為商業 API 對短視窗請求會額外加收壓縮手續費，抵銷了省下的輸出 token",
+          "因為現行 API 對長短視窗多半收同一個單價（沒有短視窗折扣），且每次交接會破壞前綴快取命中、增加較貴的新輸入與快取寫入成本",
+          "因為自架 GPU 不需要計算 KV cache，只有商業 API 才需要負擔 KV cache 記憶體"
+        ],
+        "en": [
+          "Commercial APIs prohibit opening new sessions mid-task, making handoff compaction impossible",
+          "Commercial APIs charge an extra compaction surcharge on short-window calls that cancels output savings",
+          "Current APIs usually bill short and long windows at the same flat per-token rate, and each handoff breaks prefix-cache hits while increasing pricier fresh input and cache writes",
+          "Self-hosted GPUs skip KV-cache computation entirely, whereas commercial APIs must maintain it"
+        ]
+      },
+      "answer": 2,
+      "explanation": {
+        "zh-tw": "自架模型鎖死短視窗可以直接釋放 KV cache 記憶體並提升 GPU 吞吐量；但商業 API 通常不依視窗大小打折，加上每次重開對話換上新交接單都會讓前綴快取失效、把低價快取讀取換成高價新輸入與快取寫入。自架 GPU 一樣要算 KV cache，只是能透過鎖定視窗把硬體吞吐紅利收進自己口袋。",
+        "en": "Self-hosted deployments with a tight window cap directly capture higher GPU throughput. Commercial APIs generally charge a flat per-token rate regardless of window size, and starting fresh with a new brief breaks prefix caching—shifting cheap cache reads into costlier fresh input and cache writes. Self-hosted GPUs still compute KV cache; they simply keep the throughput savings themselves."
+      }
+    },
+    {
+      "id": "compaction-model-limit",
+      "type": "tf",
+      "sectionAnchor": {
+        "zh-tw": "短視窗壓縮的準確度真的沒掉嗎13-個基準實測拆解",
+        "en": "does-short-window-compaction-really-hold-accuracy"
+      },
+      "question": {
+        "zh-tw": "只要某組極緊的壓縮門檻在頂級閉源模型上能維持準確度，就可以放心直接套用到中小型開源模型上，不需要重新測試門檻。",
+        "en": "Once a tight compaction threshold holds accuracy on a frontier closed model, you can safely reuse that same threshold on smaller open-weight models without re-benchmarking."
+      },
+      "options": {
+        "zh-tw": [
+          "正確",
+          "錯誤"
+        ],
+        "en": [
+          "True",
+          "False"
+        ]
+      },
+      "answer": 1,
+      "explanation": {
+        "zh-tw": "錯誤。能承受多緊的壓縮高度取決於模型本身的狀態整理與指令遵循能力：頂級模型能穩住的緊門檻，換成中小型開源模型時容易出現明顯掉分甚至崩潰，上線前必須針對目標模型重新量測安全門檻。",
+        "en": "False. Tolerance for tight compaction depends strongly on model capability. Thresholds that hold steady on frontier models can cause sharp accuracy drops or complete collapse on smaller open-weight models, so you must re-benchmark whenever you switch models."
+      }
+    }
+  ]
+}
