@@ -12,5 +12,19 @@
     "status": "published",
     "url": "https://dev.to/datasciocean/json-vs-code-tool-calling-14-model-audit-b2n",
     "published_at": "2026-12-31T05:16:02Z"
+  },
+  {
+    "slug": "paper-intro/agent-baton",
+    "platform": "devto",
+    "status": "published",
+    "url": "https://dev.to/datasciocean/agentbaton-mid-task-handoffs-for-coding-agents-1kbj",
+    "published_at": "2027-01-01T03:51:05Z"
+  },
+  {
+    "slug": "paper-intro/no-need-long-context",
+    "platform": "devto",
+    "status": "published",
+    "url": "https://dev.to/datasciocean/you-dont-need-long-context-nvidia-paper-audit-57e",
+    "published_at": "2027-01-01T03:51:07Z"
   }
 ]

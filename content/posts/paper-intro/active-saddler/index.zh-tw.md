@@ -13,6 +13,10 @@ featuredImage: "cover.png"
 featuredImagePreview: "cover.png"
 toc: true
 math: true
+youtubeVideos:
+  - title: "讓 AI 修 Agent：每個補丁貴 45%，修到同分卻從 1,360 砍到 298 美元"
+    url: "https://youtu.be/bB8npnCwCiI"
+    duration: "13:04"
 ---
 
 > **論文資訊**：*ActiveSaddler: Automated Curriculum Learning for Agent Harness Optimization*（[arXiv:2610.00906](https://arxiv.org/abs/2610.00906)）· Sungho Park、Wonjoong Kim、Jue Zhang、Wook-Shin Han、Pengfei Gao、Chanyoung Park、Yongqiang Yao、Rao Fu、Elsie Nallipogu、Qingwei Lin、Victor Rühle（POSTECH、KAIST、Microsoft）· 2026 年 10 月。前兩位作者在 Microsoft 實習期間完成本研究，Jue Zhang 與 Wook-Shin Han 為通訊作者。
