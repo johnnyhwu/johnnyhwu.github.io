@@ -17,6 +17,8 @@ youtubeVideos:
   - title: "同一個模型，Claude Code 帳單是極簡版 Pi 的 5.1 倍，成功率卻幾乎一樣"
     url: "https://youtu.be/EoXT9rOgt2U"
     duration: "12:02"
+podcastUrl: "https://podcasts.apple.com/tw/podcast/%E5%A4%96%E6%AE%BC%E7%A8%85-%E5%90%8C%E4%B8%80%E5%80%8B-ai-%E6%8F%9B%E5%A5%97%E5%AF%AB%E7%A8%8B%E5%BC%8F%E5%B7%A5%E5%85%B7-%E5%B8%B3%E5%96%AE%E5%B7%AE%E4%BA%94%E5%80%8D-%E8%A7%A3%E9%A1%8C%E5%8D%BB%E5%B7%AE%E4%B8%8D%E5%A4%9A/id6816790612?i=1000810526847"
+podcastDuration: "23 min"
 ---
 
 > **論文資訊**：*HarnessTax: How Much Does the Harness Matter for Coding Agents?*（[arXiv:2612.05657](https://arxiv.org/abs/2612.05657)）· Melissa Z. Pan、Shuo Yang、Negar Arabzadeh、Wei-Lin Chiang、Ion Stoica、Matei Zaharia（UC Berkeley、Arena）· 2026 年 12 月
